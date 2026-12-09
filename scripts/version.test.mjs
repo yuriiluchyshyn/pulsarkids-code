@@ -25,7 +25,7 @@ test('a changed file is a patch, a new file a minor', () => {
 });
 
 test('the API: a new endpoint is a minor, one taken away a major', () => {
-  const file = 'api/src/main/java/com/pulsarkids/api/web/Routes.java';
+  const file = 'api/src/main/java/com/pulsarkids/api/http/Routes.java';
   const added = judge('api', [{ file, status: 'M' }], of({ [file]: { added: ['  public static final String NEWS = "/api/news";'], removed: [] } }));
   assert.equal(added.level, 'minor');
   assert.match(added.reasons.join(), /\/api\/news/);
@@ -37,7 +37,7 @@ test('the API: a new endpoint is a minor, one taken away a major', () => {
 });
 
 test('the API: the schema dropping a column is a major, a new table a minor, a comment nothing', () => {
-  const file = 'api/src/main/resources/schema.sql';
+  const file = 'api/src/main/resources/db/schema.sql';
   const at = (added) => judge('api', [{ file, status: 'M' }], of({ [file]: { added, removed: [] } })).level;
   assert.equal(at(['ALTER TABLE wk_parents DROP COLUMN IF EXISTS digest_emails;']), 'major');
   assert.equal(at(['DROP TABLE IF EXISTS wk_feedback_replies;']), 'major');

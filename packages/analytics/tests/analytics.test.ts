@@ -39,7 +39,7 @@ test('a tracker that throws does not stop the others', () => {
 test('the API keeps the same lists of events and details (a name missing there is dropped silently)', async () => {
   const { readFile } = await import('node:fs/promises');
   const wires = async (name: string) => {
-    const java = await readFile(new URL(`../../../api/src/main/java/com/pulsarkids/api/model/${name}.java`, import.meta.url), 'utf8');
+    const java = await readFile(new URL(`../../../api/src/main/java/com/pulsarkids/api/model/marketing/${name}.java`, import.meta.url), 'utf8');
     return [...java.matchAll(/^\s+[A-Z_]+\("([a-z_]+)"\)/gm)].map((m) => m[1]).sort();
   };
   assert.deepEqual(await wires('AnalyticsEvent'), Object.values(AnalyticsEvent).sort());

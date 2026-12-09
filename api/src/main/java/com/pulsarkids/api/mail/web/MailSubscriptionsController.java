@@ -1,12 +1,12 @@
 package com.pulsarkids.api.mail.web;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Auth;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.security.Auth;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.MailTokens;
-import com.pulsarkids.api.mail.service.MailSubscriptions;
+import com.pulsarkids.api.mail.service.subscriptions.MailSubscriptions;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.model.HttpError;
@@ -77,8 +77,8 @@ public class MailSubscriptionsController extends ApiController {
   }
 
   /** Brevo, which keeps the switches, is off or out of reach (logged by `MailSwitches`). */
-  @org.springframework.web.bind.annotation.ExceptionHandler(com.pulsarkids.api.mail.service.MailSwitches.Unavailable.class)
-  public ResponseEntity<Object> unavailable(com.pulsarkids.api.mail.service.MailSwitches.Unavailable err) {
+  @org.springframework.web.bind.annotation.ExceptionHandler(com.pulsarkids.api.mail.service.subscriptions.MailSwitches.Unavailable.class)
+  public ResponseEntity<Object> unavailable(com.pulsarkids.api.mail.service.subscriptions.MailSwitches.Unavailable err) {
     return refuse(ApiError.SUBSCRIPTIONS_UNAVAILABLE);
   }
 }

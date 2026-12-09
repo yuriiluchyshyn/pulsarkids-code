@@ -1,9 +1,9 @@
 package com.pulsarkids.api.support;
 
+import com.pulsarkids.api.core.brevo.BrevoTemplates;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.pulsarkids.api.core.Brevo;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.json.Json;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -44,7 +44,7 @@ public final class BrevoMailStub {
       String name = one.get("name").asText().replaceFirst("^(ENGAGEMENT-day-[a-z]+)-(played|new)$", "$1");
       if (!stub.names.containsValue(name)) stub.names.put(++id, name);
     }
-    Brevo.forgetTemplates();
+    BrevoTemplates.forgetTemplates();
     stub.server.createContext("/v3/smtp", (exchange) -> stub.serve(exchange, letters, refusing));
     stub.server.start();
     return stub;
@@ -57,7 +57,7 @@ public final class BrevoMailStub {
 
   public void stop() {
     server.stop(0);
-    Brevo.forgetTemplates();
+    BrevoTemplates.forgetTemplates();
   }
 
   private void serve(HttpExchange exchange, Consumer<JsonNode> letters, BooleanSupplier refusing) throws IOException {

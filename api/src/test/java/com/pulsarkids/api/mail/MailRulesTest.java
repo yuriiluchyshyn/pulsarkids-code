@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.MailHtml;
-import com.pulsarkids.api.mail.model.DigestSubject;
+import com.pulsarkids.api.mail.model.digest.DigestSubject;
 import com.pulsarkids.api.model.Lang;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -67,9 +67,9 @@ class MailRulesTest {
 
   @Test
   void thePortalsArePathsOfTheSitesDomainAndTheApiItsSubdomain() {
-    assertEquals("https://pulsarkids.com/parents", com.pulsarkids.api.core.Portals.parentsOf("https://pulsarkids.com"));
-    assertEquals("https://pulsarkids.com/parents", com.pulsarkids.api.core.Portals.parentsOf("https://parents.pulsarkids.com"), "an old subdomain");
-    assertEquals("https://dev.pulsarkids.com/parents", com.pulsarkids.api.core.Portals.parentsOf("https://dev.pulsarkids.com/"));
-    assertEquals("http://localhost:4321", com.pulsarkids.api.core.Portals.parentsOf("http://localhost:4321"), "a developer's machine has no portals");
+    assertEquals("https://pulsarkids.com/parents", com.pulsarkids.api.common.env.Portals.parentsOf("https://pulsarkids.com"));
+    assertEquals("https://pulsarkids.com/parents", com.pulsarkids.api.common.env.Portals.parentsOf("https://parents.pulsarkids.com"), "an old subdomain");
+    assertEquals("https://dev.pulsarkids.com/parents", com.pulsarkids.api.common.env.Portals.parentsOf("https://dev.pulsarkids.com/"));
+    assertEquals("http://localhost:4321", com.pulsarkids.api.common.env.Portals.parentsOf("http://localhost:4321"), "a developer's machine has no portals");
   }
 }

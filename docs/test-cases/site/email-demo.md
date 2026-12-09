@@ -1,7 +1,7 @@
 # Демо за email: вікно на сайті, гра одразу, підтвердження перед оплатою
 
 Область: site, parents, api
-Код: `website/src/scripts/demo.ts`, `website/{index,games}.html` (`dialog[data-demo]`), `game/src/core/account/auth/useAuthStore.ts` (`adoptDemoHandoff`), `game/src/core/app/demoArrival.ts`, `game/src/components/paywall/CheckoutStep.tsx`, `game/src/pages/auth/Auth0Login.tsx` (`login_hint`), `api/…/service/DemoService.java`, `api/…/web/DemoController.java`, `api/…/mail/service/DemoLetter.java`
+Код: `website/src/scripts/demo.ts`, `website/{index,games}.html` (`dialog[data-demo]`), `game/src/core/account/auth/useAuthStore.ts` (`adoptDemoHandoff`), `game/src/core/app/demoArrival.ts`, `game/src/components/paywall/CheckoutStep.tsx`, `game/src/pages/auth/Auth0Login.tsx` (`login_hint`), `api/…/service/DemoService.java`, `api/…/web/DemoController.java`, `api/…/mail/service/letters/DemoLetter.java`
 Опис: `docs/architecture/demo-access.md`
 Специфікація: `docs/specs/features/email-demo-access.feature` (`@api` — Cucumber, `DemoSteps`)
 

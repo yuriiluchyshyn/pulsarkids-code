@@ -21,7 +21,7 @@ description: Як голоси Pulsar Kids читають текст — пау�
 
 | Що | Гра | Ролики |
 |---|---|---|
-| Паузи | Сервер: `api/src/main/java/com/pulsarkids/api/core/Pauses.java`, викликає `Tts.said` перед кожним запитом до Google | `reading` у `wonderkids-marketing-handoff/projects/pulsar-kids/engine/voice.mjs` (`<break>` для ElevenLabs) |
+| Паузи | Сервер: `api/src/main/java/com/pulsarkids/api/core/speech/Pauses.java`, викликає `Tts.said` перед кожним запитом до Google | `reading` у `wonderkids-marketing-handoff/projects/pulsar-kids/engine/voice.mjs` (`<break>` для ElevenLabs) |
 | Наголос | Словник `game/src/core/language/uk/stress.json` (U+0301 після наголошеної голосної), підставляє `stressed` у `SpeechEngine.fetchCloud` | Пишеться прямо в репліці або в `reading` |
 | Числа словами | `voiced` у `game/src/core/language/<мова>/voice.ts` | Пишуться словами в репліці |
 | Запасний голос браузера | `paused` у `language/marks.ts`: тире → кома (інших пауз він не розуміє) | — |

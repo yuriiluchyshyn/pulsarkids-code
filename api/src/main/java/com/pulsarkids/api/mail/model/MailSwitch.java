@@ -1,11 +1,12 @@
 package com.pulsarkids.api.mail.model;
 
+import com.pulsarkids.api.mail.model.brevo.BrevoList;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
  * A kind of letters a family may want or not — the cabinet's «Розсилка». Its only truth is a list of Brevo
- * (`mail/service/MailSwitches`).
+ * (`mail/service/subscriptions/MailSwitches`).
  */
 @Getter
 @RequiredArgsConstructor

@@ -5,8 +5,8 @@
 # контакт у список «Новий план» (спершу виймає, щоб сценарій почався знову); сценарій шле шаблон plan-welcome (три мови
 # в одному, мова — MAIL_LANG) і виймає контакт зі списку. Що відкриває план — ті самі рядки, що на картці плану на
 # сторінці цін (каталог Stripe, feature_<n>_<мова>): окремих текстів переваг у нас немає. Рахунки й квитанції — листи
-# Stripe, не цей. Коли: вебхук Stripe customer.subscription.created / .updated (SubscriptionService.chosen).
-# @api — Cucumber: подія Stripe, як її читає SubscriptionService.chosen, з каталогом-заглушкою; Brevo — StubLetters.
+# Stripe, не цей. Коли: вебхук Stripe customer.subscription.created / .updated (StripeEventsService.chosen).
+# @api — Cucumber: подія Stripe, як її читає StripeEventsService.chosen, з каталогом-заглушкою; Brevo — StubLetters.
 Функціонал: Привітання з новим планом
   Як власник Pulsar Kids
   Я хочу, щоб родина, яка купила план чи перейшла на інший, отримала лист про те, що їй тепер відкрито

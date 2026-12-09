@@ -8,7 +8,7 @@
 #   scripts/dev-prod.sh --close    # close the tunnel
 #
 # ⚠️  Everything done here is done to REAL data: deleting an account in the admin panel deletes a real family,
-#     the API's start applies this machine's api/src/main/resources/schema.sql to production's database.
+#     the API's start applies this machine's api/src/main/resources/db/schema.sql to production's database.
 #
 # What differs from production on purpose: no letters are sent (no MAIL_SENDING — the outbox stays for
 # production's own sender), no site rebuilds are ordered (no SITE_BUILD_*), links lead to localhost (PARENTS_URL).

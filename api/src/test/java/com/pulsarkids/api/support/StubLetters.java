@@ -1,10 +1,10 @@
 package com.pulsarkids.api.support;
 
-import com.pulsarkids.api.core.Brevo;
-import com.pulsarkids.api.mail.service.BrevoLetters;
-import com.pulsarkids.api.mail.service.BrevoLists;
-import com.pulsarkids.api.mail.service.BrevoSync;
-import com.pulsarkids.api.mail.service.MailSender;
+import com.pulsarkids.api.core.brevo.Brevo;
+import com.pulsarkids.api.mail.service.brevo.BrevoLetters;
+import com.pulsarkids.api.mail.service.brevo.BrevoLists;
+import com.pulsarkids.api.mail.service.brevo.BrevoSync;
+import com.pulsarkids.api.mail.service.delivery.MailSender;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;

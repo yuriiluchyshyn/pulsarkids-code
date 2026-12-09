@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 /**
  * Every refusal the API can answer with: `{ error: <code>, message: <text> }`
  * and the HTTP status. The code is what the clients branch on and never
- * changes; the text is for a person and comes from `messages_<lang>.properties`
+ * changes; the text is for a person and comes from `messages/errors_<lang>.properties`
  * under `error.<CONSTANT>`, in the language the client asked for (see `Messages`).
  * A new refusal is a new constant here and a line in each of those files —
  * `MessagesTest` fails when a language lacks one.
@@ -168,9 +168,9 @@ public enum ApiError {
   MAIL_FAILED(502, "mail_failed"),
   TEMPLATES_NOT_CONFIGURED(503, "templates_not_configured"),
   TEMPLATES_UNREACHABLE(502, "templates_unreachable"),
-  /** The family's mail switches live in Brevo, and Brevo is off or out of reach (`mail/service/MailSwitches`). */
+  /** The family's mail switches live in Brevo, and Brevo is off or out of reach (`mail/service/subscriptions/MailSwitches`). */
   SUBSCRIPTIONS_UNAVAILABLE(503, "subscriptions_unavailable"),
-  /** An account's timeline of letters reads Brevo, and Brevo is off or out of reach (`mail/service/MailTimelineService`). */
+  /** An account's timeline of letters reads Brevo, and Brevo is off or out of reach (`mail/service/timeline/MailTimelineService`). */
   MAIL_TIMELINE_UNAVAILABLE(503, "mail_timeline_unavailable");
 
   /** The HTTP status this refusal is answered with. */

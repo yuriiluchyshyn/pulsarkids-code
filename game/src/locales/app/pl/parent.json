@@ -176,13 +176,14 @@
     },
     "wizard": {
       "title": "Utwórzmy profil dziecka",
-      "text": "Aby dziecko mogło grać, utwórz dla niego profil: imię, nick do logowania i, jeśli chcesz, PIN. To zajmie minutę.",
+      "text": "Aby dziecko mogło grać, utwórz dla niego profil. To zajmie minutę.",
       "step1": "Imię dziecka — tak gra będzie się do niego zwracać.",
       "step2": "Nick — nim dziecko loguje się do gry.",
       "step3": "PIN — 4 cyfry, żeby nikt inny nie wszedł.",
+      "step4": "Kraj, w którym mieszkacie. To pomoże dopasować grę do dziecka.",
+      "step5": "Data urodzenia i płeć. To pomoże dopasować grę do dziecka.",
       "create": "Utwórz",
-      "skip": "Pomiń",
-      "never": "Nie pokazuj więcej"
+      "skip": "Pomiń"
     },
     "logoutAll": {
       "button": "Wyloguj na wszystkich urządzeniach",
@@ -228,7 +229,13 @@
     "createFailed": "Profil nie został utworzony. Sprawdź połączenie i spróbuj ponownie.",
     "removeTitle": "Usunąć dziecko?",
     "removeHint": "Wszystkie postępy tego profilu zostaną utracone. Tej czynności nie można cofnąć.",
-    "removeYes": "Tak, usuń"
+    "removeYes": "Tak, usuń",
+    "birthInfo": "Data urodzenia i płeć. To pomoże dopasować grę do dziecka.",
+    "pickMonth": "Miesiąc",
+    "pickYear": "Rok",
+    "country": "Kraj",
+    "pickCountry": "Wybierz kraj",
+    "countryInfo": "Kraj, w którym mieszkacie. To pomoże dopasować grę do dziecka."
   },
   "mail": {
     "notice": {

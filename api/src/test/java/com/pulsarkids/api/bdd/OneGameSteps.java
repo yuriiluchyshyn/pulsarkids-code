@@ -1,15 +1,16 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.model.account.AccountFields;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.web.Routes;
+import com.pulsarkids.api.http.Routes;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -70,7 +71,7 @@ public class OneGameSteps {
     int n = FAMILIES.incrementAndGet();
     String tag = n + "_" + UUID.randomUUID().toString().substring(0, 6);
     email = "one-game-" + tag + "@example.com";
-    String parent = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, Fields.CREATE, true), null).body().get("token").asText();
+    String parent = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, AccountFields.CREATE, true), null).body().get("token").asText();
     devices.put("планшет", new Device(parent, UUID.randomUUID().toString()));
     for (String name : List.of("Дем'ян", "Оля")) {
       String id = (name.startsWith("Д") ? "dem_" : "olia_") + tag;
@@ -276,7 +277,7 @@ public class OneGameSteps {
   }
 
   private void saveCabinet(Map<String, Object> steps) throws Exception {
-    Answer saved = send("PUT", Routes.STATE, Map.of("scope", "cabinet", Fields.VERSION, cabinetVersion, Fields.STEPS, steps, "state", cabinetCopy), device("планшет", null).token());
+    Answer saved = send("PUT", Routes.STATE, Map.of("scope", "cabinet", Fields.VERSION, cabinetVersion, AccountFields.STEPS, steps, "state", cabinetCopy), device("планшет", null).token());
     assertEquals(200, saved.status(), saved.body().toString());
   }
 

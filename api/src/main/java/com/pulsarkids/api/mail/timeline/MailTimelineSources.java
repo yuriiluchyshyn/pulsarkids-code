@@ -1,5 +1,13 @@
 package com.pulsarkids.api.mail.timeline;
 
+import com.pulsarkids.api.mail.timeline.brevo.BrevoHistory;
+import com.pulsarkids.api.mail.timeline.source.DiscoverProgrammeLetters;
+import com.pulsarkids.api.mail.timeline.source.EngagementLetters;
+import com.pulsarkids.api.mail.timeline.source.EventLetters;
+import com.pulsarkids.api.mail.timeline.source.InactiveWarning;
+import com.pulsarkids.api.mail.timeline.source.InfoProgrammeLetters;
+import com.pulsarkids.api.mail.timeline.source.RhythmProgrammeLetters;
+import com.pulsarkids.api.mail.timeline.source.WeeklyReport;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

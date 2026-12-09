@@ -1,11 +1,11 @@
 ---
 name: mail-templates
-description: Як у Pulsar Kids створити чи змінити шаблон листа в Brevo (раніше Resend) — HTML трьома мовами в стилі сайту, змінні, тексти в messages*.properties, приклади даних для перегляду в адмінці («Пошта» → «Шаблони»), тести й перенесення в Resend. Використовувати, коли просять «новий лист», «новий шаблон листа», «змінити вигляд листа», «додати змінну в лист», «приклад даних для шаблону», «чому шаблон в адмінці без даних», або перед будь-якою зміною pulsar-kids-mail-templates/email-templates/.
+description: Як у Pulsar Kids створити чи змінити шаблон листа в Brevo (раніше Resend) — HTML трьома мовами в стилі сайту, змінні, тексти в messages/mail*.properties, приклади даних для перегляду в адмінці («Пошта» → «Шаблони»), тести й перенесення в Resend. Використовувати, коли просять «новий лист», «новий шаблон листа», «змінити вигляд листа», «додати змінну в лист», «приклад даних для шаблону», «чому шаблон в адмінці без даних», або перед будь-якою зміною pulsar-kids-mail-templates/email-templates/.
 ---
 
 # Шаблон листа: від ідеї до Brevo і перегляду в адмінці
 
-З 2026-12-07 листи шле Brevo (`docs/architecture/emails.md`, «З 2026-12-07 усю пошту шле Brevo»); тека джерела — `pulsar-kids-mail-templates/email-templates/` (до 2026-12-08 — `resend/`): `uk/`, `en/`, `pl/` — джерела кожною мовою, `templates.json`, `mocks/`, а **`brevo/` — автогенерована** (`node scripts/brevo-templates.mjs --build`; кожен лист рівно таким, яким іде в Brevo, — руками не правити); синтаксис джерела `{{{X}}}`. **У Brevo один шаблон на лист, три мови всередині** (`scripts/brevo-templates.mjs`): лист сервера (`WITHDRAWAL-receipt`, `LOCKED_GAMES-evening`, `INACTIVE-account-deletion`, `NOTICE-terms-change`, `OWNER_ANSWER-reply`, `SITE_LETTER-to-owner`) обирає мову за `params.LANG`, а `{{{X}}}` стає `{{ params.X | safe }}`; лист сценарію Brevo (`DEMO-started`, `WEEKLY_REPORT-digest`, `PLAN_WELCOME-new-plan`, `ENGAGEMENT-day-…`) читає все з атрибутів контакту (`DEMO_X`, `WEEK_X`, `PLAN_X`, `E<день>_X`; їх пише `mail/service/BrevoLetters` чи `EngagementService.forBrevo`), мову — з `contact.MAIL_LANG`.
+З 2026-12-07 листи шле Brevo (`docs/architecture/emails.md`, «З 2026-12-07 усю пошту шле Brevo»); тека джерела — `pulsar-kids-mail-templates/email-templates/` (до 2026-12-08 — `resend/`): `uk/`, `en/`, `pl/` — джерела кожною мовою, `templates.json`, `mocks/`, а **`brevo/` — автогенерована** (`node scripts/brevo-templates.mjs --build`; кожен лист рівно таким, яким іде в Brevo, — руками не правити); синтаксис джерела `{{{X}}}`. **У Brevo один шаблон на лист, три мови всередині** (`scripts/brevo-templates.mjs`): лист сервера (`WITHDRAWAL-receipt`, `LOCKED_GAMES-evening`, `INACTIVE-account-deletion`, `NOTICE-terms-change`, `OWNER_ANSWER-reply`, `SITE_LETTER-to-owner`) обирає мову за `params.LANG`, а `{{{X}}}` стає `{{ params.X | safe }}`; лист сценарію Brevo (`DEMO-started`, `WEEKLY_REPORT-digest`, `PLAN_WELCOME-new-plan`, `ENGAGEMENT-day-…`) читає все з атрибутів контакту (`DEMO_X`, `WEEK_X`, `PLAN_X`, `E<день>_X`; їх пише `mail/service/brevo/BrevoLetters` чи `EngagementService.forBrevo`), мову — з `contact.MAIL_LANG`.
 
 Шляхи — від `pulsar-kids/`. Як усе влаштовано — `docs/architecture/mail-templates.md`; черга, відписка, домен — `docs/architecture/emails.md`. Лист, який уміє надіслати сервіс, яким ми користуємося (оплата — Stripe, вхід — Auth0), шаблоном у нас не робиться.
 
@@ -15,7 +15,7 @@ description: Як у Pulsar Kids створити чи змінити шабло
 - Лист сервера чи лист сценарію Brevo? Лист у відповідь на дію, який має піти одразу з нашими даними (квитанція відмови, попередження) — сервер. Лист, час і долю якого власник хоче бачити й міняти в Brevo (демо, звіт, план, залучення) — сценарій: префікс атрибутів і список у `MailTemplate`, запис в `AUTOMATED` (`scripts/brevo-templates.mjs`) і сценарій у `WORKFLOWS` (`scripts/brevo-workflow.mjs`).
 - Змінна — те, що різниться від родини до родини або залежить від плану, дня, акції: імена, числа, код, дата, адреси, пропозиція. Слова змінної пишуться в `api/src/main/resources/messages{,_uk,_pl}.properties` (ключ у `MailText`), не в Java.
 - Слова, що однакові для всіх, — прямо в HTML шаблону, своїми для кожної мови.
-- Число в тексті — форми на кожне число: ключі `<ключ>.one|few|many` і `MailText(…, true)` (`core/Plural`). «Днів: 7» замість форми не пиши.
+- Число в тексті — форми на кожне число: ключі `<ключ>.one|few|many` і `MailText(…, true)` (`common/i18n/Plural`). «Днів: 7» замість форми не пиши.
 - Не покладайся на умови в шаблоні (`{% if %}` ставить лише скрипт — мова, `PLAYED` дня залучення): якщо частини листа може не бути, зроби змінну, що буває порожньою (`YEAR_LOWEST` поза ЄС, `TRIAL` у `PLAN_WELCOME-new-plan`), або окреме джерело (`-played` / `-new`).
 - Змінна до 2000 символів (`Mail.MAX_VARIABLE`).
 
@@ -52,7 +52,7 @@ description: Як у Pulsar Kids створити чи змінити шабло
 ```
 
 - Кожен приклад дає значення **кожній** змінній кожною мовою, без зайвих (порожній рядок — теж значення). `all` — спільне, мова — зверху.
-- Значення — такі, які дав би API: ті самі слова з `messages*.properties`, правдоподібні числа й дати, адреси на `pulsarkids.com`, пошта `…@example.com`, без справжніх людей.
+- Значення — такі, які дав би API: ті самі слова з `messages/mail*.properties`, правдоподібні числа й дати, адреси на `pulsarkids.com`, пошта `…@example.com`, без справжніх людей.
 - Окремий приклад на кожен стан листа (з кодом / без коду, звичайний / тихий тиждень, з поверненням грошей / без).
 
 ## 5. API

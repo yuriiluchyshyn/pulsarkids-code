@@ -94,7 +94,7 @@
 
 ## Meta: Conversions API
 
-Сервер сам повідомляє Meta (`ConversionsService`, `core/MetaConversions.java`; потрібні `META_PIXEL_ID` і `META_CAPI_TOKEN` у змінних API):
+Сервер сам повідомляє Meta (`ConversionsService`, `core/marketing/MetaConversions.java`; потрібні `META_PIXEL_ID` і `META_CAPI_TOKEN` у змінних API):
 
 - `CompleteRegistration` — створено акаунт батьків, якщо браузер приніс `fbp`/`fbc` пікселя; `event_id` `reg-<id>`.
 - `Purchase` — оплачений рахунок Stripe (`invoice.paid`, бойовий режим): сума й валюта (`custom_data`), хеш адреси платника; `event_id` `pay-<рахунок>`, тож повтор вебхука рахується раз.

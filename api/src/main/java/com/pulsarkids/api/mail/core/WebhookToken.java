@@ -1,7 +1,7 @@
 package com.pulsarkids.api.mail.core;
 
-import com.pulsarkids.api.core.Env;
-import com.pulsarkids.api.core.Vars;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.common.env.Vars;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import lombok.AccessLevel;

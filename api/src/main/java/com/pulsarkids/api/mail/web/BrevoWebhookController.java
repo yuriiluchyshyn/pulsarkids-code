@@ -1,12 +1,12 @@
 package com.pulsarkids.api.mail.web;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.WebhookToken;
-import com.pulsarkids.api.mail.service.BrevoSync;
-import com.pulsarkids.api.mail.service.MailInbox;
+import com.pulsarkids.api.mail.service.brevo.BrevoSync;
+import com.pulsarkids.api.mail.service.inbox.MailInbox;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.HttpError;
 import java.util.Set;

@@ -17,7 +17,7 @@
 
 Що пропонує RFC: `DSLContext` поверх наявного `DataSource`, генерація класів таблиць (Testcontainers + Flyway/Liquibase), новий код лише на jOOQ, JPA мігрується поступово.
 
-Як зараз: Spring Data JPA (30 `@Entity`), Lombok, схема в `api/src/main/resources/schema.sql` без інструмента міграцій. Конвенція власника — Spring Data/Hibernate.
+Як зараз: Spring Data JPA (30 `@Entity`), Lombok, схема в `api/src/main/resources/db/schema.sql` без інструмента міграцій. Конвенція власника — Spring Data/Hibernate.
 
 Передумова, якщо повернемось: спершу перейти на Flyway (окремий крок), потім генерація jOOQ, потім правило ArchUnit «`DSLContext` лише в `..persistence..`».
 

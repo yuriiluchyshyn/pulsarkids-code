@@ -1,7 +1,7 @@
 package com.pulsarkids.api.support;
 
-import com.pulsarkids.api.core.Env;
-import com.pulsarkids.api.core.GeoIp;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.common.geo.GeoIp;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import java.io.IOException;
 import java.io.UncheckedIOException;

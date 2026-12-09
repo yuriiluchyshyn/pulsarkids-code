@@ -20,13 +20,14 @@ test('one template a letter, its three languages inside, no Resend braces', () =
   }
 });
 
-test('every source is in three languages and uses exactly the variables templates.json declares', () => {
+test('every source and subject is in three languages and uses exactly the variables templates.json declares', () => {
   const dir = new URL('../pulsar-kids-mail-templates/email-templates/', import.meta.url);
-  const variablesIn = (html) => [...new Set([...html.matchAll(/\{\{\{\s*([A-Z0-9_]+)\s*\}\}\}/g)].map((m) => m[1]))].sort();
+  // {{{ NAME }}} in the letter, {{ params.NAME }} in its subject.
+  const variablesIn = (html, subject) => [...new Set([...html.matchAll(/\{\{\{\s*([A-Z0-9_]+)\s*\}\}\}/g), ...subject.matchAll(/\{\{\s*params\.([A-Z0-9_]+)\s*\}\}/g)].map((m) => m[1]))].sort();
   for (const t of JSON.parse(fs.readFileSync(new URL('templates.json', dir), 'utf8'))) {
     assert.deepEqual(Object.keys(t.subject).sort(), ['en', 'pl', 'uk'], t.name);
     for (const lang of Object.keys(t.subject)) {
-      assert.deepEqual(variablesIn(fs.readFileSync(new URL(`${lang}/${t.name}.html`, dir), 'utf8')), [...t.variables].sort(), `${lang}/${t.name}`);
+      assert.deepEqual(variablesIn(fs.readFileSync(new URL(`${lang}/${t.name}.html`, dir), 'utf8'), t.subject[lang]), [...t.variables].sort(), `${lang}/${t.name}`);
     }
   }
 });
@@ -111,7 +112,7 @@ test('every template starts with the keyword of its scenario: upper case, then a
 });
 
 test('the information programmes and DISCOVER: a template a topic, named with the prefix InfoProgramme or Discover gives, a letter of the server with its description', () => {
-  const java = fs.readFileSync(new URL('../api/src/main/java/com/pulsarkids/api/mail/model/InfoProgramme.java', import.meta.url), 'utf8');
+  const java = fs.readFileSync(new URL('../api/src/main/java/com/pulsarkids/api/mail/model/programmes/InfoProgramme.java', import.meta.url), 'utf8');
   const prefixes = [...java.matchAll(/^\s+[A-Z]+\("([A-Z_]+-)", /gm)].map((m) => m[1]);
   const discover = fs.readFileSync(new URL('../api/src/main/java/com/pulsarkids/api/mail/core/Discover.java', import.meta.url), 'utf8');
   prefixes.push(/PREFIX = "([A-Z_]+-)"/.exec(discover)[1]);
@@ -127,7 +128,7 @@ test('the information programmes and DISCOVER: a template a topic, named with th
     assert.match(one.htmlContent, /params\.MANAGE_URL/, one.templateName);
   }
   // Every personal topic of DISCOVER (mail/model/DiscoverTopic) has its letter; those a plan may lack show the note.
-  const topics = fs.readFileSync(new URL('../api/src/main/java/com/pulsarkids/api/mail/model/DiscoverTopic.java', import.meta.url), 'utf8');
+  const topics = fs.readFileSync(new URL('../api/src/main/java/com/pulsarkids/api/mail/model/programmes/DiscoverTopic.java', import.meta.url), 'utf8');
   for (const [, slug, , right] of topics.matchAll(/^\s+[A-Z_]+\("([a-z-]+)", ("[a-z-]+"|null), ([^,]+|\([^)]*\)[^,]*), /gm)) {
     const one = ours.find((t) => t.templateName === `DISCOVER-${slug}`);
     assert.ok(one, `DISCOVER-${slug}: no letter`);

@@ -5,7 +5,7 @@
 //
 // STRIPE IS WHERE THE PLANS LIVE. The site's page of prices and the game read
 // them from Stripe (through the API's GET /api/billing/plans — api
-// core/Catalog.java describes every metadata key). This script only writes the
+// core/billing/Catalog.java describes every metadata key). This script only writes the
 // first version; after that the owner edits plans, prices and «what is included»
 // in the Stripe Dashboard, and running the script again changes nothing that is
 // already there — unless --force, which writes the values below over Stripe's.

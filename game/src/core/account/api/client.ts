@@ -651,7 +651,7 @@ export interface StripeSideStatus {
 }
 
 /** `GET /api/admin/billing`: the chosen side (its status at the top level) and both sides. */
-/** What the showcase looks like and offers (`/admin/showcase`, `core/Showcase` on the API). */
+/** What the showcase looks like and offers (`/admin/showcase`, `core/marketing/Showcase` on the API). */
 export interface ShowcaseStorefront {
   theme: SiteTheme;
   ticker: boolean;
@@ -902,7 +902,7 @@ export type AdminPlan = 'free' | 'max';
 /** How many free months the owner may give at once. */
 export type GiftMonths = 1 | 2;
 
-/** What a plan opens in the game (`core/PlanRights` of the API). */
+/** What a plan opens in the game (`core/plans/PlanRights` of the API). */
 export interface PlanRights {
   tier: PlanTier;
   /** Null — any number (Max). */

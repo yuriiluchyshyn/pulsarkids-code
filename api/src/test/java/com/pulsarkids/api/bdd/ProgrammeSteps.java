@@ -5,24 +5,22 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.core.PlanRights;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.core.plans.PlanRights;
 import com.pulsarkids.api.http.Headers;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.Discover;
 import com.pulsarkids.api.mail.core.Engagement;
 import com.pulsarkids.api.mail.core.Programmes;
-import com.pulsarkids.api.mail.model.InfoProgramme;
-import com.pulsarkids.api.model.PlanTier;
+import com.pulsarkids.api.mail.model.programmes.InfoProgramme;
+import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.support.TestEnv;
 import io.cucumber.java.After;
 import io.cucumber.java.en.When;
-import java.io.InputStreamReader;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.time.DayOfWeek;
 import java.util.EnumMap;
 import java.util.Properties;
@@ -92,7 +90,7 @@ public class ProgrammeSteps {
   /** The days any child played, as days before today; null — the scenario set none (`discoverPlay` decides). */
   private Set<Integer> playedDaysAgo;
   private Integer renewalDays;
-  private Map<com.pulsarkids.api.mail.model.RhythmStage, Instant> rhythmStages;
+  private Map<com.pulsarkids.api.mail.model.programmes.RhythmStage, Instant> rhythmStages;
   private Map<String, LocalDate> rhythmSent;
   private Map<String, LocalDate> rhythmPlayed;
   private Set<String> rhythmOpen;
@@ -133,7 +131,7 @@ public class ProgrammeSteps {
     tips = new ArrayList<>();
     // Everything tried: a scenario names what the family has not.
     usage = new Discover.Usage(true, 2, true, true, true, true, true, true, true,
-        Arrays.stream(com.pulsarkids.api.mail.model.DiscoverTopic.values()).map((one) -> one.getGalaxy()).filter(java.util.Objects::nonNull).collect(Collectors.toSet()));
+        Arrays.stream(com.pulsarkids.api.mail.model.programmes.DiscoverTopic.values()).map((one) -> one.getGalaxy()).filter(java.util.Objects::nonNull).collect(Collectors.toSet()));
     tier = PlanTier.FAMILY;
     paid = false;
     taskWeeks = 0;
@@ -144,7 +142,7 @@ public class ProgrammeSteps {
     rhythmOn = false;
     playedDaysAgo = null;
     renewalDays = null;
-    rhythmStages = new java.util.EnumMap<>(com.pulsarkids.api.mail.model.RhythmStage.class);
+    rhythmStages = new java.util.EnumMap<>(com.pulsarkids.api.mail.model.programmes.RhythmStage.class);
     rhythmSent = new java.util.HashMap<>();
     rhythmPlayed = new java.util.HashMap<>();
     rhythmOpen = null;
@@ -268,7 +266,7 @@ public class ProgrammeSteps {
     // The weeks end with the one before TODAY's; the facts fall on its first days.
     LocalDate monday = TODAY.minusWeeks(1).with(DayOfWeek.MONDAY);
     Set<String> weeks = new HashSet<>();
-    for (int i = 0; i < taskWeeks; i++) weeks.add(com.pulsarkids.api.core.Weeks.key(monday.minusWeeks(i).atStartOfDay(ZONE).toInstant(), ZONE));
+    for (int i = 0; i < taskWeeks; i++) weeks.add(com.pulsarkids.api.common.time.Weeks.key(monday.minusWeeks(i).atStartOfDay(ZONE).toInstant(), ZONE));
     Set<LocalDate> told = new HashSet<>();
     for (int i = 0; i < factDays; i++) told.add(monday.plusDays(i));
     assertEquals(expected, Programmes.seenPlayDays(weeks, told, ZONE));
@@ -506,17 +504,13 @@ public class ProgrammeSteps {
     assertEquals(note, plan == null ? "" : uk("mail.discover.plan." + plan.wire()));
   }
 
-  private static String uk(String key) throws Exception {
-    Properties words = new Properties();
-    try (var in = new InputStreamReader(ProgrammeSteps.class.getResourceAsStream("/messages_uk.properties"), StandardCharsets.UTF_8)) {
-      words.load(in);
-    }
-    return words.getProperty(key);
+  private static String uk(String key) {
+    return com.pulsarkids.api.support.MessageFiles.all(com.pulsarkids.api.model.Lang.UK).getProperty(key);
   }
 
   @When("власник відкриває таймлайн листів родини")
   public void timeline() {
-    // The timeline's source of DISCOVER asks `Discover.next` (mail/timeline/DiscoverProgrammeLetters).
+    // The timeline's source of DISCOVER asks `Discover.next` (mail/timeline/source/DiscoverProgrammeLetters).
   }
 
   @Then("^на ньому запланований лист DISCOVER через (\\d+) днів, увечері за часом родини$")
@@ -590,7 +584,7 @@ public class ProgrammeSteps {
 
   @Given("^у цьому періоді оплати лист етапу renewal (був|не був)$")
   public void renewalSent(String was) {
-    if ("був".equals(was)) rhythmStages.put(com.pulsarkids.api.mail.model.RhythmStage.RENEWAL, now().minus(Duration.ofDays(1)));
+    if ("був".equals(was)) rhythmStages.put(com.pulsarkids.api.mail.model.programmes.RhythmStage.RENEWAL, now().minus(Duration.ofDays(1)));
   }
 
   @Given("^в цьому затишші родині вже пішли етапи: (.+)$")
@@ -631,7 +625,7 @@ public class ProgrammeSteps {
   @Given("^родина на плані (\\S+), у якому немає (\\S+)$")
   public void planWithout(String plan, String slug) {
     onPlan(plan);
-    rhythmOpen = new java.util.LinkedHashSet<>(com.pulsarkids.api.core.GameIndex.ids());
+    rhythmOpen = new java.util.LinkedHashSet<>(com.pulsarkids.api.core.content.GameIndex.ids());
     rhythmOpen.remove(com.pulsarkids.api.mail.core.Rhythm.gameOf(slug));
   }
 
@@ -640,8 +634,8 @@ public class ProgrammeSteps {
     quietAgain = stageOf(stage).ordinal();
   }
 
-  private com.pulsarkids.api.mail.model.RhythmStage stageOf(String wire) {
-    return java.util.Objects.requireNonNull(com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.mail.model.RhythmStage.class, wire.trim()), wire);
+  private com.pulsarkids.api.mail.model.programmes.RhythmStage stageOf(String wire) {
+    return java.util.Objects.requireNonNull(com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.mail.model.programmes.RhythmStage.class, wire.trim()), wire);
   }
 
   private Instant lastPlayRhythm() {
@@ -687,7 +681,7 @@ public class ProgrammeSteps {
 
   @Then("^родина у стані (.+)$")
   public void rhythmState(String state) {
-    com.pulsarkids.api.mail.model.RhythmStage stage = com.pulsarkids.api.mail.core.Rhythm.stageOf(rhythmFamily(), now());
+    com.pulsarkids.api.mail.model.programmes.RhythmStage stage = com.pulsarkids.api.mail.core.Rhythm.stageOf(rhythmFamily(), now());
     String got = stage == null ? "немає" : stage.quiet() ? "A — затихли" : switch (stage) {
       case RARE -> "B — грають рідко";
       case REGULAR -> "C — грають регулярно";
@@ -698,12 +692,12 @@ public class ProgrammeSteps {
 
   @Then("у листі немає промокоду й знижки")
   public void noDiscount() throws Exception {
-    assertEquals(com.pulsarkids.api.mail.model.RhythmStage.RENEWAL, decideRhythm().stage());
+    assertEquals(com.pulsarkids.api.mail.model.programmes.RhythmStage.RENEWAL, decideRhythm().stage());
     for (String lang : List.of("", "_uk", "_pl")) {
       Properties words = words(lang);
-      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.RhythmStage.VARIANTS; variant++) {
-        String text = (words.getProperty(com.pulsarkids.api.mail.model.RhythmStage.RENEWAL.hookKey(variant)) + " "
-            + words.getProperty(com.pulsarkids.api.mail.model.RhythmStage.RENEWAL.subjectKey(variant))).toLowerCase(java.util.Locale.ROOT);
+      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.programmes.RhythmStage.VARIANTS; variant++) {
+        String text = (words.getProperty(com.pulsarkids.api.mail.model.programmes.RhythmStage.RENEWAL.hookKey(variant)) + " "
+            + words.getProperty(com.pulsarkids.api.mail.model.programmes.RhythmStage.RENEWAL.subjectKey(variant))).toLowerCase(java.util.Locale.ROOT);
         for (String banned : List.of("%", "знижк", "промокод", "discount", "promo", "zniżk", "rabat", "kod")) assertTrue(!text.contains(banned), text);
       }
     }
@@ -713,7 +707,7 @@ public class ProgrammeSteps {
   public void hooks(String stage) throws Exception {
     for (String lang : List.of("", "_uk", "_pl")) {
       Properties words = words(lang);
-      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.RhythmStage.VARIANTS; variant++) {
+      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.programmes.RhythmStage.VARIANTS; variant++) {
         assertTrue(words.getProperty(stageOf(stage).hookKey(variant)) != null, stage + lang);
         assertTrue(words.getProperty(stageOf(stage).subjectKey(variant)) != null, stage + lang);
       }
@@ -722,10 +716,10 @@ public class ProgrammeSteps {
 
   @Then("у листі немає імені дитини")
   public void noName() throws Exception {
-    com.pulsarkids.api.mail.model.RhythmStage stage = com.pulsarkids.api.mail.model.RhythmStage.values()[quietAgain];
+    com.pulsarkids.api.mail.model.programmes.RhythmStage stage = com.pulsarkids.api.mail.model.programmes.RhythmStage.values()[quietAgain];
     for (String lang : List.of("", "_uk", "_pl")) {
       Properties words = words(lang);
-      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.RhythmStage.VARIANTS; variant++) {
+      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.programmes.RhythmStage.VARIANTS; variant++) {
         assertTrue(!words.getProperty(stage.hookKey(variant)).contains("{"), "a hole in " + stage.hookKey(variant));
       }
     }
@@ -746,12 +740,10 @@ public class ProgrammeSteps {
     assertTrue(Programmes.evening(next.at(), ZONE), next.at().toString());
   }
 
-  private static Properties words(String lang) throws Exception {
-    Properties words = new Properties();
-    try (var in = new InputStreamReader(ProgrammeSteps.class.getResourceAsStream("/messages" + lang + ".properties"), StandardCharsets.UTF_8)) {
-      words.load(in);
-    }
-    return words;
+  /** Every text of a language by its files' suffix: "" English, "_uk", "_pl". */
+  private static Properties words(String lang) {
+    com.pulsarkids.api.model.Lang of = lang.isEmpty() ? com.pulsarkids.api.model.Lang.FALLBACK : com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.model.Lang.class, lang.substring(1));
+    return com.pulsarkids.api.support.MessageFiles.all(of);
   }
 
   private static InfoProgramme programmeOf(String name) {

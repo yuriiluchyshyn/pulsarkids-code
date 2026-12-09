@@ -1,14 +1,15 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.model.account.AccountFields;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Env;
-import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.mail.service.MailOutbox;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.mail.service.delivery.MailOutbox;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.model.PlanTier;
+import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.support.StubPerks;
 import com.pulsarkids.api.support.TestEnv;
-import com.pulsarkids.api.web.Routes;
+import com.pulsarkids.api.http.Routes;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.net.URI;
@@ -76,7 +77,7 @@ final class LegalWorld {
   }
 
   int family(String name, PlanTier tier, String lang) throws Exception {
-    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, name + "-" + UUID.randomUUID() + "@example.com", Fields.CREATE, true), null);
+    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, name + "-" + UUID.randomUUID() + "@example.com", AccountFields.CREATE, true), null);
     int id = in.at("/user/id").asInt();
     ids.put(name, id);
     tokens.put(name, in.get("token").asText());

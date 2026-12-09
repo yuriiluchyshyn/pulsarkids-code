@@ -1,0 +1,448 @@
+GET /api/admin/billing [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/billing [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/billing [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/billing [admin] 200 {"configured":false,"keys":{"secret":false,"publishable":false,"webhook":false},"mode":"test","modes":{"test":{"configured":false,"keys":{"secret":false,"publishable":false,"webhook":false}},"live":{"configured":false,"keys":{"secret":false,"publishable":false,"webhook":false}}}}
+GET /api/admin/discover [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/discover [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/discover [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/discover [admin] 200 {"enabled":false,"topics":null}
+PUT /api/admin/discover [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/discover [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/discover [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/discover [admin] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+GET /api/admin/engagement [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/engagement [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/engagement [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/engagement [admin] 200 {"enabled":false,"since":null,"euDiscounts":false}
+PUT /api/admin/engagement [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/engagement [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/engagement [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/engagement [admin] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+GET /api/admin/erasure [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/erasure [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/erasure [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/erasure [admin] 400 {"error":"invalid_parent_id","message":"У запиті не сказано, про який акаунт ідеться."}
+POST /api/admin/erasure [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/erasure [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/erasure [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/erasure [admin] 400 {"error":"invalid_parent_id","message":"У запиті не сказано, про який акаунт ідеться."}
+GET /api/admin/inactive [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/inactive [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/inactive [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/inactive [admin] 200 {"enabled":false,"since":null,"rows":[]}
+POST /api/admin/inactive [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/inactive [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/inactive [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/inactive [admin] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+PUT /api/admin/inactive [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/inactive [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/inactive [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/inactive [admin] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+GET /api/admin/mail [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/mail [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/mail [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/mail [admin] 200 {"sending":false,"dailyLimit":100,"from":"Pulsar Kids <hello@pulsarkids.com>","receiving":false,"counts":{"pending":0,"sent":0,"failed":0,"skipped":0,"received":0},"letters":[]}
+GET /api/admin/mail [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/mail [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/mail [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/mail [admin] 200 {"sending":false,"dailyLimit":100,"from":"Pulsar Kids <hello@pulsarkids.com>","receiving":false,"counts":{"pending":0,"sent":0,"failed":0,"skipped":0,"received":0},"letters":[]}
+POST /api/admin/mail [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/mail [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/mail [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/mail [admin] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+GET /api/admin/mail-answers [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/mail-answers [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/mail-answers [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/mail-answers [admin] 200 {"letters":[{"letter":"day_3","answered":0,"counts":{"no_time":0,"no_sign_in":0,"no_game":0,"not_now":0,"other":0}},{"letter":"day_14","answered":0,"counts":{"free_enough":0,"too_expensive":0,"still_looking":0,"missing":0}}],"countries":[],"rows":[],"total":0,"page":1,"pageSize":50}
+GET /api/admin/mail-templates [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/mail-templates [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/mail-templates [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/mail-templates [admin] 503 {"error":"templates_not_configured","message":"На сервері немає ключа Brevo (BREVO_API_KEY), тож шаблони не прочитати."}
+GET /api/admin/mailings [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/mailings [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/mailings [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/mailings [admin] 200 {"mailings":[{"id":"digest","subscribed":1,"total":1,"enabled":true,"soon":false},{"id":"engagement","subscribed":0,"total":1,"enabled":false,"soon":false},{"id":"news","subscribed":0,"total":1,"enabled":false,"soon":true}]}
+GET /api/admin/notices [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/notices [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/notices [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/notices [admin] 200 {"notices":[]}
+POST /api/admin/notices [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/notices [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/notices [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/notices [admin] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+PUT /api/admin/notices [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/notices [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/notices [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/notices [admin] 404 {"error":"not_found","message":"За цією адресою нічого немає."}
+GET /api/admin/plan-rhythm [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/plan-rhythm [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/plan-rhythm [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/plan-rhythm [admin] 200 {"enabled":false,"topics":null}
+PUT /api/admin/plan-rhythm [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/plan-rhythm [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/plan-rhythm [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/plan-rhythm [admin] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+GET /api/admin/plans-config [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/plans-config [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/plans-config [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/plans-config [admin] 200 {"plans":{"free":{"tier":"free","childrenIncluded":1,"dailyMinutes":15,"onSite":false,"onPaywall":false,"timeControl":false,"familyGoals":false,"progress":false,"customThemes":false,"startLevel":false,"games":{"math:add":true,"math:sub":true,"math:mul":true,"math:div":true,"math:mixed":true,"math:fractions":true,"math:balance":true,"math:geometry":true,"math:maze":true,"math:star_path":true,"math:shop":true,"math:compare":true,"math:word_problems":true,"geography:flags":true,"geography:continents":true,"geography:biomes":true,"geography:oceans":true,"geography:capitals":true,"ecology:recycling":true,"ecology:why":true,"history:dinosaurs":true,"history:epochs":true,"history:world_figures":true,"history:inventions":true,"history:home_figures":true,"history:home_inventions":true,"language:alphabet":true,"language:bubbles":true,"language:chain":true,"language:rhymes":true,"language:sentences":true,"language:wordsearch":true,"language:reading":true,"language:en_alphabet":true,"language:en_bubbles":true,"language:en_chain":true,"language:en_rhymes":true,"language:en_sentences":true,"language:en_wordsearch":true,"language:pl_alphabet":true,"language:pl_bubbles":true,"language:pl_chain":true,"language:pl_rhymes":true,"language:pl_sentences":true,"language:pl_wordsearch":true,"logic:patterns":true,"logic:shadows":true,"logic:mirror":true,"logic:riddles":true,"logic:clock":true,"astronomy:planets":true,"astronomy:constellations":true,"art:mixer":true,"art:colors":true,"nature:seasons":true,"observation:weather":true,"language:pl_reading":true},"chosen":{}},"basic":{"tier":"basic","childrenIncluded":1,"dailyMinutes":15,"onSite":true,"onPaywall":true,"timeControl":false,"familyGoals":false,"progress":false,"customThemes":false,"startLevel":false,"games":{"math:add":true,"math:sub":true,"math:mul":true,"math:div":true,"math:mixed":true,"math:fractions":true,"math:balance":true,"math:geometry":true,"math:maze":true,"math:star_path":true,"math:shop":true,"math:compare":true,"math:…
+PUT /api/admin/plans-config [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/plans-config [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/plans-config [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/plans-config [admin] 400 {"error":"invalid_plan_rights","message":"Права плану не збережено: перевірте значення."}
+GET /api/admin/programmes [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/programmes [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/programmes [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/programmes [admin] 200 {"enabled":false,"startTopics":null,"returnTopics":null}
+PUT /api/admin/programmes [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/programmes [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/programmes [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/programmes [admin] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+GET /api/admin/referrals [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/referrals [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/referrals [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/referrals [admin] 200 {"counts":{"total":0,"sent":0,"clicked":0,"completed":0,"claimed":0,"expired":0,"conversion":0.0},"referrals":[]}
+GET /api/admin/showcase [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/showcase [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/showcase [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/showcase [admin] 200 {"base":{"site":{"theme":"classic","ticker":false,"discountPercent":null,"month":"standard","year":"standard"},"newcomers":{"theme":"classic","ticker":false,"discountPercent":null,"month":"standard","year":"standard"},"members":{"theme":"classic","ticker":false,"discountPercent":null,"month":"plain","year":"plain"}},"campaigns":[],"active":{"campaignId":null,"storefronts":{"site":{"theme":"classic","ticker":false,"discountPercent":null,"month":"standard","year":"standard"},"newcomers":{"theme":"classic","ticker":false,"discountPercent":null,"month":"standard","year":"standard"},"members":{"theme":"classic","ticker":false,"discountPercent":null,"month":"plain","year":"plain"}}},"now":"<v>","siteTheme":"classic","ticker":{"enabled":false,"discountPercent":null,"autoDiscountPercent":0},"seen":{"site":{"siteTheme":"classic","ticker":{"enabled":false,"discountPercent":null,"autoDiscountPercent":0}},"newcomers":{"siteTheme":"classic","ticker":{"enabled":false,"discountPercent":null,"autoDiscountPercent":0}},"members":{"siteTheme":"classic","ticker":{"enabled":false,"discountPercent":null,"autoDiscountPercent":0}}}}
+PUT /api/admin/showcase [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/showcase [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/showcase [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/showcase [admin] 200 {"base":{"site":{"theme":"classic","ticker":false,"discountPercent":null,"month":"standard","year":"standard"},"newcomers":{"theme":"classic","ticker":false,"discountPercent":null,"month":"standard","year":"standard"},"members":{"theme":"classic","ticker":false,"discountPercent":null,"month":"plain","year":"plain"}},"campaigns":[],"active":{"campaignId":null,"storefronts":{"site":{"theme":"classic","ticker":false,"discountPercent":null,"month":"standard","year":"standard"},"newcomers":{"theme":"classic","ticker":false,"discountPercent":null,"month":"standard","year":"standard"},"members":{"theme":"classic","ticker":false,"discountPercent":null,"month":"plain","year":"plain"}}},"now":"<v>","siteTheme":"classic","ticker":{"enabled":false,"discountPercent":null,"autoDiscountPercent":0},"seen":{"site":{"siteTheme":"classic","ticker":{"enabled":false,"discountPercent":null,"autoDiscountPercent":0}},"newcomers":{"siteTheme":"classic","ticker":{"enabled":false,"discountPercent":null,"autoDiscountPercent":0}},"members":{"siteTheme":"classic","ticker":{"enabled":false,"discountPercent":null,"autoDiscountPercent":0}}}}
+POST /api/admin/showcase/end [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/showcase/end [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/showcase/end [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/showcase/end [admin] 404 {"error":"campaign_not_found","message":"Такої акції немає."}
+GET /api/admin/speech [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/speech [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/speech [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/speech [admin] 200 {"keys":[]}
+POST /api/admin/speech [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/speech [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/speech [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/speech [admin] 400 {"error":"invalid_key","message":"Введіть ключ (до 200 символів)."}
+PUT /api/admin/speech [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/speech [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/speech [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/speech [admin] 400 {"error":"invalid_id","message":"У запиті не сказано, про який ключ ідеться."}
+GET /api/admin/users [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/users [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/users [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+GET /api/admin/users [admin] 200 {"accounts":[{"id":1,"email":"contract.snapshot@gmail.com","createdAt":"<v>","confirmedAt":"<v>","duplicateMailbox":false,"disabled":false,"lastSeenAt":"<v>","online":true,"playing":false,"speechOff":false,"speechKeyId":null,"signup":null,"children":[{"id":"kid-1","name":"Марко","nickname":"marko_snap","gender":"boy","birthYear":2019,"birthMonth":null,"themeId":"lego","createdAt":"<v>","artifacts":12,"tasksCompleted":30,"hintsSurfaced":0,"playedTodayMinutes":0,"playedDay":"","lastSessionEndedAt":null,"lastPlayedAt":null,"playing":false,"progress":{"math:add":4,"math:add#plays":7}},{"id":"kid-2","name":"Оля","nickname":"","gender":"girl","birthYear":null,"birthMonth":null,"themeId":null,"createdAt":"<v>","artifacts":0,"tasksCompleted":0,"hintsSurfaced":0,"playedTodayMinutes":0,"playedDay":"","lastSessionEndedAt":null,"lastPlayedAt":null,"playing":false,"progress":{}}],"billing":null}]}
+POST /api/admin/users [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/users [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/users [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+POST /api/admin/users [admin] 405 {"error":"method_not_allowed","message":"Ця адреса не приймає такий запит."}
+PUT /api/admin/users [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/users [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/users [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+PUT /api/admin/users [admin] 400 {"error":"invalid_parent_id","message":"У запиті не сказано, про який акаунт ідеться."}
+POST /api/auth/child-login [anonymous] 400 {"error":"invalid_credentials","message":"Введіть нікнейм і код."}
+POST /api/auth/child-login [parent] 400 {"error":"invalid_credentials","message":"Введіть нікнейм і код."}
+POST /api/auth/child-login [child] 400 {"error":"invalid_credentials","message":"Введіть нікнейм і код."}
+POST /api/auth/child-login [admin] 400 {"error":"invalid_credentials","message":"Введіть нікнейм і код."}
+GET /api/auth/child-login/players [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/auth/child-login/players [parent] 200 {"players":[{"id":"kid-1","name":"Марко","nickname":"marko_snap","gender":"boy","themeId":"lego","hasPin":true},{"id":"kid-2","name":"Оля","nickname":"","gender":"girl","themeId":null,"hasPin":false}]}
+GET /api/auth/child-login/players [child] 200 {"players":[{"id":"kid-1","name":"Марко","nickname":"marko_snap","gender":"boy","themeId":"lego","hasPin":true},{"id":"kid-2","name":"Оля","nickname":"","gender":"girl","themeId":null,"hasPin":false}]}
+GET /api/auth/child-login/players [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/auth/login [anonymous] 400 {"error":"invalid_email","message":"Це не схоже на адресу електронної пошти."}
+POST /api/auth/login [parent] 400 {"error":"invalid_email","message":"Це не схоже на адресу електронної пошти."}
+POST /api/auth/login [child] 400 {"error":"invalid_email","message":"Це не схоже на адресу електронної пошти."}
+POST /api/auth/login [admin] 400 {"error":"invalid_email","message":"Це не схоже на адресу електронної пошти."}
+POST /api/auth/logout-all [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/auth/logout-all [parent] 200 {"ok":true,"token":"<v>"}
+POST /api/auth/logout-all [child] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/auth/logout-all [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/auth/logout-child [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/auth/logout-child [parent] 400 {"error":"invalid_child_profile_id","message":"У запиті не сказано, про яку дитину йдеться."}
+POST /api/auth/logout-child [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+POST /api/auth/logout-child [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+PUT /api/billing/address [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+PUT /api/billing/address [parent] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+PUT /api/billing/address [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+PUT /api/billing/address [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/cards [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/cards [parent] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+POST /api/billing/cards [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+POST /api/billing/cards [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+PUT /api/billing/cards [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+PUT /api/billing/cards [parent] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+PUT /api/billing/cards [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+PUT /api/billing/cards [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/billing/checkout [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/billing/checkout [parent] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+GET /api/billing/checkout [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+GET /api/billing/checkout [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/checkout [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/checkout [parent] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+POST /api/billing/checkout [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+POST /api/billing/checkout [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/checkout/consent [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/checkout/consent [parent] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+POST /api/billing/checkout/consent [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+POST /api/billing/checkout/consent [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/children [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/children [parent] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+POST /api/billing/children [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+POST /api/billing/children [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/children/preview [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/children/preview [parent] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+POST /api/billing/children/preview [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+POST /api/billing/children/preview [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/choose [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/choose [parent] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+POST /api/billing/choose [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+POST /api/billing/choose [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/billing/details [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/billing/details [parent] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+GET /api/billing/details [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+GET /api/billing/details [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/billing/me [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/billing/me [parent] 200 {"paidMode":false,"access":"none","mustChoose":false,"plan":null,"gift":null}
+GET /api/billing/me [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+GET /api/billing/me [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/billing/plans [anonymous] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+GET /api/billing/plans [parent] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+GET /api/billing/plans [child] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+GET /api/billing/plans [admin] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+POST /api/billing/portal [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/portal [parent] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+POST /api/billing/portal [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+POST /api/billing/portal [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/promo [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/promo [parent] 404 {"error":"promo_not_found","message":"Такого промокоду немає."}
+POST /api/billing/promo [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+POST /api/billing/promo [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/retention [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/retention [parent] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+POST /api/billing/retention [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+POST /api/billing/retention [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+PUT /api/billing/subscription [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+PUT /api/billing/subscription [parent] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+PUT /api/billing/subscription [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+PUT /api/billing/subscription [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/webhook [anonymous] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+POST /api/billing/webhook [parent] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+POST /api/billing/webhook [child] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+POST /api/billing/webhook [admin] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+POST /api/billing/withdrawal [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/billing/withdrawal [parent] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+POST /api/billing/withdrawal [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+POST /api/billing/withdrawal [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/child/facts [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/child/facts [parent] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+POST /api/child/facts [child] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+POST /api/child/facts [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/child/locked-game [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/child/locked-game [parent] 400 {"error":"invalid_child_profile_id","message":"У запиті не сказано, про яку дитину йдеться."}
+POST /api/child/locked-game [child] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+POST /api/child/locked-game [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/child/quality [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/child/quality [parent] 400 {"error":"invalid_child_profile_id","message":"У запиті не сказано, про яку дитину йдеться."}
+POST /api/child/quality [child] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+POST /api/child/quality [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/demo/resume [anonymous] 302 
+GET /api/demo/resume [parent] 302 
+GET /api/demo/resume [child] 302 
+GET /api/demo/resume [admin] 302 
+POST /api/demo/start [anonymous] 400 {"error":"invalid_email","message":"Це не схоже на адресу електронної пошти."}
+POST /api/demo/start [parent] 400 {"error":"invalid_email","message":"Це не схоже на адресу електронної пошти."}
+POST /api/demo/start [child] 400 {"error":"invalid_email","message":"Це не схоже на адресу електронної пошти."}
+POST /api/demo/start [admin] 400 {"error":"invalid_email","message":"Це не схоже на адресу електронної пошти."}
+POST /api/events [anonymous] 204 
+POST /api/events [parent] 204 
+POST /api/events [child] 204 
+POST /api/events [admin] 204 
+POST /api/game-session [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/game-session [parent] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+POST /api/game-session [child] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+POST /api/game-session [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/game-session/release [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/game-session/release [parent] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+POST /api/game-session/release [child] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+POST /api/game-session/release [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/health [anonymous] 200 {"ok":true,"version":<v>,"country":null,"availability":{"langs":{"site":null,"game":null},"games":{"hidden":[],"soon":[],"opens":{}},"galaxies":{"hidden":[],"soon":[],"opens":{}}},"features":{"paid":false,"siteTheme":"classic","ticker":{"enabled":false,"discountPercent":null,"autoDiscountPercent":0}}}
+GET /api/health [parent] 200 {"ok":true,"version":<v>,"country":null,"availability":{"langs":{"site":null,"game":null},"games":{"hidden":[],"soon":[],"opens":{}},"galaxies":{"hidden":[],"soon":[],"opens":{}}},"features":{"paid":false,"siteTheme":"classic","ticker":{"enabled":false,"discountPercent":null,"autoDiscountPercent":0}}}
+GET /api/health [child] 200 {"ok":true,"version":<v>,"country":null,"availability":{"langs":{"site":null,"game":null},"games":{"hidden":[],"soon":[],"opens":{}},"galaxies":{"hidden":[],"soon":[],"opens":{}}},"features":{"paid":false,"siteTheme":"classic","ticker":{"enabled":false,"discountPercent":null,"autoDiscountPercent":0}}}
+GET /api/health [admin] 200 {"ok":true,"version":<v>,"country":null,"availability":{"langs":{"site":null,"game":null},"games":{"hidden":[],"soon":[],"opens":{}},"galaxies":{"hidden":[],"soon":[],"opens":{}}},"features":{"paid":false,"siteTheme":"classic","ticker":{"enabled":false,"discountPercent":null,"autoDiscountPercent":0}}}
+POST /api/health [anonymous] 200 {"ok":true,"demoMinutes":5,"visit":1,"token":"<v>"}
+POST /api/health [parent] 200 {"ok":true,"demoMinutes":5,"visit":2,"token":"<v>"}
+POST /api/health [child] 200 {"ok":true,"demoMinutes":5,"visit":3,"token":"<v>"}
+POST /api/health [admin] 200 {"ok":true,"demoMinutes":5,"visit":4,"token":"<v>"}
+PUT /api/health [anonymous] 403 {"error":"invalid_token","message":"Це посилання більше не дійсне."}
+PUT /api/health [parent] 403 {"error":"invalid_token","message":"Це посилання більше не дійсне."}
+PUT /api/health [child] 403 {"error":"invalid_token","message":"Це посилання більше не дійсне."}
+PUT /api/health [admin] 403 {"error":"invalid_token","message":"Це посилання більше не дійсне."}
+GET /api/info [anonymous] 200 {"name":"pulsar-api","version":<v>,"builtAt":<v>,"startedAt":<v>}
+GET /api/info [parent] 200 {"name":"pulsar-api","version":<v>,"builtAt":<v>,"startedAt":<v>}
+GET /api/info [child] 200 {"name":"pulsar-api","version":<v>,"builtAt":<v>,"startedAt":<v>}
+GET /api/info [admin] 200 {"name":"pulsar-api","version":<v>,"builtAt":<v>,"startedAt":<v>}
+GET /api/mail/answer [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/mail/answer [parent] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/mail/answer [child] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/mail/answer [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/mail/answer [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/mail/answer [parent] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/mail/answer [child] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/mail/answer [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/mail/brevo [anonymous] 400 {"error":"invalid_signature","message":"Це не подія, підписана Stripe."}
+POST /api/mail/brevo [parent] 400 {"error":"invalid_signature","message":"Це не подія, підписана Stripe."}
+POST /api/mail/brevo [child] 400 {"error":"invalid_signature","message":"Це не подія, підписана Stripe."}
+POST /api/mail/brevo [admin] 400 {"error":"invalid_signature","message":"Це не подія, підписана Stripe."}
+POST /api/mail/inbound [anonymous] 400 {"error":"invalid_signature","message":"Це не подія, підписана Stripe."}
+POST /api/mail/inbound [parent] 400 {"error":"invalid_signature","message":"Це не подія, підписана Stripe."}
+POST /api/mail/inbound [child] 400 {"error":"invalid_signature","message":"Це не подія, підписана Stripe."}
+POST /api/mail/inbound [admin] 400 {"error":"invalid_signature","message":"Це не подія, підписана Stripe."}
+GET /api/mail/subscriptions [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/mail/subscriptions [parent] 200 {"email":"contract.snapshot@gmail.com","digest":true,"marketing":true,"offers":true,"lockedGames":true,"timeZone":null,"askOffers":true,"offersByDefault":false}
+GET /api/mail/subscriptions [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+GET /api/mail/subscriptions [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+PUT /api/mail/subscriptions [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+PUT /api/mail/subscriptions [parent] 200 {"email":"contract.snapshot@gmail.com","digest":true,"marketing":true,"offers":true,"lockedGames":true,"timeZone":null,"askOffers":true,"offersByDefault":false}
+PUT /api/mail/subscriptions [child] 200 {"timeZone":null}
+PUT /api/mail/subscriptions [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/mail/unsubscribe [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/mail/unsubscribe [parent] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/mail/unsubscribe [child] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/mail/unsubscribe [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/nickname [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/nickname [parent] 400 {"error":"invalid_nickname","message":"Нікнейм — це 3–12 латинських літер, цифр або підкреслень."}
+GET /api/nickname [child] 400 {"error":"invalid_nickname","message":"Нікнейм — це 3–12 латинських літер, цифр або підкреслень."}
+GET /api/nickname [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/notices [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/notices [parent] 200 {"notices":[]}
+GET /api/notices [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+GET /api/notices [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/notices [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/notices [parent] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+POST /api/notices [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+POST /api/notices [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/parent/quality [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/parent/quality [parent] 400 {"error":"invalid_child_profile_id","message":"У запиті не сказано, про яку дитину йдеться."}
+GET /api/parent/quality [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+GET /api/parent/quality [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/promo [anonymous] 200 {"code":null,"valid":false,"reward":null}
+GET /api/promo [parent] 200 {"code":null,"valid":false,"reward":null}
+GET /api/promo [child] 200 {"code":null,"valid":false,"reward":null}
+GET /api/promo [admin] 200 {"code":null,"valid":false,"reward":null}
+POST /api/promo [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/promo [parent] 200 {"promo":null}
+POST /api/promo [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+POST /api/promo [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/quick-access [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/quick-access [parent] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+GET /api/quick-access [child] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+GET /api/quick-access [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+PUT /api/quick-access [anonymous] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+PUT /api/quick-access [parent] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+PUT /api/quick-access [child] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+PUT /api/quick-access [admin] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+GET /api/referrals/invite [anonymous] 200 {"valid":false,"expired":false,"childName":null}
+GET /api/referrals/invite [parent] 200 {"valid":false,"expired":false,"childName":null}
+GET /api/referrals/invite [child] 200 {"valid":false,"expired":false,"childName":null}
+GET /api/referrals/invite [admin] 200 {"valid":false,"expired":false,"childName":null}
+GET /api/site/build [anonymous] 200 {"games":{"hidden":[],"soon":[],"opens":{}},"galaxies":{"hidden":[],"soon":[],"opens":{}}}
+GET /api/site/build [parent] 200 {"games":{"hidden":[],"soon":[],"opens":{}},"galaxies":{"hidden":[],"soon":[],"opens":{}}}
+GET /api/site/build [child] 200 {"games":{"hidden":[],"soon":[],"opens":{}},"galaxies":{"hidden":[],"soon":[],"opens":{}}}
+GET /api/site/build [admin] 200 {"games":{"hidden":[],"soon":[],"opens":{}},"galaxies":{"hidden":[],"soon":[],"opens":{}}}
+POST /api/site/leads [anonymous] 400 {"error":"invalid_email","message":"Це не схоже на адресу електронної пошти."}
+POST /api/site/leads [parent] 400 {"error":"invalid_email","message":"Це не схоже на адресу електронної пошти."}
+POST /api/site/leads [child] 400 {"error":"invalid_email","message":"Це не схоже на адресу електронної пошти."}
+POST /api/site/leads [admin] 400 {"error":"invalid_email","message":"Це не схоже на адресу електронної пошти."}
+POST /api/site/letters [anonymous] 400 {"error":"message_too_short","message":"Напишіть ще кілька слів."}
+POST /api/site/letters [parent] 400 {"error":"message_too_short","message":"Напишіть ще кілька слів."}
+POST /api/site/letters [child] 400 {"error":"message_too_short","message":"Напишіть ще кілька слів."}
+POST /api/site/letters [admin] 400 {"error":"message_too_short","message":"Напишіть ще кілька слів."}
+PUT /api/site/letters [anonymous] 403 {"error":"invalid_token","message":"Це посилання більше не дійсне."}
+PUT /api/site/letters [parent] 403 {"error":"invalid_token","message":"Це посилання більше не дійсне."}
+PUT /api/site/letters [child] 403 {"error":"invalid_token","message":"Це посилання більше не дійсне."}
+PUT /api/site/letters [admin] 403 {"error":"invalid_token","message":"Це посилання більше не дійсне."}
+GET /api/site/plans [anonymous] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+GET /api/site/plans [parent] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+GET /api/site/plans [child] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+GET /api/site/plans [admin] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+GET /api/site/visitor [anonymous] 200 {"country":null,"langs":null,"paid":false,"showcase":{"siteTheme":"classic","ticker":{"enabled":false,"discountPercent":null,"autoDiscountPercent":0}}}
+GET /api/site/visitor [parent] 200 {"country":null,"langs":null,"paid":false,"showcase":{"siteTheme":"classic","ticker":{"enabled":false,"discountPercent":null,"autoDiscountPercent":0}}}
+GET /api/site/visitor [child] 200 {"country":null,"langs":null,"paid":false,"showcase":{"siteTheme":"classic","ticker":{"enabled":false,"discountPercent":null,"autoDiscountPercent":0}}}
+GET /api/site/visitor [admin] 200 {"country":null,"langs":null,"paid":false,"showcase":{"siteTheme":"classic","ticker":{"enabled":false,"discountPercent":null,"autoDiscountPercent":0}}}
+POST /api/site/visits [anonymous] 200 {"ok":true}
+POST /api/site/visits [parent] 200 {"ok":true}
+POST /api/site/visits [child] 200 {"ok":true}
+POST /api/site/visits [admin] 200 {"ok":true}
+GET /api/state [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/state [parent] 200 {"state":{"children":[{"id":"kid-1","profile":{"name":"Марко","nickname":"marko_snap","hasPin":true,"email":"","password":"","birthYear":2019,"gender":"boy"},"themeId":"lego","artifacts":12,"tasksCompleted":30,"hintsSurfaced":0,"progress":{"math:add":4,"math:add#plays":7},"treasures":["world:lego:b1"],"milestones":[{"id":"m1","amount":50,"reward":"Морозиво"}],"settings":{"soundOn":false,"voiceOn":true,"showText":true,"companionSpeed":"medium","celebration":"balloons","gameMode":"dynamic_task_extension","minTasksPerLevel":10,"choicesGridSize":9,"ttsButtons":true,"country":null,"funFacts":true,"currency":"UAH","gameLang":"uk","voiceLang":null,"hiddenGames":[],"voice":{},"timeControl":{"sessionDurationMinutes":20,"cooldownMinutes":30,"maxDailyMinutes":0}},"journals":{},"screenTime":{"dayKey":"<v>","minutesUsedToday":0,"sessionElapsedMs":0,"sessionStartedAt":null,"cooldownUntil":null,"restedMs":0,"lastSessionEndedAt":null}},{"id":"kid-2","profile":{"name":"Оля","nickname":"","hasPin":false,"email":"","password":"","gender":"girl"},"themeId":null,"artifacts":0,"tasksCompleted":0,"hintsSurfaced":0,"progress":{},"treasures":[],"milestones":[],"settings":{"soundOn":true,"voiceOn":true,"showText":true,"companionSpeed":"medium","celebration":"balloons","gameMode":"dynamic_task_extension","minTasksPerLevel":10,"choicesGridSize":9,"ttsButtons":true,"country":null,"funFacts":true,"currency":"UAH","gameLang":null,"voiceLang":null,"hiddenGames":[],"voice":{},"timeControl":{"sessionDurationMinutes":15,"cooldownMinutes":45,"maxDailyMinutes":60}},"journals":{},"screenTime":{"dayKey":"<v>","minutesUsedToday":0,"sessionElapsedMs":0,"sessionStartedAt":null,"cooldownUntil":null,"restedMs":0,"lastSessionEndedAt":null}}],"activeChildId":"kid-1","parentLang":"uk","childWizardOff":false,"planOfferOff":false,"logins":94,"confirmed":true},"features":{"cloudTts":false,"paid":false,"siteTheme":"classic","ticker":{"enabled":false,"discountPercent":null,"autoDiscountPercent":0}},"limits":{"childre…
+GET /api/state [child] 200 {"state":{"children":[{"id":"kid-1","profile":{"name":"Марко","nickname":"marko_snap","hasPin":true,"email":"","password":"","birthYear":2019,"gender":"boy"},"themeId":"lego","artifacts":12,"tasksCompleted":30,"hintsSurfaced":0,"progress":{"math:add":4,"math:add#plays":7},"treasures":["world:lego:b1"],"milestones":[{"id":"m1","amount":50,"reward":"Морозиво"}],"settings":{"soundOn":false,"voiceOn":true,"showText":true,"companionSpeed":"medium","celebration":"balloons","gameMode":"dynamic_task_extension","minTasksPerLevel":10,"choicesGridSize":9,"ttsButtons":true,"country":null,"funFacts":true,"currency":"UAH","gameLang":"uk","voiceLang":null,"hiddenGames":[],"voice":{},"timeControl":{"sessionDurationMinutes":20,"cooldownMinutes":30,"maxDailyMinutes":0}},"journals":{},"screenTime":{"dayKey":"<v>","minutesUsedToday":0,"sessionElapsedMs":0,"sessionStartedAt":null,"cooldownUntil":null,"restedMs":0,"lastSessionEndedAt":null}}],"activeChildId":"kid-1","parentLang":"uk","childWizardOff":false,"planOfferOff":false,"logins":94,"confirmed":true},"features":{"cloudTts":false,"paid":false,"siteTheme":"classic","ticker":{"enabled":false,"discountPercent":null,"autoDiscountPercent":0}},"limits":{"children":null,"profiles":2,"blocked":false,"openClock":false,"rights":null,"closedGames":[],"planName":null},"version":<v>}
+GET /api/state [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+PUT /api/state [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+PUT /api/state [parent] 400 {"error":"invalid_state","message":"Не вдалося прочитати збереження."}
+PUT /api/state [child] 400 {"error":"invalid_state","message":"Не вдалося прочитати збереження."}
+PUT /api/state [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/state/ad-consent [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/state/ad-consent [parent] 200 {"ok":true}
+POST /api/state/ad-consent [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+POST /api/state/ad-consent [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+PUT /api/state/prefs [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+PUT /api/state/prefs [parent] 200 {"ok":true}
+PUT /api/state/prefs [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+PUT /api/state/prefs [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/tts [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/tts [parent] 400 {"error":"invalid_text","message":"Немає що озвучити, або текст задовгий."}
+POST /api/tts [child] 400 {"error":"invalid_text","message":"Немає що озвучити, або текст задовгий."}
+POST /api/tts [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/tts/trial [anonymous] 200 {"enabled":false}
+GET /api/tts/trial [parent] 200 {"enabled":false}
+GET /api/tts/trial [child] 200 {"enabled":false}
+GET /api/tts/trial [admin] 200 {"enabled":false}
+POST /api/tts/trial [anonymous] 400 {"error":"invalid_text","message":"Немає що озвучити, або текст задовгий."}
+POST /api/tts/trial [parent] 400 {"error":"invalid_text","message":"Немає що озвучити, або текст задовгий."}
+POST /api/tts/trial [child] 400 {"error":"invalid_text","message":"Немає що озвучити, або текст задовгий."}
+POST /api/tts/trial [admin] 400 {"error":"invalid_text","message":"Немає що озвучити, або текст задовгий."}
+GET /api/v1/play/referrals [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+GET /api/v1/play/referrals [parent] 404 {"error":"child_not_found","message":"Такого гравця не знайдено."}
+GET /api/v1/play/referrals [child] 200 {"gifts":[]}
+GET /api/v1/play/referrals [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/v1/play/referrals/claim [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/v1/play/referrals/claim [parent] 404 {"error":"child_not_found","message":"Такого гравця не знайдено."}
+POST /api/v1/play/referrals/claim [child] 400 {"error":"invalid_referral","message":"Запрошенню потрібні планета 1–8, подарунок 1–3 і спосіб надсилання."}
+POST /api/v1/play/referrals/claim [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/v1/play/referrals/send [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/v1/play/referrals/send [parent] 404 {"error":"child_not_found","message":"Такого гравця не знайдено."}
+POST /api/v1/play/referrals/send [child] 400 {"error":"invalid_referral","message":"Запрошенню потрібні планета 1–8, подарунок 1–3 і спосіб надсилання."}
+POST /api/v1/play/referrals/send [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+PUT /api/v1/session/heartbeat [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+PUT /api/v1/session/heartbeat [parent] 400 {"error":"invalid_child_profile_id","message":"У запиті не сказано, про яку дитину йдеться."}
+PUT /api/v1/session/heartbeat [child] 200 {"child_profile_id":"kid-1","remaining_time_seconds":<v>,"session_remaining_seconds":1200,"daily_remaining_seconds":null,"depleted":false,"in_cooldown":false,"cooldown_remaining_seconds":0,"server_time":<v>,"screen_time":{"dayKey":"<v>","minutesUsedToday":0,"sessionElapsedMs":0,"restedMs":0,"lastSessionEndedAt":null},"blocked":false}
+PUT /api/v1/session/heartbeat [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/v1/session/reset [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/v1/session/reset [parent] 400 {"error":"invalid_child_profile_id","message":"У запиті не сказано, про яку дитину йдеться."}
+POST /api/v1/session/reset [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+POST /api/v1/session/reset [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/v1/session/start [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/v1/session/start [parent] 400 {"error":"invalid_child_profile_id","message":"У запиті не сказано, про яку дитину йдеться."}
+POST /api/v1/session/start [child] 200 {"child_profile_id":"kid-1","remaining_time_seconds":<v>,"session_remaining_seconds":1200,"daily_remaining_seconds":null,"depleted":false,"in_cooldown":false,"cooldown_remaining_seconds":0,"server_time":<v>,"screen_time":{"dayKey":"<v>","minutesUsedToday":0,"sessionElapsedMs":0,"restedMs":0,"lastSessionEndedAt":null},"blocked":false}
+POST /api/v1/session/start [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+POST /api/v1/speech/evaluate-reading [anonymous] 500 {"error":"server_error","message":"Щось пішло не так на нашому боці. Спробуйте ще раз."}
+POST /api/v1/speech/evaluate-reading [parent] 500 {"error":"server_error","message":"Щось пішло не так на нашому боці. Спробуйте ще раз."}
+POST /api/v1/speech/evaluate-reading [child] 500 {"error":"server_error","message":"Щось пішло не так на нашому боці. Спробуйте ще раз."}
+POST /api/v1/speech/evaluate-reading [admin] 500 {"error":"server_error","message":"Щось пішло не так на нашому боці. Спробуйте ще раз."}
+DELETE /api/admin/notices [anonymous] 500 {"error":"server_error","message":"Щось пішло не так на нашому боці. Спробуйте ще раз."}
+DELETE /api/admin/notices [parent] 500 {"error":"server_error","message":"Щось пішло не так на нашому боці. Спробуйте ще раз."}
+DELETE /api/admin/notices [child] 500 {"error":"server_error","message":"Щось пішло не так на нашому боці. Спробуйте ще раз."}
+DELETE /api/admin/notices [admin] 500 {"error":"server_error","message":"Щось пішло не так на нашому боці. Спробуйте ще раз."}
+DELETE /api/admin/speech [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+DELETE /api/admin/speech [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+DELETE /api/admin/speech [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+DELETE /api/admin/speech [admin] 400 {"error":"invalid_id","message":"У запиті не сказано, про який ключ ідеться."}
+DELETE /api/admin/users [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+DELETE /api/admin/users [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+DELETE /api/admin/users [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
+DELETE /api/admin/users [admin] 400 {"error":"invalid_parent_id","message":"У запиті не сказано, про який акаунт ідеться."}
+DELETE /api/billing/cards [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+DELETE /api/billing/cards [parent] 503 {"error":"billing_off","message":"Оплату ще не налаштовано."}
+DELETE /api/billing/cards [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+DELETE /api/billing/cards [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+DELETE /api/state [anonymous] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
+DELETE /api/state [parent] 200 {"ok":true}
+DELETE /api/state [child] 403 {"error":"parent_only","message":"Це можуть зробити лише батьки."}
+DELETE /api/state [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}

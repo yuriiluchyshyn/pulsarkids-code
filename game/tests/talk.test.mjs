@@ -1,5 +1,5 @@
 // The words for parents in the Friday letter (`src/games/<subject>/talk.ts`) must be the ones the API reads
-// (`api/src/main/resources/talk.tsv`) and the docs show (`docs/games/talk/`): a game with no talk, a set that
+// (`api/src/main/resources/content/talk.tsv`) and the docs show (`docs/games/talk/`): a game with no talk, a set that
 // breaks the rules of `src/games/shared/talk.ts`, or a change without `npm run talk` fails here.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

@@ -1,5 +1,6 @@
 package com.pulsarkids.api.mail.timeline;
 
+import com.pulsarkids.api.mail.timeline.brevo.BrevoPages;
 import com.pulsarkids.api.mail.model.MailScenario;
 import com.pulsarkids.api.mail.model.MailSwitch;
 import java.time.Instant;

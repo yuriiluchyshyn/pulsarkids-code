@@ -1,7 +1,4 @@
 package com.pulsarkids.api;
-import com.pulsarkids.api.http.Headers;
-import com.pulsarkids.api.http.Requests;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -9,11 +6,21 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Auth0Users;
-import com.pulsarkids.api.core.Env;
-import com.pulsarkids.api.core.FeedbackRules;
-import com.pulsarkids.api.core.GeoIp;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.common.geo.GeoIp;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.core.account.auth0.Auth0Users;
+import com.pulsarkids.api.core.billing.Catalog;
+import com.pulsarkids.api.core.billing.CatalogProducts;
+import com.pulsarkids.api.core.feedback.FeedbackRules;
+import com.pulsarkids.api.mail.service.digest.DigestService;
+import com.pulsarkids.api.mail.service.digest.DigestWeeks;
+import com.pulsarkids.api.service.billing.catalog.CatalogService;
+import com.pulsarkids.api.service.billing.stripe.PlanCache;
+import com.pulsarkids.api.service.billing.stripe.StripeCustomers;
+import com.pulsarkids.api.service.billing.subscription.FounderGrant;
+import com.pulsarkids.api.service.billing.subscription.events.StripeEventsService;
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import com.sun.net.httpserver.HttpServer;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import java.net.InetSocketAddress;
@@ -33,6 +40,7 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.annotation.DirtiesContext;
@@ -876,7 +884,7 @@ class ApiTest {
     for (String type : List.of("invoice.payment_failed", "invoice.payment_action_required")) assertEquals(200, stripeEvent(type, invoice("in_3", 12999, "rodzic@example.com"), WEBHOOK_SECRET).status());
     assertEquals(before, mailed.stream().filter((m) -> m.at("/to/0").asText().equals("rodzic@example.com")).count());
     // A subscription event of Stripe is taken whatever the paid mode: nothing of it is kept here — the plan is read from
-    // Stripe when it is asked (`SubscriptionService`), the event only drops what was kept of its customer.
+    // Stripe when it is asked (`service/billing/subscription/`), the event only drops what was kept of its customer.
     String subscription = json("{'id':'sub_e2e','object':'subscription','customer':'cus_e2e','status':'trialing','trial_end':1893456000,'cancel_at_period_end':false,"
         + "'metadata':{'parent_id':'999999'},'items':{'object':'list','data':[{'id':'si_1','object':'subscription_item','current_period_end':1893456000,'quantity':1,"
         + "'price':{'id':'price_x','object':'price','product':'pulsar_family_pro','recurring':{'interval':'year'}}}]}}").toString();
@@ -898,26 +906,28 @@ class ApiTest {
   }
 
   @org.springframework.beans.factory.annotation.Autowired
-  com.pulsarkids.api.mail.service.DigestService digests;
+  DigestService digests;
+  @Autowired
+  DigestWeeks digestWeeks;
 
   @org.springframework.beans.factory.annotation.Autowired
-  com.pulsarkids.api.mail.service.LockedGamesLetter lockedGames;
+  com.pulsarkids.api.mail.service.letters.LockedGamesLetter lockedGames;
 
   @org.springframework.beans.factory.annotation.Autowired
-  com.pulsarkids.api.service.BillingService billingService;
+  CatalogService catalogs;
 
   @org.springframework.beans.factory.annotation.Autowired
-  com.pulsarkids.api.service.MarketingService marketingService;
+  SettingsService siteSettings;
 
   /** As if paying had first been switched on at `at` (the switch itself is left as it is). */
   private void paidSince(java.time.Instant at) {
-    marketingService.setSetting(com.pulsarkids.api.service.MarketingService.PAID_SINCE_KEY, com.fasterxml.jackson.databind.node.TextNode.valueOf(at.toString()));
+    siteSettings.setSetting(SettingsService.PAID_SINCE_KEY, com.fasterxml.jackson.databind.node.TextNode.valueOf(at.toString()));
     // Saving the switch makes the service read the day anew.
-    marketingService.setPaidMode(marketingService.paidModeStored());
+    siteSettings.setPaidMode(siteSettings.paidModeStored());
   }
 
   @org.springframework.beans.factory.annotation.Autowired
-  com.pulsarkids.api.mail.service.MailOutbox outbox;
+  com.pulsarkids.api.mail.service.delivery.MailOutbox outbox;
 
   private static String familySave(int tasks, int artifacts, String progress) {
     return ("{'state': {'activeChildId': 'mail-kid', 'parentLang': 'uk', 'children': [{ 'id': 'mail-kid', 'profile': { 'name': 'Софійка', 'gender': 'girl' },"
@@ -955,7 +965,7 @@ class ApiTest {
 
     // What the child had when the module first looked is the base; the week is what came after.
     assertEquals(200, call("PUT", "/api/state", familySave(10, 40, "{'math:add': 3}"), auth).status());
-    digests.ensureBases();
+    digestWeeks.ensureBases();
     assertEquals(200, call("PUT", "/api/state", familySave(52, 160, "{'math:add': 7, 'math:add#plays': 9, 'geography:flags': 3}"), auth).status());
 
     java.time.Instant thursday = java.time.Instant.parse("2026-11-19T17:30:00Z");
@@ -1005,7 +1015,13 @@ class ApiTest {
   // ---------------------------------------------------------------------------
 
   @org.springframework.beans.factory.annotation.Autowired
-  com.pulsarkids.api.service.SubscriptionService subscriptionService;
+  FounderGrant founders;
+  @org.springframework.beans.factory.annotation.Autowired
+  PlanCache cache;
+  @org.springframework.beans.factory.annotation.Autowired
+  StripeCustomers customers;
+  @org.springframework.beans.factory.annotation.Autowired
+  StripeEventsService stripeEvents;
 
   @FunctionalInterface
   private interface Sandboxed {
@@ -1055,7 +1071,7 @@ class ApiTest {
       JsonNode chosen = call("GET", "/api/billing/me", null, auth).body();
       assertEquals("free", chosen.get("access").asText(), chosen.toString());
       assertFalse(chosen.get("mustChoose").asBoolean());
-      String customer = subscriptionService.customerOf((int) id, com.pulsarkids.api.model.BillingMode.TEST);
+      String customer = customers.customerOf((int) id, com.pulsarkids.api.model.billing.BillingMode.TEST);
       assertNotNull(customer);
       com.stripe.model.Subscription basic = sandbox().v1().subscriptions().list(com.stripe.param.SubscriptionListParams.builder().setCustomer(customer).build()).getData().get(0);
       assertEquals(0L, basic.getItems().getData().get(0).getPrice().getUnitAmount());
@@ -1069,7 +1085,7 @@ class ApiTest {
       // Basic shows no progress: no weekly letter on Friday evening.
       call("PUT", "/api/mail/subscriptions", Map.of("timeZone", "Europe/Kyiv"), auth);
       assertEquals(200, call("PUT", "/api/state", familySave(10, 40, "{'math:add': 3}").replace("mail-kid", "basic-kid-" + id), auth).status());
-      digests.ensureBases();
+      digestWeeks.ensureBases();
       assertEquals(200, call("PUT", "/api/state", familySave(20, 80, "{'math:add': 5}").replace("mail-kid", "basic-kid-" + id), auth).status());
       digests.pass(java.time.Instant.parse("2026-11-27T17:00:00Z"));
       assertTrue(digestsTo(login.body().at("/user/email").asText()).isEmpty(), "Basic does not show progress: no weekly letter");
@@ -1121,8 +1137,8 @@ class ApiTest {
     inSandbox((made) -> {
       Answer login = signUp(made, "founder", Map.of());
       long id = login.body().at("/user/id").asLong();
-      assertTrue(subscriptionService.grantFounder((int) id));
-      assertFalse(subscriptionService.grantFounder((int) id), "given once");
+      assertTrue(founders.grantFounder((int) id));
+      assertFalse(founders.grantFounder((int) id), "given once");
       JsonNode me = call("GET", "/api/billing/me", null, "Authorization", "Bearer " + login.text("token")).body();
       assertEquals("max", me.get("access").asText(), me.toString());
       assertFalse(me.get("mustChoose").asBoolean());
@@ -1137,16 +1153,16 @@ class ApiTest {
       long id = login.body().at("/user/id").asLong();
       String[] auth = {"Authorization", "Bearer " + login.text("token")};
       assertEquals("free", call("GET", "/api/billing/me", null, auth).body().get("access").asText());
-      String customer = subscriptionService.customerOf((int) id, com.pulsarkids.api.model.BillingMode.TEST);
+      String customer = customers.customerOf((int) id, com.pulsarkids.api.model.billing.BillingMode.TEST);
       com.stripe.model.PaymentMethod card = sandbox().v1().paymentMethods().attach("pm_card_visa", com.stripe.param.PaymentMethodAttachParams.builder().setCustomer(customer).build());
-      com.pulsarkids.api.core.Catalog.View view = billingService.catalog(com.pulsarkids.api.model.BillingMode.TEST);
+      Catalog.View view = catalogs.catalog(com.pulsarkids.api.model.billing.BillingMode.TEST);
       String family = null;
-      for (com.pulsarkids.api.model.PlanTier tier : new com.pulsarkids.api.model.PlanTier[] {com.pulsarkids.api.model.PlanTier.BASIC, com.pulsarkids.api.model.PlanTier.FAMILY}) {
-        String plan = com.pulsarkids.api.core.Catalog.planId(view, tier);
-        com.pulsarkids.api.core.Catalog.Order order = com.pulsarkids.api.core.Catalog.order(view, plan, "US", com.pulsarkids.api.model.BillingPeriod.MONTH, com.pulsarkids.api.core.Catalog.childrenIncluded(view, plan)).order();
+      for (com.pulsarkids.api.model.plans.PlanTier tier : new com.pulsarkids.api.model.plans.PlanTier[] {com.pulsarkids.api.model.plans.PlanTier.BASIC, com.pulsarkids.api.model.plans.PlanTier.FAMILY}) {
+        String plan = CatalogProducts.planId(view, tier);
+        Catalog.Order order = Catalog.order(view, plan, "US", com.pulsarkids.api.model.billing.BillingPeriod.MONTH, CatalogProducts.childrenIncluded(view, plan)).order();
         family = sandbox().v1().subscriptions().create(com.stripe.param.SubscriptionCreateParams.builder().setCustomer(customer).setDefaultPaymentMethod(card.getId())
             .addItem(com.stripe.param.SubscriptionCreateParams.Item.builder().setPrice(order.planPriceId()).setQuantity(1L).build()).build()).getId();
-        subscriptionService.forget(customer);
+        cache.forget(customer);
         assertEquals(tier.wire(), call("GET", "/api/billing/me", null, auth).body().get("access").asText());
       }
       com.stripe.model.checkout.Session paid = new com.stripe.model.checkout.Session();
@@ -1154,7 +1170,7 @@ class ApiTest {
       paid.setSubscription(family);
       paid.setCustomer(customer);
       paid.setLivemode(false);
-      subscriptionService.checkoutCompleted(paid);
+      stripeEvents.checkoutCompleted(paid);
       assertEquals(-299L, sandbox().v1().customers().retrieve(customer).getBalance(), "Basic's month, just paid, is on the balance");
     });
   }
@@ -1193,7 +1209,7 @@ class ApiTest {
         assertTrue(List.of("uk", "en", "pl").contains(letter.at("/template/variables/LANG").asText()), letter.toString());
         String told = letter.at("/template/variables/GAMES").asText();
         assertEquals(2, told.split("\n").length, told);
-        assertTrue(told.startsWith(com.pulsarkids.api.core.GameIndex.title("math:add", com.pulsarkids.api.model.Lang.EN)) || told.contains("4"), told);
+        assertTrue(told.startsWith(com.pulsarkids.api.core.content.GameIndex.title("math:add", com.pulsarkids.api.model.Lang.EN)) || told.contains("4"), told);
         assertTrue(letter.at("/headers/List-Unsubscribe").asText().contains("locked_games"), letter.toString());
         assertEquals(0, lockedGames.pass(evening.plusSeconds(600)), "one letter an evening");
         // Switched off: nothing, however many touches.

@@ -5,7 +5,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * What a child's profile and settings are kept with when a save says nothing —
- * the same values the tables default to (`schema.sql`) and the game's
+ * the same values the tables default to (`db/schema.sql`) and the game's
  * `migrateChild` fills in.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

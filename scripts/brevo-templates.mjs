@@ -74,7 +74,7 @@ export const brevoName = (name) => {
 export const autoName = (day) => `ENGAGEMENT-day-${Object.keys(DAYS).find((k) => DAYS[k] === day)}`;
 
 /** The scenario of a template — the keyword its name starts with (`START_PROGRAM-first-game` → START_PROGRAM): Brevo
- *  shows it as the template's tag, and every letter sent of it carries it as its tag too (`core/Mail`, brevo-workflow.mjs). */
+ *  shows it as the template's tag, and every letter sent of it carries it as its tag too (`core/brevo/Mail`, brevo-workflow.mjs). */
 export const scenarioOf = (name) => /^([A-Z][A-Z_]*)-/.exec(name)?.[1] ?? null;
 
 /** Resend's triple braces → Brevo's parameters, put in as they are (the API escapes them). */

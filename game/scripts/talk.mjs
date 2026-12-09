@@ -3,7 +3,7 @@
 // levels: every game's sets of sentences, and for the games that quote their tasks, real tasks of every block in
 // three languages, drawn under a fixed seed.
 //
-//   npm run talk            writes api/src/main/resources/talk.tsv and docs/games/talk/*.md
+//   npm run talk            writes api/src/main/resources/content/talk.tsv and docs/games/talk/*.md
 //   npm run talk -- --check fails when a game has no talk or the files would change
 //
 // talk.tsv rows (the sentences are java.text.MessageFormat patterns: {0} name, {1} 0 boy / 1 girl, {2} {3} tasks, {4}–{5} levels):
@@ -24,7 +24,7 @@ const MAX_TASK = 140;
 const QUOTES = { uk: ['«', '»'], pl: ['„', '”'], en: ['“', '”'] };
 const INNER = { uk: ['„', '“'], pl: ['«', '»'], en: ['‘', '’'] };
 const TOKENS = { name: '{0}', ex1: '{2}', ex2: '{3}', from: '{4}', to: '{5}' };
-const OUT = new URL('../../api/src/main/resources/talk.tsv', import.meta.url);
+const OUT = new URL('../../api/src/main/resources/content/talk.tsv', import.meta.url);
 const DOCS = new URL('../../docs/games/talk/', import.meta.url);
 const check = process.argv.includes('--check');
 

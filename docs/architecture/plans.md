@@ -8,18 +8,18 @@
 |---|---|
 | План, назва, тексти, ціни, пробний період, підписка акаунта, «платний чи ні» | Stripe |
 | Що план відкриває: діти, хвилини, фічі, ігри, видимість | наша база: `wk_plans` (стовпець на право), `wk_plan_games` (лише вибір власника) |
-| Типовий стан гри | `api/src/main/resources/games.json` — пише `npm run catalog` |
+| Типовий стан гри | `api/src/main/resources/content/games.json` — пише `npm run catalog` |
 
 Нічого залежного від мови в базі немає. Id рядка `wk_plans` — це `metadata.tier` продукту в Stripe.
 
 | План | Продукт Stripe | `kind` | Хто отримує |
 |---|---|---|---|
-| free | `pulsar_free` (ціна 0) | `free` | кожен акаунт з першого візиту (`SubscriptionService.beginFree`) і після скасування платного |
+| free | `pulsar_free` (ціна 0) | `free` | кожен акаунт з першого візиту (`CurrentPlanService.beginFree`) і після скасування платного |
 | basic | `pulsar_basic` | `paid` | купує родина; пробного періоду немає |
 | family | `pulsar_family` | `paid` | купує родина; пробний період — `trial_days` |
 | max | `pulsar_max` (ціна 0) | `admin_only` | дає власник; так само читається Сімейний із купоном 100 % назавжди (засновники, коди `FREE-…`) |
 
-Продукт без `tier` (до чотирьох планів) читається за `kind`: `free` → free, `paid` → family. Ціна 0 на платному продукті — це free: `pulsar_basic` раніше був безкоштовним (`SubscriptionService.heldItem`).
+Продукт без `tier` (до чотирьох планів) читається за `kind`: `free` → free, `paid` → family. Ціна 0 на платному продукті — це free: `pulsar_basic` раніше був безкоштовним (`PlanOf.heldItem`).
 
 ## Права
 
@@ -27,7 +27,7 @@
 
 У Максимальному дітей без обмежень (`PlanRights.unlimitedChildren`; число в рядку `max` таблиці не діє). Купити його не можна: `admin_only`, у каталозі клієнтів його немає, `Catalog.order` відмовляє.
 
-`core/PlanRights` (типові значення й перевірка правок), `service/PlansService` (читання раз на 10 с), `Allowance` (`SubscriptionService.allowanceOf`) — що діє для акаунта. Клієнти отримують `limits.rights` і `limits.closedGames` (`GET /api/state`) та `allowance` (`GET /api/billing/me`). Діти й хвилини йдуть і в каталог планів (`BillingService.withRights`), тож картки й ліміти не розходяться.
+`core/plans/PlanRights` (типові значення й перевірка правок), `service/plans/PlansService` (читання раз на 10 с), `Allowance` (`PlanAllowanceService.allowanceOf`) — що діє для акаунта. Клієнти отримують `limits.rights` і `limits.closedGames` (`GET /api/state`) та `allowance` (`GET /api/billing/me`). Діти й хвилини йдуть і в каталог планів (`CatalogService.withRights`), тож картки й ліміти не розходяться.
 
 | Право | Де діє |
 |---|---|
@@ -36,7 +36,7 @@
 | `progress` | лист щотижня, `GET /api/parent/quality` |
 | `custom_themes` | `ThemeGrid`: відкриті перша тема й та, у якій дитина вже є |
 | `start_level` | «Ігри та сходинки»: без права сходинку видно, але змінити не можна (лише в інтерфейсі) |
-| `on_site`, `on_paywall` | `BillingService.shown`: сайт отримує лише показані, кабінет — усі з `offered` |
+| `on_site`, `on_paywall` | `CatalogService.shown`: сайт отримує лише показані, кабінет — усі з `offered` |
 
 ## Адмінка
 
@@ -44,7 +44,7 @@
 
 ## Безкоштовні місяці від власника
 
-«Акаунти» → акаунт → «Подарувати безкоштовно» — 1 або 2 місяці плану, який родина має (`docs/specs/features/admin-gift.feature`, `SubscriptionService.giveMonths`, `PUT /api/admin/users { giftMonths }`). Лише Базовий і Сімейний, що платитимуть далі: 409 `gift_no_plan`, `gift_plan_ends`, `gift_not_paid`, `gift_already`.
+«Акаунти» → акаунт → «Подарувати безкоштовно» — 1 або 2 місяці плану, який родина має (`docs/specs/features/admin-gift.feature`, `OwnerBillingService.giveMonths`, `PUT /api/admin/users { giftMonths }`). Лише Базовий і Сімейний, що платитимуть далі: 409 `gift_no_plan`, `gift_plan_ends`, `gift_not_paid`, `gift_already`.
 
 - **У Stripe** переноситься `trial_end` тієї самої підписки: кінець оплаченого (чи пробного) часу + N календарних місяців, `proration_behavior: none`. У metadata — `gift_free_months` і `gift_free_from` (кінець того, що родина має сама). Подарунок діє, поки підписка `trialing` (`GiftSource.FREE_MONTHS`, `plan.giftUntil`). Купонів, нових цін і даних у базі немає. Лист Stripe про кінець пробного періоду прийде й тут.
 - **Батькам** це «Безкоштовно до …» і наступна оплата, без слів «пробний період» і «подарунок».
@@ -62,13 +62,13 @@
 
 ## Числа ігор на картці
 
-`core/PlanGames` → `games: { <мова>: { open, all, topics } }` кожного плану в `GET /api/billing/plans` і `/api/site/plans`: ігри мови без схованих і ще не відкритих (`Availability`), з них відкриті в плані. У рядках Stripe: `{open_games}` («33 гри з 42» або «Усі 42 гри»), `{games}`, `{topics}`. Кілька рядків в одному ключі metadata розділяє `|` (у продукту Stripe не більше 50 ключів); рядок із `{keep}` видно на картці кожного плану («Якісна озвучка»). **Рядок про право** починається з мітки `{if_time}`, `{if_minutes}`, `{if_goals}`, `{if_progress}`, `{if_themes}` чи `{if_level}` і видно його лише поки план має це право в адмінці (`core/PlanLines`); `{kids}` і `{minutes}` — числа плану звідти ж. Тобто права й числа редагуються в адмінці (наша база), а картка на сайті й у кабінеті йде за ними сама; слова лишаються в Stripe. Зміна планів в адмінці чи каталогу Stripe замовляє нову збірку сайту (`ShowcaseBuilds`).
+`core/plans/PlanGames` → `games: { <мова>: { open, all, topics } }` кожного плану в `GET /api/billing/plans` і `/api/site/plans`: ігри мови без схованих і ще не відкритих (`Availability`), з них відкриті в плані. У рядках Stripe: `{open_games}` («33 гри з 42» або «Усі 42 гри»), `{games}`, `{topics}`. Кілька рядків в одному ключі metadata розділяє `|` (у продукту Stripe не більше 50 ключів); рядок із `{keep}` видно на картці кожного плану («Якісна озвучка»). **Рядок про право** починається з мітки `{if_time}`, `{if_minutes}`, `{if_goals}`, `{if_progress}`, `{if_themes}` чи `{if_level}` і видно його лише поки план має це право в адмінці (`core/plans/PlanLines`); `{kids}` і `{minutes}` — числа плану звідти ж. Тобто права й числа редагуються в адмінці (наша база), а картка на сайті й у кабінеті йде за ними сама; слова лишаються в Stripe. Зміна планів в адмінці чи каталогу Stripe замовляє нову збірку сайту (`ShowcaseBuilds`).
 
 ## Закрита гра
 
 Уся картка трохи розмита, але читається, замок чіткий; такі ігри стоять останніми (`HubPage`); дотик будь-де по картці відкриває `ClosedGameModal` — без планів, цін і прохань (правило `NO_PAYWALL_IN_CHILD_MODE` у скілі `game-implementation`). Рядок для батьків не озвучується (`data-no-read`). Сервер не починає сеанс такої гри (`POST /api/v1/session/start` із `gameId` → 403 `game_closed`).
 
-Торкання рахує `POST /api/child/locked-game` (`wk_blurred_game_interest`). Увечері 19:00–20:00 за часом батьків іде один лист на акаунт (`mail/service/LockedGamesLetter`, правила — `core/LockedGames`): ігри з 3+ торканнями, повтор не частіше ніж раз на 3 дні. Вимикач — «Розсилка» й відписка в листі. Посилання `?openPaywall=1&games=…` відкриває вікно планів (`core/app/closedGames.ts`).
+Торкання рахує `POST /api/child/locked-game` (`wk_blurred_game_interest`). Увечері 19:00–20:00 за часом батьків іде один лист на акаунт (`mail/service/letters/LockedGamesLetter`, правила — `core/plans/LockedGames`): ігри з 3+ торканнями, повтор не частіше ніж раз на 3 дні. Вимикач — «Розсилка» й відписка в листі. Посилання `?openPaywall=1&games=…` відкриває вікно планів (`core/app/closedGames.ts`).
 
 ## Якість завдань
 

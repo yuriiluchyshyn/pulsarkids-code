@@ -6,6 +6,10 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-09 16:51 | `8888893bbbd8` | змінено 2: `architecture/testing.md`, `specs/features/first-child-wizard.feature` | ✓ 2026-12-09 16:52 |
+| 2026-12-09 15:38 | `5fd1de299970` | змінено 1: `architecture/code-guide/api.md` | ✓ 2026-12-09 15:40 |
+| 2026-12-09 14:43 | `c54910aa1372` | змінено 25: `architecture/child-country.md`, `architecture/demo-access.md`, `architecture/emails.md`, `architecture/mail-templates.md`, `architecture/plans.md` та ще 20 | ✓ 2026-12-09 14:45 |
+| 2026-12-09 12:04 | `992f882a82e1` | змінено 27: `architecture/account-erasure.md`, `architecture/child-country.md`, `architecture/demo-access.md`, `architecture/emails.md`, `architecture/environment.md` та ще 22 | ✓ 2026-12-09 12:06 |
 | 2026-12-09 11:09 | `8e853dc06ff6` | +1: `test-cases/parents/plan-rhythm-programme.md`; змінено 4: `architecture/emails.md`, `specs/features/info-programmes.feature`, `test-cases/parents/discover-programme.md`, `test-cases/parents/info-programmes.md` | ✓ 2026-12-09 11:10 |
 | 2026-12-09 10:26 | `8cc9760e553b` | +1: `specs/features/plan-rhythm-programme.feature`; змінено 1: `specs/features/discover-programme.feature` | ✓ 2026-12-09 10:27 |
 | 2026-12-09 09:58 | `fb3217a0bfc5` | змінено 5: `architecture/emails.md`, `specs/features/discover-programme.feature`, `specs/features/info-programmes.feature`, `test-cases/parents/discover-programme.md`, `test-cases/parents/info-programmes.md` | ✓ 2026-12-09 10:00 |

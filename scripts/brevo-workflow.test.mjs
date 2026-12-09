@@ -34,13 +34,13 @@ test('the waits between the letters add up to the schedule', () => {
 });
 
 test('every status the automations write is one the server knows', () => {
-  const java = fs.readFileSync(new URL('../api/src/main/java/com/pulsarkids/api/mail/model/EngagementStatus.java', import.meta.url), 'utf8');
+  const java = fs.readFileSync(new URL('../api/src/main/java/com/pulsarkids/api/mail/model/engagement/EngagementStatus.java', import.meta.url), 'utf8');
   const known = [...java.matchAll(/^\s+(DAY_\d+_[A-Z_]+)\(/gm)].map((m) => m[1].toLowerCase());
   for (const { day } of SCHEDULE) for (const s of steps(day)) if (s.type === 'update_contact_attribute') assert.ok(known.includes(s.value), s.value);
 });
 
 test('the lists are the server\'s', () => {
-  const java = fs.readFileSync(new URL('../api/src/main/java/com/pulsarkids/api/mail/model/BrevoList.java', import.meta.url), 'utf8');
+  const java = fs.readFileSync(new URL('../api/src/main/java/com/pulsarkids/api/mail/model/brevo/BrevoList.java', import.meta.url), 'utf8');
   for (const { day } of SCHEDULE) assert.ok(java.includes(`("${stage(day)}")`), stage(day));
   assert.deepEqual(WORKFLOWS.filter((w) => w.exits).map((w) => w.name), SCHEDULE.map(({ day }) => stage(day)));
 });

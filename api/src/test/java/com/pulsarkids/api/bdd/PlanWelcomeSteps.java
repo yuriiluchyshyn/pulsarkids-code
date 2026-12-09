@@ -1,14 +1,15 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.core.billing.CatalogProducts;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.pulsarkids.api.core.Catalog;
+import com.pulsarkids.api.core.billing.Catalog;
 import com.pulsarkids.api.mail.model.MailTemplate;
-import com.pulsarkids.api.mail.service.BrevoLetters;
-import com.pulsarkids.api.model.PlanChosen;
-import com.pulsarkids.api.model.PlanTier;
-import com.pulsarkids.api.service.SubscriptionService;
+import com.pulsarkids.api.mail.service.brevo.BrevoLetters;
+import com.pulsarkids.api.model.billing.PlanChosen;
+import com.pulsarkids.api.model.plans.PlanTier;
+import com.pulsarkids.api.core.billing.subscription.PlanOf;
 import com.pulsarkids.api.support.StubLetters;
 import com.stripe.model.Subscription;
 import com.stripe.net.ApiResource;
@@ -29,7 +30,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * The steps of docs/specs/features/plan-welcome-letter.feature: Stripe's subscription events as
- * `SubscriptionService.chosen` reads them, with a catalogue of two plans; the greeting goes to Brevo's automation
+ * `StripeEventsService.chosen` reads them, with a catalogue of two plans; the greeting goes to Brevo's automation
  * (`StubLetters`).
  */
 public class PlanWelcomeSteps {
@@ -101,7 +102,7 @@ public class PlanWelcomeSteps {
 
   /** What the webhook does with the event (`StripeWebhookController.greet`). */
   private void told(Subscription subscription, Map<String, Object> previous, boolean created) {
-    PlanChosen chosen = SubscriptionService.chosenIn(subscription, previous, created, VIEW);
+    PlanChosen chosen = PlanOf.chosenIn(subscription, previous, created, VIEW);
     if (chosen != null) events.publishEvent(chosen);
   }
 
@@ -160,10 +161,10 @@ public class PlanWelcomeSteps {
 
   @Then("лист перелічує рядки плану {word} з каталогу Stripe мовою {string}")
   public void features(String plan, String lang) {
-    List<String> lines = Catalog.features(VIEW, PLAN.get(plan), com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.model.Lang.class, lang));
+    List<String> lines = CatalogProducts.features(VIEW, PLAN.get(plan), com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.model.Lang.class, lang));
     assertEquals(2, lines.size(), lines.toString());
     assertEquals(String.join("\n", lines), letter.variables().get("FEATURES"));
-    assertTrue(letter.variables().get("TITLE").contains(Catalog.planName(VIEW, PLAN.get(plan), com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.model.Lang.class, lang))), letter.toString());
+    assertTrue(letter.variables().get("TITLE").contains(CatalogProducts.planName(VIEW, PLAN.get(plan), com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.model.Lang.class, lang))), letter.toString());
   }
 
   @Then("лист каже, що пробний період триває до {string}")

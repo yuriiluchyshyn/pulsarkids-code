@@ -5,10 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Weeks;
-import com.pulsarkids.api.mail.service.DigestService;
-import com.pulsarkids.api.model.PlanTier;
-import com.pulsarkids.api.web.Routes;
+import com.pulsarkids.api.common.time.Weeks;
+import com.pulsarkids.api.mail.service.digest.DigestService;
+import com.pulsarkids.api.model.plans.PlanTier;
+import com.pulsarkids.api.http.Routes;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -38,10 +38,10 @@ public class DigestSteps {
   int port;
 
   @Autowired
-  private com.pulsarkids.api.mail.service.MailSwitches switches;
+  private com.pulsarkids.api.mail.service.subscriptions.MailSwitches switches;
 
   @Autowired
-  private com.pulsarkids.api.data.repo.ParentRepository switchParents;
+  private com.pulsarkids.api.data.account.ParentRepository switchParents;
 
   @Autowired
   JdbcTemplate db;
@@ -88,7 +88,7 @@ public class DigestSteps {
 
   /** The id of a fact by its Ukrainian text, as the game would name it. */
   private static String idOf(String text) throws Exception {
-    try (var lines = new BufferedReader(new InputStreamReader(DigestSteps.class.getResourceAsStream("/facts.tsv"), StandardCharsets.UTF_8))) {
+    try (var lines = new BufferedReader(new InputStreamReader(DigestSteps.class.getResourceAsStream("/content/facts.tsv"), StandardCharsets.UTF_8))) {
       return lines.lines().map((line) -> line.split("\t")).filter((row) -> row[3].equals(text)).findFirst().orElseThrow()[0];
     }
   }
@@ -120,9 +120,9 @@ public class DigestSteps {
     com.pulsarkids.api.support.StubLetters.clear();
     digests.pass(friday);
     // Brevo's automation «Звіт тижня» sends it: what the contact is given (`StubLetters`).
-    List<com.pulsarkids.api.mail.service.BrevoLetters.Letter> letters = com.pulsarkids.api.support.StubLetters.to(world.emailOf(family));
+    List<com.pulsarkids.api.mail.service.brevo.BrevoLetters.Letter> letters = com.pulsarkids.api.support.StubLetters.to(world.emailOf(family));
     assertEquals(1, letters.size());
-    told = com.pulsarkids.api.core.Json.MAPPER.valueToTree(letters.get(0).variables());
+    told = com.pulsarkids.api.common.json.Json.MAPPER.valueToTree(letters.get(0).variables());
   }
 
   @Then("у звіті частина {string} містить {string}")

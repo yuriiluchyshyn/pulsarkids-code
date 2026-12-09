@@ -1,14 +1,14 @@
 package com.pulsarkids.api.mail.web;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.MailTokens;
-import com.pulsarkids.api.mail.model.EngagementStep;
+import com.pulsarkids.api.mail.model.engagement.EngagementStep;
 import com.pulsarkids.api.mail.model.MailAnswer;
-import com.pulsarkids.api.mail.service.MailAnswers;
+import com.pulsarkids.api.mail.service.inbox.MailAnswers;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;

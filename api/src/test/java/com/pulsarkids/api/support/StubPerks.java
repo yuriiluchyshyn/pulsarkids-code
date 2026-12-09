@@ -1,10 +1,10 @@
 package com.pulsarkids.api.support;
 
-import com.pulsarkids.api.core.EngagementPerks;
-import com.pulsarkids.api.model.BillingPeriod;
+import com.pulsarkids.api.core.perks.EngagementPerks;
+import com.pulsarkids.api.model.billing.BillingPeriod;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.model.PlanTier;
-import com.pulsarkids.api.service.EngagementPerksService;
+import com.pulsarkids.api.model.plans.PlanTier;
+import com.pulsarkids.api.service.billing.perks.EngagementPerksService;
 import java.time.Instant;
 import java.util.EnumMap;
 import java.util.HashMap;

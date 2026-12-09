@@ -1,0 +1,21 @@
+package com.pulsarkids.api.data.child.progress;
+
+import java.util.Collection;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface ChildTreasureRepository extends JpaRepository<ChildTreasure, ChildTreasure.Key> {
+  @Query("SELECT t FROM ChildTreasure t WHERE t.id.childId IN :childIds")
+  List<ChildTreasure> findOf(@Param("childIds") Collection<String> childIds);
+
+  /** A child's treasure keys as text — nothing loaded into the session, so the same keys can be written again after `deleteOf`. */
+  @Query("SELECT t.id.treasureKey FROM ChildTreasure t WHERE t.id.childId = :childId")
+  List<String> keysOf(@Param("childId") String childId);
+
+  @Modifying
+  @Query("DELETE FROM ChildTreasure t WHERE t.id.childId = :childId")
+  int deleteOf(@Param("childId") String childId);
+}

@@ -1,5 +1,6 @@
 package com.pulsarkids.api.mail.model;
 
+import com.pulsarkids.api.mail.model.brevo.BrevoList;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Wire;
 import java.util.Arrays;
@@ -10,7 +11,7 @@ import lombok.RequiredArgsConstructor;
  * Every letter's template in Brevo (`scripts/brevo-templates.mjs`): one a letter, its three languages inside. A letter
  * of the server chooses its language by the parameter `LANG`; a letter of Brevo's automations reads all it says from
  * the family's contact — `prefix` + the variable's name (`MANAGE_URL` as it is) — and its language from `MAIL_LANG`
- * (`mail/service/BrevoLetters`). An automation starts when the contact joins `list`. Every name starts with the
+ * (`mail/service/brevo/BrevoLetters`). An automation starts when the contact joins `list`. Every name starts with the
  * keyword of its scenario (`START_PROGRAM-…` alike); `legacy` — the name before that, which letters queued earlier carry.
  */
 @Getter
