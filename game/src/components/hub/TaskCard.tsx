@@ -4,7 +4,8 @@ import { forwardRef, useState, type CSSProperties, type KeyboardEvent } from 're
 import { motion } from 'framer-motion';
 import { useShowText } from '@/core/app/ui/useUiPrefs';
 import { useVoiceSpeak } from '@/core/audio/useSpeech';
-import { useGameStore } from '@/core/child/store/useGameStore';
+import { childCountryOf, useGameStore } from '@/core/child/store/useGameStore';
+import { pathShare, subSteps } from '@/core/child/progress/path';
 import { gameStatus, isFreePlay, isJournal } from '@/core/game/kernel/gameConfig';
 import { journalKey } from '@/core/game/journal/journal';
 import { useGameClosed } from '@/core/account/billing/useLimits';
@@ -49,6 +50,9 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
   // A journal: how many days the child has noted.
   const journal = isJournal(sub);
   const daysNoted = useGameStore((s) => Object.keys(s.journals[journalKey(module.id, sub.id)] ?? {}).length);
+  // A path game: how much of its path is walked, shown as a small bar without numbers.
+  const country = useGameStore(childCountryOf);
+  const share = useGameStore((s) => (free || journal ? 0 : pathShare(s.progress, module.id, sub.id, subSteps(sub, country))));
 
   const start = () => {
     if (locked) {
@@ -93,7 +97,7 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
       tabIndex={0}
       aria-label={label}
       aria-disabled={locked}
-      className={cn(styles.card, !showText && styles.compact, locked && styles.locked, closed && styles.closed)}
+      className={cn(styles.card, !showText && styles.compact, locked && styles.locked, closed && styles.closed, !free && !journal && !locked && styles.withProgress)}
       // The window of a closed game is drawn elsewhere: taps inside it are not the card's.
       onClick={(e) => e.currentTarget.contains(e.target as Node) && start()}
       onKeyDown={onKey}
@@ -137,6 +141,12 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
       >
         {art ? <img src={art} alt="" draggable={false} loading="lazy" /> : <GameIcon emoji={sub.icon} flag={sub.group?.icon} />}
       </span>
+
+      {!free && !journal && !locked && (
+        <span className={styles.progress} aria-hidden>
+          <span className={styles.progressFill} style={{ width: `${(share * 100).toFixed(1)}%` }} />
+        </span>
+      )}
 
       {journal && daysNoted > 0 && (
         <span className={styles.note} aria-hidden>

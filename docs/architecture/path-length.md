@@ -17,7 +17,7 @@
   чотирьох, `docs/architecture/checkpoint-review-levels.md`) і `taskStepOf(sub, step, country)` у
   `game/src/core/child/progress/path.ts`.
 - **Країна дитини** — `childCountryOf(state)` у `game/src/core/child/store/useGameStore.ts`: обрана батьками для дитини,
-  інакше країна родини. Нею користуються хаб (`TaskCard`, `PathModal`), екран гри (`GamePage`, `useGameSession`,
+  інакше країна родини. Нею користуються хаб (`TaskCard`, `PathPage` / `StarPathMap`), екран гри (`GamePage`, `useGameSession`,
   `useLevelEnd`, `useTaskIntro`), кабінет (`ParentDashboard`), світ планет (`gamesProgress`, `keysOf` — ключі й мешканці
   лежать там, де їх показує «Мій шлях») і міграції збереження (`migrateChild`).
 

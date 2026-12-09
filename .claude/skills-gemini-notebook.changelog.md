@@ -6,7 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
-| 2026-12-07 16:10 | `e7357f22456c` | змінено 1: `.claude/skills/card-art/SKILL.md` | — |
+| 2026-12-07 16:10 | `e7357f22456c` | змінено 1: `.claude/skills/card-art/SKILL.md` | ✓ 2026-12-09 18:57 |
 | 2026-12-07 13:17 | `19e1ec4b2ff6` | змінено 1: `.claude/skills/card-art/SKILL.md` | ✓ 2026-12-07 13:20 |
 | 2026-12-07 12:08 | `6c04205624a3` | +1: `.claude/skills/card-art/SKILL.md` | ✓ 2026-12-07 12:12 |
 | 2026-12-07 10:11 | `96c7bb442643` | змінено 1: `.claude/skills/stripe-changes/SKILL.md` | ✓ 2026-12-07 10:14 |

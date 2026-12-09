@@ -260,7 +260,7 @@ export function AdventuresSheet({ count, open, onOpenChange, children }: Props) 
             </button>
           )}
         </motion.div>
-        <div ref={body} className={styles.body}>
+        <div ref={body} className={styles.body} data-adventures-list>
           <div ref={content} className={styles.content}>
             {children}
           </div>

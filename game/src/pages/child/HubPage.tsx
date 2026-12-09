@@ -15,7 +15,6 @@ import { GalaxyBackground } from '@/components/hub/GalaxyBackground';
 import { TaskGrid } from '@/components/hub/TaskGrid';
 import { isClosed, useLimits } from '@/core/account/billing/useLimits';
 import { ThemeBrand, hasOwnScenery } from '@/components/theme/ThemeDecor';
-import { PathModal } from '@/components/hub/PathModal';
 import { buildCatalog, filterCatalog, type CatalogEntry } from '@/components/hub/catalog';
 import { onOrbit, planetImage, planetOf, planetText } from '@/core/app/hub/planets';
 import { useVoiceSpeak } from '@/core/audio/useSpeech';
@@ -31,6 +30,7 @@ import { AnalyticsEvent, AnalyticsParam, track, trackOnce } from '@/core/app/ana
 import { useDemo } from '@/core/app/demo';
 import { offerQuickAccess } from '@/core/app/quickAccess';
 import { computeScreenTime } from '@/core/child/time/screenTime';
+import { rememberHubView, restoreListTop, takeHubView } from '@/core/app/ui/hubView';
 import styles from './HubPage.module.css';
 
 /** How long the hub is left alone, once opened, before quick access may be offered. */
@@ -85,7 +85,26 @@ export function HubPage() {
   );
   const Scene = sceneFor(theme.id);
   // The adventures' panel: folded under the orbit, or unfolded over it; a new planet folds it.
-  const [sheetOpen, setSheetOpen] = useState(false);
+  // Back from a game: the hub looks as it did when the game was opened — the panel unfolded or not, its list
+  // scrolled as it was (`hubView`). With nothing kept (a game opened another way), its card is brought into view.
+  // The note is used once and wiped from the history entry at once — a reload of the hub opens at the top.
+  const location = useLocation();
+  const focusGame = (location.state as { focusGame?: string } | null)?.focusGame;
+  const [back] = useState(() => takeHubView(focusGame));
+  const [sheetOpen, setSheetOpen] = useState(back?.sheetOpen ?? false);
+  useEffect(() => {
+    if (!focusGame) return;
+    navigate(location.pathname, { replace: true, state: null });
+    if (back) {
+      restoreListTop(back.listTop);
+      return;
+    }
+    const t = window.setTimeout(() => {
+      document.querySelector(`[data-game="${focusGame}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 450);
+    // No cleanup: wiping the note re-runs this effect, and the scroll must still happen.
+    void t;
+  }, [focusGame]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => setSheetOpen(false), [galaxyId]);
   // A child in their own game (the trial counts its own start).
   useEffect(() => {
@@ -96,22 +115,7 @@ export function HubPage() {
   const hiddenGames = useGameStore((s) => s.settings.hiddenGames);
   // The child's country: a game of one country's people is named for it, and not shown to a child of another.
   const country = useGameStore(childCountryOf) ?? null;
-  const [pathEntry, setPathEntry] = useState<CatalogEntry | null>(null);
 
-  // Back from a game: bring its card into view (the cards fly in first). The
-  // note is used once and wiped from the history entry at once — a reload of
-  // the hub must open at the top, not jump to the game played last.
-  const location = useLocation();
-  const focusGame = (location.state as { focusGame?: string } | null)?.focusGame;
-  useEffect(() => {
-    if (!focusGame) return;
-    navigate(location.pathname, { replace: true, state: null });
-    const t = window.setTimeout(() => {
-      document.querySelector(`[data-game="${focusGame}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 450);
-    // No cleanup: wiping the note re-runs this effect, and the scroll must still happen.
-    void t;
-  }, [focusGame]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Quick access (an icon on the home screen), if it is due: the hub is a quiet
   // moment too — a child whose tank runs dry mid-level never reaches a win
@@ -189,23 +193,16 @@ export function HubPage() {
         onStart={(entry) => {
           // Two kinds of games: a path opens its ladder first; free play has
           // no levels, so it starts right away.
+          rememberHubView(`${entry.module.id}:${entry.sub.id}`, sheetOpen);
           if (isFreePlay(entry.sub)) navigate(`/play/${entry.module.id}/${entry.sub.id}`);
-          else setPathEntry(entry);
+          else navigate(`/path/${entry.module.id}/${entry.sub.id}`);
         }}
       />
       </AdventuresSheet>
 
-      <PathModal
-        entry={pathEntry}
-        onClose={() => setPathEntry(null)}
-        onPlay={(entry, step) => {
-          setPathEntry(null);
-          navigate(`/play/${entry.module.id}/${entry.sub.id}?step=${step}`);
-        }}
-      />
       </div>
-      {/* First-run guide to the hub's buttons; held back while the path is open. */}
-      <CoachTips tips={tips} enabled={pathEntry === null} />
+      {/* First-run guide to the hub's buttons. */}
+      <CoachTips tips={tips} enabled />
     </>
   );
 }

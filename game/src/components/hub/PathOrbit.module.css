@@ -1,0 +1,55 @@
+/* The orbit on the sky of the path screen (`PathOrbit.tsx`): fixed, over the stars and under the path. */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.centre {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  overflow: visible;
+}
+
+.line path {
+  fill: none;
+  stroke: var(--pulsar-ink);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 7;
+}
+
+.planet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  offset-rotate: 0deg;
+  offset-anchor: center;
+  animation: orbit linear infinite;
+}
+
+@keyframes orbit {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planet {
+    animation: none;
+  }
+}

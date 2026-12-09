@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useT } from '@/core/translator';
 import { useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
@@ -41,10 +41,26 @@ export function TimeHeader() {
     };
   }, [shown]);
 
+  // Its height, for what stands right under it (`--time-bar-h`: the path screen's header, sticky below it).
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = bar.current;
+    if (!shown || !el) return;
+    const root = document.documentElement;
+    const put = () => root.style.setProperty('--time-bar-h', `${el.offsetHeight}px`);
+    put();
+    const seen = new ResizeObserver(put);
+    seen.observe(el);
+    return () => {
+      seen.disconnect();
+      root.style.removeProperty('--time-bar-h');
+    };
+  }, [shown]);
+
   if (!shown) return null;
 
   return (
-    <div className={styles.bar} aria-label={t('time.label')} data-tip="time">
+    <div ref={bar} className={styles.bar} aria-label={t('time.label')} data-tip="time">
       <TimeBar pct={fuelPct} resting={inCooldown} />
     </div>
   );

@@ -248,15 +248,15 @@
     "minuteMore": "Minuty naprzód"
   },
   "path": {
-    "caption": "To twoja ścieżka — dotknij kroku, który masz już za sobą, żeby go powtórzyć. {chests} kryją skarby, a na krokach z {key} czeka klucz wiedzy!",
     "step": "Krok {n}",
     "current": " (obecny)",
     "chest": " (ukryty skarb)",
     "locked": " (zamknięty)",
     "key": " (klucz wiedzy)",
     "resident": " (tu czeka mieszkaniec: {name})",
-    "residentCaption": "Gdzie na stopniu stoi mieszkaniec, przeprowadzi się na twoją planetę, gdy przejdziesz ten stopień pierwszy raz.",
-    "checkpoint": " (poziom utrwalenia)"
+    "checkpoint": " (poziom utrwalenia)",
+    "play": "Graj krok {n}",
+    "toMe": "Do mnie (krok {n})"
   },
   "drawer": {
     "label": "Profil i skarbonka",
@@ -486,10 +486,6 @@
     "moduleNotFound": "Nie znaleziono modułu 🙈",
     "back": "Wróć do przygód",
     "progress": "Zadanie {n} z {total}",
-    "intro": {
-      "close": "Zamknij i zacznij",
-      "start": "Zaczynamy!"
-    },
     "endless": {
       "intro": "Cała ścieżka za tobą — teraz jesteś Mistrzem! Gra trwa dalej: zadania ze wszystkich poziomów pojawiają się na zmianę. Graj, ile chcesz!"
     },

@@ -6,7 +6,8 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
-| 2026-12-07 16:10 | `39b18370041b` | змінено 3: `architecture/hub-scene.md`, `specs/features/hub-orbit.feature`, `test-cases/platform/hub.md` | — |
+| 2026-12-09 20:16 | `098e9c681816` | +2: `architecture/star-path.md`, `test-cases/platform/star-path.md`; змінено 10: `architecture/README.md`, `architecture/checkpoint-review-levels.md`, `architecture/hub-scene.md`, `architecture/path-length.md`, `architecture/game-code-implementation/browser-support.md` та ще 5 | ✓ 2026-12-09 20:19 |
+| 2026-12-07 16:10 | `39b18370041b` | змінено 3: `architecture/hub-scene.md`, `specs/features/hub-orbit.feature`, `test-cases/platform/hub.md` | ✓ 2026-12-09 18:55 |
 | 2026-12-07 13:17 | `19f93f9cd1fc` | змінено 7: `architecture/hub-scene.md`, `architecture/game-code-implementation/browser-support.md`, `architecture/code-guide/micro-kernel-plugins.md`, `architecture/code-guide/screen-time.md`, `architecture/code-guide/workspace-commands-hosting.md` та ще 2 | ✓ 2026-12-07 13:19 |
 | 2026-12-07 12:08 | `b2a8aa8bb965` | +2: `architecture/hub-scene.md`, `specs/features/hub-orbit.feature`; змінено 2: `architecture/README.md`, `architecture/code-guide/micro-kernel-plugins.md` | ✓ 2026-12-07 12:11 |
 | 2026-12-07 11:00 | `13da312683a8` | змінено 5: `architecture/code-guide/admin-area.md`, `architecture/code-guide/engine-and-presentation.md`, `test-cases/platform/hub.md`, `test-cases/platform/tap-to-read.md`, `test-cases/site/email-demo.md` | ✓ 2026-12-07 11:02 |

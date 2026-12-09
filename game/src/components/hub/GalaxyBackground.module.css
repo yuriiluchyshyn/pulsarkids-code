@@ -185,3 +185,18 @@
     animation: none;
   }
 }
+
+/* Parallax (`drift`): a depth of the sky that slides with the page, with its copy one screen lower for the wrap. */
+.drift {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.below {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}

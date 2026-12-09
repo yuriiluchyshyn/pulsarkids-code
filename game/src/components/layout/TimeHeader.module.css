@@ -11,3 +11,8 @@
      re-blurred on every frame and flickers on Android (../docs/architecture/game-code-implementation/browser-support.md). */
   background: var(--bg-1);
 }
+
+/* Over the path screen the bar lets the sky through: the galaxy runs on under it (`PathPage`). */
+:global(:root[data-path-screen='on']) .bar {
+  background: transparent;
+}

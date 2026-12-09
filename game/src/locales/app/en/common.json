@@ -240,15 +240,15 @@
     "minuteMore": "Minutes forward"
   },
   "path": {
-    "caption": "This is your path — tap a step you have passed to play it again. The {chests} hide treasures, and a step with {key} holds a key of knowledge!",
     "step": "Step {n}",
     "current": " (current)",
     "chest": " (hidden treasure)",
     "locked": " (locked)",
     "key": " (a key of knowledge)",
     "resident": " (a resident waits here: {name})",
-    "residentCaption": "Where a resident stands on a step, it moves to your planet when you pass that step for the first time.",
-    "checkpoint": " (review level)"
+    "checkpoint": " (review level)",
+    "play": "Play step {n}",
+    "toMe": "Back to me (step {n})"
   },
   "drawer": {
     "label": "Profile and treasure box",
@@ -466,10 +466,6 @@
     "moduleNotFound": "Module not found 🙈",
     "back": "Back to the adventures",
     "progress": "Task {n} of {total}",
-    "intro": {
-      "close": "Close and start",
-      "start": "Let’s start!"
-    },
     "endless": {
       "intro": "You have walked the whole path — now you are a Master! The game goes on: tasks from every level come mixed together. Play as long as you like!"
     },

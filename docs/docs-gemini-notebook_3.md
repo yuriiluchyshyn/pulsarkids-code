@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `39b18370041b` · Оновлено: 2026-12-07 16:10 UTC.
+- Версія вмісту: `098e9c681816` · Оновлено: 2026-12-09 20:16 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -33,7 +33,7 @@
 
 - `docs/games/implemented/ПРАВИЛА_ІГОР.md` — **Базові правила ігор Pulsar Kids**: Ці правила стосуються кожної гри — наявної, розширеної чи нової. Паспорт гри (<gameId>.md, скіл
 
-### 4. Архітектура: технічні рішення — 29 · ч. 1
+### 4. Архітектура: технічні рішення — 30 · ч. 1
 
 - `docs/architecture/README.md` — **docs/architecture — високорівнева архітектура**: Огляд для людей: з чого складається Pulsar Kids і де він працює. Деталі тут не повторюються — кожен розділ посилається на документ, де вони описані.
 - `docs/architecture/account-erasure.md` — **Видалення акаунта**: Видалити акаунт означає прибрати родину звідусіль, де вона є: у Stripe, в Auth0, у наших розсилках і в базі. Акаунт видаляють двома шляхами:
@@ -61,6 +61,7 @@
 - `docs/architecture/referrals.md` — **«Подарунки друзів» — реферальні подарунки на планеті**: Код: бекенд api/…/referral/, гра core/child/world/friendGifts.ts, components/world/FriendGifts.tsx, components/world/art/giftShapes.tsx,…
 - `docs/architecture/showcase-themes-and-offers.md` — **Вітрина: теми оформлення, промо-стрічка, офери й розклад акцій**: Рішення власника 2026-11-26 (docs/archive/2026-11-26/[PK] ARCHSiteThemesAndOfferManagerv1). Бізнес-специфікація —…
 - `docs/architecture/speech-reading.md` — **Читання вголос: мікрофон, розпізнавання, оцінка**: Як гра слухає дитину («Читайко», Game Spec & Speech Architecture v1.0). Опис гри — docs/games/implemented/читайко/.
+- `docs/architecture/star-path.md` — **Зоряна стежка гри (екран шляху)**: Статус: зроблено 2026-12-09 (код), картинки з Kling — ще ні. Джерело: docs/archive/2026-12-09/[PK] SPECStarPathMapUIv1.md (погоджено власником…
 - `docs/architecture/testing.md` — **Перевірки: бізнес-специфікації, архітектура, мутації**: Навіщо: вимоги бізнесу мають перевірятися не тестами, які той самий агент дописав під власний код, а окремим документом, який власник погодив…
 - `docs/architecture/timeline.md` — **Часова лінія — дошка UICHRONOSEQUENCE**: Усе, де дитина розставляє речі по порядку — епохи, винаходи, місяці й пори року, ріст рослини, планети від Сонця чи за розміром, слова в реченні, —…
 - `docs/architecture/voice-ui.md` — **Озвучення інтерфейсу: два стани тексту**: Стандарт для всього дитячого інтерфейсу (play.; хаб, гра, «Мій світ», сховище). На сторінках дорослих (кабінет, адмінка, входи, /parent/mail) його…
@@ -188,7 +189,7 @@
 - `docs/specs/features/weekly-digest.feature` — **language: uk**: Як батьки
 - `docs/specs/features/games/history_250_upgrade.feature` — **language: uk**: #
 
-### 11. Тест-кейси — 39 · ч. 3
+### 11. Тест-кейси — 40 · ч. 3
 
 - `docs/test-cases/README.md` — **Тест-кейси Pulsar Kids**: Сценарії перевірки поведінки застосунку в Markdown. Зараз їх проходять вручну; з 2026-11-23 вони лежать у docs/test-cases/ разом з усією…
 - `docs/test-cases/api/state.md` — **Збереження стану й одна гра дитини за раз**: Область: api
@@ -221,6 +222,7 @@
 - `docs/test-cases/platform/hub.md` — **Хаб: плашка, орбіта планет, картки ігор, ряди карток**: Область: platform
 - `docs/test-cases/platform/my-world.md` — **«Мій світ»: планети, будівлі, станції, мешканці**: Область: platform
 - `docs/test-cases/platform/portals.md` — **Адреси порталів на домені сайту**: Область: platform
+- `docs/test-cases/platform/star-path.md` — **Зоряна стежка гри**: Область: platform
 - `docs/test-cases/platform/tap-to-read.md` — **Tap-to-Read**: Область: platform
 - `docs/test-cases/platform/timeline.md` — **Часова лінія (UICHRONOSEQUENCE)**: Область: platform
 - `docs/test-cases/site/consent.md` — **Сайт: питання про cookie**: Область: site
@@ -960,7 +962,7 @@
 ### Історія: контрольні рівні, фігурні пазли, детективна валіза, ігри країни дитини
 
 Область: games
-Код: `game/src/games/history/` (`config.ts`, `tasks.ts`, `boards.ts`), `game/src/core/game/engine/recall.ts`, `game/src/components/hub/PathModal.tsx`, `game/src/core/child/store/useGameStore.ts`, `game/src/components/templates/TilePuzzleLayout.tsx`, `game/src/components/templates/MysteryCaseLayout.tsx`
+Код: `game/src/games/history/` (`config.ts`, `tasks.ts`, `boards.ts`), `game/src/core/game/engine/recall.ts`, `game/src/components/hub/PathNode.tsx`, `game/src/core/child/store/useGameStore.ts`, `game/src/components/templates/TilePuzzleLayout.tsx`, `game/src/components/templates/MysteryCaseLayout.tsx`
 Опис: `docs/games/implemented/історія/README.md`, `docs/architecture/checkpoint-review-levels.md`, `docs/architecture/child-country-game-filtering.md`, `docs/architecture/history-interactive-boards.md`, `docs/specs/features/games/history_250_upgrade.feature`
 
 #### TC-HIST-001 — Чотири ігри-шляхи і довжина їхніх шляхів
@@ -3499,7 +3501,7 @@
 ### Контрольні рівні в усіх іграх-шляхах
 
 Область: platform
-Код: `game/src/core/game/engine/recall.ts`, `game/src/components/game/useGameSession.ts`, `game/src/components/hub/PathModal.tsx`, `game/src/core/child/progress/path.ts`, `game/src/core/child/store/useGameStore.ts` (`withCheckpoints`)
+Код: `game/src/core/game/engine/recall.ts`, `game/src/components/game/useGameSession.ts`, `game/src/components/hub/PathNode.tsx`, `game/src/core/child/progress/path.ts`, `game/src/core/child/store/useGameStore.ts` (`withCheckpoints`)
 Опис: `docs/architecture/checkpoint-review-levels.md`, `docs/games/implemented/ПРАВИЛА_ІГОР.md` §1а
 
 #### TC-CHECK-001 — Кожен 5-й рівень — контрольний, в будь-якій грі-шляху
@@ -4121,6 +4123,80 @@
 - **Тип:** manual
 - **Кроки:** відкрити гру дитини на другому пристрої; навести мишку на «Спробувати ще раз» і «Вийти».
 - **Очікування:** кнопка трохи піднімається, по ній пробігає світла смуга; на дотик — легке стискання.
+
+
+## 📄 docs/test-cases/platform/star-path.md
+
+### Зоряна стежка гри
+
+Область: platform
+Код: `game/src/pages/child/PathPage.tsx`, `game/src/components/hub/StarPathMap.tsx`, `game/src/components/hub/PathNode.tsx`, `game/src/core/child/progress/pathLayout.ts`
+Опис: `docs/architecture/star-path.md`
+
+#### TC-PATH-001 — шлях відкривається на весь екран
+
+- **Пріоритет:** P1
+- **Тип:** e2e
+- **Мова:** усі
+- **Кроки:**
+  1. У хабі торкнутися картки гри зі шляхом (напр. «Додавання»).
+- **Очікування:**
+  - Відкривається сторінка `/play/path/math/add`, а не вікно: зверху «Привіт, <ім'я>!», назва гри з «?», праворуч «назад».
+  - Аватар дитини стоїть біля поточної зірки, у нижній третині екрана.
+  - Праворуч унизу — кругла напівпрозора ▶ без цифри; вона видна за будь-якої прокрутки.
+  - Шапка лишається зверху під час прокрутки; під нею й під смужкою часу видно небо й стежку (фону немає).
+  - Угорі екрана стежка вужча, зірки менші й ближче до середини; на небі ледь помітна орбіта, нею летить маленька планета.
+  - «Назад» і «Більше ігор ↓» ведуть у хаб до картки цієї гри.
+- **Автоматизація:** немає
+
+#### TC-PATH-002 — зірки, кожна 5-та інша
+
+- **Пріоритет:** P1
+- **Тип:** manual
+- **Мова:** усі
+- **Кроки:**
+  1. Відкрити шлях гри на сходинці 12.
+- **Очікування:**
+  - 1–11 — золоті, 12 — велика в сяйві, 13+ — бліді й не натискаються.
+  - 5, 10, 15… — рожево-фіолетові в кільці зі стрілками (`data-checkpoint="true"`).
+- **Автоматизація:** `game/tests/pathLayout.test.ts`
+
+#### TC-PATH-003 — нагороди біля зірок
+
+- **Пріоритет:** P2
+- **Тип:** manual
+- **Мова:** усі
+- **Кроки:**
+  1. Відкрити шлях на сходинці 12, прокрутити до 1 і до 25.
+- **Очікування:**
+  - На одній сходинці не більше однієї речі: подарунок (5), скриня (10), кристали (кожна 3-тя без подарунка), ключ, мешканець у капсулі.
+  - Нагороди нижче найдальшої досягнутої сходинки бліді.
+  - Біля нагород немає підписів.
+  - Жодна річ не лежить на дорозі й не виходить за край екрана 360 px.
+- **Автоматизація:** `game/tests/pathLayout.test.ts`
+
+#### TC-PATH-004 — повтор пройденої сходинки
+
+- **Пріоритет:** P1
+- **Тип:** e2e
+- **Мова:** усі
+- **Кроки:**
+  1. Торкнутися пройденої зірки 7, потім ▶.
+- **Очікування:**
+  - Біла обвідка на 7; гра стартує з `?step=7` (повтор без нагород).
+- **Автоматизація:** немає
+
+#### TC-PATH-005 — довгий шлях і «До мене»
+
+- **Пріоритет:** P2
+- **Тип:** manual
+- **Мова:** усі
+- **Кроки:**
+  1. Відкрити гру на 250+ рівнів на слабкому Android (`data-perf='lite'`); прокрутити далеко вгору.
+- **Очікування:**
+  - Прокрутка плавна, без «дірок».
+  - Зліва внизу з'являється міні-аватар зі стрілкою; дотик плавно повертає до поточної зірки.
+- **Автоматизація:** `game/tests/pathLayout.test.ts` (вікно сходинок)
 
 
 ## 📄 docs/test-cases/platform/tap-to-read.md

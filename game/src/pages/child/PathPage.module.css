@@ -1,0 +1,122 @@
+/* A game's star path on a screen of its own (`PathPage.tsx`). The page scrolls; the play button stays in the corner. */
+
+.page {
+  position: relative;
+  /* Over the path's layer (z-index 1, on <body>): the header stays on top. Taps go through to the stars. */
+  z-index: 2;
+  pointer-events: none;
+  width: 100%;
+  /* `max-width` comes from the settings (`page.maxWidth`): a phone's column, or the whole screen on a phone on its side. */
+  margin: 0 auto;
+  padding: 0 12px calc(20px + env(safe-area-inset-bottom));
+  color: var(--pulsar-ink);
+}
+
+/* A soft cloud of the galaxy's own colour over the sky: violet unless the galaxy has its own. */
+.nebula {
+  --tint: #7c3aed;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 40% at 85% 30%, color-mix(in srgb, var(--tint) 30%, transparent), transparent 70%),
+    radial-gradient(55% 35% at 10% 75%, color-mix(in srgb, var(--tint) 22%, transparent), transparent 70%);
+}
+
+.page[data-galaxy='math'] .nebula {
+  --tint: #f59e0b;
+}
+
+.page[data-galaxy='geography'] .nebula {
+  --tint: #14b8a6;
+}
+
+.page[data-galaxy='astronomy'] .nebula {
+  --tint: #6366f1;
+}
+
+.page[data-galaxy='nature'] .nebula,
+.page[data-galaxy='ecology'] .nebula {
+  --tint: #10b981;
+}
+
+/* Always on top while the path scrolls, under the time bar; see-through — the sky and the path pass under it. */
+.head {
+  position: sticky;
+  top: var(--time-bar-h, 0px);
+  z-index: 4;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 4px 0;
+  pointer-events: auto;
+}
+
+.titles {
+  min-width: 0;
+}
+
+.hello {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--pulsar-ink);
+  text-shadow: 0 1px 6px rgb(15 6 40 / 0.85);
+}
+
+.helloStar {
+  flex: 0 0 auto;
+  fill: var(--pulsar-sun);
+}
+
+/* Start the game: round, in the bottom-right corner, above the path. */
+.playAt {
+  --loop: 2.2s;
+  position: fixed;
+  /* `right` comes from the page: the corner of its column. */
+  z-index: 45;
+}
+
+.play,
+.playArt {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+
+.play {
+  padding-left: 5px;
+  background:
+    radial-gradient(circle at 35% 28%, rgb(255 255 255 / 0.45) 0 12%, transparent 30%),
+    linear-gradient(150deg, #c4b5fd, var(--pulsar-brand) 50%, #c026d3);
+  outline: 5px solid color-mix(in srgb, var(--pulsar-brand-light) 35%, transparent);
+}
+
+.playArt {
+  background: none;
+}
+
+.playArt img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+
+/* A full-width page (a phone on its side): the header stretches to the screen's corners. */
+.page[data-wide] {
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}

@@ -14,5 +14,5 @@ export const HUB_SHEET: Record<ScreenMode, SheetConfig> = {
   /** Телефон горизонтально. */
   mobileLandscape: { peekBody: 0.08, openMax: 0.8 },
   /** Десктоп (миша). */
-  desktop: { peekBody: 0.08, openMax: 0.64 },
+  desktop: { peekBody: 0.25, openMax: 1.2 },
 };
