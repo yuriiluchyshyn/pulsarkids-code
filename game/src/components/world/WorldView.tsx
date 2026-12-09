@@ -1,4 +1,3 @@
-import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import confetti from 'canvas-confetti';
 import { useState } from 'react';
 import { useShowText } from '@/core/app/ui/useUiPrefs';
@@ -81,14 +80,6 @@ function Stations({ world }: { world: World }) {
           {keys}
         </button>
       </h2>
-      {showText && (
-        <p className={styles.hint}>
-          {world.open
-            ? t('world.stations.hint', { key: KEY, planet: world.planetName, need: needs.stations.need })
-            : // A planet not reached yet: its stations wait, and nothing here can be opened.
-              t('world.stations.closed', { planet: world.planetName, frontier: world.system[world.frontier - 1].name })}
-        </p>
-      )}
       <ul className={styles.stations}>
         {stations.map((state) => {
           const { station, cost, status } = state;
@@ -98,7 +89,7 @@ function Stations({ world }: { world: World }) {
               <button type="button" className={styles.stationFace} aria-label={station.name} onClick={() => select(state)}>
                 <ThingArt shape="station" planet={station.planet} glyph={station.glyph} className={styles.stationEmoji} />
                 {showText && <span className={styles.stationName}>{station.name}</span>}
-                <span className={styles.stationPrice}>{status === 'open' ? '✓' : !world.open ? <FeatureIcon id="lock" /> : `${cost} ${KEY}`}</span>
+                <span className={styles.stationPrice}>{status === 'open' ? '✓' : !world.open ? null : `${cost} ${KEY}`}</span>
               </button>
               {ready && selectedId === station.id && (
                 // The price is on the card just above: with words the button says only «Open» and its 🔊 (no 🗝 —
@@ -170,7 +161,6 @@ export function WorldView() {
           {t('world.residents.title')}
           <span className={styles.count}>{world.residentCount}</span>
         </h2>
-        {showText && <p className={styles.hint}>{t(world.open ? 'world.residents.hint' : 'world.residents.closed', { planet: world.planetName })}</p>}
         <ul className={styles.residents}>
           {residents.map((group) => {
             const id = `${group.resident.kind}${group.big ? ':big' : ''}`;

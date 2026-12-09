@@ -5,6 +5,7 @@ import { useSound } from '@/core/audio/useSound';
 import type { SpeechLang } from '@/core/audio/SpeechEngine';
 import { voice } from '@/core/audio/voice';
 import { cn } from '@/core/utils/cn';
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import styles from './Templates.module.css';
 
 interface SpeakButtonProps {
@@ -52,9 +53,7 @@ export function SpeakButton({ text, size = 'sm', className, lang }: SpeakButtonP
         if (e.key === 'Enter' || e.key === ' ') speak(e as unknown as MouseEvent);
       }}
     >
-      <span className="emoji" aria-hidden>
-        🔊
-      </span>
+      <FeatureIcon id="listen" className={styles.speakIcon} />
     </span>
   );
 }

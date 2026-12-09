@@ -22,7 +22,6 @@ import { BoardDock } from './BoardDock';
 import { GameHeader } from './GameHeader';
 import { HeldBoard } from './HeldBoard';
 import { HelpArea } from './HelpArea';
-import { IntroCard } from './IntroCard';
 import { OutroLine } from './OutroLine';
 import { WinSummary } from './WinSummary';
 import type { Phase } from './types';
@@ -70,8 +69,9 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
   // there (a question of the screen's language alone, `task.own`): then in the one it is shown in.
   const taskLang = task?.voice ? session.langs.said : (task?.lang ?? session.langs.shown);
 
-  const { sub, introText, introSpeech } = useTaskIntro(config, session);
-  const [phase, setPhase] = useState<Phase>(introText ? 'intro' : 'play');
+  const { sub } = useTaskIntro(config, session);
+  // No intro screen: the game starts at once.
+  const phase: Phase = 'play';
   // An onboarding tip is on screen, or the board opened a lesson: the child is reading, not idling.
   const [coachingTip, setCoaching] = useState(false);
   const [lessonOpen, setLessonOpen] = useState(false);
@@ -95,7 +95,7 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
 
   const rest = useScreenRest({ phase, session, onPlayAgain, gameId: `${config.moduleId}:${config.subCategoryId}` });
   const { blocked } = rest;
-  const { sayTask, reading } = useTaskVoice({ phase, session, taskLang, introSpeech, blocked });
+  const { sayTask, reading } = useTaskVoice({ phase, session, taskLang, blocked });
   const attention = useHelpAttention();
   const help = useHelpFlow({ phase, session, taskLang, stage, bringIntoSight: attention.bringIntoSight, answersLeft: sub?.hintAnswersLeft });
   // While the task or a help is being read, nothing can be answered: the child hears the question first.
@@ -158,23 +158,6 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
   // The rest screen: when the tank just ran dry, or the child arrived during a cooldown.
   const restOverlay = blocked ? <Cutscene playScene={rest.open} ready={rest.screen.ready} onResume={rest.resume} onExit={onExit} /> : null;
   const header = <GameHeader phase={phase} galaxy={module.id} icon={module.icon} label={subLabel} session={session} progress={progress} onExit={onExit} />;
-
-  if (phase === 'intro') {
-    const startGame = () => {
-      // No lingering talking in the game.
-      voice.stop();
-      play('tap');
-      markActivity();
-      setPhase('play');
-    };
-    return (
-      <div className={styles.screen} ref={screenRef}>
-        {header}
-        <IntroCard demo={sub?.demo} text={introText} onStart={startGame} />
-        {restOverlay}
-      </div>
-    );
-  }
 
   const GameView = module.GameView;
   const VisualHelper = module.VisualHelper && (module.showsHelper?.(task) ?? true) ? module.VisualHelper : undefined;

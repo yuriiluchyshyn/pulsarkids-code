@@ -1,3 +1,4 @@
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { useGameLang, useT } from '@/core/translator';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
@@ -114,10 +115,6 @@ export function PathModal({ entry, onClose, onPlay }: PathModalProps) {
     <Modal fit open={entry !== null} onClose={onClose} title={entry ? entry.sub.label : ''} icon={entry?.sub.icon}>
       {entry && (
         <>
-          <p className={styles.caption}>
-            {t('path.caption', { chests: theme.chest.closed, key: KEY })} {t('path.residentCaption')}
-          </p>
-
           <div className={styles.path} ref={pathRef}>
             {steps.map((n) => {
               const unlocked = n <= current;
@@ -192,8 +189,8 @@ export function PathModal({ entry, onClose, onPlay }: PathModalProps) {
             })}
           </div>
 
-          <Button size="lg" icon="▶️" block onClick={() => onPlay(entry, selected)}>
-            {t('common.play')}
+          <Button size="lg" icon={<FeatureIcon id="play" />} block onClick={() => onPlay(entry, selected)} ariaLabel={t('common.play')}>
+            {''}
           </Button>
         </>
       )}

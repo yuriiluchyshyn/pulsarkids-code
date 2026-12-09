@@ -3,12 +3,11 @@ import { useLang, useT } from '@/core/translator';
 import { GalaxyIcon } from '@/components/ui/GalaxyIcon';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { StarFilter } from '@/components/hub/StarFilter';
 import { GroupFilter } from '@/components/hub/GroupFilter';
 import { pathKey } from '@/core/child/progress/path';
 import type { GameGroup } from '@/core/game/kernel/types';
 import { useHubState } from '@/core/app/ui/useHubState';
-import { difficultyRange, gameStatus } from '@/core/game/kernel/gameConfig';
+import { gameStatus } from '@/core/game/kernel/gameConfig';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ProfileBar } from '@/components/hub/ProfileBar';
@@ -65,8 +64,6 @@ export function HubPage() {
   useEffect(() => {
     if (!useDemo.getState().active) trackOnce(AnalyticsEvent.ChildOpen);
   }, []);
-  const stars = useHubState((s) => s.stars);
-  const setStars = useHubState((s) => s.setStars);
   const chosenGroups = useHubState((s) => s.groups[galaxyId]);
   const setGroups = useHubState((s) => s.setGroups);
   const hiddenGames = useGameStore((s) => s.settings.hiddenGames);
@@ -125,29 +122,14 @@ export function HubPage() {
     () => (groupIds.length > 0 ? galaxyPlanets.filter((entry) => entry.sub.group && groupIds.includes(entry.sub.group.id)) : galaxyPlanets),
     [galaxyPlanets, groupIds],
   );
-  // Star filter SORTS, it never hides: games of the chosen level come first,
-  // the rest follow dimmed (still playable). A game spanning ★–★★★ matches
-  // every level in its range — but one that STARTS at the chosen level goes
-  // ahead of one that only grows into it. Where most games span a range
-  // (math), picking a level would otherwise change nothing on the screen.
-  const matchesStars = (entry: CatalogEntry) => {
-    if (stars === null) return true;
-    const [min, max] = difficultyRange(entry.sub);
-    return stars >= min && stars <= max;
-  };
   const limits = useLimits((s) => s.limits);
   const planets = useMemo(() => {
     // Whatever the filter: the games to play, then those closed in the plan, and at the very end those «soon».
     const soon = (e: CatalogEntry) => gameState(availability, e.module.id, e.sub.id) === 'soon' || gameStatus(e.sub) === 'soon';
     const rank = (e: CatalogEntry) => (soon(e) ? 2 : isClosed(limits, gameId(e)) ? 1 : 0);
     const last = (list: CatalogEntry[]) => [0, 1, 2].flatMap((n) => list.filter((e) => rank(e) === n));
-    if (stars === null) return last(allPlanets);
-    const below = (entry: CatalogEntry) => stars - difficultyRange(entry.sub)[0];
-    return last([
-      ...allPlanets.filter(matchesStars).sort((a, b) => below(a) - below(b)),
-      ...allPlanets.filter((e) => !matchesStars(e)),
-    ]);
-  }, [allPlanets, stars, limits, availability]); // eslint-disable-line react-hooks/exhaustive-deps
+    return last(allPlanets);
+  }, [allPlanets, limits, availability]);
 
   return (
     <>
@@ -200,16 +182,13 @@ export function HubPage() {
         </motion.div>
       ) : (
         <>
-        {/* Small and to the right: the first game should start mid-screen, not below a wall of filters. */}
-        <div className={styles.filters}>
-          {groups.length > 0 && <GroupFilter groups={groups} value={groupIds} onChange={(ids) => setGroups(galaxyId, ids)} />}
-          <div data-tip="stars" className={styles.stars}>
-            <StarFilter value={stars} onChange={setStars} />
+        {groups.length > 0 && (
+          <div className={styles.filters}>
+            <GroupFilter groups={groups} value={groupIds} onChange={(ids) => setGroups(galaxyId, ids)} />
           </div>
-        </div>
+        )}
         <TaskGrid
           entries={planets}
-          isDimmed={(entry) => !matchesStars(entry)}
           onStart={(entry) => {
             // Two kinds of games: a path opens its ladder first; free play has
             // no levels, so it starts right away.

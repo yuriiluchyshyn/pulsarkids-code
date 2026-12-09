@@ -43,6 +43,20 @@
   position: relative;
 }
 
+.speakIcon {
+  display: inline-flex;
+  font-size: 1.6rem;
+}
+
+/* Reading: the ground turns yellow, so the waves turn violet. */
+.speaking .speakIcon {
+  --listen-wave: #6d28d9;
+}
+
+.speakMd .speakIcon {
+  font-size: 1.8rem;
+}
+
 .speakMd {
   width: 40px;
   height: 40px;

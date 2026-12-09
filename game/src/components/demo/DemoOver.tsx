@@ -8,6 +8,7 @@ import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { Button } from '@/components/ui/Button';
 import styles from './DemoOver.module.css';
 import { ParentsIcon } from '@/components/ui/ParentsIcon';
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 
 /** A breath between the game going quiet and the voice beginning. */
 const SPEAK_AFTER_MS = 500;
@@ -58,9 +59,7 @@ export function DemoOver() {
         </h1>
         <p className={styles.text}>{t('demo.over.text')}</p>
         <button type="button" className={styles.listen} onClick={tell}>
-          <span className="emoji" aria-hidden>
-            🔊
-          </span>{' '}
+          <FeatureIcon id="listen" className={styles.listenIcon} />
           {t('demo.over.listen')}
         </button>
 

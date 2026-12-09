@@ -114,6 +114,19 @@
   white-space: nowrap;
 }
 
+.buy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* «Build» and «Play and collect» wear drawn pictures (a hammer over bricks, a game pad), as the ask to sell does. */
+.buyIcon {
+  display: inline-flex;
+  font-size: 2rem;
+}
+
 .hint {
   margin: 12px 0 0;
   padding: 12px 14px;
@@ -224,6 +237,19 @@
   font-size: 0.95rem;
   color: inherit;
   background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+/* The ask to sell is a picture, not words: a star coin falling into a hand; its speaker says the words. */
+.sellAsk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 10px;
+}
+
+.sellIcon {
+  display: inline-flex;
+  font-size: 2rem;
 }
 
 .sellYes {

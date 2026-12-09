@@ -3,7 +3,6 @@
  * `GameScreen.tsx` puts it together; each of its parts keeps one concern:
  *
  *   GameHeader      home, name, purse, the race track and its task segments
- *   IntroCard       what the game shows before play
  *   HeldBoard       the board held still while the task or a help is read (a tap is caught)
  *   BoardDock       the fact and the help, a toast pinned to the bottom of the screen
  *     OutroLine       the fact after a right answer, read part by part

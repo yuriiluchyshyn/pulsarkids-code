@@ -1,4 +1,3 @@
-import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { motion } from 'framer-motion';
 import type { CSSProperties } from 'react';
 import { useT } from '@/core/translator';
@@ -132,11 +131,6 @@ export function Globe({ planetId, cx, cy, radius, yaw, pitch, items, residents, 
           );
         })}
 
-      {locked && (
-        <span className={cn(styles.lock, 'emoji')} style={{ ...placedAt(cx, cy), fontSize: radius * 0.7 }} aria-hidden>
-          <FeatureIcon id="lock" />
-        </span>
-      )}
     </>
   );
 }
