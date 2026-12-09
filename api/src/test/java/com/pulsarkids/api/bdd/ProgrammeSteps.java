@@ -510,7 +510,7 @@ public class ProgrammeSteps {
 
   @When("власник відкриває таймлайн листів родини")
   public void timeline() {
-    // The timeline's source of DISCOVER asks `Discover.next` (mail/timeline/DiscoverProgrammeLetters).
+    // The timeline's source of DISCOVER asks `Discover.next` (mail/timeline/source/DiscoverProgrammeLetters).
   }
 
   @Then("^на ньому запланований лист DISCOVER через (\\d+) днів, увечері за часом родини$")

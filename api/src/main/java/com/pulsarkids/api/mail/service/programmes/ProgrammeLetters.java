@@ -1,40 +1,41 @@
 package com.pulsarkids.api.mail.service.programmes;
 
-import com.pulsarkids.api.mail.service.brevo.BrevoLists;
-import com.pulsarkids.api.mail.service.brevo.TemplatePool;
-import com.pulsarkids.api.mail.service.delivery.MailOutbox;
-import com.pulsarkids.api.mail.service.delivery.MailSender;
-import com.pulsarkids.api.mail.service.engagement.EngagementService;
-import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.pulsarkids.api.core.child.Activity;
-import com.pulsarkids.api.core.brevo.Brevo;
-import com.pulsarkids.api.core.perks.EngagementPerks;
 import com.pulsarkids.api.common.json.Json;
-import com.pulsarkids.api.data.child.Child;
-import com.pulsarkids.api.data.child.ChildFact;
+import com.pulsarkids.api.core.brevo.Brevo;
+import com.pulsarkids.api.core.child.Activity;
+import com.pulsarkids.api.core.perks.EngagementPerks;
 import com.pulsarkids.api.data.account.Parent;
-import com.pulsarkids.api.data.child.ScreenTimeRow;
-import com.pulsarkids.api.data.speech.TaskQuality;
-import com.pulsarkids.api.data.child.ChildFactRepository;
-import com.pulsarkids.api.data.child.ChildRepository;
 import com.pulsarkids.api.data.account.ParentRepository;
-import com.pulsarkids.api.data.child.ScreenTimeRepository;
+import com.pulsarkids.api.data.child.profile.Child;
+import com.pulsarkids.api.data.child.progress.ChildFact;
+import com.pulsarkids.api.data.child.progress.ChildFactRepository;
+import com.pulsarkids.api.data.child.profile.ChildRepository;
+import com.pulsarkids.api.data.child.screen.ScreenTimeRepository;
+import com.pulsarkids.api.data.child.screen.ScreenTimeRow;
+import com.pulsarkids.api.data.speech.TaskQuality;
 import com.pulsarkids.api.data.speech.TaskQualityRepository;
 import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.Discover;
 import com.pulsarkids.api.mail.core.Engagement;
 import com.pulsarkids.api.mail.core.MailLinks;
 import com.pulsarkids.api.mail.core.Programmes;
+import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.mail.model.brevo.BrevoAttribute;
 import com.pulsarkids.api.mail.model.brevo.BrevoList;
 import com.pulsarkids.api.mail.model.engagement.EngagementStep;
 import com.pulsarkids.api.mail.model.programmes.InfoProgramme;
-import com.pulsarkids.api.mail.model.MailTemplate;
+import com.pulsarkids.api.mail.service.brevo.BrevoLists;
+import com.pulsarkids.api.mail.service.brevo.TemplatePool;
+import com.pulsarkids.api.mail.service.delivery.MailOutbox;
+import com.pulsarkids.api.mail.service.delivery.MailSender;
+import com.pulsarkids.api.mail.service.engagement.EngagementLetter;
+import com.pulsarkids.api.mail.service.engagement.EngagementProgramme;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.plans.PlanTier;
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -86,7 +87,7 @@ public class ProgrammeLetters {
   private final BrevoLists lists;
   private final MailSender sender;
   private final SettingsService siteSettings;
-  private final EngagementService engagement;
+  private final EngagementProgramme engagementProgramme;
   private final TransactionTemplate tx;
   private final RandomGenerator random = RandomGenerator.getDefault();
 
@@ -125,17 +126,17 @@ public class ProgrammeLetters {
       log.error("[programmes] Brevo out of reach, the letters wait: {}", err.getMessage());
       return 0;
     }
-    Engagement.Programme programme = engagement.programme();
+    Engagement.Programme programme = engagementProgramme.programme();
     Map<Integer, PlanTier> tiers = perks.tiers();
     int sent = 0;
     for (Parent parent : tx.execute((status) -> parents.findAll())) {
       if (parent.getEmail() == null) continue;
       JsonNode contact = contacts.get(parent.getEmail().toLowerCase(Locale.ROOT));
       boolean offers = contact != null && !contact.path(BLOCKED).asBoolean(false);
-      if (!Programmes.wanted(true, offers, parent.isConfirmed(), parent.isDisabled(), Engagement.consented(EngagementService.accountOf(parent, true)))) continue;
+      if (!Programmes.wanted(true, offers, parent.isConfirmed(), parent.isDisabled(), Engagement.consented(EngagementLetter.accountOf(parent, true)))) continue;
       try {
         // Every pass counts the days with play of every family, the letters' cap aside: a day missed is never seen again.
-        Engagement.Account account = EngagementService.accountOf(parent, true);
+        Engagement.Account account = EngagementLetter.accountOf(parent, true);
         Instant lastPlay = lastPlayOf(parent.getId());
         int playDays = countPlayDays(parent, contact.path(ATTRIBUTES), lastPlay, account.zone());
         if (sent >= PER_PASS || !Programmes.free(tiers.get(parent.getId()))) continue;
@@ -184,7 +185,7 @@ public class ProgrammeLetters {
    * `MailTimelineService`). `contact` — Brevo's contact, null when there is none; `wanted` — `Programmes.wanted`.
    */
   public Programmes.Family familyOf(Parent parent, JsonNode contact, boolean wanted, Engagement.Programme programme) {
-    Engagement.Account account = EngagementService.accountOf(parent, true);
+    Engagement.Account account = EngagementLetter.accountOf(parent, true);
     ZoneId zone = account.zone();
     JsonNode attrs = contact == null ? Json.object() : contact.path(ATTRIBUTES);
     Instant lastPlay = lastPlayOf(parent.getId());

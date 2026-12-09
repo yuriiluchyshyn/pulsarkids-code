@@ -1,33 +1,26 @@
 package com.pulsarkids.api.mail.service.programmes;
 
-import com.pulsarkids.api.mail.service.brevo.BrevoLists;
-import com.pulsarkids.api.mail.service.brevo.TemplatePool;
-import com.pulsarkids.api.mail.service.delivery.MailOutbox;
-import com.pulsarkids.api.mail.service.delivery.MailSender;
-import com.pulsarkids.api.mail.service.delivery.RecentLetters;
-import com.pulsarkids.api.mail.service.engagement.EngagementService;
-import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.common.text.Parse;
 import com.pulsarkids.api.core.brevo.Brevo;
 import com.pulsarkids.api.core.perks.EngagementPerks;
-import com.pulsarkids.api.common.json.Json;
-import com.pulsarkids.api.service.i18n.Messages;
 import com.pulsarkids.api.core.perks.PlanPerks;
 import com.pulsarkids.api.core.plans.PlanRights;
-import com.pulsarkids.api.data.child.Child;
-import com.pulsarkids.api.data.child.ChildJournal;
-import com.pulsarkids.api.data.child.ChildProgress;
-import com.pulsarkids.api.data.child.ChildSettings;
 import com.pulsarkids.api.data.account.Parent;
-import com.pulsarkids.api.data.speech.TaskQuality;
-import com.pulsarkids.api.data.child.ChildJournalRepository;
-import com.pulsarkids.api.data.child.ChildProgressRepository;
-import com.pulsarkids.api.data.child.ChildRepository;
-import com.pulsarkids.api.data.child.ChildSettingsRepository;
-import com.pulsarkids.api.data.child.MilestoneRepository;
 import com.pulsarkids.api.data.account.ParentRepository;
-import com.pulsarkids.api.data.child.QuickAccessRepository;
+import com.pulsarkids.api.data.child.profile.Child;
+import com.pulsarkids.api.data.child.progress.ChildJournal;
+import com.pulsarkids.api.data.child.progress.ChildJournalRepository;
+import com.pulsarkids.api.data.child.progress.ChildProgress;
+import com.pulsarkids.api.data.child.progress.ChildProgressRepository;
+import com.pulsarkids.api.data.child.profile.ChildRepository;
+import com.pulsarkids.api.data.child.profile.ChildSettings;
+import com.pulsarkids.api.data.child.profile.ChildSettingsRepository;
+import com.pulsarkids.api.data.child.progress.MilestoneRepository;
+import com.pulsarkids.api.data.child.quick.QuickAccessRepository;
+import com.pulsarkids.api.data.speech.TaskQuality;
 import com.pulsarkids.api.data.speech.TaskQualityRepository;
 import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.Discover;
@@ -35,20 +28,28 @@ import com.pulsarkids.api.mail.core.Engagement;
 import com.pulsarkids.api.mail.core.MailLinks;
 import com.pulsarkids.api.mail.core.Programmes;
 import com.pulsarkids.api.mail.data.MailEntryRepository;
-import com.pulsarkids.api.mail.model.brevo.BrevoAttribute;
-import com.pulsarkids.api.mail.model.brevo.BrevoList;
 import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.mail.model.MailText;
+import com.pulsarkids.api.mail.model.brevo.BrevoAttribute;
+import com.pulsarkids.api.mail.model.brevo.BrevoList;
+import com.pulsarkids.api.mail.service.brevo.BrevoLists;
+import com.pulsarkids.api.mail.service.brevo.TemplatePool;
+import com.pulsarkids.api.mail.service.delivery.MailOutbox;
+import com.pulsarkids.api.mail.service.delivery.MailSender;
+import com.pulsarkids.api.mail.service.delivery.RecentLetters;
+import com.pulsarkids.api.mail.service.engagement.EngagementLetter;
+import com.pulsarkids.api.mail.service.engagement.EngagementProgramme;
 import com.pulsarkids.api.model.Defaults;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.model.child.QuickAudience;
 import com.pulsarkids.api.model.child.QuickChoice;
+import com.pulsarkids.api.model.plans.PlanTier;
+import com.pulsarkids.api.service.i18n.Messages;
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import com.pulsarkids.api.service.plans.PlansService;
 import java.time.Duration;
-import com.pulsarkids.api.common.text.Parse;
 import java.time.Instant;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -109,7 +110,7 @@ public class DiscoverLetters {
   private final BrevoLists lists;
   private final MailSender sender;
   private final SettingsService siteSettings;
-  private final EngagementService engagement;
+  private final EngagementProgramme engagementProgramme;
   private final ProgrammeLetters programmes;
   private final EngagementPerks perks;
   private final PlanPerks planPerks;
@@ -154,7 +155,7 @@ public class DiscoverLetters {
       return 0;
     }
     if (topics.isEmpty()) return 0;
-    Engagement.Programme programme = engagement.programme();
+    Engagement.Programme programme = engagementProgramme.programme();
     Map<Integer, List<Instant>> others = new HashMap<>();
     Map<Integer, List<Instant>> tips = new HashMap<>();
     lettersSince(now.minus(Duration.ofDays(7)), others, tips);
@@ -166,7 +167,7 @@ public class DiscoverLetters {
       if (parent.getEmail() == null) continue;
       JsonNode contact = contacts.get(parent.getEmail().toLowerCase(Locale.ROOT));
       boolean offers = contact != null && !contact.path(BLOCKED).asBoolean(false);
-      if (!Programmes.wanted(true, offers, parent.isConfirmed(), parent.isDisabled(), Engagement.consented(EngagementService.accountOf(parent, true)))) continue;
+      if (!Programmes.wanted(true, offers, parent.isConfirmed(), parent.isDisabled(), Engagement.consented(EngagementLetter.accountOf(parent, true)))) continue;
       try {
         PlanTier tier = tiers.getOrDefault(parent.getId(), PlanTier.FREE);
         Discover.Family family = familyOf(parent, contact, true, !Programmes.free(tier), programme, others.getOrDefault(parent.getId(), List.of()), tips.getOrDefault(parent.getId(), List.of()));
@@ -215,7 +216,7 @@ public class DiscoverLetters {
    * `paid` — it is on a paid plan: no topic about a galaxy (`Discover.Family.paid`).
    */
   public Discover.Family familyOf(Parent parent, JsonNode contact, boolean wanted, boolean paid, Engagement.Programme programme, List<Instant> others, List<Instant> tips) {
-    Engagement.Account account = EngagementService.accountOf(parent, true);
+    Engagement.Account account = EngagementLetter.accountOf(parent, true);
     JsonNode attrs = contact == null ? Json.object() : contact.path(ATTRIBUTES);
     boolean inEngagement = contact != null && programmes.engagementTime(contact, account, programme) != null;
     Instant began = null;

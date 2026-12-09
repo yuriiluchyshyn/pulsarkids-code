@@ -1,11 +1,11 @@
 package com.pulsarkids.api.service.child;
 
 import com.pulsarkids.api.core.child.ScreenTime;
-import com.pulsarkids.api.data.child.ChildRepository;
-import com.pulsarkids.api.data.child.ChildSettings;
-import com.pulsarkids.api.data.child.ChildSettingsRepository;
-import com.pulsarkids.api.data.child.ScreenTimeRepository;
-import com.pulsarkids.api.data.child.ScreenTimeRow;
+import com.pulsarkids.api.data.child.profile.ChildRepository;
+import com.pulsarkids.api.data.child.profile.ChildSettings;
+import com.pulsarkids.api.data.child.profile.ChildSettingsRepository;
+import com.pulsarkids.api.data.child.screen.ScreenTimeRepository;
+import com.pulsarkids.api.data.child.screen.ScreenTimeRow;
 import com.pulsarkids.api.core.billing.subscription.Allowance;
 import com.pulsarkids.api.service.billing.subscription.allowance.PlanAllowanceService;
 import java.util.function.BiFunction;

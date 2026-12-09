@@ -1,6 +1,5 @@
 package com.pulsarkids.api.bdd;
 
-import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -14,10 +13,12 @@ import com.pulsarkids.api.core.perks.EngagementPerks;
 import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.MailTokens;
+import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.mail.model.brevo.BrevoAttribute;
 import com.pulsarkids.api.mail.model.engagement.EngagementStatus;
 import com.pulsarkids.api.mail.model.engagement.EngagementStep;
-import com.pulsarkids.api.mail.model.MailText;
+import com.pulsarkids.api.mail.service.engagement.EngagementProgramme;
+import com.pulsarkids.api.mail.service.engagement.EngagementLetter;
 import com.pulsarkids.api.mail.service.engagement.EngagementService;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;
@@ -27,6 +28,7 @@ import com.pulsarkids.api.model.billing.BillingPeriod;
 import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.service.billing.subscription.promo.PromoCodeService;
 import com.pulsarkids.api.service.i18n.Messages;
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import com.pulsarkids.api.support.StubPerks;
 import com.pulsarkids.api.support.TestEnv;
 import io.cucumber.java.After;
@@ -65,6 +67,8 @@ public class EngagementSteps {
   @LocalServerPort
   int port;
 
+  @Autowired
+  EngagementProgramme engagementProgramme;
   @Autowired
   EngagementService engagement;
 
@@ -120,7 +124,7 @@ public class EngagementSteps {
       before.forEach(Env::set);
     }
     if (!ids.isEmpty()) {
-      db.update("DELETE FROM wk_settings WHERE key = ?", EngagementService.SETTING);
+      db.update("DELETE FROM wk_settings WHERE key = ?", EngagementProgramme.SETTING);
       for (Map.Entry<String, Integer> one : ids.entrySet()) {
         db.update("DELETE FROM wk_mail_log WHERE parent_id = ? OR address = ?", one.getValue(), one.getKey());
         try {
@@ -150,7 +154,7 @@ public class EngagementSteps {
   private void setting(boolean on, Instant since) {
     var value = Json.object().put(Fields.ENABLED, on);
     if (since != null) value.put("since", since.toString());
-    siteSettings.setSetting(EngagementService.SETTING, value);
+    siteSettings.setSetting(EngagementProgramme.SETTING, value);
   }
 
   @Given("програму залучення ввімкнено {string}")
@@ -162,12 +166,12 @@ public class EngagementSteps {
   @Given("програму залучення не вмикали")
   public void never() throws Exception {
     begin();
-    db.update("DELETE FROM wk_settings WHERE key = ?", EngagementService.SETTING);
+    db.update("DELETE FROM wk_settings WHERE key = ?", EngagementProgramme.SETTING);
   }
 
   @When("програму залучення вимкнено")
   public void off() {
-    engagement.switchTo(false, Instant.now());
+    engagementProgramme.switchTo(false, Instant.now());
   }
 
   @Given("родина {string}: країна {string}, реєстрація {string}")
@@ -239,7 +243,7 @@ public class EngagementSteps {
 
   @Given("знижки в листах для ЄС увімкнено")
   public void euDiscounts() {
-    engagement.discountsInEu(true);
+    engagementProgramme.discountsInEu(true);
   }
 
   @Given("родина {string} ще не грала")
@@ -365,7 +369,7 @@ public class EngagementSteps {
   @Then("у контакті родини {string} є лист {string} для тих, що грали, і для тих, що ще не грали")
   public void bothWordings(String email, String step) {
     for (String variant : List.of("_P", "_N")) {
-      String subject = prefix(step) + EngagementService.SUBJECT_VAR + variant;
+      String subject = prefix(step) + EngagementLetter.SUBJECT_VAR + variant;
       assertTrue(contact(email).attributes().containsKey(subject), subject + " in " + contact(email).attributes().keySet());
     }
   }

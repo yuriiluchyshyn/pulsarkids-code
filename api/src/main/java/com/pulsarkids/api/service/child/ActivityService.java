@@ -6,7 +6,7 @@ import com.pulsarkids.api.core.content.FactBook;
 import com.pulsarkids.api.core.content.GameIndex;
 import com.pulsarkids.api.data.account.Parent;
 import com.pulsarkids.api.data.account.ParentRepository;
-import com.pulsarkids.api.data.child.ChildFactRepository;
+import com.pulsarkids.api.data.child.progress.ChildFactRepository;
 import com.pulsarkids.api.data.plans.LockedInterestRepository;
 import com.pulsarkids.api.data.speech.TaskQuality;
 import com.pulsarkids.api.data.speech.TaskQualityRepository;

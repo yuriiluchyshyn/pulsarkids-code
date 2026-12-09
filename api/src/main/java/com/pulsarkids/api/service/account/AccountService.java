@@ -7,7 +7,7 @@ import com.pulsarkids.api.core.account.Source;
 import com.pulsarkids.api.core.child.Activity;
 import com.pulsarkids.api.data.account.Parent;
 import com.pulsarkids.api.data.account.ParentRepository;
-import com.pulsarkids.api.data.child.ChildRepository;
+import com.pulsarkids.api.data.child.profile.ChildRepository;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;

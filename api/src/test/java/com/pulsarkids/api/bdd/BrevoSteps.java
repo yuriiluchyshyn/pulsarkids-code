@@ -9,16 +9,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.pulsarkids.api.common.env.Env;
-import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.env.Vars;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.MailTokens;
 import com.pulsarkids.api.mail.model.brevo.BrevoAttribute;
 import com.pulsarkids.api.mail.service.brevo.BrevoSync;
+import com.pulsarkids.api.mail.service.engagement.EngagementProgramme;
 import com.pulsarkids.api.mail.service.letters.DemoLetter;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.support.StubPerks;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -78,7 +79,7 @@ public class BrevoSteps {
   private com.pulsarkids.api.service.demo.DemoService demos;
 
   @Autowired
-  private com.pulsarkids.api.mail.service.engagement.EngagementService engagement;
+  private EngagementProgramme engagementProgramme;
 
   /** The engagement programme was switched on by the scenario: switched off after it. */
   private boolean programmeOn;
@@ -117,7 +118,7 @@ public class BrevoSteps {
   @After("@api")
   public void end() {
     if (programmeOn) {
-      engagement.switchTo(false, java.time.Instant.now());
+      engagementProgramme.switchTo(false, java.time.Instant.now());
       StubPerks.on = false;
       StubPerks.noCodes = false;
       StubPerks.CODES.clear();
@@ -568,7 +569,7 @@ public class BrevoSteps {
   @Given("програму залучення ввімкнено")
   public void programmeOn() {
     StubPerks.on = true;
-    engagement.switchTo(true, java.time.Instant.now().minus(java.time.Duration.ofDays(30)));
+    engagementProgramme.switchTo(true, java.time.Instant.now().minus(java.time.Duration.ofDays(30)));
     programmeOn = true;
   }
 
@@ -580,7 +581,7 @@ public class BrevoSteps {
 
   @When("власник вимикає програму залучення")
   public void programmeOff() {
-    engagement.switchTo(false, java.time.Instant.now());
+    engagementProgramme.switchTo(false, java.time.Instant.now());
   }
 
   @Then("контакт {string} у списку {string}")

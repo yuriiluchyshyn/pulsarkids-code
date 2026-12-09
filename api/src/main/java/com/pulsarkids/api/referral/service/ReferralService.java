@@ -1,9 +1,9 @@
 package com.pulsarkids.api.referral.service;
 
 import com.pulsarkids.api.common.json.Json;
-import com.pulsarkids.api.data.child.Child;
+import com.pulsarkids.api.data.child.profile.Child;
 import com.pulsarkids.api.data.account.Parent;
-import com.pulsarkids.api.data.child.ChildRepository;
+import com.pulsarkids.api.data.child.profile.ChildRepository;
 import com.pulsarkids.api.data.account.ParentRepository;
 import com.pulsarkids.api.mail.core.MailLinks;
 import com.pulsarkids.api.model.ApiError;

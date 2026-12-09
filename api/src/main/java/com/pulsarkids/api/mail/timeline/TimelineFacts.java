@@ -1,5 +1,7 @@
 package com.pulsarkids.api.mail.timeline;
 
+import com.pulsarkids.api.mail.timeline.brevo.BrevoEvent;
+import com.pulsarkids.api.mail.timeline.brevo.BrevoPages;
 import com.pulsarkids.api.mail.core.Discover;
 import com.pulsarkids.api.mail.core.Programmes;
 import com.pulsarkids.api.mail.model.engagement.EngagementBlock;

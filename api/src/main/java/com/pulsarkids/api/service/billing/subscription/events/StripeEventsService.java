@@ -20,7 +20,7 @@ import com.pulsarkids.api.common.text.Parse;
 import com.pulsarkids.api.core.billing.Catalog;
 import com.pulsarkids.api.core.plans.Plans;
 import com.pulsarkids.api.data.account.ParentRepository;
-import com.pulsarkids.api.data.child.ChildRepository;
+import com.pulsarkids.api.data.child.profile.ChildRepository;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.model.billing.AfterCancel;
 import com.pulsarkids.api.model.billing.BillingMode;

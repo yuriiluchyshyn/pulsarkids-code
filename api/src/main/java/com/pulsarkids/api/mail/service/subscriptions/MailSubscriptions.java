@@ -1,6 +1,5 @@
 package com.pulsarkids.api.mail.service.subscriptions;
 
-import com.pulsarkids.api.mail.service.engagement.EngagementService;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.core.brevo.Mail;
 import com.pulsarkids.api.data.account.Parent;
@@ -9,8 +8,9 @@ import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.Engagement;
 import com.pulsarkids.api.mail.model.MailKind;
-import com.pulsarkids.api.model.billing.ConsentBasis;
 import com.pulsarkids.api.mail.model.MailSwitch;
+import com.pulsarkids.api.mail.service.engagement.EngagementLetter;
+import com.pulsarkids.api.model.billing.ConsentBasis;
 import com.pulsarkids.api.service.account.AccountService;
 import java.time.Duration;
 import java.time.Instant;
@@ -56,7 +56,7 @@ public class MailSubscriptions {
         MailFields.OFFERS, offers,
         MailFields.LOCKED_GAMES, on.contains(MailSwitch.LOCKED_GAMES),
         MailFields.TIME_ZONE, parent.getTimeZone(),
-        MailFields.ASK_OFFERS, offers && parent.getOfferConsentAt() == null && !EngagementService.accountOf(parent, offers).existing(),
+        MailFields.ASK_OFFERS, offers && parent.getOfferConsentAt() == null && !EngagementLetter.accountOf(parent, offers).existing(),
         MailFields.OFFERS_BY_DEFAULT, !Engagement.consentNeeded(parent.getCountry()));
   }
 

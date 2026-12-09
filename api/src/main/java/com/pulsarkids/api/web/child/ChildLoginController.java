@@ -7,7 +7,7 @@ import com.pulsarkids.api.model.HttpError;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.common.security.Auth;
 import com.pulsarkids.api.common.json.Json;
-import com.pulsarkids.api.data.child.Child;
+import com.pulsarkids.api.data.child.profile.Child;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.service.account.AccountService;

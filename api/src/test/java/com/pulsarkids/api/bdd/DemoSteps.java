@@ -1,6 +1,5 @@
 package com.pulsarkids.api.bdd;
 
-import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -14,21 +13,22 @@ import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.security.Auth;
 import com.pulsarkids.api.core.account.auth0.Auth0;
 import com.pulsarkids.api.core.account.auth0.Auth0Users;
+import com.pulsarkids.api.core.billing.subscription.Allowance;
 import com.pulsarkids.api.core.content.GameIndex;
 import com.pulsarkids.api.core.demo.DemoTokens;
 import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.mail.model.MailText;
+import com.pulsarkids.api.mail.service.delivery.MailOutbox;
 import com.pulsarkids.api.mail.service.engagement.EngagementService;
 import com.pulsarkids.api.mail.service.letters.LockedGamesLetter;
-import com.pulsarkids.api.mail.service.delivery.MailOutbox;
 import com.pulsarkids.api.model.Defaults;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.plans.PlanTier;
-import com.pulsarkids.api.core.billing.subscription.Allowance;
 import com.pulsarkids.api.service.billing.subscription.allowance.PlanAllowanceService;
 import com.pulsarkids.api.service.demo.DemoService;
 import com.pulsarkids.api.service.i18n.Messages;
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
@@ -366,7 +366,7 @@ public class DemoSteps {
   public void noOtherLetters() {
     Instant later = Instant.now().plus(Duration.ofDays(2));
     // The engagement letters are Brevo's: an unconfirmed address never gets into the programme's list.
-    assertFalse(engagement.forBrevo(switchParents.findById(parent).orElseThrow(), true, com.pulsarkids.api.mail.service.engagement.EngagementService.Contact.NONE, later).member());
+    assertFalse(engagement.forBrevo(switchParents.findById(parent).orElseThrow(), true, EngagementService.Contact.NONE, later).member());
     lockedGames.pass(later);
     world.deliver(outbox);
     assertEquals(0, world.to(parent).size(), world.to(parent).toString());

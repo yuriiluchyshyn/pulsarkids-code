@@ -13,7 +13,7 @@ import static com.pulsarkids.api.core.billing.subscription.SubscriptionMeta.META
 import static com.pulsarkids.api.core.billing.subscription.SubscriptionMeta.OVERDUE;
 
 import com.pulsarkids.api.core.billing.Catalog;
-import com.pulsarkids.api.data.child.ChildRepository;
+import com.pulsarkids.api.data.child.profile.ChildRepository;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.Wire;

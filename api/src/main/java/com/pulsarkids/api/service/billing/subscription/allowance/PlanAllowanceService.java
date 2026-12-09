@@ -16,7 +16,7 @@ import com.pulsarkids.api.core.perks.PlanPerks;
 import com.pulsarkids.api.core.plans.PlanRights;
 import com.pulsarkids.api.data.account.Parent;
 import com.pulsarkids.api.data.account.ParentRepository;
-import com.pulsarkids.api.data.child.ChildRepository;
+import com.pulsarkids.api.data.child.profile.ChildRepository;
 import com.pulsarkids.api.model.Defaults;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.plans.Access;

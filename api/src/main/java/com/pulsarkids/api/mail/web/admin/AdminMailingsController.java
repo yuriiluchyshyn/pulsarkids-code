@@ -1,19 +1,19 @@
 package com.pulsarkids.api.mail.web.admin;
 
-import com.pulsarkids.api.common.aop.AdminOnly;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.pulsarkids.api.common.aop.AdminOnly;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.Engagement;
 import com.pulsarkids.api.mail.model.notices.Mailing;
-import com.pulsarkids.api.mail.service.engagement.EngagementService;
-import com.pulsarkids.api.mail.service.programmes.ProgrammeLetters;
-import com.pulsarkids.api.mail.service.programmes.DiscoverLetters;
-import com.pulsarkids.api.mail.service.programmes.RhythmLetters;
 import com.pulsarkids.api.mail.model.programmes.InfoProgramme;
+import com.pulsarkids.api.mail.service.engagement.EngagementProgramme;
 import com.pulsarkids.api.mail.service.notices.MailingsService;
+import com.pulsarkids.api.mail.service.programmes.DiscoverLetters;
+import com.pulsarkids.api.mail.service.programmes.ProgrammeLetters;
+import com.pulsarkids.api.mail.service.programmes.RhythmLetters;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;
@@ -47,7 +47,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class AdminMailingsController extends ApiController {
   private final MailingsService mailings;
-  private final EngagementService engagement;
+  private final EngagementProgramme engagementProgramme;
   private final ProgrammeLetters programmes;
   private final DiscoverLetters discover;
   private final RhythmLetters rhythm;
@@ -67,7 +67,7 @@ public class AdminMailingsController extends ApiController {
 
   @GetMapping(MailRoutes.ADMIN_ENGAGEMENT)
   public ResponseEntity<Object> engagement() {
-    return ok(view(engagement.programme()));
+    return ok(view(engagementProgramme.programme()));
   }
 
   @PutMapping(MailRoutes.ADMIN_ENGAGEMENT)
@@ -75,9 +75,9 @@ public class AdminMailingsController extends ApiController {
     JsonNode on = Json.at(body, Fields.ENABLED);
     JsonNode eu = Json.at(body, MailFields.EU_DISCOUNTS);
     if (!on.isBoolean() && !eu.isBoolean()) throw new HttpError(ApiError.INVALID_REQUEST);
-    if (eu.isBoolean()) engagement.discountsInEu(eu.booleanValue());
-    if (on.isBoolean()) engagement.switchTo(on.booleanValue(), Instant.now());
-    return ok(view(engagement.programme()));
+    if (eu.isBoolean()) engagementProgramme.discountsInEu(eu.booleanValue());
+    if (on.isBoolean()) engagementProgramme.switchTo(on.booleanValue(), Instant.now());
+    return ok(view(engagementProgramme.programme()));
   }
 
   @GetMapping(MailRoutes.ADMIN_PROGRAMMES)

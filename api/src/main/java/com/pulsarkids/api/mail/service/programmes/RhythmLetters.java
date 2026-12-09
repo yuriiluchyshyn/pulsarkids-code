@@ -1,29 +1,23 @@
 package com.pulsarkids.api.mail.service.programmes;
 
-import com.pulsarkids.api.mail.service.brevo.BrevoLists;
-import com.pulsarkids.api.mail.service.brevo.TemplatePool;
-import com.pulsarkids.api.mail.service.delivery.MailOutbox;
-import com.pulsarkids.api.mail.service.delivery.MailSender;
-import com.pulsarkids.api.mail.service.delivery.RecentLetters;
-import com.pulsarkids.api.mail.service.engagement.EngagementService;
-import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.pulsarkids.api.core.brevo.Brevo;
-import com.pulsarkids.api.core.perks.EngagementPerks;
-import com.pulsarkids.api.core.content.GameIndex;
 import com.pulsarkids.api.common.json.Json;
-import com.pulsarkids.api.core.plans.PlanRights;
+import com.pulsarkids.api.common.text.Parse;
 import com.pulsarkids.api.common.time.Weeks;
-import com.pulsarkids.api.data.child.Child;
-import com.pulsarkids.api.data.child.ChildFact;
-import com.pulsarkids.api.data.child.ChildProgress;
+import com.pulsarkids.api.core.brevo.Brevo;
+import com.pulsarkids.api.core.content.GameIndex;
+import com.pulsarkids.api.core.perks.EngagementPerks;
+import com.pulsarkids.api.core.plans.PlanRights;
 import com.pulsarkids.api.data.account.Parent;
-import com.pulsarkids.api.data.speech.TaskQuality;
-import com.pulsarkids.api.data.child.ChildFactRepository;
-import com.pulsarkids.api.data.child.ChildProgressRepository;
-import com.pulsarkids.api.data.child.ChildRepository;
 import com.pulsarkids.api.data.account.ParentRepository;
+import com.pulsarkids.api.data.child.profile.Child;
+import com.pulsarkids.api.data.child.progress.ChildFact;
+import com.pulsarkids.api.data.child.progress.ChildFactRepository;
+import com.pulsarkids.api.data.child.progress.ChildProgress;
+import com.pulsarkids.api.data.child.progress.ChildProgressRepository;
+import com.pulsarkids.api.data.child.profile.ChildRepository;
+import com.pulsarkids.api.data.speech.TaskQuality;
 import com.pulsarkids.api.data.speech.TaskQualityRepository;
 import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.Engagement;
@@ -31,18 +25,24 @@ import com.pulsarkids.api.mail.core.MailLinks;
 import com.pulsarkids.api.mail.core.Programmes;
 import com.pulsarkids.api.mail.core.Rhythm;
 import com.pulsarkids.api.mail.data.MailEntryRepository;
-import com.pulsarkids.api.mail.model.brevo.BrevoAttribute;
-import com.pulsarkids.api.mail.model.brevo.BrevoList;
 import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.mail.model.MailTemplate;
+import com.pulsarkids.api.mail.model.brevo.BrevoAttribute;
+import com.pulsarkids.api.mail.model.brevo.BrevoList;
 import com.pulsarkids.api.mail.model.programmes.RhythmStage;
+import com.pulsarkids.api.mail.service.brevo.BrevoLists;
+import com.pulsarkids.api.mail.service.brevo.TemplatePool;
+import com.pulsarkids.api.mail.service.delivery.MailOutbox;
+import com.pulsarkids.api.mail.service.delivery.MailSender;
+import com.pulsarkids.api.mail.service.delivery.RecentLetters;
+import com.pulsarkids.api.mail.service.engagement.EngagementLetter;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.service.i18n.Messages;
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import com.pulsarkids.api.service.plans.PlansService;
 import java.time.Duration;
-import com.pulsarkids.api.common.text.Parse;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -149,7 +149,7 @@ public class RhythmLetters {
       if (parent.getEmail() == null || Programmes.free(tier)) continue;
       JsonNode contact = contacts.get(parent.getEmail().toLowerCase(Locale.ROOT));
       boolean offers = contact != null && !contact.path(BLOCKED).asBoolean(false);
-      if (!Programmes.wanted(true, offers, parent.isConfirmed(), parent.isDisabled(), Engagement.consented(EngagementService.accountOf(parent, true)))) continue;
+      if (!Programmes.wanted(true, offers, parent.isConfirmed(), parent.isDisabled(), Engagement.consented(EngagementLetter.accountOf(parent, true)))) continue;
       try {
         Rhythm.Family family = familyOf(parent, contact, true, renewals.get(parent.getId()), rights.get(tier),
             others.getOrDefault(parent.getId(), List.of()), tips.getOrDefault(parent.getId(), List.of()), now, true);
@@ -177,7 +177,7 @@ public class RhythmLetters {
         MailOutbox.oneClickHeaders(MailLinks.oneClick(parent.getId(), MailKind.PLAN_RHYTHM)));
     JsonNode attrs = contact.path(ATTRIBUTES);
     Map<String, String> told = Rhythm.pairs(BrevoAttribute.PLAN_RHYTHM_SENT.in(attrs));
-    told.put(letter.slug(), now.atZone(EngagementService.accountOf(parent, true).zone()).toLocalDate().toString());
+    told.put(letter.slug(), now.atZone(EngagementLetter.accountOf(parent, true).zone()).toLocalDate().toString());
     Map<String, String> stages = Rhythm.pairs(BrevoAttribute.PLAN_RHYTHM_STAGES.in(attrs));
     stages.put(letter.stage().wire(), now.toString());
     Map<String, Object> keep = new LinkedHashMap<>();
@@ -197,7 +197,7 @@ public class RhythmLetters {
    */
   public Rhythm.Family familyOf(Parent parent, JsonNode contact, boolean wanted, Instant renewal, PlanRights rights,
       List<Instant> others, List<Instant> tips, Instant now, boolean count) {
-    Engagement.Account account = EngagementService.accountOf(parent, true);
+    Engagement.Account account = EngagementLetter.accountOf(parent, true);
     ZoneId zone = account.zone();
     LocalDate today = now.atZone(zone).toLocalDate();
     JsonNode attrs = contact == null ? Json.object() : contact.path(ATTRIBUTES);

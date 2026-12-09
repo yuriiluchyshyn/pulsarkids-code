@@ -2,8 +2,8 @@ package com.pulsarkids.api.service.child;
 
 import com.pulsarkids.api.common.security.Auth;
 import com.pulsarkids.api.data.account.ParentRepository;
-import com.pulsarkids.api.data.child.Child;
-import com.pulsarkids.api.data.child.ChildRepository;
+import com.pulsarkids.api.data.child.profile.Child;
+import com.pulsarkids.api.data.child.profile.ChildRepository;
 import com.pulsarkids.api.data.plans.GameLockRepository;
 import java.time.Instant;
 import java.util.Map;

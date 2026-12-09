@@ -2,8 +2,8 @@ package com.pulsarkids.api.service.child;
 
 import com.pulsarkids.api.common.security.Attempts;
 import com.pulsarkids.api.core.child.Pins;
-import com.pulsarkids.api.data.child.Child;
-import com.pulsarkids.api.data.child.ChildRepository;
+import com.pulsarkids.api.data.child.profile.Child;
+import com.pulsarkids.api.data.child.profile.ChildRepository;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.HttpError;
 import java.time.Duration;

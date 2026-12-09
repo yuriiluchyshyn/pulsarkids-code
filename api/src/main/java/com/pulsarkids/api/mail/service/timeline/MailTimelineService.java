@@ -1,35 +1,36 @@
 package com.pulsarkids.api.mail.service.timeline;
 
-import com.pulsarkids.api.mail.service.engagement.EngagementService;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.core.brevo.Brevo;
+import com.pulsarkids.api.core.perks.EngagementPerks;
+import com.pulsarkids.api.core.perks.PlanPerks;
+import com.pulsarkids.api.data.account.Parent;
+import com.pulsarkids.api.data.account.ParentRepository;
+import com.pulsarkids.api.mail.core.Discover;
+import com.pulsarkids.api.mail.core.Engagement;
+import com.pulsarkids.api.mail.core.Programmes;
+import com.pulsarkids.api.mail.core.Rhythm;
+import com.pulsarkids.api.mail.model.MailSwitch;
+import com.pulsarkids.api.mail.model.brevo.BrevoAttribute;
+import com.pulsarkids.api.mail.model.engagement.EngagementStatus;
+import com.pulsarkids.api.mail.service.engagement.EngagementLetter;
+import com.pulsarkids.api.mail.service.engagement.EngagementProgramme;
 import com.pulsarkids.api.mail.service.programmes.DiscoverLetters;
 import com.pulsarkids.api.mail.service.programmes.InactiveService;
 import com.pulsarkids.api.mail.service.programmes.ProgrammeLetters;
 import com.pulsarkids.api.mail.service.programmes.RhythmLetters;
 import com.pulsarkids.api.mail.service.subscriptions.MailSwitches;
-import com.pulsarkids.api.service.marketing.settings.SettingsService;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.brevo.Brevo;
-import com.pulsarkids.api.core.perks.EngagementPerks;
-import com.pulsarkids.api.common.json.Json;
-import com.pulsarkids.api.core.perks.PlanPerks;
-import com.pulsarkids.api.data.account.Parent;
-import com.pulsarkids.api.data.account.ParentRepository;
-import com.pulsarkids.api.mail.core.Engagement;
-import com.pulsarkids.api.mail.core.Discover;
-import com.pulsarkids.api.mail.core.Programmes;
-import com.pulsarkids.api.mail.core.Rhythm;
-import com.pulsarkids.api.model.plans.PlanTier;
-import com.pulsarkids.api.service.plans.PlansService;
-import com.pulsarkids.api.mail.model.brevo.BrevoAttribute;
-import com.pulsarkids.api.mail.model.engagement.EngagementStatus;
-import com.pulsarkids.api.mail.model.MailSwitch;
-import com.pulsarkids.api.mail.timeline.BrevoEvent;
+import com.pulsarkids.api.mail.timeline.brevo.BrevoEvent;
 import com.pulsarkids.api.mail.timeline.MailTimeline;
 import com.pulsarkids.api.mail.timeline.MailTimelineBuilder;
 import com.pulsarkids.api.mail.timeline.MailTimelineSources;
 import com.pulsarkids.api.mail.timeline.TimelineFacts;
 import com.pulsarkids.api.model.Wire;
+import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.service.billing.stripe.BillingService;
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
+import com.pulsarkids.api.service.plans.PlansService;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -66,7 +67,7 @@ public class MailTimelineService {
 
   private final ParentRepository parents;
   private final ProgrammeLetters programmes;
-  private final EngagementService engagement;
+  private final EngagementProgramme engagementProgramme;
   private final InactiveService inactive;
   private final MailSwitches switches;
   private final EngagementPerks engagementPerks;
@@ -131,8 +132,8 @@ public class MailTimelineService {
     for (JsonNode one : workflows) if (one.hasNonNull(NAME)) automations.put(one.get(NAME).asText(), one.path(ID).asLong());
 
     boolean offers = subscriptions.contains(MailSwitch.OFFERS) && (contact == null || !contact.path(BLOCKED).asBoolean(false));
-    Engagement.Account account = EngagementService.accountOf(parent, offers);
-    Engagement.Programme programme = engagement.programme();
+    Engagement.Account account = EngagementLetter.accountOf(parent, offers);
+    Engagement.Programme programme = engagementProgramme.programme();
     boolean paying = billing.configured() && siteSettings.paidModeOn();
     boolean free = !paying || engagementPerks.free(parent.getId());
     // A paid family gets no START_PROGRAM or RETURN_PROGRAM (`Programmes.free`): PLAN_RHYTHM writes to it instead.
