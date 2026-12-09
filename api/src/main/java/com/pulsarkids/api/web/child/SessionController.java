@@ -1,4 +1,5 @@
 package com.pulsarkids.api.web.child;
+import com.pulsarkids.api.model.child.ChildFields;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.security.Auth;
@@ -47,7 +48,7 @@ public class SessionController extends ApiController {
   @PostMapping(Routes.START)
   public ResponseEntity<Object> start(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     Auth.User user = Requests.requireUser(request);
-    if (!allowances.allowanceOf((int) user.id()).open(Json.text(Json.at(body, Fields.GAME_ID)))) throw new HttpError(ApiError.GAME_CLOSED);
+    if (!allowances.allowanceOf((int) user.id()).open(Json.text(Json.at(body, ChildFields.GAME_ID)))) throw new HttpError(ApiError.GAME_CLOSED);
     return handle(request, body, false, (state, limits, now, tz, b) -> ScreenTime.startSession(state, limits, now, tz));
   }
 
@@ -59,7 +60,7 @@ public class SessionController extends ApiController {
   @PutMapping(Routes.HEARTBEAT)
   public ResponseEntity<Object> heartbeat(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     return handle(request, body, false, (state, limits, now, tz, b) -> {
-      return ScreenTime.heartbeat(state, limits, now, tz, Wire.of(SessionEnd.class, Json.at(b, Fields.END)));
+      return ScreenTime.heartbeat(state, limits, now, tz, Wire.of(SessionEnd.class, Json.at(b, ChildFields.END)));
     });
   }
 
@@ -76,7 +77,7 @@ public class SessionController extends ApiController {
     Auth.User user = Requests.requireUser(request);
     if (parentOnly && user.childId() != null) throw new HttpError(ApiError.PARENT_ONLY);
 
-    String childId = user.childId() != null ? user.childId() : Json.text(Json.at(body, Fields.CHILD_PROFILE_ID));
+    String childId = user.childId() != null ? user.childId() : Json.text(Json.at(body, ChildFields.CHILD_PROFILE_ID));
     if (childId == null || childId.isEmpty()) throw new HttpError(ApiError.INVALID_CHILD_PROFILE_ID);
     int tz = ScreenTime.clampTzOffset(Json.number(Json.at(body, Fields.TZ_OFFSET_MIN)));
 
@@ -84,7 +85,7 @@ public class SessionController extends ApiController {
     ScreenTimeService.Tracked result = screenTime.track((int) user.id(), childId, (state, limits) -> transition.apply(state, limits, now, tz, body));
     if (result == null) throw new HttpError(ApiError.CHILD_NOT_FOUND);
 
-    Map<String, Object> view = Json.map(Fields.CHILD_PROFILE_ID, childId);
+    Map<String, Object> view = Json.map(ChildFields.CHILD_PROFILE_ID, childId);
     view.putAll(ScreenTime.describe(result.state(), result.limits(), now));
     // Paused for more children than the plan has room for: the child's game says so.
     view.put(Fields.BLOCKED, result.blocked());

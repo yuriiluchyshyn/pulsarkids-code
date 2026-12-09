@@ -1,5 +1,6 @@
 package com.pulsarkids.api.service.account.state;
 
+import com.pulsarkids.api.model.account.AccountFields;
 import com.pulsarkids.api.service.account.AccountService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -125,7 +126,7 @@ public class AccountStateWriter {
     if (list.isArray()) {
       for (JsonNode c : list) {
         kids += 1;
-        tasks += SaveValues.whole(c.get(Fields.TASKS_COMPLETED), 0);
+        tasks += SaveValues.whole(c.get(AccountFields.TASKS_COMPLETED), 0);
         JsonNode progress = c.get(Fields.PROGRESS);
         if (progress != null && progress.isObject()) stepsSent += progress.size();
       }
@@ -174,7 +175,7 @@ public class AccountStateWriter {
     Integer limit = allowance.children();
     if (limit != null && childIds.size() > limit) {
       Set<String> kept = children.findByParentIdOrderBySortIndexAscCreatedAtAsc(userId).stream().map(Child::getId).collect(Collectors.toSet());
-      if (!kept.containsAll(childIds)) throw new HttpError(ApiError.CHILD_LIMIT, Map.of(Fields.LIMIT, limit));
+      if (!kept.containsAll(childIds)) throw new HttpError(ApiError.CHILD_LIMIT, Map.of(AccountFields.LIMIT, limit));
     }
 
     // The cabinet's save keeps the play of every child already saved; a child it adds is saved whole.
@@ -188,20 +189,20 @@ public class AccountStateWriter {
 
     Parent parent = parents.findById(userId).orElse(null);
     if (parent != null) {
-      parent.setActiveChildId(Json.text(Json.at(state, Fields.ACTIVE_CHILD_ID)));
+      parent.setActiveChildId(Json.text(Json.at(state, AccountFields.ACTIVE_CHILD_ID)));
       // Not chosen yet (null) — the column keeps what it had.
-      String parentLang = SaveValues.langCode(Json.at(state, Fields.PARENT_LANG));
+      String parentLang = SaveValues.langCode(Json.at(state, AccountFields.PARENT_LANG));
       if (parentLang != null) parent.setLang(parentLang);
       // The family's country, as the parent set it in the account's settings; absent — the column keeps what it had.
-      String parentCountry = AccountService.countryCode(Json.at(state, Fields.PARENT_COUNTRY));
+      String parentCountry = AccountService.countryCode(Json.at(state, AccountFields.PARENT_COUNTRY));
       if (parentCountry != null) parent.setCountry(parentCountry);
     }
 
     int index = 0;
     for (JsonNode c : kids) {
       String id = SaveValues.str(c.get(Fields.ID), "").strip();
-      JsonNode p = Json.at(c, Fields.PROFILE);
-      JsonNode s = Json.at(c, Fields.SETTINGS);
+      JsonNode p = Json.at(c, AccountFields.PROFILE);
+      JsonNode s = Json.at(c, AccountFields.SETTINGS);
       JsonNode tc = Json.at(s, Fields.TIME_CONTROL);
 
       Child child = children.findById(id).orElseGet(() -> {
@@ -212,18 +213,18 @@ public class AccountStateWriter {
       child.setParentId(userId);
       child.setSortIndex(index);
       child.setName(SaveValues.str(p.get(Fields.NAME), messages.of(Text.CHILD_DEFAULT_NAME, lang)));
-      child.setNickname(SaveValues.lowerOrNull(p.get(Fields.NICKNAME)));
+      child.setNickname(SaveValues.lowerOrNull(p.get(AccountFields.NICKNAME)));
       child.setEmail(SaveValues.lowerOrNull(p.get(Fields.EMAIL)));
       // The PIN only ever comes in: a new one is hashed, none sent — the one kept stays.
       String pin = SaveValues.str(p.get(Fields.PIN), "");
-      if (SaveValues.bool(p.get(Fields.CLEAR_PIN), false)) child.setPinHash(null);
+      if (SaveValues.bool(p.get(AccountFields.CLEAR_PIN), false)) child.setPinHash(null);
       else if (Pins.isValid(pin) && !Pins.matches(pin, child.getPinHash())) child.setPinHash(Pins.hash(pin));
-      child.setPassword(SaveValues.str(p.get(Fields.PASSWORD), ""));
-      child.setGender(SaveValues.str(p.get(Fields.GENDER), Gender.GIRL.wire()));
-      child.setBirthYear(SaveValues.wholeOrNull(p.get(Fields.BIRTH_YEAR)));
-      child.setBirthMonth(SaveValues.wholeOrNull(p.get(Fields.BIRTH_MONTH)));
+      child.setPassword(SaveValues.str(p.get(AccountFields.PASSWORD), ""));
+      child.setGender(SaveValues.str(p.get(AccountFields.GENDER), Gender.GIRL.wire()));
+      child.setBirthYear(SaveValues.wholeOrNull(p.get(AccountFields.BIRTH_YEAR)));
+      child.setBirthMonth(SaveValues.wholeOrNull(p.get(AccountFields.BIRTH_MONTH)));
       // The theme is the child's choice in the game: the cabinet's save keeps it.
-      if (!keepPlay.contains(id)) child.setThemeId(Json.present(c.get(Fields.THEME_ID)) ? c.get(Fields.THEME_ID).asText() : null);
+      if (!keepPlay.contains(id)) child.setThemeId(Json.present(c.get(AccountFields.THEME_ID)) ? c.get(AccountFields.THEME_ID).asText() : null);
       // The child must be in its table before the rows that point at it.
       children.saveAndFlush(child);
 
@@ -232,37 +233,37 @@ public class AccountStateWriter {
         made.setChildId(id);
         return made;
       });
-      settings.setSoundOn(SaveValues.bool(s.get(Fields.SOUND_ON), true));
-      settings.setVoiceOn(SaveValues.bool(s.get(Fields.VOICE_ON), true));
-      settings.setShowText(SaveValues.bool(s.get(Fields.SHOW_TEXT), true));
-      settings.setCompanionSpeed(SaveValues.str(s.get(Fields.COMPANION_SPEED), Defaults.COMPANION_SPEED));
-      settings.setCelebration(SaveValues.str(s.get(Fields.CELEBRATION), Defaults.CELEBRATION));
-      settings.setGameMode(SaveValues.str(s.get(Fields.GAME_MODE), Defaults.GAME_MODE));
-      settings.setMinTasksPerLevel(SaveValues.whole(s.get(Fields.MIN_TASKS_PER_LEVEL), Defaults.MIN_TASKS_PER_LEVEL));
-      settings.setChoicesGridSize(SaveValues.whole(s.get(Fields.CHOICES_GRID_SIZE), Defaults.CHOICES_GRID_SIZE));
-      settings.setVoice(Json.present(s.get(Fields.VOICE)) ? s.get(Fields.VOICE) : Json.object());
+      settings.setSoundOn(SaveValues.bool(s.get(AccountFields.SOUND_ON), true));
+      settings.setVoiceOn(SaveValues.bool(s.get(AccountFields.VOICE_ON), true));
+      settings.setShowText(SaveValues.bool(s.get(AccountFields.SHOW_TEXT), true));
+      settings.setCompanionSpeed(SaveValues.str(s.get(AccountFields.COMPANION_SPEED), Defaults.COMPANION_SPEED));
+      settings.setCelebration(SaveValues.str(s.get(AccountFields.CELEBRATION), Defaults.CELEBRATION));
+      settings.setGameMode(SaveValues.str(s.get(AccountFields.GAME_MODE), Defaults.GAME_MODE));
+      settings.setMinTasksPerLevel(SaveValues.whole(s.get(AccountFields.MIN_TASKS_PER_LEVEL), Defaults.MIN_TASKS_PER_LEVEL));
+      settings.setChoicesGridSize(SaveValues.whole(s.get(AccountFields.CHOICES_GRID_SIZE), Defaults.CHOICES_GRID_SIZE));
+      settings.setVoice(Json.present(s.get(AccountFields.VOICE)) ? s.get(AccountFields.VOICE) : Json.object());
       ScreenTime.Limits asked = allowance.limits(new ScreenTime.Limits(
-          SaveValues.whole(tc.get(Fields.SESSION_DURATION_MINUTES), Defaults.SESSION_MINUTES),
-          SaveValues.whole(tc.get(Fields.COOLDOWN_MINUTES), Defaults.COOLDOWN_MINUTES),
-          SaveValues.whole(tc.get(Fields.MAX_DAILY_MINUTES), Defaults.MAX_DAILY_MINUTES)));
+          SaveValues.whole(tc.get(AccountFields.SESSION_DURATION_MINUTES), Defaults.SESSION_MINUTES),
+          SaveValues.whole(tc.get(AccountFields.COOLDOWN_MINUTES), Defaults.COOLDOWN_MINUTES),
+          SaveValues.whole(tc.get(AccountFields.MAX_DAILY_MINUTES), Defaults.MAX_DAILY_MINUTES)));
       settings.setSessionDurationMin(asked.sessionMin());
       settings.setCooldownMin(asked.cooldownMin());
       settings.setMaxDailyMin(asked.maxDailyMin());
-      settings.setTtsButtons(SaveValues.bool(s.get(Fields.TTS_BUTTONS), true));
+      settings.setTtsButtons(SaveValues.bool(s.get(AccountFields.TTS_BUTTONS), true));
       settings.setCountry(AccountService.countryCode(s.get(Fields.COUNTRY)));
-      settings.setFunFacts(SaveValues.bool(s.get(Fields.FUN_FACTS), true));
+      settings.setFunFacts(SaveValues.bool(s.get(AccountFields.FUN_FACTS), true));
       settings.setCurrency(Wire.of(Currency.class, s.get(Fields.CURRENCY), Currency.DEFAULT).wire());
-      settings.setGameLang(SaveValues.langCode(s.get(Fields.GAME_LANG)));
-      settings.setVoiceLang(SaveValues.langCode(s.get(Fields.VOICE_LANG)));
+      settings.setGameLang(SaveValues.langCode(s.get(AccountFields.GAME_LANG)));
+      settings.setVoiceLang(SaveValues.langCode(s.get(AccountFields.VOICE_LANG)));
       ArrayNode hidden = Json.array();
-      JsonNode hiddenGames = s.get(Fields.HIDDEN_GAMES);
+      JsonNode hiddenGames = s.get(AccountFields.HIDDEN_GAMES);
       if (hiddenGames != null && hiddenGames.isArray()) {
         for (JsonNode game : hiddenGames) {
           if (game.isTextual() && hidden.size() < Defaults.MAX_HIDDEN_GAMES) hidden.add(game.textValue());
         }
       }
       settings.setHiddenGames(hidden);
-      JsonNode chosen = s.get(Fields.CURRENCY_CHOSEN);
+      JsonNode chosen = s.get(AccountFields.CURRENCY_CHOSEN);
       settings.setCurrencyChosen(chosen != null && chosen.isBoolean() ? chosen.booleanValue() : null);
       settingsRepo.save(settings);
 
@@ -281,7 +282,7 @@ public class AccountStateWriter {
       if (allowance.goals()) {
         milestoneRepo.deleteOf(id);
         List<Milestone> milestones = new ArrayList<>();
-        JsonNode milestonesNode = c.get(Fields.MILESTONES);
+        JsonNode milestonesNode = c.get(AccountFields.MILESTONES);
         if (milestonesNode != null && milestonesNode.isArray()) {
           int m = 0;
           for (JsonNode ms : milestonesNode) {
@@ -289,7 +290,7 @@ public class AccountStateWriter {
             String milestoneId = SaveValues.str(Json.at(ms, Fields.ID), "");
             if (milestoneId.isEmpty()) continue;
             int amount = SaveValues.whole(Json.at(ms, Fields.AMOUNT), 1);
-            milestones.add(new Milestone(id, milestoneId, amount == 0 ? 1 : amount, SaveValues.str(Json.at(ms, Fields.REWARD), ""), place));
+            milestones.add(new Milestone(id, milestoneId, amount == 0 ? 1 : amount, SaveValues.str(Json.at(ms, AccountFields.REWARD), ""), place));
           }
         }
         milestoneRepo.saveAll(milestones);
@@ -314,24 +315,24 @@ public class AccountStateWriter {
     JsonNode c = null;
     for (JsonNode each : Json.at(state, Fields.CHILDREN)) if (childId.equals(Json.text(Json.at(each, Fields.ID)))) c = each;
     if (c == null) return false;
-    child.setThemeId(Json.present(c.get(Fields.THEME_ID)) ? c.get(Fields.THEME_ID).asText() : null);
+    child.setThemeId(Json.present(c.get(AccountFields.THEME_ID)) ? c.get(AccountFields.THEME_ID).asText() : null);
     children.save(child);
-    JsonNode s = Json.at(c, Fields.SETTINGS);
+    JsonNode s = Json.at(c, AccountFields.SETTINGS);
     settingsRepo.findById(childId).ifPresent((settings) -> {
-      settings.setSoundOn(SaveValues.bool(s.get(Fields.SOUND_ON), settings.isSoundOn()));
-      settings.setVoiceOn(SaveValues.bool(s.get(Fields.VOICE_ON), settings.isVoiceOn()));
-      settings.setShowText(SaveValues.bool(s.get(Fields.SHOW_TEXT), settings.isShowText()));
-      settings.setTtsButtons(SaveValues.bool(s.get(Fields.TTS_BUTTONS), settings.isTtsButtons()));
+      settings.setSoundOn(SaveValues.bool(s.get(AccountFields.SOUND_ON), settings.isSoundOn()));
+      settings.setVoiceOn(SaveValues.bool(s.get(AccountFields.VOICE_ON), settings.isVoiceOn()));
+      settings.setShowText(SaveValues.bool(s.get(AccountFields.SHOW_TEXT), settings.isShowText()));
+      settings.setTtsButtons(SaveValues.bool(s.get(AccountFields.TTS_BUTTONS), settings.isTtsButtons()));
       settingsRepo.save(settings);
     });
     screenRepo.insertIfAbsent(childId);
     writePlay(childId, c, true);
-    String active = Json.text(Json.at(state, Fields.ACTIVE_CHILD_ID));
+    String active = Json.text(Json.at(state, AccountFields.ACTIVE_CHILD_ID));
     if (active != null && children.findById(active).filter((k) -> k.getParentId() == userId).isPresent()) {
       parents.findById(userId).ifPresent((parent) -> parent.setActiveChildId(active));
     }
     log.info("[state] account {} game of {} saved: {} tasks, {} progress keys", userId, childId,
-        SaveValues.whole(c.get(Fields.TASKS_COMPLETED), 0), Json.at(c, Fields.PROGRESS).size());
+        SaveValues.whole(c.get(AccountFields.TASKS_COMPLETED), 0), Json.at(c, Fields.PROGRESS).size());
     return true;
   }
 
@@ -342,9 +343,9 @@ public class AccountStateWriter {
       made.setChildId(id);
       return made;
     });
-    stats.setArtifacts(SaveValues.whole(c.get(Fields.ARTIFACTS), 0));
-    stats.setTasksCompleted(SaveValues.whole(c.get(Fields.TASKS_COMPLETED), 0));
-    stats.setHintsSurfaced(SaveValues.whole(c.get(Fields.HINTS_SURFACED), 0));
+    stats.setArtifacts(SaveValues.whole(c.get(AccountFields.ARTIFACTS), 0));
+    stats.setTasksCompleted(SaveValues.whole(c.get(AccountFields.TASKS_COMPLETED), 0));
+    stats.setHintsSurfaced(SaveValues.whole(c.get(AccountFields.HINTS_SURFACED), 0));
     statsRepo.save(stats);
 
     progressRepo.deleteOf(id);
@@ -365,7 +366,7 @@ public class AccountStateWriter {
       for (String key : treasureRepo.keysOf(id)) if (PARENT_FLAGS.contains(key)) treasureKeys.add(key);
     }
     treasureRepo.deleteOf(id);
-    JsonNode treasuresNode = c.get(Fields.TREASURES);
+    JsonNode treasuresNode = c.get(AccountFields.TREASURES);
     if (treasuresNode != null && treasuresNode.isArray()) {
       for (JsonNode t : treasuresNode) {
         if (t.isTextual() && !t.textValue().isEmpty() && !(keepFlags && PARENT_FLAGS.contains(t.textValue()))) treasureKeys.add(t.textValue());
@@ -375,9 +376,9 @@ public class AccountStateWriter {
 
     // The journals: written only when they changed, as most saves are of something else. A save
     // without the field is from a game older than the journals, and must not wipe them.
-    JsonNode journals = Journal.sanitize(c.get(Fields.JOURNALS));
-    ChildJournal journal = c.has(Fields.JOURNALS) ? journalRepo.findById(id).orElse(null) : null;
-    if (c.has(Fields.JOURNALS) && (journal == null ? !journals.isEmpty() : !journals.equals(journal.getJournals()))) {
+    JsonNode journals = Journal.sanitize(c.get(AccountFields.JOURNALS));
+    ChildJournal journal = c.has(AccountFields.JOURNALS) ? journalRepo.findById(id).orElse(null) : null;
+    if (c.has(AccountFields.JOURNALS) && (journal == null ? !journals.isEmpty() : !journals.equals(journal.getJournals()))) {
       if (journal == null) {
         journal = new ChildJournal();
         journal.setChildId(id);
@@ -391,7 +392,7 @@ public class AccountStateWriter {
   /** The cabinet's save of a child already saved: of its treasures, only the parents' flags (`PARENT_FLAGS`) as sent. */
   private void writeParentFlags(String id, JsonNode c) {
     Set<String> sent = new LinkedHashSet<>();
-    for (JsonNode t : Json.at(c, Fields.TREASURES)) if (t.isTextual() && PARENT_FLAGS.contains(t.textValue())) sent.add(t.textValue());
+    for (JsonNode t : Json.at(c, AccountFields.TREASURES)) if (t.isTextual() && PARENT_FLAGS.contains(t.textValue())) sent.add(t.textValue());
     Set<String> keys = new LinkedHashSet<>();
     for (String key : treasureRepo.keysOf(id)) if (!PARENT_FLAGS.contains(key)) keys.add(key);
     keys.addAll(sent);

@@ -1,10 +1,10 @@
 package com.pulsarkids.api.core.brevo;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.pulsarkids.api.common.env.Env;
 import com.pulsarkids.api.common.env.Vars;
 import com.pulsarkids.api.common.json.Json;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -16,7 +16,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * The letters' templates as Brevo keeps them (`core/Brevo.templates`), shaped for the admin's «Шаблони», which reads
+ * The letters' templates as Brevo keeps them (`core/BrevoTemplates.templates`), shaped for the admin's «Шаблони», which reads
  * them from there, never from a copy of ours: `id`, `name`, `alias` (`<kind>-<lang>`), `status` (`published` /
  * `draft`), `updated_at`; one template adds `subject`, `html` and `variables`. Brevo's `{{ params.X | safe }}` and
  * `{{ contact.E7_X_P | safe }}`, `{{ contact.WEEK_X | safe }}` are shown as `{{{X}}}`, the names the examples of
@@ -79,7 +79,7 @@ public final class MailTemplates {
   /** Every template: one row a language. */
   public static List<JsonNode> list() {
     List<JsonNode> out = new ArrayList<>();
-    for (JsonNode one : read(Brevo::templates)) {
+    for (JsonNode one : read(BrevoTemplates::templates)) {
       String name = Json.text(one.get(NAME));
       String html = Objects.requireNonNullElse(Json.text(one.get("htmlContent")), "");
       if (LANGUAGES.matcher(html).find()) {
@@ -109,7 +109,7 @@ public final class MailTemplates {
     String variant = parts.length == 3 ? parts[1] : null;
     String lang = parts.length >= 2 ? parts[parts.length - 1] : null;
     if (parts.length > 3 || (variant != null && !VARIANTS.contains(variant))) throw new Unavailable(true, "templates_unreadable (404)");
-    JsonNode template = read(() -> Brevo.template(number));
+    JsonNode template = read(() -> BrevoTemplates.template(number));
     String name = Json.text(template.get(NAME));
     ObjectNode out = head(template, id, name + (variant == null ? "" : "-" + variant) + (lang == null ? "" : "-" + lang));
     String html = Json.text(template.get("htmlContent"));

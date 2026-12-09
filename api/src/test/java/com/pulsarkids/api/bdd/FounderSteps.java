@@ -1,5 +1,7 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.model.account.AccountFields;
+import com.pulsarkids.api.model.billing.BillingFields;
 import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -95,7 +97,7 @@ public class FounderSteps {
   @Then("план родини {string} — «безкоштовно назавжди»")
   public void founder(String email) throws Exception {
     JsonNode me = asFamily(email, Routes.BILLING_ME);
-    assertEquals("max", me.get(Fields.ACCESS).asText());
+    assertEquals("max", me.get(BillingFields.ACCESS).asText());
   }
 
   @Then("родина {string} може мати скільки завгодно дітей")
@@ -105,19 +107,19 @@ public class FounderSteps {
 
   @Then("родині {string} не треба вибирати план")
   public void nothingToChoose(String email) throws Exception {
-    assertFalse(asFamily(email, Routes.BILLING_ME).get(Fields.MUST_CHOOSE).asBoolean());
+    assertFalse(asFamily(email, Routes.BILLING_ME).get(BillingFields.MUST_CHOOSE).asBoolean());
   }
 
   @Then("родина {string} живе за правилами плану: {int} дитина")
   public void heldToPlan(String email, int children) throws Exception {
-    assertEquals("free", asFamily(email, Routes.BILLING_ME).get(Fields.ACCESS).asText());
+    assertEquals("free", asFamily(email, Routes.BILLING_ME).get(BillingFields.ACCESS).asText());
     assertEquals(children, asFamily(email, Routes.STATE).at("/limits/children").asInt());
   }
 
   // ---------------------------------------------------------------------------
 
   private void signUp(String email) throws Exception {
-    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, Fields.CREATE, true), null, false);
+    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, AccountFields.CREATE, true), null, false);
     tokens.put(email, in.get("token").asText());
     made.add(in.at("/user/id").asLong());
   }

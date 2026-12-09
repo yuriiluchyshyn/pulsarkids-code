@@ -1,5 +1,6 @@
 package com.pulsarkids.api.service.billing.subscription.change;
 
+import com.pulsarkids.api.core.billing.CatalogProducts;
 import com.pulsarkids.api.core.billing.subscription.ChildrenAdded;
 import com.pulsarkids.api.core.billing.subscription.ChildrenQuote;
 import com.pulsarkids.api.service.billing.subscription.CurrentPlanService;
@@ -55,7 +56,7 @@ public class ChildrenPurchaseService {
     if (add < 1) throw new HttpError(ApiError.INVALID_CHILDREN);
     Subscription subscription = billing.client().v1().subscriptions().retrieve(plan.subscriptionId());
     Catalog.View view = catalogs.catalog();
-    int now = plan.children() == null ? Catalog.childrenIncluded(view, plan.planId()) : plan.children();
+    int now = plan.children() == null ? CatalogProducts.childrenIncluded(view, plan.planId()) : plan.children();
     Catalog.OrderResult result = Catalog.order(view, plan.planId(), plan.region(), Wire.of(BillingPeriod.class, plan.period()), now + add);
     if (result.refusal() == Catalog.Refusal.BAD_CHILDREN) throw new HttpError(ApiError.INVALID_CHILDREN);
     if (result.order() == null) throw new HttpError(ApiError.INVALID_PLAN);

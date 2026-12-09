@@ -1,5 +1,6 @@
 package com.pulsarkids.api.service.billing.subscription.payment;
 
+import com.pulsarkids.api.model.billing.BillingFields;
 import com.pulsarkids.api.core.billing.subscription.BillingAddress;
 import com.pulsarkids.api.service.billing.subscription.CurrentPlanService;
 import com.pulsarkids.api.core.billing.subscription.Plan;
@@ -88,7 +89,7 @@ public class PaymentDetailsService {
    */
   public Map<String, Object> details(int parentId) throws StripeException {
     Plan plan = currentPlans.plan(parentId);
-    if (plan.customerId() == null) return Json.map(Fields.CARD, null, Fields.CARDS, List.of(), Fields.INVOICES, List.of(), Fields.ADDRESS, null);
+    if (plan.customerId() == null) return Json.map(BillingFields.CARD, null, BillingFields.CARDS, List.of(), BillingFields.INVOICES, List.of(), BillingFields.ADDRESS, null);
 
     String chosen = defaultCardOf(plan);
     List<PaymentMethod> methods = new ArrayList<>(cardsOf(plan.customerId()));
@@ -98,11 +99,11 @@ public class PaymentDetailsService {
     for (PaymentMethod method : methods) {
       Map<String, Object> one = Json.map(
           Fields.ID, method.getId(),
-          Fields.BRAND, method.getCard().getBrand(),
-          Fields.LAST4, method.getCard().getLast4(),
-          Fields.EXP_MONTH, method.getCard().getExpMonth(),
-          Fields.EXP_YEAR, method.getCard().getExpYear(),
-          Fields.IS_DEFAULT, method.getId().equals(chosen));
+          BillingFields.BRAND, method.getCard().getBrand(),
+          BillingFields.LAST4, method.getCard().getLast4(),
+          BillingFields.EXP_MONTH, method.getCard().getExpMonth(),
+          BillingFields.EXP_YEAR, method.getCard().getExpYear(),
+          BillingFields.IS_DEFAULT, method.getId().equals(chosen));
       if (method.getId().equals(chosen)) card = one;
       cards.add(one);
     }
@@ -114,16 +115,16 @@ public class PaymentDetailsService {
       long amount = "paid".equals(invoice.getStatus()) && invoice.getAmountPaid() != null ? invoice.getAmountPaid() : invoice.getTotal();
       invoices.add(Json.map(
           Fields.ID, invoice.getId(),
-          Fields.NUMBER, invoice.getNumber(),
+          BillingFields.NUMBER, invoice.getNumber(),
           Fields.CREATED, Json.iso(invoice.getCreated() == null ? null : Instant.ofEpochSecond(invoice.getCreated())),
           Fields.AMOUNT, amount,
           Fields.CURRENCY, invoice.getCurrency(),
           Fields.STATUS, invoice.getStatus(),
-          Fields.HOSTED_URL, invoice.getHostedInvoiceUrl(),
-          Fields.PDF_URL, invoice.getInvoicePdf()));
+          BillingFields.HOSTED_URL, invoice.getHostedInvoiceUrl(),
+          BillingFields.PDF_URL, invoice.getInvoicePdf()));
     }
     Customer customer = billing.client().v1().customers().retrieve(plan.customerId(), CustomerRetrieveParams.builder().build());
-    return Json.map(Fields.CARD, card, Fields.CARDS, cards, Fields.INVOICES, invoices, Fields.ADDRESS, addressOf(customer));
+    return Json.map(BillingFields.CARD, card, BillingFields.CARDS, cards, BillingFields.INVOICES, invoices, BillingFields.ADDRESS, addressOf(customer));
   }
 
   /** The billing address of a customer as the cabinet shows it; null when Stripe has none (no line, no country). */
@@ -132,11 +133,11 @@ public class PaymentDetailsService {
     if (address == null || (address.getLine1() == null && address.getCountry() == null)) return null;
     return Json.map(
         Fields.NAME, customer.getName(),
-        Fields.LINE1, address.getLine1(),
-        Fields.LINE2, address.getLine2(),
-        Fields.CITY, address.getCity(),
+        BillingFields.LINE1, address.getLine1(),
+        BillingFields.LINE2, address.getLine2(),
+        BillingFields.CITY, address.getCity(),
         Fields.STATE, address.getState(),
-        Fields.POSTAL_CODE, address.getPostalCode(),
+        BillingFields.POSTAL_CODE, address.getPostalCode(),
         Fields.COUNTRY, address.getCountry());
   }
 

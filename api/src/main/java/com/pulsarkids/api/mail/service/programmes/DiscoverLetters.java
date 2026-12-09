@@ -1,5 +1,6 @@
 package com.pulsarkids.api.mail.service.programmes;
 
+import com.pulsarkids.api.core.brevo.BrevoContacts;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.pulsarkids.api.common.json.Json;
@@ -149,7 +150,7 @@ public class DiscoverLetters {
     Map<String, JsonNode> contacts;
     try {
       topics = topics(false, now);
-      contacts = Brevo.contacts(lists.id(BrevoList.OFFERS));
+      contacts = BrevoContacts.contacts(lists.id(BrevoList.OFFERS));
     } catch (RuntimeException err) {
       log.error("[discover] Brevo out of reach, the letters wait: {}", err.getMessage());
       return 0;
@@ -198,7 +199,7 @@ public class DiscoverLetters {
     keep.put(BrevoAttribute.DISCOVER_SENT.name(), Programmes.keep(got));
     keep.put(BrevoAttribute.DISCOVER_AT.name(), now.toString());
     try {
-      Brevo.saveContact(parent.getEmail(), keep, List.of(), List.of());
+      BrevoContacts.saveContact(parent.getEmail(), keep, List.of(), List.of());
     } catch (RuntimeException err) {
       // The letter went; without this mark the family could get the same topic again, so the owner must see it.
       log.error("[discover] account {}: {} went, but Brevo did not keep it: {}", parent.getId(), letter.template(), err.getMessage());

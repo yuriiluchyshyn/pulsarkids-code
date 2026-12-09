@@ -1,6 +1,10 @@
 package com.pulsarkids.api.service.billing.catalog;
 
 
+import com.pulsarkids.api.core.billing.CatalogCoupons;
+import com.pulsarkids.api.core.billing.CatalogPrices;
+import com.pulsarkids.api.core.billing.CatalogProducts;
+import com.pulsarkids.api.model.billing.BillingFields;
 import com.pulsarkids.api.service.billing.stripe.BillingService;
 import com.pulsarkids.api.service.marketing.showcase.ShowcaseService;
 import com.pulsarkids.api.common.json.Json;
@@ -89,21 +93,21 @@ public class CatalogService {
 
   /**
    * The catalogue for a visitor from `country`: theirs is `region`; the plans as the showcase offers them now (a period
-   * switched off is not there, a period on promotion starts with the season's coupon — `Catalog.offered`), and the
+   * switched off is not there, a period on promotion starts with the season's coupon — `CatalogCoupons.offered`), and the
    * showcase itself (`showcase()`).
    */
   public Map<String, Object> plansFor(String country, ShowcaseAudience audience) throws StripeException {
     Catalog.View view = catalog();
-    Catalog.Region region = Catalog.regionFor(view.regions(), country);
+    Catalog.Region region = CatalogPrices.regionFor(view.regions(), country);
     Showcase.Storefront storefront = showcase.active().of(audience);
     Map<String, Object> shown = showcase(view, storefront);
     shown.put(Fields.MONTH, storefront.month().wire());
     shown.put(Fields.YEAR, storefront.year().wire());
     return Json.map(
         Fields.COUNTRY, country,
-        Fields.REGION, region == null ? null : region.id(),
-        Fields.REGIONS, view.regions().stream().map(Catalog::regionView).toList(),
-        Fields.PLANS, shown(Catalog.offered(view, storefront::of), audience, availability.availabilityOf(country)),
+        BillingFields.REGION, region == null ? null : region.id(),
+        Fields.REGIONS, view.regions().stream().map(CatalogPrices::regionView).toList(),
+        Fields.PLANS, shown(CatalogCoupons.offered(view, storefront::of), audience, availability.availabilityOf(country)),
         Fields.SHOWCASE, shown);
   }
 
@@ -123,7 +127,7 @@ public class CatalogService {
         if (plan.get(Fields.FEATURES) instanceof Map<?, ?> features) copy.put(Fields.FEATURES, PlanLines.shown(features, rights));
       }
       // The cabinet names the family's own plan even where it is not offered.
-      if (audience != ShowcaseAudience.SITE) copy.put(Fields.OFFERED, rights == null || rights.onPaywall());
+      if (audience != ShowcaseAudience.SITE) copy.put(BillingFields.OFFERED, rights == null || rights.onPaywall());
       out.add(copy);
     }
     return out;
@@ -133,7 +137,7 @@ public class CatalogService {
    * What the clients dress themselves in now — `{ siteTheme, ticker: { enabled, discountPercent, autoDiscountPercent } }`
    * (`/api/health`, `/api/state`, `/api/site/visitor`). With the paid mode off, or no Stripe, nothing of a season:
    * Classic and no ticker. The ticker says «up to N %»: the owner's own N, else the largest discount on offer
-   * (`Catalog.promoPercent`); with neither it is not shown.
+   * (`CatalogCoupons.promoPercent`); with neither it is not shown.
    */
   public Map<String, Object> showcase(ShowcaseAudience audience) {
     if (!siteSettings.paidModeOn() || !billing.configured()) return showcase(null, Showcase.CLASSIC);
@@ -152,12 +156,12 @@ public class CatalogService {
   }
 
   private static Map<String, Object> showcase(Catalog.View view, Showcase.Storefront storefront) {
-    int auto = view == null ? 0 : Catalog.promoPercent(view, storefront::of);
+    int auto = view == null ? 0 : CatalogCoupons.promoPercent(view, storefront::of);
     Integer percent = storefront.discount() != null ? storefront.discount() : auto > 0 ? Integer.valueOf(auto) : null;
     boolean on = storefront.ticker() && percent != null;
     return Json.map(
-        Fields.SITE_THEME, storefront.theme().wire(),
-        Fields.TICKER, Json.map(Fields.ENABLED, on, Fields.DISCOUNT_PERCENT, on ? percent : null, Fields.AUTO_DISCOUNT_PERCENT, auto));
+        BillingFields.SITE_THEME, storefront.theme().wire(),
+        Fields.TICKER, Json.map(Fields.ENABLED, on, Fields.DISCOUNT_PERCENT, on ? percent : null, BillingFields.AUTO_DISCOUNT_PERCENT, auto));
   }
 
   private Catalog.View readCatalog(StripeClient client) throws StripeException {
@@ -174,7 +178,7 @@ public class CatalogService {
     // The coupons new subscriptions start with (`intro_coupon_<period>`): read so the cards can say them, and so a
     // coupon the owner deleted or let run out is never applied.
     Map<String, Catalog.Coupon> coupons = new java.util.HashMap<>();
-    for (String id : Catalog.introCouponIds(products)) {
+    for (String id : CatalogCoupons.introCouponIds(products)) {
       try {
         com.stripe.model.Coupon coupon = client.v1().coupons().retrieve(id);
         double percent = coupon.getPercentOff() == null ? 0 : coupon.getPercentOff().doubleValue();
@@ -189,7 +193,7 @@ public class CatalogService {
 
   /** A product with the numbers of its plan's rights (`wk_plans`) over what its metadata says: the children, the day's minutes. */
   private Catalog.Product withRights(Catalog.Product product) {
-    PlanTier tier = Catalog.tierOf(product);
+    PlanTier tier = CatalogProducts.tierOf(product);
     if (tier == null) return product;
     PlanRights rights = planRights.of(tier);
     Map<String, String> meta = new java.util.HashMap<>(product.metadata());

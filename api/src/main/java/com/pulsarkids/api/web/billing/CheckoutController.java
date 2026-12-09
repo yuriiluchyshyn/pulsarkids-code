@@ -1,4 +1,7 @@
 package com.pulsarkids.api.web.billing;
+import com.pulsarkids.api.core.billing.CatalogPrices;
+import com.pulsarkids.api.core.billing.CatalogProducts;
+import com.pulsarkids.api.model.billing.BillingFields;
 import com.pulsarkids.api.service.billing.stripe.BillingStatusService;
 import com.pulsarkids.api.service.billing.catalog.CatalogService;
 import com.pulsarkids.api.service.marketing.settings.SettingsService;
@@ -54,7 +57,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * The region is the visitor's country's (by address, `GeoIp`); `region` from
  * the page counts only where the country is not known. The prices are Stripe's,
- * found by the order (`Catalog.order`) — the page never names an amount. A code
+ * found by the order (`CatalogProducts.order`) — the page never names an amount. A code
  * Stripe does not have active is refused neutrally: 400 `offer_inactive`.
  * Off while the paid mode is off or Stripe has no key: 503 `billing_off`.
  */
@@ -108,10 +111,10 @@ public class CheckoutController extends ApiController {
     if (!Json.isInt(rawChildren)) throw new HttpError(ApiError.INVALID_CHILDREN);
     try {
       Catalog.View view = catalogs.catalog();
-      Catalog.Region region = Catalog.regionFor(view.regions(), Requests.country(request));
-      String regionId = region != null ? region.id() : Json.text(Json.at(body, Fields.REGION));
+      Catalog.Region region = CatalogPrices.regionFor(view.regions(), Requests.country(request));
+      String regionId = region != null ? region.id() : Json.text(Json.at(body, BillingFields.REGION));
       if (regionId == null) regionId = view.regions().stream().filter(Catalog.Region::fallback).map(Catalog.Region::id).findFirst().orElse(null);
-      String promo = Json.text(Json.at(body, Fields.PROMO));
+      String promo = Json.text(Json.at(body, BillingFields.PROMO));
       int children = (int) Json.intOf(rawChildren);
       // A new subscription is offered as the showcase offers its period now: switched off — refused; on promotion — the season's coupon.
       Catalog.OrderResult result = Catalog.order(view, planId, regionId, period, children, showcase.active().of(ShowcaseAudience.NEWCOMERS).of(period));
@@ -120,8 +123,8 @@ public class CheckoutController extends ApiController {
       if (result.order() == null) throw new HttpError(ApiError.INVALID_PLAN);
       Lang lang = Wire.of(Lang.class, Json.at(body, Fields.LANG), messages.lang());
       Begun begun = checkouts.checkout((int) user.id(), user.email(), result.order(), promo, lang, parentsOrigin(request) + RETURN_PATH);
-      if (begun.gift()) return fresh(Json.map(Fields.GIFT, true));
-      return fresh(Json.map(Fields.SESSION_ID, begun.sessionId(), Fields.CLIENT_SECRET, begun.clientSecret(), Fields.PUBLISHABLE_KEY, billingStatus.publishableKey(), Fields.INTRO, begun.intro()));
+      if (begun.gift()) return fresh(Json.map(BillingFields.GIFT, true));
+      return fresh(Json.map(Fields.SESSION_ID, begun.sessionId(), BillingFields.CLIENT_SECRET, begun.clientSecret(), BillingFields.PUBLISHABLE_KEY, billingStatus.publishableKey(), BillingFields.INTRO, begun.intro()));
     } catch (StripeException err) {
       log.error("[billing] checkout not begun: {}", err.getMessage());
       throw new HttpError(ApiError.BILLING_UNREACHABLE);
@@ -146,9 +149,9 @@ public class CheckoutController extends ApiController {
     Auth.User user = requireParent(request);
     requireOn();
     String sessionId = Json.text(Json.at(body, Fields.SESSION));
-    String terms = Json.text(Json.at(body, Fields.TERMS));
+    String terms = Json.text(Json.at(body, BillingFields.TERMS));
     if (sessionId == null || !SESSION_ID.matcher(sessionId).matches()) throw new HttpError(ApiError.INVALID_SESSION);
-    JsonNode agreed = Json.at(body, Fields.CONSENT);
+    JsonNode agreed = Json.at(body, BillingFields.CONSENT);
     if (!(agreed.isBoolean() && agreed.booleanValue()) || terms == null || !TERMS_DAY.matcher(terms).matches()) throw new HttpError(ApiError.CONSENT_REQUIRED);
     Lang lang = Wire.of(Lang.class, Json.at(body, Fields.LANG), messages.lang());
     try {
@@ -159,7 +162,7 @@ public class CheckoutController extends ApiController {
       log.error("[billing] consent not recorded: {}", err.getMessage());
       throw new HttpError(ApiError.BILLING_UNREACHABLE);
     }
-    return fresh(Json.map(Fields.RECORDED, true));
+    return fresh(Json.map(BillingFields.RECORDED, true));
   }
 
   static ResponseEntity<Object> fresh(Object body) {

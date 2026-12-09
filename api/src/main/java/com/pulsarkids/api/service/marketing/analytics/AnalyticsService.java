@@ -1,10 +1,11 @@
 package com.pulsarkids.api.service.marketing.analytics;
 
-import com.pulsarkids.api.core.marketing.Analytics;
 import com.pulsarkids.api.common.env.Env;
-import com.pulsarkids.api.common.json.Json;
-import com.pulsarkids.api.common.security.RateWindow;
 import com.pulsarkids.api.common.env.Vars;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.common.net.Http;
+import com.pulsarkids.api.common.security.RateWindow;
+import com.pulsarkids.api.core.marketing.Analytics;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -27,10 +28,8 @@ public class AnalyticsService {
   private static final String COLLECT_URL = "https://www.google-analytics.com/mp/collect";
   private static final String MEASUREMENT_ID = "measurement_id";
   private static final String API_SECRET = "api_secret";
-  private static final String CONTENT_TYPE = "Content-Type";
-  private static final String JSON_TYPE = "application/json";
   private static final Duration TIMEOUT = Duration.ofSeconds(3);
-  private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
+  private static final HttpClient HTTP = Http.client(TIMEOUT);
   /** A game sends a batch at most every 1.5 s; this leaves room for a family behind one address. */
   private static final int REQUESTS_A_MINUTE = 120;
   private static final long MINUTE_MS = 60_000;
@@ -80,7 +79,7 @@ public class AnalyticsService {
     try {
       HttpRequest request = HttpRequest.newBuilder(URI.create(url))
           .timeout(TIMEOUT)
-          .header(CONTENT_TYPE, JSON_TYPE)
+          .header(Http.CONTENT_TYPE, Http.JSON)
           .POST(HttpRequest.BodyPublishers.ofString(Json.write(body), StandardCharsets.UTF_8))
           .build();
       HttpResponse<Void> res = HTTP.send(request, HttpResponse.BodyHandlers.discarding());

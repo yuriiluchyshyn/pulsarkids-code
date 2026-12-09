@@ -1,4 +1,5 @@
 package com.pulsarkids.api.web.billing;
+import com.pulsarkids.api.model.billing.BillingFields;
 import com.pulsarkids.api.service.billing.stripe.BillingService;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.service.billing.stripe.BillingService;
@@ -155,7 +156,7 @@ public class StripeWebhookController extends ApiController {
       log.error("[billing] event {} not handled: {}", event.getId(), err.getMessage());
       throw new HttpError(ApiError.BILLING_UNREACHABLE);
     }
-    return ok(Json.map(Fields.RECEIVED, true));
+    return ok(Json.map(BillingFields.RECEIVED, true));
   }
 
   /**

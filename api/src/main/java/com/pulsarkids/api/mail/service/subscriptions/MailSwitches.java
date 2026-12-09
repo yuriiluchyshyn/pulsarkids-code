@@ -1,5 +1,7 @@
 package com.pulsarkids.api.mail.service.subscriptions;
 
+import com.pulsarkids.api.core.brevo.BrevoContactLists;
+import com.pulsarkids.api.core.brevo.BrevoContacts;
 import com.pulsarkids.api.mail.service.brevo.BrevoLists;
 import com.pulsarkids.api.core.brevo.Brevo;
 import com.pulsarkids.api.data.account.Parent;
@@ -97,7 +99,7 @@ public class MailSwitches implements com.pulsarkids.api.service.perks.DigestWant
     join.add(lists.id(BrevoList.FAMILIES));
     all.forEach((kind, on) -> (on ? join : leave).add(lists.id(kind.getList())));
     try {
-      Brevo.saveContact(parent.getEmail(), Map.of(), join, leave);
+      BrevoContacts.saveContact(parent.getEmail(), Map.of(), join, leave);
     } catch (RuntimeException err) {
       throw unavailable(err.getMessage());
     }
@@ -114,7 +116,7 @@ public class MailSwitches implements com.pulsarkids.api.service.perks.DigestWant
     String what = changes.entrySet().stream().map((one) -> one.getKey().name().toLowerCase(Locale.ROOT) + ':' + (one.getValue() ? ON : OFF))
         .collect(java.util.stream.Collectors.joining(JOIN));
     try {
-      Brevo.saveContact(email, Map.of(BrevoAttribute.SUBSCRIPTIONS_CHANGED_AT.name(), Instant.now().toString(), BrevoAttribute.SUBSCRIPTIONS_CHANGE.name(), what), List.of(), List.of());
+      BrevoContacts.saveContact(email, Map.of(BrevoAttribute.SUBSCRIPTIONS_CHANGED_AT.name(), Instant.now().toString(), BrevoAttribute.SUBSCRIPTIONS_CHANGE.name(), what), List.of(), List.of());
     } catch (RuntimeException err) {
       // The change itself is in Brevo; only its mark on the timeline is missing.
       log.warn("[mail] the change of mailings is not marked on the contact: {}", err.getMessage());
@@ -160,7 +162,7 @@ public class MailSwitches implements com.pulsarkids.api.service.perks.DigestWant
   /** Puts an address on Brevo's blocklist. */
   public void block(String email) {
     try {
-      Brevo.block(email);
+      BrevoContacts.block(email);
     } catch (RuntimeException err) {
       throw unavailable(err.getMessage());
     }
@@ -184,12 +186,12 @@ public class MailSwitches implements com.pulsarkids.api.service.perks.DigestWant
     }
     try {
       Snapshot fresh = new Snapshot(ConcurrentHashMap.newKeySet(), new ConcurrentHashMap<>(), ConcurrentHashMap.newKeySet(), Instant.now());
-      Brevo.members(lists.id(BrevoList.FAMILIES)).forEach((email, block) -> {
+      BrevoContactLists.members(lists.id(BrevoList.FAMILIES)).forEach((email, block) -> {
         fresh.known().add(key(email));
         if (block) fresh.blocked().add(key(email));
       });
       for (MailSwitch kind : MailSwitch.values()) {
-        Brevo.members(lists.id(kind.getList())).forEach((email, block) -> {
+        BrevoContactLists.members(lists.id(kind.getList())).forEach((email, block) -> {
           fresh.in().computeIfAbsent(key(email), (k) -> EnumSet.noneOf(MailSwitch.class)).add(kind);
           if (block) fresh.blocked().add(key(email));
         });

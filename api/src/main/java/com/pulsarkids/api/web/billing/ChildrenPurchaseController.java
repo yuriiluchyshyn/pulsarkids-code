@@ -1,5 +1,6 @@
 package com.pulsarkids.api.web.billing;
 
+import com.pulsarkids.api.model.billing.BillingFields;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.security.Auth;
@@ -45,7 +46,7 @@ public class ChildrenPurchaseController extends ApiController {
 
   /** How many children are asked to be added: a whole number from 1. */
   private static int added(JsonNode body) {
-    JsonNode add = Json.at(body, Fields.ADD);
+    JsonNode add = Json.at(body, BillingFields.ADD);
     if (!Json.isInt(add) || Json.intOf(add) < 1 || Json.intOf(add) > 100) throw new HttpError(ApiError.INVALID_CHILDREN);
     return (int) Json.intOf(add);
   }
@@ -57,14 +58,14 @@ public class ChildrenPurchaseController extends ApiController {
     try {
       ChildrenQuote quote = childrenPurchase.quoteChildren((int) user.id(), added(body));
       return CheckoutController.fresh(Json.map(
-          Fields.ADD, quote.add(),
+          BillingFields.ADD, quote.add(),
           Fields.CHILDREN, quote.children(),
-          Fields.CHILDREN_AFTER, quote.childrenAfter(),
+          BillingFields.CHILDREN_AFTER, quote.childrenAfter(),
           Fields.AMOUNT, quote.amount(),
           Fields.CURRENCY, quote.currency(),
-          Fields.PRORATION_DATE, quote.prorationDate(),
-          Fields.TRIALING, quote.trialing(),
-          Fields.NEXT_CHARGE, Json.iso(quote.nextCharge())));
+          BillingFields.PRORATION_DATE, quote.prorationDate(),
+          BillingFields.TRIALING, quote.trialing(),
+          BillingFields.NEXT_CHARGE, Json.iso(quote.nextCharge())));
     } catch (StripeException err) {
       log.error("[billing] children not quoted: {}", err.getMessage());
       throw new HttpError(ApiError.BILLING_UNREACHABLE);
@@ -75,14 +76,14 @@ public class ChildrenPurchaseController extends ApiController {
   public ResponseEntity<Object> addChildren(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     Auth.User user = CheckoutController.requireParent(request);
     guard.requireOn();
-    JsonNode date = Json.at(body, Fields.PRORATION_DATE);
+    JsonNode date = Json.at(body, BillingFields.PRORATION_DATE);
     JsonNode shown = Json.at(body, Fields.AMOUNT);
     if (!Json.isInt(date) || !Json.isInt(shown)) throw new HttpError(ApiError.PRICE_CHANGED);
     try {
       ChildrenAdded done = childrenPurchase.addChildren((int) user.id(), added(body), Json.intOf(date), Json.intOf(shown), messages.lang());
       // The state as the cabinet reads it, and what was charged for this.
       Map<String, Object> state = new java.util.LinkedHashMap<>(allowances.stateOf((int) user.id()));
-      state.put(Fields.CHARGED, Json.map(Fields.AMOUNT, done.charged(), Fields.CURRENCY, done.currency()));
+      state.put(BillingFields.CHARGED, Json.map(Fields.AMOUNT, done.charged(), Fields.CURRENCY, done.currency()));
       return CheckoutController.fresh(state);
     } catch (StripeException err) {
       log.error("[billing] children not added: {}", err.getMessage());

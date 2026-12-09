@@ -1,4 +1,5 @@
 package com.pulsarkids.api.web.account;
+import com.pulsarkids.api.model.account.AccountFields;
 import com.pulsarkids.api.service.billing.catalog.CatalogService;
 import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -68,7 +69,7 @@ public class StateController extends ApiController {
 
   /** What the account has switched on, the paid mode, and the showcase the cabinet dresses in (`CatalogService.showcase`). */
   private Map<String, Object> features(int parentId) {
-    Map<String, Object> out = Json.map(Fields.CLOUD_TTS, speech.configOf(parentId).enabled(), Fields.PAID, siteSettings.paidModeOn());
+    Map<String, Object> out = Json.map(AccountFields.CLOUD_TTS, speech.configOf(parentId).enabled(), Fields.PAID, siteSettings.paidModeOn());
     out.putAll(catalogs.showcase(currentPlans.audienceOf(parentId)));
     return out;
   }
@@ -85,7 +86,7 @@ public class StateController extends ApiController {
     return ok(Fields.STATE, stateReader.getState((int) user.id(), ScreenTime.clampTzOffset(Json.number(tzOffsetMin)), user.childId()),
         Fields.FEATURES, features((int) user.id()),
         // The plan's room for children, and whether the children are paused for want of it.
-        Fields.LIMITS, allowances.limitsOf((int) user.id()),
+        AccountFields.LIMITS, allowances.limitsOf((int) user.id()),
         Fields.VERSION, version);
   }
 
@@ -114,7 +115,7 @@ public class StateController extends ApiController {
     JsonNode version = Json.at(body, Fields.VERSION);
     Long expected = version.isIntegralNumber() ? version.longValue() : null;
     try {
-      AccountStateWriter.Saved saved = stateWriter.save((int) user.id(), state, expected, SCOPE_CABINET.equals(scope), Json.at(body, Fields.STEPS), messages.lang());
+      AccountStateWriter.Saved saved = stateWriter.save((int) user.id(), state, expected, SCOPE_CABINET.equals(scope), Json.at(body, AccountFields.STEPS), messages.lang());
       return ok(Fields.OK, true, Fields.UPDATED_AT, saved.updatedAt(), Fields.VERSION, saved.version());
     } catch (AccountStateWriter.StateConflict conflict) {
       throw new HttpError(ApiError.STATE_CONFLICT, Map.of(Fields.VERSION, conflict.version()));
@@ -134,9 +135,9 @@ public class StateController extends ApiController {
   public ResponseEntity<Object> prefs(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     Auth.User user = Requests.requireUser(request);
     if (user.childId() != null) throw new HttpError(ApiError.PARENT_ONLY);
-    JsonNode off = Json.at(body, Fields.CHILD_WIZARD_OFF);
+    JsonNode off = Json.at(body, AccountFields.CHILD_WIZARD_OFF);
     if (off.isBoolean()) accounts.setChildWizardOff((int) user.id(), off.booleanValue());
-    JsonNode offer = Json.at(body, Fields.PLAN_OFFER_OFF);
+    JsonNode offer = Json.at(body, AccountFields.PLAN_OFFER_OFF);
     if (offer.isBoolean()) accounts.setPlanOfferOff((int) user.id(), offer.booleanValue());
     return ok(Fields.OK, true);
   }
@@ -157,7 +158,7 @@ public class StateController extends ApiController {
     java.time.Instant made = accounts.createdAt(parentId);
     if (made != null && made.isAfter(java.time.Instant.now().minus(AD_CONSENT_WINDOW))) {
       String host = Requests.host(request);
-      conversions.registered(parentId, accounts.emailOf(parentId), MetaConversions.clean(Json.at(body, Fields.META)),
+      conversions.registered(parentId, accounts.emailOf(parentId), MetaConversions.clean(Json.at(body, AccountFields.META)),
           Requests.clientIp(request), Requests.userAgent(request), Requests.country(request),
           host.isBlank() ? null : "https://" + host + MetaConversions.SIGNUP_PAGE);
     }

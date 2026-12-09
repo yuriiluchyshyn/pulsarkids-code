@@ -1,5 +1,6 @@
 package com.pulsarkids.api.service.child;
 
+import com.pulsarkids.api.model.child.ChildFields;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.time.Weeks;
 import com.pulsarkids.api.core.content.FactBook;
@@ -64,10 +65,10 @@ public class ActivityService {
     List<TaskQuality> rows = tx.execute((status) -> quality.since(childId, from));
     return rows.stream().map((row) -> Json.map(
         Fields.GAME, row.getId().gameId(),
-        Fields.WEEK, row.getId().weekKey(),
-        Fields.AT_ONCE, row.getAtOnce(),
-        Fields.FIRST_MISTAKES, row.getFirstMistakes(),
-        Fields.REPEAT_MISTAKES, row.getRepeatMistakes())).toList();
+        ChildFields.WEEK, row.getId().weekKey(),
+        ChildFields.AT_ONCE, row.getAtOnce(),
+        ChildFields.FIRST_MISTAKES, row.getFirstMistakes(),
+        ChildFields.REPEAT_MISTAKES, row.getRepeatMistakes())).toList();
   }
 
   private java.time.ZoneId zoneOf(int parentId) {

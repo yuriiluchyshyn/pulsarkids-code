@@ -1,5 +1,6 @@
 package com.pulsarkids.api.core.plans;
 
+import com.pulsarkids.api.model.plans.PlanFields;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.core.content.GameIndex;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -52,15 +53,15 @@ public record PlanRights(PlanTier tier, int childrenIncluded, Integer dailyMinut
   public PlanRights edited(JsonNode body) {
     if (body == null || !body.isObject()) return null;
     int children = childrenIncluded;
-    JsonNode rawChildren = Json.at(body, Fields.CHILDREN_INCLUDED);
+    JsonNode rawChildren = Json.at(body, PlanFields.CHILDREN_INCLUDED);
     if (Json.present(rawChildren)) {
       if (!Json.isInt(rawChildren)) return null;
       children = (int) Json.intOf(rawChildren);
       if (children < 1 || children > MAX_CHILDREN) return null;
     }
     Integer minutes = dailyMinutes;
-    if (body.has(Fields.DAILY_MINUTES)) {
-      JsonNode raw = body.get(Fields.DAILY_MINUTES);
+    if (body.has(PlanFields.DAILY_MINUTES)) {
+      JsonNode raw = body.get(PlanFields.DAILY_MINUTES);
       if (raw.isNull()) minutes = null;
       else if (!Json.isInt(raw) || Json.intOf(raw) < 1 || Json.intOf(raw) > MAX_MINUTES) return null;
       else minutes = (int) Json.intOf(raw);
@@ -77,13 +78,13 @@ public record PlanRights(PlanTier tier, int childrenIncluded, Integer dailyMinut
         else return null;
       }
     }
-    Boolean site = flag(body, Fields.ON_SITE, onSite);
-    Boolean paywall = flag(body, Fields.ON_PAYWALL, onPaywall);
+    Boolean site = flag(body, PlanFields.ON_SITE, onSite);
+    Boolean paywall = flag(body, PlanFields.ON_PAYWALL, onPaywall);
     Boolean time = flag(body, Fields.TIME_CONTROL, timeControl);
-    Boolean goals = flag(body, Fields.FAMILY_GOALS, familyGoals);
+    Boolean goals = flag(body, PlanFields.FAMILY_GOALS, familyGoals);
     Boolean shown = flag(body, Fields.PROGRESS, progress);
-    Boolean themes = flag(body, Fields.CUSTOM_THEMES, customThemes);
-    Boolean level = flag(body, Fields.START_LEVEL, startLevel);
+    Boolean themes = flag(body, PlanFields.CUSTOM_THEMES, customThemes);
+    Boolean level = flag(body, PlanFields.START_LEVEL, startLevel);
     if (site == null || paywall == null || time == null || goals == null || shown == null || themes == null || level == null) return null;
     // Where the parents do not set the time, the plan has to.
     if (!time && minutes == null) return null;
@@ -100,14 +101,14 @@ public record PlanRights(PlanTier tier, int childrenIncluded, Integer dailyMinut
   public Map<String, Object> view() {
     return Json.map(
         Fields.TIER, tier.wire(),
-        Fields.CHILDREN_INCLUDED, unlimitedChildren() ? null : childrenIncluded,
-        Fields.DAILY_MINUTES, dailyMinutes,
-        Fields.ON_SITE, onSite,
-        Fields.ON_PAYWALL, onPaywall,
+        PlanFields.CHILDREN_INCLUDED, unlimitedChildren() ? null : childrenIncluded,
+        PlanFields.DAILY_MINUTES, dailyMinutes,
+        PlanFields.ON_SITE, onSite,
+        PlanFields.ON_PAYWALL, onPaywall,
         Fields.TIME_CONTROL, timeControl,
-        Fields.FAMILY_GOALS, familyGoals,
+        PlanFields.FAMILY_GOALS, familyGoals,
         Fields.PROGRESS, progress,
-        Fields.CUSTOM_THEMES, customThemes,
-        Fields.START_LEVEL, startLevel);
+        PlanFields.CUSTOM_THEMES, customThemes,
+        PlanFields.START_LEVEL, startLevel);
   }
 }

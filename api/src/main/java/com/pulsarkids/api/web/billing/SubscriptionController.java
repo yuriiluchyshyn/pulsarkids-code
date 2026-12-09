@@ -1,10 +1,11 @@
 package com.pulsarkids.api.web.billing;
 
+import com.pulsarkids.api.core.billing.CatalogProducts;
+import com.pulsarkids.api.model.billing.BillingFields;
 import com.pulsarkids.api.service.billing.catalog.CatalogService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.security.Auth;
-import com.pulsarkids.api.core.billing.Catalog;
 import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.http.Requests;
 import com.pulsarkids.api.http.Routes;
@@ -102,10 +103,10 @@ public class SubscriptionController extends ApiController {
     Auth.User user = CheckoutController.requireParent(request);
     guard.requireOn();
     try {
-      JsonNode cancel = Json.at(body, Fields.CANCEL);
+      JsonNode cancel = Json.at(body, BillingFields.CANCEL);
       if (cancel.isBoolean() && cancel.booleanValue()) {
-        CancelReason reason = Wire.of(CancelReason.class, Json.at(body, Fields.REASON));
-        JsonNode comment = Json.at(body, Fields.COMMENT);
+        CancelReason reason = Wire.of(CancelReason.class, Json.at(body, BillingFields.REASON));
+        JsonNode comment = Json.at(body, BillingFields.COMMENT);
         // Whatever a tab opened earlier asks for, the free plan comes after: nothing is deleted but what was ticked.
         AfterCancel then = AfterCancel.FREE;
         int parentId = (int) user.id();
@@ -137,7 +138,7 @@ public class SubscriptionController extends ApiController {
   /** The children the parent ticked to be deleted with the end of the period — only the family's own. */
   private List<String> ownChildren(int parentId, JsonNode body) {
     List<String> ids = new ArrayList<>();
-    for (JsonNode id : Json.at(body, Fields.CHILDREN_TO_REMOVE)) {
+    for (JsonNode id : Json.at(body, BillingFields.CHILDREN_TO_REMOVE)) {
       if (!id.isTextual() || !accounts.ownsChild(parentId, id.asText())) throw new HttpError(ApiError.CHILD_NOT_FOUND);
       ids.add(id.asText());
     }
@@ -162,7 +163,7 @@ public class SubscriptionController extends ApiController {
     String planName;
     try {
       withdrawn = cancellations.withdraw(parentId);
-      planName = Catalog.planName(catalogs.catalog(), withdrawn.planId(), lang);
+      planName = CatalogProducts.planName(catalogs.catalog(), withdrawn.planId(), lang);
     } catch (StripeException err) {
       log.error("[billing] withdrawal of account {} not taken: {}", parentId, err.getMessage());
       throw new HttpError(ApiError.BILLING_UNREACHABLE);
@@ -174,7 +175,7 @@ public class SubscriptionController extends ApiController {
       // The contract has ended and the money is on its way: the account left behind is the owner's to finish (admin → erasure).
       log.error("[erase] account {} withdrew, but is not erased whole: {}", parentId, err.getMessage());
     }
-    return ok(Json.map(Fields.OK, true, Fields.REFUNDED, withdrawn.refunded() > 0 ? Json.map(Fields.AMOUNT, withdrawn.refunded(), Fields.CURRENCY, withdrawn.currency()) : null));
+    return ok(Json.map(Fields.OK, true, BillingFields.REFUNDED, withdrawn.refunded() > 0 ? Json.map(Fields.AMOUNT, withdrawn.refunded(), Fields.CURRENCY, withdrawn.currency()) : null));
   }
 
   @PostMapping(Routes.BILLING_RETENTION)

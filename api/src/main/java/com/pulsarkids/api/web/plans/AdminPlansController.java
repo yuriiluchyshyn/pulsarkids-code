@@ -1,5 +1,6 @@
 package com.pulsarkids.api.web.plans;
 
+import com.pulsarkids.api.model.plans.PlanFields;
 import com.pulsarkids.api.service.billing.catalog.CatalogService;
 import com.pulsarkids.api.common.aop.AdminOnly;
 import com.pulsarkids.api.http.Routes;
@@ -61,7 +62,7 @@ public class AdminPlansController extends ApiController {
       Map<String, Object> games = new LinkedHashMap<>();
       for (String id : GameIndex.ids()) games.put(id, rights.open(id));
       plan.put(Fields.GAMES, games);
-      plan.put(Fields.CHOSEN, rights.games());
+      plan.put(PlanFields.CHOSEN, rights.games());
       out.put(rights.tier().wire(), plan);
     }
     return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Json.map(Fields.PLANS, out));

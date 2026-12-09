@@ -1,4 +1,5 @@
 package com.pulsarkids.api.core.marketing;
+import com.pulsarkids.api.core.billing.CatalogCoupons;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.core.billing.Catalog;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,7 +15,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
-/** The showcase's rules with no database and no Stripe (`core/marketing/Showcase`, `Catalog.offered`, `Catalog.promoPercent`). */
+/** The showcase's rules with no database and no Stripe (`core/marketing/Showcase`, `CatalogCoupons.offered`, `CatalogCoupons.promoPercent`). */
 class ShowcaseTest {
   private static final Instant START = Instant.parse("2026-11-26T22:00:00Z");
   private static final Instant END = Instant.parse("2026-11-30T22:00:00Z");
@@ -86,27 +87,27 @@ class ShowcaseTest {
   }
   @Test
   void aYearOffSavesAgainstTwelveMonthsAsStripeRounds() {
-    assertEquals(45, Catalog.yearSaving(79_900, 7_900, 35)); // UA: 519,35 ₴ against 948 ₴
-    assertEquals(46, Catalog.yearSaving(19_999, 1_999, 35)); // PL
-    assertEquals(46, Catalog.yearSaving(4_999, 499, 35)); // US, EU
-    assertEquals(46, Catalog.yearSaving(6_999, 699, 35)); // CA
-    assertEquals(17, Catalog.yearSaving(4_999, 499, 0)); // everyday
+    assertEquals(45, CatalogCoupons.yearSaving(79_900, 7_900, 35)); // UA: 519,35 ₴ against 948 ₴
+    assertEquals(46, CatalogCoupons.yearSaving(19_999, 1_999, 35)); // PL
+    assertEquals(46, CatalogCoupons.yearSaving(4_999, 499, 35)); // US, EU
+    assertEquals(46, CatalogCoupons.yearSaving(6_999, 699, 35)); // CA
+    assertEquals(17, CatalogCoupons.yearSaving(4_999, 499, 0)); // everyday
   }
   @Test
   void theShowcaseOffersOnlyThePeriodsSwitchedOnAndTheSeasonsCoupons() {
     Catalog.View view = view();
     Showcase.Storefront season = new Showcase.Storefront(SiteTheme.BLACK_FRIDAY, true, null, OfferChoice.OFF, OfferChoice.PROMO);
-    Map<String, Object> paid = Catalog.offered(view, season::of).get(1);
+    Map<String, Object> paid = CatalogCoupons.offered(view, season::of).get(1);
     assertEquals(1, ((List<?>) paid.get("prices")).size());
     Map<String, Object> intro = stripPromo(paid);
     assertEquals(List.of("year"), List.copyOf(intro.keySet()));
     assertEquals(35.0, ((Map<?, ?>) intro.get("year")).get("percent"));
     assertNull(((Map<?, ?>) intro.get("year")).get("months"));
-    assertEquals(46, Catalog.promoPercent(view, season::of));
+    assertEquals(46, CatalogCoupons.promoPercent(view, season::of));
     Showcase.Storefront both = new Showcase.Storefront(SiteTheme.BLACK_FRIDAY, true, null, OfferChoice.PROMO, OfferChoice.PROMO);
-    assertEquals(50, Catalog.promoPercent(view, both::of));
-    assertEquals(0, Catalog.promoPercent(view, Showcase.CLASSIC::of));
-    assertEquals(30.0, ((Map<?, ?>) ((Map<?, ?>) Catalog.offered(view, Showcase.CLASSIC::of).get(1).get("intro")).get("month")).get("percent"));
+    assertEquals(50, CatalogCoupons.promoPercent(view, both::of));
+    assertEquals(0, CatalogCoupons.promoPercent(view, Showcase.CLASSIC::of));
+    assertEquals(30.0, ((Map<?, ?>) ((Map<?, ?>) CatalogCoupons.offered(view, Showcase.CLASSIC::of).get(1).get("intro")).get("month")).get("percent"));
   }
   private static ApiError refusal(String body) {
     return assertThrows(Showcase.Invalid.class, () -> Showcase.edited(Showcase.EMPTY, Json.parse(body))).getError();

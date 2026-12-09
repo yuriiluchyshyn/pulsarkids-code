@@ -1,5 +1,7 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.model.account.AccountFields;
+import com.pulsarkids.api.model.marketing.MarketingFields;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -211,8 +213,8 @@ public class DemoSteps {
   @When("^відвідувач починає демо з адресою \"([^\"]*)\" і галочкою «Не хочу листів» (не відмічено|відмічено|без галочки)$")
   public void startsWithTick(String address, String tick) throws Exception {
     Map<String, Object> body = new java.util.HashMap<>(Map.of(Fields.EMAIL, address, Fields.LANG, "uk"));
-    if (TICKED.equals(tick)) body.put(Fields.MAIL_OFFERS, false);
-    if (UNTICKED.equals(tick)) body.put(Fields.MAIL_OFFERS, true);
+    if (TICKED.equals(tick)) body.put(AccountFields.MAIL_OFFERS, false);
+    if (UNTICKED.equals(tick)) body.put(AccountFields.MAIL_OFFERS, true);
     start(address, body);
     assertEquals(200, world.status, answer.toString());
   }
@@ -239,7 +241,7 @@ public class DemoSteps {
 
   @When("батьки вмикають поради й пропозиції в «Розсилці»")
   public void parentsSwitchOffersOn() throws Exception {
-    world().send("PUT", com.pulsarkids.api.mail.MailRoutes.SUBSCRIPTIONS, Map.of(Fields.OFFERS, true), answer.get(Fields.TOKEN).asText());
+    world().send("PUT", com.pulsarkids.api.mail.MailRoutes.SUBSCRIPTIONS, Map.of(MarketingFields.OFFERS, true), answer.get(Fields.TOKEN).asText());
     assertEquals(200, world.status);
   }
 
@@ -261,7 +263,7 @@ public class DemoSteps {
   @Given("демо-батьки створили дитину {string}")
   public void parentsMadeAChild(String name) throws Exception {
     String id = "demo_kid_" + parent;
-    world().send("PUT", Routes.STATE, Map.of(Fields.STATE, Map.of(Fields.ACTIVE_CHILD_ID, id, Fields.CHILDREN, List.of(Map.of(Fields.ID, id, Fields.PROFILE, Map.of(Fields.NAME, name))))), answer.get(Fields.TOKEN).asText());
+    world().send("PUT", Routes.STATE, Map.of(Fields.STATE, Map.of(AccountFields.ACTIVE_CHILD_ID, id, Fields.CHILDREN, List.of(Map.of(Fields.ID, id, AccountFields.PROFILE, Map.of(Fields.NAME, name))))), answer.get(Fields.TOKEN).asText());
     assertEquals(200, world.status);
   }
 
@@ -396,7 +398,7 @@ public class DemoSteps {
    */
   @When("демо-батьки вводять код із пошти")
   public void entersCode() throws Exception {
-    answer = world.send("POST", Routes.AUTH_LOGIN, Map.of(Fields.ID_TOKEN, auth0Token("email|" + UUID.randomUUID(), true)), null);
+    answer = world.send("POST", Routes.AUTH_LOGIN, Map.of(AccountFields.ID_TOKEN, auth0Token("email|" + UUID.randomUUID(), true)), null);
     assertEquals(200, world.status, answer.toString());
   }
 
@@ -425,27 +427,27 @@ public class DemoSteps {
 
   @Then("вхід просить задати пароль на реєстрації Auth0")
   public void asksPassword() {
-    assertTrue(answer.path(Fields.NEEDS_PASSWORD).asBoolean(false), answer.toString());
-    assertFalse(answer.path(Fields.PROOF).asText("").isBlank(), answer.toString());
+    assertTrue(answer.path(AccountFields.NEEDS_PASSWORD).asBoolean(false), answer.toString());
+    assertFalse(answer.path(AccountFields.PROOF).asText("").isBlank(), answer.toString());
     assertNotNull(confirmedAt());
   }
 
   @When("батьки задають пароль на реєстрації Auth0 і повертаються")
   public void setsPassword() throws Exception {
-    String proof = answer.path(Fields.PROOF).asText();
+    String proof = answer.path(AccountFields.PROOF).asText();
     // Auth0's sign-up makes a password user whose address it has not confirmed yet (its letter is on the way).
-    answer = world.send("POST", Routes.AUTH_LOGIN, Map.of(Fields.ID_TOKEN, auth0Token(PASSWORD_USER, false), Fields.PROOF, proof), null);
+    answer = world.send("POST", Routes.AUTH_LOGIN, Map.of(AccountFields.ID_TOKEN, auth0Token(PASSWORD_USER, false), AccountFields.PROOF, proof), null);
   }
 
   @When("хтось без коду реєструє цю адресу з паролем на Auth0")
   public void signsUpWithoutCode() throws Exception {
-    answer = world.send("POST", Routes.AUTH_LOGIN, Map.of(Fields.ID_TOKEN, auth0Token(PASSWORD_USER, false)), null);
+    answer = world.send("POST", Routes.AUTH_LOGIN, Map.of(AccountFields.ID_TOKEN, auth0Token(PASSWORD_USER, false)), null);
   }
 
   @Then("вони входять, і Auth0 знає, що адресу підтверджено")
   public void inAndConfirmed() {
     assertEquals(200, world.status, answer.toString());
-    assertFalse(answer.path(Fields.NEEDS_PASSWORD).asBoolean(false), answer.toString());
+    assertFalse(answer.path(AccountFields.NEEDS_PASSWORD).asBoolean(false), answer.toString());
     assertEquals(parent, answer.at("/user/id").asInt());
     assertEquals(List.of(PASSWORD_USER), markedConfirmed);
   }
@@ -484,8 +486,8 @@ public class DemoSteps {
       });
     }
     long now = Instant.now().getEpochSecond();
-    var claims = Json.object().put("iss", "https://" + TENANT + "/").put("aud", CLIENT_ID).put(Fields.SUB, sub)
-        .put(Fields.EMAIL, email).put(Fields.EMAIL_VERIFIED, verified).put("iat", now).put("exp", now + 300);
+    var claims = Json.object().put("iss", "https://" + TENANT + "/").put("aud", CLIENT_ID).put(AccountFields.SUB, sub)
+        .put(Fields.EMAIL, email).put(AccountFields.EMAIL_VERIFIED, verified).put("iat", now).put("exp", now + 300);
     String signed = B64.encodeToString(("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"" + KEY_ID + "\"}").getBytes(StandardCharsets.UTF_8))
         + "." + B64.encodeToString(Json.write(claims).getBytes(StandardCharsets.UTF_8));
     Signature signer = Signature.getInstance("SHA256withRSA");
@@ -651,7 +653,7 @@ public class DemoSteps {
   @Then("стан акаунта каже, до якого часу відкриті всі ігри")
   public void stateSaysUntil() throws Exception {
     JsonNode state = state();
-    String until = state.findPath(Fields.DEMO_FULL_GAMES_UNTIL).asText();
+    String until = state.findPath(AccountFields.DEMO_FULL_GAMES_UNTIL).asText();
     Instant created = db.queryForObject("SELECT created_at FROM wk_parents WHERE id = ?", Timestamp.class, parent).toInstant();
     assertEquals(created.plus(Duration.ofDays(Defaults.DEMO_FULL_GAMES_DAYS)), Instant.parse(until), state.toString());
   }
@@ -666,8 +668,8 @@ public class DemoSteps {
   @Then("стан акаунта більше не каже, до якого часу відкриті всі ігри")
   public void stateSaysNoUntil() throws Exception {
     JsonNode state = state();
-    assertTrue(state.findPath(Fields.DEMO_FULL_GAMES_UNTIL).isMissingNode(), state.toString());
-    assertFalse(state.findPath(Fields.CONFIRMED).asBoolean(true), state.toString());
+    assertTrue(state.findPath(AccountFields.DEMO_FULL_GAMES_UNTIL).isMissingNode(), state.toString());
+    assertFalse(state.findPath(AccountFields.CONFIRMED).asBoolean(true), state.toString());
   }
 
   // ---------------------------------------------------------------------------

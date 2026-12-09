@@ -118,7 +118,7 @@ public final class Mail {
     if (replyTo != null && !replyTo.isEmpty()) mail.put(REPLY_TO, party(replyTo));
     if (!attachments.isEmpty()) mail.put(ATTACHMENT, attachments.stream().map((file) -> Json.map(NAME, file.filename(), CONTENT, file.content())).toList());
     if (!headers.isEmpty()) mail.put(HEADERS, headers);
-    return Brevo.sendMail(mail);
+    return BrevoMessages.sendMail(mail);
   }
 
   /**
@@ -135,7 +135,7 @@ public final class Mail {
       java.time.Instant at, String replyTo, List<Attachment> attachments) {
     if (!keyed()) throw new IllegalStateException("mail_not_configured");
     if (to == null || to.isEmpty()) throw new IllegalStateException("no_recipient");
-    Long id = Brevo.templateId(template);
+    Long id = BrevoTemplates.templateId(template);
     if (id == null) throw new IllegalStateException("mail_no_template: " + template);
     Map<String, Object> mail = Json.map(SENDER, party(from), TO, List.of(party(to)), TEMPLATE_ID, id, PARAMS, variables);
     if (!headers.isEmpty()) mail.put(HEADERS, headers);
@@ -145,7 +145,7 @@ public final class Mail {
     if (at != null) mail.put(SCHEDULED_AT, at.toString());
     if (replyTo != null && !replyTo.isEmpty()) mail.put(REPLY_TO, party(replyTo));
     if (!attachments.isEmpty()) mail.put(ATTACHMENT, attachments.stream().map((file) -> Json.map(NAME, file.filename(), CONTENT, file.content())).toList());
-    return Brevo.sendMail(mail);
+    return BrevoMessages.sendMail(mail);
   }
 
   /** The scenario a template belongs to — the keyword its name starts with, which Brevo shows as the letter's tag — or null. */
@@ -158,7 +158,7 @@ public final class Mail {
   public static boolean cancel(String messageId) {
     if (!keyed() || messageId == null) return false;
     try {
-      Brevo.cancelMail(messageId);
+      BrevoMessages.cancelMail(messageId);
       return true;
     } catch (RuntimeException err) {
       return false;

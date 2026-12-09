@@ -1,9 +1,10 @@
 package com.pulsarkids.api.core.account.auth0;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.common.env.Env;
 import com.pulsarkids.api.common.env.Vars;
 import com.pulsarkids.api.common.json.Json;
-import com.fasterxml.jackson.databind.JsonNode;
+import com.pulsarkids.api.common.net.Http;
 import java.math.BigInteger;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -47,14 +48,12 @@ public final class Auth0 {
   private static final String JWKS_PATH = "/.well-known/jwks.json";
   private static final String HTTPS = "https://";
   private static final String USERINFO_PATH = "/userinfo";
-  private static final String BEARER = "Bearer ";
-  private static final String AUTHORIZATION = "Authorization";
   private static final String SUB = "sub";
   private static final String EMAIL = "email";
   private static final String EMAIL_VERIFIED = "email_verified";
 
   private static final Base64.Decoder UNB64 = Base64.getUrlDecoder();
-  private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+  private static final HttpClient HTTP = Http.client(Duration.ofSeconds(10));
 
   /** Where a tenant's signing keys are read from; tests put a stand-in here. */
   public interface KeySource {
@@ -77,7 +76,7 @@ public final class Auth0 {
 
   private static final ProfileSource PROFILE_NETWORK = (domain, accessToken) -> {
     HttpRequest request = HttpRequest.newBuilder(URI.create(HTTPS + domain + USERINFO_PATH))
-        .header(AUTHORIZATION, BEARER + accessToken)
+        .header(Http.AUTHORIZATION, Http.BEARER + accessToken)
         .timeout(Duration.ofSeconds(10))
         .build();
     HttpResponse<byte[]> res = HTTP.send(request, HttpResponse.BodyHandlers.ofByteArray());

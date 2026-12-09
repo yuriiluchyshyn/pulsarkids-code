@@ -1,6 +1,6 @@
 package com.pulsarkids.api.mail.service.brevo;
 
-import com.pulsarkids.api.core.brevo.Brevo;
+import com.pulsarkids.api.core.brevo.BrevoContactLists;
 import com.pulsarkids.api.mail.model.brevo.BrevoList;
 import java.util.EnumMap;
 import java.util.Map;
@@ -13,8 +13,8 @@ public class BrevoLists {
 
   public synchronized long id(BrevoList list) {
     if (ids.isEmpty()) {
-      long folder = Brevo.folder(BrevoList.FOLDER);
-      for (BrevoList one : BrevoList.values()) ids.put(one, Brevo.list(one.getTitle(), folder));
+      long folder = BrevoContactLists.folder(BrevoList.FOLDER);
+      for (BrevoList one : BrevoList.values()) ids.put(one, BrevoContactLists.list(one.getTitle(), folder));
     }
     return ids.get(list);
   }

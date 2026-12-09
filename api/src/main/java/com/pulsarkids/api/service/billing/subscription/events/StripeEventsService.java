@@ -1,5 +1,6 @@
 package com.pulsarkids.api.service.billing.subscription.events;
 
+import com.pulsarkids.api.core.billing.CatalogProducts;
 import com.pulsarkids.api.core.billing.subscription.Ended;
 import com.pulsarkids.api.core.billing.subscription.PaidFamily;
 import com.pulsarkids.api.service.billing.stripe.PlanCache;
@@ -17,7 +18,6 @@ import static com.pulsarkids.api.core.billing.subscription.SubscriptionMeta.META
 import static com.pulsarkids.api.core.billing.subscription.SubscriptionMeta.TRIALING;
 
 import com.pulsarkids.api.common.text.Parse;
-import com.pulsarkids.api.core.billing.Catalog;
 import com.pulsarkids.api.core.plans.Plans;
 import com.pulsarkids.api.data.account.ParentRepository;
 import com.pulsarkids.api.data.child.profile.ChildRepository;
@@ -98,10 +98,10 @@ public class StripeEventsService {
       return null;
     }
     SubscriptionItem held = PlanOf.heldItem(subscription, catalogs.catalog(mode));
-    if (held == null || Catalog.tierOf(catalogs.catalog(mode), held.getPrice().getProduct()) != moved) return null;
+    if (held == null || CatalogProducts.tierOf(catalogs.catalog(mode), held.getPrice().getProduct()) != moved) return null;
     long over = 0;
     if (!planRights.of(moved).unlimitedChildren()) {
-      over = tx.execute((status) -> childProfiles.countByParentId(parent)) - Catalog.childrenIncluded(catalogs.catalog(mode), held.getPrice().getProduct());
+      over = tx.execute((status) -> childProfiles.countByParentId(parent)) - CatalogProducts.childrenIncluded(catalogs.catalog(mode), held.getPrice().getProduct());
     }
     List<String> own = PlanOf.idsOf(subscription.getMetadata().get(META_MOVED_REMOVE)).stream()
         .filter((id) -> Boolean.TRUE.equals(tx.execute((status) -> childProfiles.existsByIdAndParentId(id, parent)))).toList();

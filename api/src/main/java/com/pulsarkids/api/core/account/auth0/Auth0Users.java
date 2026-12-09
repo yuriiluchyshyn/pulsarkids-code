@@ -1,10 +1,12 @@
 package com.pulsarkids.api.core.account.auth0;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.common.env.Env;
 import com.pulsarkids.api.common.env.Vars;
 import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.common.net.Http;
+import com.pulsarkids.api.common.net.HttpMethod;
 import com.pulsarkids.api.core.account.Consoles;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -40,15 +42,10 @@ public final class Auth0Users {
   private static final String ACCESS_TOKEN = "access_token";
   private static final String USER_ID = "user_id";
   private static final String EMAIL_VERIFIED = "email_verified";
-  private static final String PATCH = "PATCH";
   private static final String MESSAGE = "message";
   private static final String ERROR_DESCRIPTION = "error_description";
-  private static final String AUTHORIZATION = "Authorization";
-  private static final String BEARER = "Bearer ";
-  private static final String CONTENT_TYPE = "Content-Type";
-  private static final String JSON = "application/json";
   private static final Duration TIMEOUT = Duration.ofSeconds(10);
-  private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
+  private static final HttpClient HTTP = Http.client(TIMEOUT);
 
   /** The tenant's users as the API reaches them; tests put a stand-in here. */
   public interface Directory {
@@ -92,7 +89,7 @@ public final class Auth0Users {
       String url = HTTPS + config.domain() + API_PATH + USERS_PATH + URLEncoder.encode(userId, StandardCharsets.UTF_8);
       String body = Json.MAPPER.writeValueAsString(Json.map(EMAIL_VERIFIED, true));
       HttpResponse<byte[]> res = HTTP.send(authorised(config, HttpRequest.newBuilder(URI.create(url)))
-          .header(CONTENT_TYPE, JSON).method(PATCH, HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofByteArray());
+          .header(Http.CONTENT_TYPE, Http.JSON).method(HttpMethod.PATCH.name(), HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofByteArray());
       if (res.statusCode() / 100 != 2) throw refused("verify email", res);
     }
 
@@ -114,14 +111,14 @@ public final class Auth0Users {
       if (message == null) message = Json.text(body.get(ERROR_DESCRIPTION));
       if (message != null) said = message;
     } catch (Exception ignored) {
-      // Not JSON: the text as it came.
+      // Not Http.JSON: the text as it came.
     }
     if (said.length() > 300) said = said.substring(0, 300) + "…";
     return new IllegalStateException("Auth0 " + what + ": HTTP " + res.statusCode() + (said.isBlank() ? "" : " — " + said));
   }
 
   private static HttpRequest.Builder authorised(Config config, HttpRequest.Builder request) throws Exception {
-    return request.header(AUTHORIZATION, BEARER + token(config)).timeout(TIMEOUT);
+    return request.header(Http.AUTHORIZATION, Http.BEARER + token(config)).timeout(TIMEOUT);
   }
 
   private static String token(Config config) throws Exception {
@@ -131,7 +128,7 @@ public final class Auth0Users {
         CLIENT_SECRET, config.clientSecret(),
         AUDIENCE, HTTPS + config.domain() + API_PATH));
     HttpRequest request = HttpRequest.newBuilder(URI.create(HTTPS + config.domain() + TOKEN_PATH))
-        .header(CONTENT_TYPE, JSON)
+        .header(Http.CONTENT_TYPE, Http.JSON)
         .timeout(TIMEOUT)
         .POST(HttpRequest.BodyPublishers.ofString(body))
         .build();

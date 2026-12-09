@@ -1,5 +1,10 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.core.billing.CatalogCoupons;
+import com.pulsarkids.api.core.billing.CatalogProducts;
+import com.pulsarkids.api.model.account.AccountFields;
+import com.pulsarkids.api.model.billing.BillingFields;
+import com.pulsarkids.api.model.marketing.MarketingFields;
 import com.pulsarkids.api.service.billing.catalog.CatalogService;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -52,7 +57,7 @@ public class AudienceSteps {
   private static final int CHILDREN = 3;
   private static final long TRIAL_DAYS = 7;
   /** The audiences as the scenarios name them. */
-  private static final Map<String, String> AUDIENCES = Map.of("сайт", Fields.SITE, "без плану", Fields.NEWCOMERS, "з платним планом", Fields.MEMBERS);
+  private static final Map<String, String> AUDIENCES = Map.of("сайт", Fields.SITE, "без плану", MarketingFields.NEWCOMERS, "з платним планом", MarketingFields.MEMBERS);
   private static final Map<String, String> THEMES = Map.of("Classic", "classic", "Black Friday", "black_friday");
   private static final Map<String, String> CHOICES = Map.of("вимкнено", "off", "без знижки", "plain", "звичайна", "standard", "акційна", "promo");
 
@@ -89,14 +94,14 @@ public class AudienceSteps {
   public void storefront(String audience, String theme, String month, String year) throws Exception {
     JsonNode view = send("GET", Routes.ADMIN_SHOWCASE, null, null, true);
     assertEquals(200, lastStatus, view.toString());
-    ObjectNode base = ((ObjectNode) view.get(Fields.BASE)).deepCopy();
+    ObjectNode base = ((ObjectNode) view.get(MarketingFields.BASE)).deepCopy();
     ObjectNode part = (ObjectNode) base.get(AUDIENCES.get(audience));
-    part.put(Fields.THEME, THEMES.get(theme));
+    part.put(MarketingFields.THEME, THEMES.get(theme));
     part.put(Fields.TICKER, "black_friday".equals(THEMES.get(theme)));
     part.put(Fields.MONTH, CHOICES.get(month));
     part.put(Fields.YEAR, CHOICES.get(year));
     ObjectNode body = Json.object();
-    body.set(Fields.BASE, base);
+    body.set(MarketingFields.BASE, base);
     JsonNode saved = send("PUT", Routes.ADMIN_SHOWCASE, body, null, true);
     assertEquals(200, lastStatus, saved.toString());
   }
@@ -107,7 +112,7 @@ public class AudienceSteps {
   public void onBasic(String name) throws Exception {
     signUp(name);
     send("POST", Routes.BILLING_CHOOSE, Map.of(Fields.PLAN, "free"), tokens.get(name), false);
-    assertEquals("free", me(name).get(Fields.ACCESS).asText());
+    assertEquals("free", me(name).get(BillingFields.ACCESS).asText());
   }
 
   @Given("родина {string} має «Сімейний» помісячно")
@@ -128,7 +133,7 @@ public class AudienceSteps {
         .build());
     family.put(name, made.getId());
     cache.forget(customer);
-    assertEquals("family", me(name).get(Fields.ACCESS).asText());
+    assertEquals("family", me(name).get(BillingFields.ACCESS).asText());
   }
 
   @When("родина {string} переходить на річну оплату")
@@ -142,28 +147,28 @@ public class AudienceSteps {
   public void siteSees(String theme, int percent) throws Exception {
     JsonNode plans = plans(null);
     assertLook(plans, theme, false);
-    assertEquals(percent, paid(plans).at("/" + Fields.INTRO + "/month/" + Fields.PERCENT).asInt(), plans.toString());
+    assertEquals(percent, paid(plans).at("/" + BillingFields.INTRO + "/month/" + BillingFields.PERCENT).asInt(), plans.toString());
   }
 
   @Then("родина {string} бачить тему {string} з промо-стрічкою і знижку на перший місяць {int}%")
   public void seesMonth(String name, String theme, int percent) throws Exception {
     JsonNode plans = plans(name);
     assertLook(plans, theme, true);
-    assertEquals(percent, paid(plans).at("/" + Fields.INTRO + "/month/" + Fields.PERCENT).asInt(), plans.toString());
+    assertEquals(percent, paid(plans).at("/" + BillingFields.INTRO + "/month/" + BillingFields.PERCENT).asInt(), plans.toString());
   }
 
   @Then("родина {string} бачить тему {string} з промо-стрічкою і знижку на перший рік {int}%")
   public void seesYear(String name, String theme, int percent) throws Exception {
     JsonNode plans = plans(name);
     assertLook(plans, theme, true);
-    assertEquals(percent, paid(plans).at("/" + Fields.INTRO + "/year/" + Fields.PERCENT).asInt(), plans.toString());
+    assertEquals(percent, paid(plans).at("/" + BillingFields.INTRO + "/year/" + BillingFields.PERCENT).asInt(), plans.toString());
   }
 
   @Then("родина {string} бачить тему {string} без промо-стрічки і без знижок на старт")
   public void seesNoOffer(String name, String theme) throws Exception {
     JsonNode plans = plans(name);
     assertLook(plans, theme, false);
-    JsonNode intro = paid(plans).path(Fields.INTRO);
+    JsonNode intro = paid(plans).path(BillingFields.INTRO);
     assertTrue(intro.isMissingNode() || intro.isEmpty(), "no discount on either period: " + intro);
   }
 
@@ -175,7 +180,7 @@ public class AudienceSteps {
     for (SubscriptionItem item : subscription.getItems().getData()) {
       assertEquals("year", item.getPrice().getRecurring().getInterval(), "every line is yearly now");
     }
-    String coupon = Catalog.offerCouponId(catalogs.catalog(), PAID_PLAN, BillingPeriod.YEAR, OfferChoice.PROMO);
+    String coupon = CatalogCoupons.offerCouponId(catalogs.catalog(), PAID_PLAN, BillingPeriod.YEAR, OfferChoice.PROMO);
     assertNotNull(coupon, "the sandbox names the year's season coupon (promo_coupon_year)");
     List<String> on = new ArrayList<>();
     for (Discount discount : subscription.getDiscountObjects() == null ? List.<Discount>of() : subscription.getDiscountObjects()) {
@@ -194,7 +199,7 @@ public class AudienceSteps {
 
   private void signUp(String name) throws Exception {
     String email = "audience-" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
-    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, Fields.CREATE, true), null, false);
+    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, AccountFields.CREATE, true), null, false);
     assertEquals(200, lastStatus, in.toString());
     tokens.put(name, in.get("token").asText());
     ids.put(name, in.at("/user/id").asInt());
@@ -202,7 +207,7 @@ public class AudienceSteps {
   }
 
   private void assertLook(JsonNode plans, String theme, boolean ticker) {
-    assertEquals(THEMES.get(theme), plans.at("/" + Fields.SHOWCASE + "/" + Fields.SITE_THEME).asText(), plans.path(Fields.SHOWCASE).toString());
+    assertEquals(THEMES.get(theme), plans.at("/" + Fields.SHOWCASE + "/" + BillingFields.SITE_THEME).asText(), plans.path(Fields.SHOWCASE).toString());
     assertEquals(ticker, plans.at("/" + Fields.SHOWCASE + "/" + Fields.TICKER + "/" + Fields.ENABLED).asBoolean(), plans.path(Fields.SHOWCASE).toString());
   }
 

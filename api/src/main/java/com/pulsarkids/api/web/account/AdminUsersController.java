@@ -1,4 +1,6 @@
 package com.pulsarkids.api.web.account;
+import com.pulsarkids.api.core.brevo.BrevoContacts;
+import com.pulsarkids.api.model.account.AccountFields;
 import com.pulsarkids.api.service.billing.stripe.BillingStatusService;
 import com.pulsarkids.api.service.marketing.settings.AvailabilityService;
 import com.pulsarkids.api.service.marketing.links.LinkService;
@@ -9,7 +11,6 @@ import com.pulsarkids.api.common.aop.AdminOnly;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.security.Secrets;
 import com.pulsarkids.api.core.account.auth0.Auth0Users;
-import com.pulsarkids.api.core.brevo.Brevo;
 import com.pulsarkids.api.core.marketing.Availability;
 import com.pulsarkids.api.core.marketing.Marketing;
 import com.pulsarkids.api.http.ApiController;
@@ -113,7 +114,7 @@ public class AdminUsersController extends ApiController {
       HttpServletRequest request,
       @RequestParam(name = Fields.PART, required = false) String part,
       @RequestParam(name = Fields.ID, required = false) String rawId,
-      @RequestParam(name = Fields.DAYS, required = false) String rawDays,
+      @RequestParam(name = AccountFields.DAYS, required = false) String rawDays,
       @RequestBody(required = false) JsonNode body) {
     RequestMethod method = RequestMethod.valueOf(request.getMethod());
 
@@ -134,11 +135,11 @@ public class AdminUsersController extends ApiController {
         // Each account with its plan and the codes it came with — all read from Stripe (the admin page's «План» column).
         Map<Integer, Map<String, Object>> plans = ownerBilling.adminViews();
         java.util.List<Map<String, Object>> list = adminAccounts.listAccounts();
-        for (Map<String, Object> account : list) account.put(Fields.BILLING, plans.get(((Number) account.get(Fields.ID)).intValue()));
+        for (Map<String, Object> account : list) account.put(AccountFields.BILLING, plans.get(((Number) account.get(Fields.ID)).intValue()));
         return ok(Fields.ACCOUNTS, list);
       case PUT: {
-        JsonNode parentId = Json.at(body, Fields.PARENT_ID);
-        JsonNode speechEnabled = Json.at(body, Fields.SPEECH_ENABLED);
+        JsonNode parentId = Json.at(body, AccountFields.PARENT_ID);
+        JsonNode speechEnabled = Json.at(body, AccountFields.SPEECH_ENABLED);
         if (!Json.isInt(parentId)) return refuse(ApiError.INVALID_PARENT_ID);
         // The owner changes the account's plan; a family that pays only once the owner says it was told.
         JsonNode rawPlan = Json.at(body, Fields.PLAN);
@@ -148,20 +149,20 @@ public class AdminUsersController extends ApiController {
           if (!billing.configured() || !siteSettings.paidModeStored()) return refuse(ApiError.BILLING_OFF);
           PlanSet set;
           try {
-            set = ownerBilling.setPlan((int) Json.intOf(parentId), tier, Json.at(body, Fields.TOLD).asBoolean(false));
+            set = ownerBilling.setPlan((int) Json.intOf(parentId), tier, Json.at(body, AccountFields.TOLD).asBoolean(false));
           } catch (com.stripe.exception.StripeException err) {
             log.error("[billing] plan of account {} not set: {}", Json.intOf(parentId), err.getMessage());
             return refuse(ApiError.BILLING_UNREACHABLE);
           }
           return switch (set) {
-            case SET -> ok(Fields.OK, true, Fields.PARENT_ID, Json.intOf(parentId), Fields.BILLING, ownerBilling.adminViews().get((int) Json.intOf(parentId)));
+            case SET -> ok(Fields.OK, true, AccountFields.PARENT_ID, Json.intOf(parentId), AccountFields.BILLING, ownerBilling.adminViews().get((int) Json.intOf(parentId)));
             case NOTICE_REQUIRED -> refuse(ApiError.PAID_NOTICE_REQUIRED);
             case NO_ACCOUNT -> refuse(ApiError.PARENT_NOT_FOUND);
             case NO_PLAN -> refuse(ApiError.INVALID_PLAN);
           };
         }
         // The owner gives free months of the plan the account has.
-        JsonNode rawMonths = Json.at(body, Fields.GIFT_MONTHS);
+        JsonNode rawMonths = Json.at(body, AccountFields.GIFT_MONTHS);
         if (Json.present(rawMonths)) {
           if (!Json.isInt(rawMonths)) return refuse(ApiError.INVALID_GIFT);
           if (!billing.configured() || !siteSettings.paidModeStored()) return refuse(ApiError.BILLING_OFF);
@@ -171,17 +172,17 @@ public class AdminUsersController extends ApiController {
             log.error("[billing] free months of account {} not given: {}", Json.intOf(parentId), err.getMessage());
             return refuse(ApiError.BILLING_UNREACHABLE);
           }
-          return ok(Fields.OK, true, Fields.PARENT_ID, Json.intOf(parentId), Fields.BILLING, ownerBilling.adminViews().get((int) Json.intOf(parentId)));
+          return ok(Fields.OK, true, AccountFields.PARENT_ID, Json.intOf(parentId), AccountFields.BILLING, ownerBilling.adminViews().get((int) Json.intOf(parentId)));
         }
         JsonNode enabled = Json.at(body, Fields.ENABLED);
         if (!enabled.isMissingNode()) {
           if (!enabled.isBoolean()) return refuse(ApiError.INVALID_ENABLED);
           if (!adminAccounts.setDisabled((int) Json.intOf(parentId), !enabled.booleanValue())) return refuse(ApiError.PARENT_NOT_FOUND);
-          return ok(Fields.OK, true, Fields.PARENT_ID, Json.intOf(parentId), Fields.DISABLED, !enabled.booleanValue());
+          return ok(Fields.OK, true, AccountFields.PARENT_ID, Json.intOf(parentId), AccountFields.DISABLED, !enabled.booleanValue());
         }
         if (!speechEnabled.isBoolean()) return refuse(ApiError.INVALID_SPEECH_ENABLED);
         if (!adminAccounts.setSpeechOff((int) Json.intOf(parentId), !speechEnabled.booleanValue())) return refuse(ApiError.PARENT_NOT_FOUND);
-        return ok(Fields.OK, true, Fields.PARENT_ID, Json.intOf(parentId), Fields.SPEECH_OFF, !speechEnabled.booleanValue());
+        return ok(Fields.OK, true, AccountFields.PARENT_ID, Json.intOf(parentId), AccountFields.SPEECH_OFF, !speechEnabled.booleanValue());
       }
       case DELETE: {
         Integer id = whole(rawId);
@@ -203,17 +204,17 @@ public class AdminUsersController extends ApiController {
   private Map<String, Object> settingsView() {
     return Json.map(
         Fields.DEMO_MINUTES, siteSettings.demoMinutes(),
-        Fields.DEMO_MINUTES_DEFAULT, Marketing.DEMO_MINUTES_DEFAULT,
-        Fields.DEMO_MINUTES_MIN, Marketing.DEMO_MINUTES_MIN,
-        Fields.DEMO_MINUTES_MAX, Marketing.DEMO_MINUTES_MAX,
-        Fields.TRIAL_SPEECH, trialSpeechView(speech.trialSpeech()),
+        AccountFields.DEMO_MINUTES_DEFAULT, Marketing.DEMO_MINUTES_DEFAULT,
+        AccountFields.DEMO_MINUTES_MIN, Marketing.DEMO_MINUTES_MIN,
+        AccountFields.DEMO_MINUTES_MAX, Marketing.DEMO_MINUTES_MAX,
+        AccountFields.TRIAL_SPEECH, trialSpeechView(speech.trialSpeech()),
         Fields.PAID_MODE, siteSettings.paidModeStored(),
         // From when on new accounts pay; those made before are founders: Family for nothing in Stripe, given on their first visit (`CurrentPlanService.plan`).
-        Fields.PAID_SINCE, Json.iso(siteSettings.paidSince()),
-        Fields.STRIPE_MODE, siteSettings.stripeModeStored().wire(),
+        AccountFields.PAID_SINCE, Json.iso(siteSettings.paidSince()),
+        AccountFields.STRIPE_MODE, siteSettings.stripeModeStored().wire(),
         // Which side of Stripe could be chosen now: its keys are all set.
         Fields.MODES, Json.map(BillingMode.TEST.wire(), billingStatus.ready(BillingMode.TEST), BillingMode.LIVE.wire(), billingStatus.ready(BillingMode.LIVE)),
-        Fields.CHARGING_SUBSCRIPTIONS, Json.map(
+        AccountFields.CHARGING_SUBSCRIPTIONS, Json.map(
             BillingMode.TEST.wire(), ownerBilling.chargingSubscriptions(BillingMode.TEST),
             BillingMode.LIVE.wire(), ownerBilling.chargingSubscriptions(BillingMode.LIVE)));
   }
@@ -230,12 +231,12 @@ public class AdminUsersController extends ApiController {
   }
 
   private ResponseEntity<Object> settings(RequestMethod method, JsonNode body) {
-    if (method == RequestMethod.GET) return ok(Fields.SETTINGS, settingsView());
+    if (method == RequestMethod.GET) return ok(AccountFields.SETTINGS, settingsView());
     if (method == RequestMethod.PUT) {
       JsonNode rawMinutes = Json.at(body, Fields.DEMO_MINUTES);
-      JsonNode trial = Json.at(body, Fields.TRIAL_SPEECH);
+      JsonNode trial = Json.at(body, AccountFields.TRIAL_SPEECH);
       JsonNode paid = Json.at(body, Fields.PAID_MODE);
-      JsonNode rawStripeMode = Json.at(body, Fields.STRIPE_MODE);
+      JsonNode rawStripeMode = Json.at(body, AccountFields.STRIPE_MODE);
       BillingMode stripeMode = Json.present(rawStripeMode) ? Wire.of(BillingMode.class, rawStripeMode) : null;
       if (Json.present(rawStripeMode) && stripeMode == null) return refuse(ApiError.INVALID_MODE);
       // A side without its keys cannot take a payment: it is not chosen.
@@ -257,7 +258,7 @@ public class AdminUsersController extends ApiController {
       if (minutes != null) siteSettings.setSetting(SettingsService.DEMO_MINUTES_KEY, IntNode.valueOf(minutes));
       if (stripeMode != null) siteSettings.setStripeMode(stripeMode);
       if (Json.present(paid)) siteSettings.setPaidMode(paid.booleanValue());
-      return ok(Fields.SETTINGS, settingsView());
+      return ok(AccountFields.SETTINGS, settingsView());
     }
     return notAllowed(RequestMethod.GET, RequestMethod.PUT);
   }
@@ -295,7 +296,7 @@ public class AdminUsersController extends ApiController {
       default:
         return notAllowed(RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE);
     }
-    return ok(Fields.LINKS, marketingLinks.listLinks(), Fields.VISITS, marketingLinks.listVisits(days, 5000));
+    return ok(AccountFields.LINKS, marketingLinks.listLinks(), Fields.VISITS, marketingLinks.listVisits(days, 5000));
   }
 
   /**
@@ -312,7 +313,7 @@ public class AdminUsersController extends ApiController {
     } catch (Exception err) {
       log.error("[admin] Auth0 users of account {} not read: {}", parentId, err.getMessage());
     }
-    return ok(Fields.AUTH0, auth0, Fields.STRIPE, ownerBilling.stripeDashboardPage(parentId), Fields.BREVO, Brevo.contactPage(email));
+    return ok(AccountFields.AUTH0, auth0, AccountFields.STRIPE, ownerBilling.stripeDashboardPage(parentId), AccountFields.BREVO, BrevoContacts.contactPage(email));
   }
 
   /** The account's letters on one line of time and its mailings (`mail/service/timeline/MailTimelineService`); 503 when Brevo cannot be read. */
@@ -320,7 +321,7 @@ public class AdminUsersController extends ApiController {
     if (parentId == null) return refuse(ApiError.INVALID_ID);
     try {
       MailTimeline timeline = mailTimeline.of(parentId, java.time.Instant.now());
-      return timeline == null ? refuse(ApiError.ACCOUNT_NOT_FOUND) : ok(Fields.TIMELINE, timeline);
+      return timeline == null ? refuse(ApiError.ACCOUNT_NOT_FOUND) : ok(AccountFields.TIMELINE, timeline);
     } catch (MailTimelineService.Unavailable err) {
       return refuse(ApiError.MAIL_TIMELINE_UNAVAILABLE);
     }
@@ -332,7 +333,7 @@ public class AdminUsersController extends ApiController {
       if (!raw.isObject()) return refuse(ApiError.INVALID_AVAILABILITY);
       // The site is static: when what it shows changed, it is built anew (`website/`, `SiteBuildService`).
       SiteBuildState built = siteBuild.saveAndBuild(() -> siteSettings.setSetting(AvailabilityService.AVAILABILITY_KEY, Availability.clean(raw)));
-      return ok(Fields.AVAILABILITY, availability.availabilityRules(), Fields.SITE_BUILD, built.wire());
+      return ok(Fields.AVAILABILITY, availability.availabilityRules(), AccountFields.SITE_BUILD, built.wire());
     } else if (method != RequestMethod.GET) {
       return notAllowed(RequestMethod.GET, RequestMethod.PUT);
     }

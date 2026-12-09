@@ -1,5 +1,8 @@
 package com.pulsarkids.api.service.account;
 
+import com.pulsarkids.api.core.brevo.BrevoContacts;
+import com.pulsarkids.api.core.brevo.BrevoMessages;
+import com.pulsarkids.api.model.account.AccountFields;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.core.account.auth0.Auth0Users;
 import com.pulsarkids.api.core.brevo.Brevo;
@@ -49,7 +52,7 @@ public class AccountErasureService {
   /** One step as it stands: what is there (`items` — Stripe's and Auth0's objects; `count` — rows of ours), and why it failed. */
   public record StepView(ErasureStep step, ErasureStatus status, List<Map<String, Object>> items, Long count, String error) {
     public Map<String, Object> view() {
-      return Json.map(Fields.STEP, step.wire(), Fields.STATUS, status.wire(), Fields.ITEMS, items, Fields.COUNT, count, Fields.ERROR, error);
+      return Json.map(AccountFields.STEP, step.wire(), Fields.STATUS, status.wire(), Fields.ITEMS, items, AccountFields.COUNT, count, Fields.ERROR, error);
     }
   }
 
@@ -102,7 +105,7 @@ public class AccountErasureService {
         }
         case BREVO -> {
           if (!Brevo.configured()) yield new StepView(step, ErasureStatus.OFF, List.of(), null, "brevo_not_configured");
-          boolean there = !who.email().isEmpty() && Brevo.contactId(who.email()) != null;
+          boolean there = !who.email().isEmpty() && BrevoContacts.contactId(who.email()) != null;
           yield new StepView(step, there ? ErasureStatus.PENDING : ErasureStatus.DONE, there ? List.of(Json.map(Fields.EMAIL, who.email())) : List.of(), null, null);
         }
         case LETTERS -> counted(step, tx.execute((s) -> parents.countLetters(who.id(), who.email())));
@@ -112,8 +115,8 @@ public class AccountErasureService {
           List<Map<String, Object>> what = List.of(Json.map(
               Fields.EMAIL, who.email(),
               Fields.CHILDREN, ((Number) row[0]).longValue(),
-              Fields.LETTERS, ((Number) row[1]).longValue(),
-              Fields.DIGESTS, ((Number) row[2]).longValue()));
+              AccountFields.LETTERS, ((Number) row[1]).longValue(),
+              AccountFields.DIGESTS, ((Number) row[2]).longValue()));
           yield new StepView(step, ErasureStatus.PENDING, what, null, null);
         }
       };
@@ -181,7 +184,7 @@ public class AccountErasureService {
         if (who.email().isEmpty()) return;
         for (String id : tx.execute((s) -> parents.recentBrevoLetters(who.id(), who.email()))) {
           try {
-            Brevo.cancelMail(id);
+            BrevoMessages.cancelMail(id);
           } catch (RuntimeException sentAlready) {
             // Only a letter still waiting can be cancelled; the log below forgets the rest.
           }

@@ -1,5 +1,7 @@
 package com.pulsarkids.api.core.billing.subscription;
 
+import com.pulsarkids.api.core.billing.CatalogPrices;
+import com.pulsarkids.api.core.billing.CatalogProducts;
 import static com.pulsarkids.api.core.billing.subscription.SubscriptionMeta.ACTIVE;
 import static com.pulsarkids.api.core.billing.subscription.SubscriptionMeta.ENDED;
 import static com.pulsarkids.api.core.billing.subscription.SubscriptionMeta.FOUNDER_COUPON;
@@ -87,7 +89,7 @@ public final class PlanOf {
       // The owner's 2 months, given before they were taken away, paused at their end: the free plan.
       if (PAUSED.equals(subscription.getStatus()) && giftMonths(subscription)) continue;
       SubscriptionItem held = heldItem(subscription, view);
-      PlanTier tier = held == null ? PlanTier.FREE : Catalog.tierOf(view, held.getPrice().getProduct());
+      PlanTier tier = held == null ? PlanTier.FREE : CatalogProducts.tierOf(view, held.getPrice().getProduct());
       if (current == null || tier.compareTo(currentTier) > 0) {
         current = subscription;
         currentTier = tier;
@@ -106,12 +108,12 @@ public final class PlanOf {
     SubscriptionItem plan = heldItem(current, view);
     int extra = 0;
     for (SubscriptionItem item : current.getItems().getData()) {
-      if (Catalog.kindOf(view, item.getPrice().getProduct()) == PlanKind.EXTRA_CHILD && item.getQuantity() != null) extra += item.getQuantity().intValue();
+      if (CatalogProducts.kindOf(view, item.getPrice().getProduct()) == PlanKind.EXTRA_CHILD && item.getQuantity() != null) extra += item.getQuantity().intValue();
     }
     String planId = plan.getPrice().getProduct();
-    Catalog.Price price = Catalog.priceById(view, plan.getPrice().getId());
+    Catalog.Price price = CatalogPrices.priceById(view, plan.getPrice().getId());
     String period = plan.getPrice().getRecurring() == null ? null : plan.getPrice().getRecurring().getInterval();
-    int children = Catalog.childrenIncluded(view, planId) + extra;
+    int children = CatalogProducts.childrenIncluded(view, planId) + extra;
     // A coupon 100 % off for ever makes Family Max: a founder's, or a code's (the owner's `FREE-…`, a partner's).
     GiftSource gift = null;
     String giftCode = null;
@@ -139,7 +141,7 @@ public final class PlanOf {
         : forever || gift == GiftSource.MONTHS ? Access.MAX
         : currentTier == PlanTier.BASIC ? Access.BASIC : Access.FAMILY;
     Map<String, String> meta = current.getMetadata() == null ? Map.of() : current.getMetadata();
-    return new Plan(mode, customerId, current.getId(), access, planId, period, price == null ? null : Catalog.regionOf(price), children,
+    return new Plan(mode, customerId, current.getId(), access, planId, period, price == null ? null : CatalogPrices.regionOf(price), children,
         current.getStatus(), trialEnd, end, cancelling, gift, giftCode, meta.containsKey(META_RETENTION),
         cancelling ? Wire.of(AfterCancel.class, meta.get(META_AFTER_CANCEL)) : null, cancelling ? idsOf(meta.get(META_REMOVE_CHILDREN)) : List.of(),
         current.getStartDate() == null ? null : Instant.ofEpochSecond(current.getStartDate()), giftUntil, byOwner,
@@ -153,8 +155,8 @@ public final class PlanOf {
     for (SubscriptionSchedule.Phase phase : schedule.getPhases()) {
       if (phase.getStartDate() <= schedule.getCurrentPhase().getStartDate()) continue;
       for (SubscriptionSchedule.Phase.Item item : phase.getItems()) {
-        Catalog.Price price = Catalog.priceById(view, item.getPrice());
-        PlanTier tier = price == null ? null : Catalog.tierOf(view, price.productId());
+        Catalog.Price price = CatalogPrices.priceById(view, item.getPrice());
+        PlanTier tier = price == null ? null : CatalogProducts.tierOf(view, price.productId());
         if (tier == null) continue;
         Map<String, String> meta = phase.getMetadata() == null ? Map.of() : phase.getMetadata();
         return new NextPlan(tier, price.productId(), price.interval(), Instant.ofEpochSecond(phase.getStartDate()), idsOf(meta.get(META_MOVED_REMOVE)));
@@ -222,11 +224,11 @@ public final class PlanOf {
     Map<Lang, String> names = new java.util.EnumMap<>(Lang.class);
     Map<Lang, List<String>> features = new java.util.EnumMap<>(Lang.class);
     for (Lang lang : Lang.values()) {
-      names.put(lang, Catalog.planName(view, product, lang));
-      features.put(lang, Catalog.features(view, product, lang));
+      names.put(lang, CatalogProducts.planName(view, product, lang));
+      features.put(lang, CatalogProducts.features(view, product, lang));
     }
     Instant trialEnd = TRIALING.equals(status) && subscription.getTrialEnd() != null ? Instant.ofEpochSecond(subscription.getTrialEnd()) : null;
-    return new PlanChosen(parentId, Catalog.tierOf(view, product), names, features, trialEnd);
+    return new PlanChosen(parentId, CatalogProducts.tierOf(view, product), names, features, trialEnd);
   }
 
   /** The products of the items Stripe's `previous_attributes` holds. */
@@ -243,7 +245,7 @@ public final class PlanOf {
   /** The line of the paid plan in a subscription, or null (a subscription of Basic). */
   public static SubscriptionItem paidItem(Subscription subscription, Catalog.View view) {
     SubscriptionItem item = heldItem(subscription, view);
-    return item != null && Catalog.kindOf(view, item.getPrice().getProduct()) == PlanKind.PAID ? item : null;
+    return item != null && CatalogProducts.kindOf(view, item.getPrice().getProduct()) == PlanKind.PAID ? item : null;
   }
 
   /**
@@ -254,7 +256,7 @@ public final class PlanOf {
     if (subscription.getItems() == null) return null;
     for (SubscriptionItem item : subscription.getItems().getData()) {
       if (item.getPrice() == null) continue;
-      PlanTier tier = Catalog.tierOf(view, item.getPrice().getProduct());
+      PlanTier tier = CatalogProducts.tierOf(view, item.getPrice().getProduct());
       if (tier == null || tier == PlanTier.FREE) continue;
       boolean nothing = item.getPrice().getUnitAmount() != null && item.getPrice().getUnitAmount() == 0;
       if (nothing && tier != PlanTier.MAX) continue;
@@ -265,7 +267,7 @@ public final class PlanOf {
 
 /** The region of a visitor's country, else the fallback region. */
   public static String regionOf(Catalog.View view, String country) {
-    Catalog.Region region = Catalog.regionFor(view.regions(), country);
+    Catalog.Region region = CatalogPrices.regionFor(view.regions(), country);
     if (region == null) region = view.regions().stream().filter(Catalog.Region::fallback).findFirst().orElse(null);
     return region == null ? null : region.id();
   }

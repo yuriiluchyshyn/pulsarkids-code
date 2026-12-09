@@ -1,5 +1,6 @@
 package com.pulsarkids.api.core.billing.subscription;
 
+import com.pulsarkids.api.core.billing.CatalogProducts;
 import com.pulsarkids.api.core.billing.Catalog;
 import com.pulsarkids.api.model.plans.PlanKind;
 import com.stripe.model.Subscription;
@@ -23,7 +24,7 @@ public final class ItemChanges {
     List<ItemChange> out = new ArrayList<>();
     boolean extraKept = false;
     for (SubscriptionItem item : subscription.getItems().getData()) {
-      PlanKind kind = Catalog.kindOf(view, item.getPrice().getProduct());
+      PlanKind kind = CatalogProducts.kindOf(view, item.getPrice().getProduct());
       if (kind == PlanKind.PAID) {
         out.add(new ItemChange(item.getId(), order.planPriceId(), null, false));
       } else if (kind == PlanKind.EXTRA_CHILD) {

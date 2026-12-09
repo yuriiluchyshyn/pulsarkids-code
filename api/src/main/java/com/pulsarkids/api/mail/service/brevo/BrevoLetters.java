@@ -1,10 +1,10 @@
 package com.pulsarkids.api.mail.service.brevo;
 
-import com.pulsarkids.api.mail.service.delivery.MailSender;
 import com.pulsarkids.api.core.brevo.Brevo;
 import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.mail.model.MailStatus;
 import com.pulsarkids.api.mail.model.MailTemplate;
+import com.pulsarkids.api.mail.service.delivery.MailSender;
 import com.pulsarkids.api.model.Lang;
 import java.util.LinkedHashMap;
 import java.util.List;

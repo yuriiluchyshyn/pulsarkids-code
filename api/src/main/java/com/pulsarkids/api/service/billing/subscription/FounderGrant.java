@@ -1,5 +1,6 @@
 package com.pulsarkids.api.service.billing.subscription;
 
+import com.pulsarkids.api.core.billing.CatalogProducts;
 import com.pulsarkids.api.service.billing.stripe.StripeWords;
 import com.pulsarkids.api.core.billing.subscription.PlanOf;
 import com.pulsarkids.api.service.billing.stripe.StripeWords;
@@ -74,8 +75,8 @@ public class FounderGrant {
     try {
       if (cache.read(parentId).held()) return false;
       Catalog.View view = catalogs.catalog(mode);
-      String planId = Catalog.paidPlanId(view);
-      Catalog.OrderResult result = planId == null ? null : Catalog.order(view, planId, PlanOf.regionOf(view, parent.getCountry()), BillingPeriod.YEAR, Catalog.childrenIncluded(view, planId));
+      String planId = CatalogProducts.paidPlanId(view);
+      Catalog.OrderResult result = planId == null ? null : Catalog.order(view, planId, PlanOf.regionOf(view, parent.getCountry()), BillingPeriod.YEAR, CatalogProducts.childrenIncluded(view, planId));
       if (result == null || result.order() == null) return false;
       Lang lang = Wire.of(Lang.class, parent.getLang());
       if (lang == null) lang = Lang.FALLBACK;

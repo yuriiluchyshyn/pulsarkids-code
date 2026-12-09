@@ -1,5 +1,6 @@
 package com.pulsarkids.api.mail.service.programmes;
 
+import com.pulsarkids.api.core.brevo.BrevoContacts;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.pulsarkids.api.common.json.Json;
@@ -121,7 +122,7 @@ public class ProgrammeLetters {
     Map<String, JsonNode> contacts;
     try {
       topics = topics(false, now);
-      contacts = Brevo.contacts(lists.id(BrevoList.OFFERS));
+      contacts = BrevoContacts.contacts(lists.id(BrevoList.OFFERS));
     } catch (RuntimeException err) {
       log.error("[programmes] Brevo out of reach, the letters wait: {}", err.getMessage());
       return 0;
@@ -172,7 +173,7 @@ public class ProgrammeLetters {
     keep.put(which.getSent().name(), Programmes.keep(got));
     keep.put(which.getAt().name(), now.toString());
     try {
-      Brevo.saveContact(parent.getEmail(), keep, List.of(), List.of());
+      BrevoContacts.saveContact(parent.getEmail(), keep, List.of(), List.of());
     } catch (RuntimeException err) {
       // The letter went; without this mark the family could get the same topic again, so the owner must see it.
       log.error("[programmes] account {}: {} went, but Brevo did not keep it: {}", parent.getId(), letter.template(), err.getMessage());
@@ -229,7 +230,7 @@ public class ProgrammeLetters {
       Map<String, Object> keep = new LinkedHashMap<>();
       keep.put(BrevoAttribute.PLAY_DAYS.name(), after);
       keep.put(BrevoAttribute.PLAY_LAST_DAY.name(), playDay.toString());
-      Brevo.saveContact(parent.getEmail(), keep, List.of(), List.of());
+      BrevoContacts.saveContact(parent.getEmail(), keep, List.of(), List.of());
     }
     return after;
   }

@@ -1,5 +1,6 @@
 package com.pulsarkids.api.service.billing.subscription.promo;
 
+import com.pulsarkids.api.model.billing.BillingFields;
 import com.pulsarkids.api.core.billing.subscription.CodeView;
 import com.pulsarkids.api.service.billing.stripe.PlanCache;
 import com.pulsarkids.api.service.billing.stripe.StripeCustomers;
@@ -69,7 +70,7 @@ public class PromoCodeService {
       }
       ApiError refusal = refusalOf(code, customers.customerOf(parentId, mode), period);
       if (refusal != null) throw new HttpError(refusal);
-      return Json.map(Fields.CODE, code.getCode(), Fields.PERCENT, couponOf(code).getPercentOff());
+      return Json.map(Fields.CODE, code.getCode(), BillingFields.PERCENT, couponOf(code).getPercentOff());
     } catch (StripeException err) {
       log.error("[billing] code not checked: {}", err.getMessage());
       throw new HttpError(ApiError.BILLING_UNREACHABLE);

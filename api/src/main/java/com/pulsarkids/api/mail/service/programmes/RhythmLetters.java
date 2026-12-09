@@ -1,5 +1,6 @@
 package com.pulsarkids.api.mail.service.programmes;
 
+import com.pulsarkids.api.core.brevo.BrevoContacts;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.pulsarkids.api.common.json.Json;
@@ -130,7 +131,7 @@ public class RhythmLetters {
     Map<String, JsonNode> contacts;
     try {
       games = topics(false, now);
-      contacts = Brevo.contacts(lists.id(BrevoList.OFFERS));
+      contacts = BrevoContacts.contacts(lists.id(BrevoList.OFFERS));
     } catch (RuntimeException err) {
       log.error("[rhythm] Brevo out of reach, the letters wait: {}", err.getMessage());
       return 0;
@@ -184,7 +185,7 @@ public class RhythmLetters {
     keep.put(BrevoAttribute.PLAN_RHYTHM_SENT.name(), Rhythm.keepPairs(told));
     keep.put(BrevoAttribute.PLAN_RHYTHM_STAGES.name(), Rhythm.keepPairs(stages));
     try {
-      Brevo.saveContact(parent.getEmail(), keep, List.of(), List.of());
+      BrevoContacts.saveContact(parent.getEmail(), keep, List.of(), List.of());
     } catch (RuntimeException err) {
       // The letter went; without this mark the family could get the same game again, so the owner must see it.
       log.error("[rhythm] account {}: {} went, but Brevo did not keep it: {}", parent.getId(), letter.template(), err.getMessage());
@@ -208,7 +209,7 @@ public class RhythmLetters {
     Set<LocalDate> days = Rhythm.keepDays(Rhythm.days(keptText), seen, today);
     String daysText = Rhythm.keepDaysText(days);
     if (count && contact != null && !daysText.equals(keptText == null ? "" : keptText)) {
-      Brevo.saveContact(parent.getEmail(), Map.of(BrevoAttribute.PLAY_DAY_LIST.name(), daysText), List.of(), List.of());
+      BrevoContacts.saveContact(parent.getEmail(), Map.of(BrevoAttribute.PLAY_DAY_LIST.name(), daysText), List.of(), List.of());
     }
     Map<RhythmStage, Instant> stages = new EnumMap<>(RhythmStage.class);
     Rhythm.pairs(BrevoAttribute.PLAN_RHYTHM_STAGES.in(attrs)).forEach((key, value) -> {

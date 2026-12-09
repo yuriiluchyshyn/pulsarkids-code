@@ -3,7 +3,6 @@ package com.pulsarkids.api.service.billing.stripe;
 import com.pulsarkids.api.common.env.Env;
 import com.pulsarkids.api.common.env.Vars;
 import com.pulsarkids.api.core.billing.Billing;
-import com.pulsarkids.api.core.billing.Catalog;
 import com.pulsarkids.api.model.billing.BillingMode;
 import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import com.stripe.StripeClient;

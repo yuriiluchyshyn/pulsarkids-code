@@ -1,5 +1,8 @@
 package com.pulsarkids.api.service.billing.perks;
 
+import com.pulsarkids.api.core.billing.CatalogPrices;
+import com.pulsarkids.api.core.billing.CatalogProducts;
+import com.pulsarkids.api.model.billing.BillingFields;
 import com.pulsarkids.api.service.billing.catalog.CatalogService;
 import com.pulsarkids.api.service.billing.stripe.BillingService;
 import com.pulsarkids.api.service.marketing.settings.AvailabilityService;
@@ -79,7 +82,7 @@ public class EngagementPerksService implements EngagementPerks {
     if (!billing.configured() || !siteSettings.paidModeOn()) return Map.of();
     Map<Integer, PlanTier> out = new HashMap<>();
     ownerBilling.adminViews().forEach((id, view) -> {
-      Access access = Wire.of(Access.class, String.valueOf(view.get(Fields.ACCESS)));
+      Access access = Wire.of(Access.class, String.valueOf(view.get(BillingFields.ACCESS)));
       if (access != null) out.put(id, access.tier());
     });
     return out;
@@ -90,10 +93,10 @@ public class EngagementPerksService implements EngagementPerks {
     if (!billing.configured() || !siteSettings.paidModeOn()) return Map.of();
     Map<Integer, Instant> out = new HashMap<>();
     ownerBilling.adminViews().forEach((id, view) -> {
-      Access access = Wire.of(Access.class, String.valueOf(view.get(Fields.ACCESS)));
-      if (access == null || access.tier() == PlanTier.FREE || view.get(Fields.GIFT) != null || Boolean.TRUE.equals(view.get(Fields.CANCEL_AT_PERIOD_END))) return;
-      Instant trial = instant(view.get(Fields.TRIAL_END));
-      Instant next = TRIALING.equals(view.get(Fields.STATUS)) && trial != null ? trial : instant(view.get(Fields.PERIOD_END));
+      Access access = Wire.of(Access.class, String.valueOf(view.get(BillingFields.ACCESS)));
+      if (access == null || access.tier() == PlanTier.FREE || view.get(BillingFields.GIFT) != null || Boolean.TRUE.equals(view.get(BillingFields.CANCEL_AT_PERIOD_END))) return;
+      Instant trial = instant(view.get(BillingFields.TRIAL_END));
+      Instant next = TRIALING.equals(view.get(Fields.STATUS)) && trial != null ? trial : instant(view.get(BillingFields.PERIOD_END));
       if (next != null) out.put(id, next);
     });
     return out;
@@ -215,8 +218,8 @@ public class EngagementPerksService implements EngagementPerks {
 
   /** A new Family for the children it includes, where the family is, as the showcase offers it now; null — not on offer. */
   private Catalog.Order order(Catalog.View view, String country, BillingPeriod period) {
-    String plan = Catalog.planId(view, PlanTier.FAMILY);
-    Catalog.Region region = Catalog.regionFor(view.regions(), country);
+    String plan = CatalogProducts.planId(view, PlanTier.FAMILY);
+    Catalog.Region region = CatalogPrices.regionFor(view.regions(), country);
     if (region == null) region = view.regions().stream().filter(Catalog.Region::fallback).findFirst().orElse(null);
     if (plan == null || region == null) return null;
     return Catalog.order(view, plan, region.id(), period, plans.of(PlanTier.FAMILY).childrenIncluded(), showcase.active().of(ShowcaseAudience.NEWCOMERS).of(period)).order();

@@ -1,5 +1,6 @@
 package com.pulsarkids.api.service.account.state;
 
+import com.pulsarkids.api.model.account.AccountFields;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.core.child.ScreenTime;
 import com.pulsarkids.api.data.account.Parent;
@@ -83,61 +84,61 @@ public class AccountStateReader {
         limits,
         now);
 
-    Map<String, Object> profile = Json.map(Fields.NAME, row.getName(), Fields.NICKNAME, row.getNickname() == null ? "" : row.getNickname(), Fields.HAS_PIN, row.getPinHash() != null);
+    Map<String, Object> profile = Json.map(Fields.NAME, row.getName(), AccountFields.NICKNAME, row.getNickname() == null ? "" : row.getNickname(), AccountFields.HAS_PIN, row.getPinHash() != null);
     profile.put(Fields.EMAIL, row.getEmail() == null ? "" : row.getEmail());
-    profile.put(Fields.PASSWORD, row.getPassword() == null ? "" : row.getPassword());
+    profile.put(AccountFields.PASSWORD, row.getPassword() == null ? "" : row.getPassword());
     // Not known — the field is not there at all (the client tells that from null).
-    if (row.getBirthYear() != null) profile.put(Fields.BIRTH_YEAR, row.getBirthYear());
-    if (row.getBirthMonth() != null) profile.put(Fields.BIRTH_MONTH, row.getBirthMonth());
-    profile.put(Fields.GENDER, row.getGender());
+    if (row.getBirthYear() != null) profile.put(AccountFields.BIRTH_YEAR, row.getBirthYear());
+    if (row.getBirthMonth() != null) profile.put(AccountFields.BIRTH_MONTH, row.getBirthMonth());
+    profile.put(AccountFields.GENDER, row.getGender());
 
     Map<String, Object> settings = Json.map(
-        Fields.SOUND_ON, s.isSoundOn(),
-        Fields.VOICE_ON, s.isVoiceOn(),
-        Fields.SHOW_TEXT, s.isShowText(),
-        Fields.COMPANION_SPEED, s.getCompanionSpeed(),
-        Fields.CELEBRATION, s.getCelebration(),
-        Fields.GAME_MODE, s.getGameMode(),
-        Fields.MIN_TASKS_PER_LEVEL, s.getMinTasksPerLevel(),
-        Fields.CHOICES_GRID_SIZE, s.getChoicesGridSize(),
-        Fields.TTS_BUTTONS, s.isTtsButtons(),
+        AccountFields.SOUND_ON, s.isSoundOn(),
+        AccountFields.VOICE_ON, s.isVoiceOn(),
+        AccountFields.SHOW_TEXT, s.isShowText(),
+        AccountFields.COMPANION_SPEED, s.getCompanionSpeed(),
+        AccountFields.CELEBRATION, s.getCelebration(),
+        AccountFields.GAME_MODE, s.getGameMode(),
+        AccountFields.MIN_TASKS_PER_LEVEL, s.getMinTasksPerLevel(),
+        AccountFields.CHOICES_GRID_SIZE, s.getChoicesGridSize(),
+        AccountFields.TTS_BUTTONS, s.isTtsButtons(),
         Fields.COUNTRY, s.getCountry(),
-        Fields.FUN_FACTS, s.isFunFacts(),
+        AccountFields.FUN_FACTS, s.isFunFacts(),
         Fields.CURRENCY, s.getCurrency() == null ? Currency.DEFAULT.wire() : s.getCurrency());
-    if (s.getCurrencyChosen() != null) settings.put(Fields.CURRENCY_CHOSEN, s.getCurrencyChosen());
-    settings.put(Fields.GAME_LANG, s.getGameLang());
-    settings.put(Fields.VOICE_LANG, s.getVoiceLang());
-    settings.put(Fields.HIDDEN_GAMES, s.getHiddenGames() != null && s.getHiddenGames().isArray() ? s.getHiddenGames() : Json.array());
-    settings.put(Fields.VOICE, s.getVoice() != null && !s.getVoice().isNull() ? s.getVoice() : Json.object());
+    if (s.getCurrencyChosen() != null) settings.put(AccountFields.CURRENCY_CHOSEN, s.getCurrencyChosen());
+    settings.put(AccountFields.GAME_LANG, s.getGameLang());
+    settings.put(AccountFields.VOICE_LANG, s.getVoiceLang());
+    settings.put(AccountFields.HIDDEN_GAMES, s.getHiddenGames() != null && s.getHiddenGames().isArray() ? s.getHiddenGames() : Json.array());
+    settings.put(AccountFields.VOICE, s.getVoice() != null && !s.getVoice().isNull() ? s.getVoice() : Json.object());
     settings.put(Fields.TIME_CONTROL, Json.map(
-        Fields.SESSION_DURATION_MINUTES, limits.sessionMin(),
-        Fields.COOLDOWN_MINUTES, limits.cooldownMin(),
-        Fields.MAX_DAILY_MINUTES, limits.maxDailyMin()));
+        AccountFields.SESSION_DURATION_MINUTES, limits.sessionMin(),
+        AccountFields.COOLDOWN_MINUTES, limits.cooldownMin(),
+        AccountFields.MAX_DAILY_MINUTES, limits.maxDailyMin()));
 
     List<String> treasures = new ArrayList<>();
     for (ChildTreasure t : treasureRows) treasures.add(t.getId().treasureKey());
     List<Map<String, Object>> milestones = new ArrayList<>();
-    for (Milestone m : milestoneRows) milestones.add(Json.map(Fields.ID, m.getId().milestoneId(), Fields.AMOUNT, m.getAmount(), Fields.REWARD, m.getReward()));
+    for (Milestone m : milestoneRows) milestones.add(Json.map(Fields.ID, m.getId().milestoneId(), Fields.AMOUNT, m.getAmount(), AccountFields.REWARD, m.getReward()));
 
     return Json.map(
         Fields.ID, row.getId(),
-        Fields.PROFILE, profile,
-        Fields.THEME_ID, row.getThemeId(),
-        Fields.ARTIFACTS, st.getArtifacts(),
-        Fields.TASKS_COMPLETED, st.getTasksCompleted(),
-        Fields.HINTS_SURFACED, st.getHintsSurfaced(),
+        AccountFields.PROFILE, profile,
+        AccountFields.THEME_ID, row.getThemeId(),
+        AccountFields.ARTIFACTS, st.getArtifacts(),
+        AccountFields.TASKS_COMPLETED, st.getTasksCompleted(),
+        AccountFields.HINTS_SURFACED, st.getHintsSurfaced(),
         Fields.PROGRESS, progress,
-        Fields.TREASURES, treasures,
-        Fields.MILESTONES, milestones,
-        Fields.SETTINGS, settings,
-        Fields.JOURNALS, journal != null && journal.getJournals() != null && journal.getJournals().isObject() ? journal.getJournals() : Json.object(),
-        Fields.SCREEN_TIME, Json.map(
+        AccountFields.TREASURES, treasures,
+        AccountFields.MILESTONES, milestones,
+        AccountFields.SETTINGS, settings,
+        AccountFields.JOURNALS, journal != null && journal.getJournals() != null && journal.getJournals().isObject() ? journal.getJournals() : Json.object(),
+        AccountFields.SCREEN_TIME, Json.map(
             Fields.DAY_KEY, rested.dayKey(),
             Fields.MINUTES_USED_TODAY, Json.tidy(rested.minutesUsedToday()),
             Fields.SESSION_ELAPSED_MS, Json.tidy(rested.sessionElapsedMs()),
             // Never running on load: the client opens a segment via /session/start.
-            Fields.SESSION_STARTED_AT, null,
-            Fields.COOLDOWN_UNTIL, rested.cooldownUntil(),
+            AccountFields.SESSION_STARTED_AT, null,
+            AccountFields.COOLDOWN_UNTIL, rested.cooldownUntil(),
             // How long the child has been away: the screen goes on giving the tank back from here.
             Fields.RESTED_MS, ScreenTime.restedMs(rested, now),
             Fields.LAST_SESSION_ENDED_AT, sc.getLastSessionEndedAt()));
@@ -184,17 +185,17 @@ public class AccountStateReader {
             allowance));
       }
     }
-    Map<String, Object> state = Json.map(Fields.CHILDREN, assembled, Fields.ACTIVE_CHILD_ID, onlyChild == null ? parent.getActiveChildId() : onlyChild, Fields.PARENT_LANG, parent.getLang());
+    Map<String, Object> state = Json.map(Fields.CHILDREN, assembled, AccountFields.ACTIVE_CHILD_ID, onlyChild == null ? parent.getActiveChildId() : onlyChild, AccountFields.PARENT_LANG, parent.getLang());
     // Where the account signed up from — only when known: the save keeps its shape otherwise.
-    if (parent.getCountry() != null) state.put(Fields.PARENT_COUNTRY, parent.getCountry());
-    state.put(Fields.CHILD_WIZARD_OFF, parent.isChildWizardOff());
-    state.put(Fields.PLAN_OFFER_OFF, parent.isPlanOfferOff());
-    state.put(Fields.LOGINS, parent.getLogins());
+    if (parent.getCountry() != null) state.put(AccountFields.PARENT_COUNTRY, parent.getCountry());
+    state.put(AccountFields.CHILD_WIZARD_OFF, parent.isChildWizardOff());
+    state.put(AccountFields.PLAN_OFFER_OFF, parent.isPlanOfferOff());
+    state.put(AccountFields.LOGINS, parent.getLogins());
     // A demo account: the cabinet asks to confirm the address before paying.
-    state.put(Fields.CONFIRMED, parent.isConfirmed());
+    state.put(AccountFields.CONFIRMED, parent.isConfirmed());
     // A demo's first week: every game until then (`PlanAllowanceService.allowanceOf`), the badge counts the days.
     Instant demoUntil = parent.isConfirmed() ? null : allowances.demoFullGamesUntilOf(parent);
-    if (demoUntil != null) state.put(Fields.DEMO_FULL_GAMES_UNTIL, demoUntil.toString());
+    if (demoUntil != null) state.put(AccountFields.DEMO_FULL_GAMES_UNTIL, demoUntil.toString());
     return state;
   }
 }

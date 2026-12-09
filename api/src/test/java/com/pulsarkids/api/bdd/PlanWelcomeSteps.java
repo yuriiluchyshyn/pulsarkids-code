@@ -1,5 +1,6 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.core.billing.CatalogProducts;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -160,10 +161,10 @@ public class PlanWelcomeSteps {
 
   @Then("лист перелічує рядки плану {word} з каталогу Stripe мовою {string}")
   public void features(String plan, String lang) {
-    List<String> lines = Catalog.features(VIEW, PLAN.get(plan), com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.model.Lang.class, lang));
+    List<String> lines = CatalogProducts.features(VIEW, PLAN.get(plan), com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.model.Lang.class, lang));
     assertEquals(2, lines.size(), lines.toString());
     assertEquals(String.join("\n", lines), letter.variables().get("FEATURES"));
-    assertTrue(letter.variables().get("TITLE").contains(Catalog.planName(VIEW, PLAN.get(plan), com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.model.Lang.class, lang))), letter.toString());
+    assertTrue(letter.variables().get("TITLE").contains(CatalogProducts.planName(VIEW, PLAN.get(plan), com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.model.Lang.class, lang))), letter.toString());
   }
 
   @Then("лист каже, що пробний період триває до {string}")

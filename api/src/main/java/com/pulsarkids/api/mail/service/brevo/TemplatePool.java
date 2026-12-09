@@ -1,6 +1,6 @@
 package com.pulsarkids.api.mail.service.brevo;
 
-import com.pulsarkids.api.core.brevo.Brevo;
+import com.pulsarkids.api.core.brevo.BrevoTemplates;
 import com.pulsarkids.api.mail.core.Programmes;
 import java.time.Duration;
 import java.time.Instant;
@@ -29,7 +29,7 @@ public final class TemplatePool<T> {
     T kept = value;
     Instant at = readAt;
     if (!fresh && kept != null && at != null && now.isBefore(at.plus(KEPT_FOR))) return kept;
-    T out = shape.apply(Brevo.templates().stream()
+    T out = shape.apply(BrevoTemplates.templates().stream()
         .map((one) -> new Programmes.Template(one.path(NAME).asText(null), one.path(ACTIVE).asBoolean(false))).toList());
     value = out;
     readAt = now;

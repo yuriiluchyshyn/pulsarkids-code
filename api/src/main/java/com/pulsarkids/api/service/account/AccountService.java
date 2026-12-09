@@ -1,5 +1,6 @@
 package com.pulsarkids.api.service.account;
 
+import com.pulsarkids.api.model.account.AccountFields;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.core.account.Emails;
@@ -79,7 +80,7 @@ public class AccountService {
 
   /** The sign-up's answer about tips and offers in a request's body (`mailOffers`); null — the form had no tick. */
   public static Boolean mailOffersOf(JsonNode body) {
-    JsonNode answer = Json.at(body, Fields.MAIL_OFFERS);
+    JsonNode answer = Json.at(body, AccountFields.MAIL_OFFERS);
     return answer.isBoolean() ? answer.booleanValue() : null;
   }
 
@@ -190,8 +191,8 @@ public class AccountService {
   @Transactional(readOnly = true)
   public List<Map<String, Object>> players(int parentId) {
     return children.findByParentIdOrderBySortIndexAscCreatedAtAsc(parentId).stream().map((c) -> Json.map(
-        Fields.ID, c.getId(), Fields.NAME, c.getName(), Fields.NICKNAME, c.getNickname() == null ? "" : c.getNickname(),
-        Fields.GENDER, c.getGender(), Fields.THEME_ID, c.getThemeId(), Fields.HAS_PIN, c.getPinHash() != null)).toList();
+        Fields.ID, c.getId(), Fields.NAME, c.getName(), AccountFields.NICKNAME, c.getNickname() == null ? "" : c.getNickname(),
+        AccountFields.GENDER, c.getGender(), AccountFields.THEME_ID, c.getThemeId(), AccountFields.HAS_PIN, c.getPinHash() != null)).toList();
   }
 
   /** Whether this child profile belongs to this parent account. */

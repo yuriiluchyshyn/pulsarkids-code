@@ -1,5 +1,6 @@
 package com.pulsarkids.api.service.account;
 
+import com.pulsarkids.api.model.account.AccountFields;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.core.child.Activity;
 import com.pulsarkids.api.data.account.Parent;
@@ -52,45 +53,45 @@ public class AdminAccountsService {
       childrenByParent.computeIfAbsent(c.getParentId(), (key) -> new ArrayList<>()).add(Json.map(
           Fields.ID, c.getId(),
           Fields.NAME, c.getName(),
-          Fields.NICKNAME, c.getNickname() == null ? "" : c.getNickname(),
-          Fields.GENDER, c.getGender(),
-          Fields.BIRTH_YEAR, c.getBirthYear(),
-          Fields.BIRTH_MONTH, c.getBirthMonth(),
-          Fields.THEME_ID, c.getThemeId(),
+          AccountFields.NICKNAME, c.getNickname() == null ? "" : c.getNickname(),
+          AccountFields.GENDER, c.getGender(),
+          AccountFields.BIRTH_YEAR, c.getBirthYear(),
+          AccountFields.BIRTH_MONTH, c.getBirthMonth(),
+          AccountFields.THEME_ID, c.getThemeId(),
           Fields.CREATED_AT, Json.iso(c.getCreatedAt()),
-          Fields.ARTIFACTS, st.getArtifacts(),
-          Fields.TASKS_COMPLETED, st.getTasksCompleted(),
-          Fields.HINTS_SURFACED, st.getHintsSurfaced(),
-          Fields.PLAYED_TODAY_MINUTES, Json.tidy(sc.getMinutesUsedToday() + sc.getSessionElapsedMs() / 60_000.0),
-          Fields.PLAYED_DAY, sc.getDayKey() == null ? "" : sc.getDayKey(),
+          AccountFields.ARTIFACTS, st.getArtifacts(),
+          AccountFields.TASKS_COMPLETED, st.getTasksCompleted(),
+          AccountFields.HINTS_SURFACED, st.getHintsSurfaced(),
+          AccountFields.PLAYED_TODAY_MINUTES, Json.tidy(sc.getMinutesUsedToday() + sc.getSessionElapsedMs() / 60_000.0),
+          AccountFields.PLAYED_DAY, sc.getDayKey() == null ? "" : sc.getDayKey(),
           Fields.LAST_SESSION_ENDED_AT, sc.getLastSessionEndedAt(),
-          Fields.LAST_PLAYED_AT, Activity.lastPlayedAt(sc.getLastHeartbeatAt(), sc.getLastSessionEndedAt()),
-          Fields.PLAYING, Activity.isPlaying(sc.getLastHeartbeatAt(), now),
+          AccountFields.LAST_PLAYED_AT, Activity.lastPlayedAt(sc.getLastHeartbeatAt(), sc.getLastSessionEndedAt()),
+          AccountFields.PLAYING, Activity.isPlaying(sc.getLastHeartbeatAt(), now),
           Fields.PROGRESS, progressByChild.getOrDefault(c.getId(), Map.of())));
     }
 
     List<Map<String, Object>> accounts = new ArrayList<>();
     for (Parent p : parents.findAllByOrderByCreatedAtDesc()) {
       List<Map<String, Object>> kids = childrenByParent.getOrDefault(p.getId(), List.of());
-      boolean playing = kids.stream().anyMatch((kid) -> Boolean.TRUE.equals(kid.get(Fields.PLAYING)));
+      boolean playing = kids.stream().anyMatch((kid) -> Boolean.TRUE.equals(kid.get(AccountFields.PLAYING)));
       accounts.add(Json.map(
           Fields.ID, p.getId(),
           Fields.EMAIL, p.getEmail(),
           Fields.CREATED_AT, Json.iso(p.getCreatedAt()),
           // Null — a demo not confirmed yet; well after `createdAt` — a demo confirmed later (`accountKind` in the admin).
-          Fields.CONFIRMED_AT, Json.iso(p.getConfirmedAt()),
+          AccountFields.CONFIRMED_AT, Json.iso(p.getConfirmedAt()),
           // NULL key = an older row that shares its mailbox with another account.
-          Fields.DUPLICATE_MAILBOX, p.getEmailKey() == null,
-          Fields.DISABLED, p.isDisabled(),
-          Fields.LAST_SEEN_AT, Json.iso(p.getLastSeenAt()),
-          Fields.ONLINE, playing || Activity.isOnline(p.getLastSeenAt(), now),
-          Fields.PLAYING, playing,
-          Fields.SPEECH_OFF, p.isTtsOff(),
-          Fields.SPEECH_KEY_ID, p.getTtsKeyId(),
+          AccountFields.DUPLICATE_MAILBOX, p.getEmailKey() == null,
+          AccountFields.DISABLED, p.isDisabled(),
+          AccountFields.LAST_SEEN_AT, Json.iso(p.getLastSeenAt()),
+          AccountFields.ONLINE, playing || Activity.isOnline(p.getLastSeenAt(), now),
+          AccountFields.PLAYING, playing,
+          AccountFields.SPEECH_OFF, p.isTtsOff(),
+          AccountFields.SPEECH_KEY_ID, p.getTtsKeyId(),
           // The channel that brought the account; null for one registered without a label.
-          Fields.SIGNUP, p.getSignupSource() == null || p.getSignupSource().isEmpty()
+          AccountFields.SIGNUP, p.getSignupSource() == null || p.getSignupSource().isEmpty()
               ? null
-              : Json.map(Fields.SOURCE, p.getSignupSource(), Fields.MEDIUM, p.getSignupMedium(), Fields.CAMPAIGN, p.getSignupCampaign(), Fields.LINK, p.getSignupLink()),
+              : Json.map(Fields.SOURCE, p.getSignupSource(), AccountFields.MEDIUM, p.getSignupMedium(), Fields.CAMPAIGN, p.getSignupCampaign(), Fields.LINK, p.getSignupLink()),
           Fields.CHILDREN, kids));
     }
     return accounts;

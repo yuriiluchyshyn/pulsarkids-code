@@ -1,5 +1,7 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.core.brevo.BrevoTemplates;
+import com.pulsarkids.api.model.account.AccountFields;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -159,7 +161,7 @@ public class BrevoSteps {
     Env.set(Vars.BREVO_SYNC, on ? "on" : "off");
     Env.set(Vars.BREVO_ENDPOINT, "http://127.0.0.1:" + brevo.getAddress().getPort() + "/v3");
     Env.set(Vars.BREVO_WEBHOOK_TOKEN, WEBHOOK_TOKEN);
-    com.pulsarkids.api.core.brevo.Brevo.forgetTemplates();
+    BrevoTemplates.forgetTemplates();
   }
 
   // ---- the stand-in Brevo ----
@@ -679,7 +681,7 @@ public class BrevoSteps {
     db.update("DELETE FROM wk_parents WHERE email = ?", email);
     demos.forgetCounts();
     emails.add(email);
-    answer = world().send("POST", Routes.DEMO_START, Map.of(Fields.EMAIL, email, Fields.LANG, "uk", Fields.MAIL_OFFERS, offers), null);
+    answer = world().send("POST", Routes.DEMO_START, Map.of(Fields.EMAIL, email, Fields.LANG, "uk", AccountFields.MAIL_OFFERS, offers), null);
     assertEquals(200, world.status, answer.toString());
     parent = answer.at("/user/id").asInt();
   }

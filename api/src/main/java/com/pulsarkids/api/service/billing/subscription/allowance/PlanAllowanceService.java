@@ -1,5 +1,7 @@
 package com.pulsarkids.api.service.billing.subscription.allowance;
 
+import com.pulsarkids.api.core.billing.CatalogProducts;
+import com.pulsarkids.api.model.billing.BillingFields;
 import com.pulsarkids.api.core.billing.subscription.Allowance;
 import com.pulsarkids.api.service.billing.subscription.CurrentPlanService;
 import com.pulsarkids.api.core.billing.subscription.PaymentSchedule;
@@ -10,7 +12,6 @@ import com.pulsarkids.api.service.billing.stripe.BillingStatusService;
 import com.pulsarkids.api.service.billing.catalog.CatalogService;
 import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import com.pulsarkids.api.common.json.Json;
-import com.pulsarkids.api.core.billing.Catalog;
 import com.pulsarkids.api.core.content.GameIndex;
 import com.pulsarkids.api.core.perks.PlanPerks;
 import com.pulsarkids.api.core.plans.PlanRights;
@@ -134,14 +135,14 @@ public class PlanAllowanceService implements PlanPerks {
     long profiles = tx.execute((status) -> childProfiles.countByParentId(parentId));
     return Json.map(
         Fields.CHILDREN, allowance.children(),
-        Fields.PROFILES, profiles,
+        BillingFields.PROFILES, profiles,
         Fields.BLOCKED, allowance.children() != null && profiles > allowance.children(),
-        Fields.OPEN_CLOCK, !allowance.screenTime(),
+        BillingFields.OPEN_CLOCK, !allowance.screenTime(),
         // What the plan opens (null — nothing is limited) and the games closed in it.
-        Fields.RIGHTS, allowance.rights() == null ? null : allowance.rights().view(),
-        Fields.CLOSED_GAMES, allowance.rights() == null ? List.of() : GameIndex.ids().stream().filter((id) -> !allowance.open(id)).toList(),
+        BillingFields.RIGHTS, allowance.rights() == null ? null : allowance.rights().view(),
+        BillingFields.CLOSED_GAMES, allowance.rights() == null ? List.of() : GameIndex.ids().stream().filter((id) -> !allowance.open(id)).toList(),
         // Said to the parents under a closed game.
-        Fields.PLAN_NAME, allowance.rights() == null ? null : planNames(allowance.rights().tier()));
+        BillingFields.PLAN_NAME, allowance.rights() == null ? null : planNames(allowance.rights().tier()));
   }
 
   /**
@@ -150,63 +151,63 @@ public class PlanAllowanceService implements PlanPerks {
    */
   public Map<String, Object> stateOf(int parentId) {
     // The paid mode off: nothing of paying exists for the clients — no plan, no gift, nothing to choose.
-    if (!siteSettings.paidModeOn() || !billing.configured()) return Json.map(Fields.PAID_MODE, false, Fields.ACCESS, Access.NONE.wire(), Fields.MUST_CHOOSE, false, Fields.PLAN, null, Fields.GIFT, null);
+    if (!siteSettings.paidModeOn() || !billing.configured()) return Json.map(Fields.PAID_MODE, false, BillingFields.ACCESS, Access.NONE.wire(), BillingFields.MUST_CHOOSE, false, Fields.PLAN, null, BillingFields.GIFT, null);
     Plan plan = currentPlans.planOrFail(parentId);
     PaymentSchedule.Payments next = plan.customerId() == null ? null : cache.nextPayments(plan);
     return Json.map(
         Fields.PAID_MODE, true,
         // Stripe.js's key of the side the owner chose — the page loads it ahead of a payment.
-        Fields.PUBLISHABLE_KEY, billingStatus.publishableKey(),
-        Fields.ACCESS, plan.access().wire(),
+        BillingFields.PUBLISHABLE_KEY, billingStatus.publishableKey(),
+        BillingFields.ACCESS, plan.access().wire(),
         // Nothing to choose: whoever has no plan is on the free one.
-        Fields.MUST_CHOOSE, false,
+        BillingFields.MUST_CHOOSE, false,
         Fields.TIER, plan.access().tier().wire(),
         Fields.NAME, planNames(plan.access().tier()),
-        Fields.ALLOWANCE, limitsOf(parentId),
+        BillingFields.ALLOWANCE, limitsOf(parentId),
         Fields.PLAN, !plan.held() ? null : Json.map(
-            Fields.PLAN_ID, plan.planId(),
+            BillingFields.PLAN_ID, plan.planId(),
             Fields.PERIOD, plan.period(),
-            Fields.REGION, plan.region(),
+            BillingFields.REGION, plan.region(),
             Fields.CHILDREN, plan.access() == Access.MAX ? null : plan.children(),
             Fields.STATUS, plan.status(),
-            Fields.TRIAL_END, Json.iso(plan.trialEnd()),
-            Fields.PERIOD_END, Json.iso(plan.periodEnd()),
-            Fields.CANCEL_AT_PERIOD_END, plan.cancelAtPeriodEnd(),
+            BillingFields.TRIAL_END, Json.iso(plan.trialEnd()),
+            BillingFields.PERIOD_END, Json.iso(plan.periodEnd()),
+            BillingFields.CANCEL_AT_PERIOD_END, plan.cancelAtPeriodEnd(),
             // Set to end: what comes after (`free` / `none`; null — set to end before 2026-11-26) and who is deleted then.
-            Fields.AFTER_CANCEL, plan.afterCancel() == null ? null : plan.afterCancel().wire(),
-            Fields.CHILDREN_TO_REMOVE, plan.childrenToRemove(),
+            BillingFields.AFTER_CANCEL, plan.afterCancel() == null ? null : plan.afterCancel().wire(),
+            BillingFields.CHILDREN_TO_REMOVE, plan.childrenToRemove(),
             // The lower plan that begins when this period ends, and who is deleted then; null — it renews as it is.
-            Fields.CHANGE, plan.next() == null ? null : Json.map(
+            BillingFields.CHANGE, plan.next() == null ? null : Json.map(
                 Fields.TIER, plan.next().tier().wire(),
                 Fields.PERIOD, plan.next().period(),
                 Fields.AT, Json.iso(plan.next().at()),
-                Fields.CHILDREN_TO_REMOVE, plan.next().childrenToRemove()),
+                BillingFields.CHILDREN_TO_REMOVE, plan.next().childrenToRemove()),
             Fields.STARTED_AT, Json.iso(plan.startedAt()),
             // The owner's free months: until when nothing is charged; null — none.
-            Fields.GIFT_UNTIL, Json.iso(plan.giftUntil()),
+            BillingFields.GIFT_UNTIL, Json.iso(plan.giftUntil()),
             // The last moment of the right of withdrawal (14 days from the start), while it lasts; null — none (gift, over).
-            Fields.WITHDRAW_UNTIL, Json.iso(CancellationService.withdrawUntil(plan)),
-            Fields.RETENTION_TAKEN, plan.retentionTaken(),
+            BillingFields.WITHDRAW_UNTIL, Json.iso(CancellationService.withdrawUntil(plan)),
+            BillingFields.RETENTION_TAKEN, plan.retentionTaken(),
             // A discount now and the day the full price comes back.
-            Fields.DISCOUNT, plan.discount() == null ? null : Json.map(
-                Fields.PERCENT_OFF, plan.discount().percentOff(),
-                Fields.AMOUNT_OFF, plan.discount().amountOff(),
+            BillingFields.DISCOUNT, plan.discount() == null ? null : Json.map(
+                BillingFields.PERCENT_OFF, plan.discount().percentOff(),
+                BillingFields.AMOUNT_OFF, plan.discount().amountOff(),
                 Fields.CURRENCY, plan.discount().currency(),
-                Fields.FULL_FROM, Json.iso(plan.discount().fullFrom())),
+                BillingFields.FULL_FROM, Json.iso(plan.discount().fullFrom())),
             // The next payment as Stripe will charge it, and the one after.
-            Fields.PAYMENTS, next == null ? null : Json.map(
+            BillingFields.PAYMENTS, next == null ? null : Json.map(
                 Fields.CURRENCY, next.currency(),
-                Fields.FULL, next.full(),
+                BillingFields.FULL, next.full(),
                 Fields.NEXT, Json.map(Fields.AT, Json.iso(next.next()), Fields.AMOUNT, next.nextAmount()),
-                Fields.THEN, Json.map(Fields.AT, Json.iso(next.then()), Fields.AMOUNT, next.thenAmount()),
-                Fields.DISCOUNT_UNTIL, Json.iso(next.discountUntil()),
-                Fields.DISCOUNT_FOREVER, next.discountForever())),
-        Fields.GIFT, null);
+                BillingFields.THEN, Json.map(Fields.AT, Json.iso(next.then()), Fields.AMOUNT, next.thenAmount()),
+                BillingFields.DISCOUNT_UNTIL, Json.iso(next.discountUntil()),
+                BillingFields.DISCOUNT_FOREVER, next.discountForever())),
+        BillingFields.GIFT, null);
   }
 
   private Map<String, String> planNames(PlanTier tier) {
     try {
-      return Catalog.namesOf(catalogs.catalog(), tier);
+      return CatalogProducts.namesOf(catalogs.catalog(), tier);
     } catch (StripeException err) {
       return null;
     }

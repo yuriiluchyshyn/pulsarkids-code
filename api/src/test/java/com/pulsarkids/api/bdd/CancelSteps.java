@@ -1,5 +1,9 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.core.billing.CatalogPrices;
+import com.pulsarkids.api.core.billing.CatalogProducts;
+import com.pulsarkids.api.model.account.AccountFields;
+import com.pulsarkids.api.model.billing.BillingFields;
 import com.pulsarkids.api.service.billing.catalog.CatalogService;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -98,7 +102,7 @@ public class CancelSteps {
   }
 
   private void makeFamily(String email, String period, boolean paid, String planId) throws Exception {
-    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, Fields.CREATE, true), null, false);
+    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, AccountFields.CREATE, true), null, false);
     tokens.put(email, in.get("token").asText());
     int id = in.at("/user/id").asInt();
     ids.put(email, id);
@@ -110,7 +114,7 @@ public class CancelSteps {
     // The region Basic was made in: no country is known here, so the catalogue's fallback — one currency per customer.
     Catalog.View view = catalogs.catalog();
     String region = view.regions().stream().filter(Catalog.Region::fallback).findFirst().orElseThrow().id();
-    Catalog.Order order = Catalog.order(view, planId, region, Wire.of(BillingPeriod.class, period), planId.equals(PAID_PLAN) ? CHILDREN : Catalog.childrenIncluded(view, planId)).order();
+    Catalog.Order order = Catalog.order(view, planId, region, Wire.of(BillingPeriod.class, period), planId.equals(PAID_PLAN) ? CHILDREN : CatalogProducts.childrenIncluded(view, planId)).order();
     assertNotNull(order, "Stripe's sandbox has the paid plan's price");
     SubscriptionCreateParams.Builder create = SubscriptionCreateParams.builder()
         .setCustomer(customer)
@@ -126,12 +130,12 @@ public class CancelSteps {
     if (paid) assertEquals("active", trial.getStatus(), "the test card paid the first invoice");
     family.put(email, trial.getId());
     cache.forget(customer);
-    assertEquals(planId.equals(PAID_PLAN) ? "family" : "basic", me(email).get(Fields.ACCESS).asText());
+    assertEquals(planId.equals(PAID_PLAN) ? "family" : "basic", me(email).get(BillingFields.ACCESS).asText());
   }
 
   @When("родина {string} скасовує підписку з причиною {string}")
   public void cancels(String email, String reason) throws Exception {
-    send("PUT", Routes.BILLING_SUBSCRIPTION, Map.of(Fields.CANCEL, true, Fields.REASON, reason, Fields.THEN, AfterCancel.NONE.wire()), tokens.get(email), false);
+    send("PUT", Routes.BILLING_SUBSCRIPTION, Map.of(BillingFields.CANCEL, true, BillingFields.REASON, reason, BillingFields.THEN, AfterCancel.NONE.wire()), tokens.get(email), false);
     assertEquals(200, lastStatus, "the cancellation is taken");
   }
 
@@ -140,7 +144,7 @@ public class CancelSteps {
   @When("родина {string} скасовує підписку з причиною {string} і видаляє дитину {string}")
   public void goesDown(String email, String reason, String name) throws Exception {
     send("PUT", Routes.BILLING_SUBSCRIPTION,
-        Map.of(Fields.CANCEL, true, Fields.REASON, reason, Fields.THEN, AfterCancel.FREE.wire(), Fields.CHILDREN_TO_REMOVE, List.of(idOf(email, name))),
+        Map.of(BillingFields.CANCEL, true, BillingFields.REASON, reason, BillingFields.THEN, AfterCancel.FREE.wire(), BillingFields.CHILDREN_TO_REMOVE, List.of(idOf(email, name))),
         tokens.get(email), false);
     assertEquals(200, lastStatus, "the switch to Basic is taken");
   }
@@ -148,7 +152,7 @@ public class CancelSteps {
   @When("родина {string} скасовує підписку і просить видалити чужу дитину")
   public void asksToRemoveAnother(String email) throws Exception {
     lastAnswer = send("PUT", Routes.BILLING_SUBSCRIPTION,
-        Map.of(Fields.CANCEL, true, Fields.REASON, "other", Fields.THEN, AfterCancel.FREE.wire(), Fields.CHILDREN_TO_REMOVE, List.of("someone-elses-child")),
+        Map.of(BillingFields.CANCEL, true, BillingFields.REASON, "other", BillingFields.THEN, AfterCancel.FREE.wire(), BillingFields.CHILDREN_TO_REMOVE, List.of("someone-elses-child")),
         tokens.get(email), false);
   }
 
@@ -159,17 +163,17 @@ public class CancelSteps {
 
   @When("родина {string} відновлює підписку")
   public void resumes(String email) throws Exception {
-    send("PUT", Routes.BILLING_SUBSCRIPTION, Map.of(Fields.CANCEL, false), tokens.get(email), false);
+    send("PUT", Routes.BILLING_SUBSCRIPTION, Map.of(BillingFields.CANCEL, false), tokens.get(email), false);
     assertEquals(200, lastStatus, "the subscription is kept");
-    assertTrue(!me(email).at("/" + Fields.PLAN + "/" + Fields.CANCEL_AT_PERIOD_END).asBoolean(), "it renews again");
+    assertTrue(!me(email).at("/" + Fields.PLAN + "/" + BillingFields.CANCEL_AT_PERIOD_END).asBoolean(), "it renews again");
   }
 
   @Then("Family родини {string} очікує скасування, після нього — {string}")
   public void pendingCancel(String email, String after) throws Exception {
     JsonNode plan = me(email).path(Fields.PLAN);
-    assertTrue(plan.path(Fields.CANCEL_AT_PERIOD_END).asBoolean(), "Family is set to end with its period");
-    assertEquals(after, plan.path(Fields.AFTER_CANCEL).asText());
-    assertTrue(plan.path(Fields.TRIAL_END).isTextual() || plan.path(Fields.PERIOD_END).isTextual(), "the day it ends is known");
+    assertTrue(plan.path(BillingFields.CANCEL_AT_PERIOD_END).asBoolean(), "Family is set to end with its period");
+    assertEquals(after, plan.path(BillingFields.AFTER_CANCEL).asText());
+    assertTrue(plan.path(BillingFields.TRIAL_END).isTextual() || plan.path(BillingFields.PERIOD_END).isTextual(), "the day it ends is known");
   }
 
   @Then("у Stripe Family родини {string} закінчиться з кінцем періоду з причиною {string}")
@@ -215,7 +219,7 @@ public class CancelSteps {
 
   private void moveDown(String email, String period, List<String> remove) throws Exception {
     lastAnswer = send("PUT", Routes.BILLING_SUBSCRIPTION,
-        Map.of(Fields.PLAN, "basic", Fields.PERIOD, period, Fields.CHILDREN_TO_REMOVE, remove), tokens.get(email), false);
+        Map.of(Fields.PLAN, "basic", Fields.PERIOD, period, BillingFields.CHILDREN_TO_REMOVE, remove), tokens.get(email), false);
   }
 
   @When("родина {string} переходить на Базовий з оплатою {string} і видаляє дитину {string}")
@@ -240,7 +244,7 @@ public class CancelSteps {
     JsonNode plan = me(email).path(Fields.PLAN);
     assertEquals("basic", plan.at("/change/tier").asText(), plan.toString());
     assertEquals(period, plan.at("/change/period").asText());
-    assertEquals(plan.path(Fields.PERIOD_END).asText(), plan.at("/change/at").asText(), "it begins when the period paid for ends");
+    assertEquals(plan.path(BillingFields.PERIOD_END).asText(), plan.at("/change/at").asText(), "it begins when the period paid for ends");
     Subscription subscription = billing.client().v1().subscriptions().retrieve(family.get(email));
     assertTrue(subscription.getDiscounts() == null || subscription.getDiscounts().isEmpty());
     assertEquals(1, billing.client().v1().invoices().list(com.stripe.param.InvoiceListParams.builder().setSubscription(family.get(email)).build()).getData().size(), "nothing is charged for choosing it");
@@ -296,17 +300,17 @@ public class CancelSteps {
     String id = "k" + Integer.toHexString((email + ":" + name + suffix).hashCode());
     Map<String, Object> made = new HashMap<>();
     made.put(Fields.ID, id);
-    made.put(Fields.PROFILE, Map.of(Fields.NAME, name, Fields.NICKNAME, id, Fields.PIN, "2468"));
+    made.put(AccountFields.PROFILE, Map.of(Fields.NAME, name, AccountFields.NICKNAME, id, Fields.PIN, "2468"));
     if (withProgress) {
       made.put(Fields.PROGRESS, Map.of("math:add", 4));
-      made.put(Fields.TASKS_COMPLETED, 7);
+      made.put(AccountFields.TASKS_COMPLETED, 7);
     }
     return made;
   }
 
   private void signedIn(String email) throws Exception {
     if (tokens.containsKey(email)) return;
-    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, Fields.CREATE, true), null, false);
+    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, AccountFields.CREATE, true), null, false);
     tokens.put(email, in.get("token").asText());
     ids.put(email, in.at("/user/id").asInt());
   }
@@ -320,7 +324,7 @@ public class CancelSteps {
   private Map<String, JsonNode> seen(String email) throws Exception {
     Map<String, JsonNode> found = new java.util.LinkedHashMap<>();
     for (JsonNode kid : send("GET", Routes.STATE, null, tokens.get(email), false).path(Fields.STATE).path(Fields.CHILDREN)) {
-      found.put(kid.path(Fields.PROFILE).path(Fields.NAME).asText(), kid);
+      found.put(kid.path(AccountFields.PROFILE).path(Fields.NAME).asText(), kid);
     }
     return found;
   }
@@ -387,7 +391,7 @@ public class CancelSteps {
     signedIn(email);
     made.add((long) ids.get(email));
     send("POST", Routes.BILLING_CHOOSE, Map.of(Fields.PLAN, "free"), tokens.get(email), false);
-    assertEquals("free", me(email).get(Fields.ACCESS).asText());
+    assertEquals("free", me(email).get(BillingFields.ACCESS).asText());
   }
 
   @When("власник змінює план родини {string} на {string}")
@@ -403,7 +407,7 @@ public class CancelSteps {
   @Then("адмінка просить підтвердити, що клієнта попереджено, і план не змінено")
   public void noticeRequired() throws Exception {
     assertEquals("paid_subscription_requires_notice", lastAnswer.path(Fields.ERROR).asText(), lastAnswer.toString());
-    assertEquals("family", me(setFor).get(Fields.ACCESS).asText());
+    assertEquals("family", me(setFor).get(BillingFields.ACCESS).asText());
   }
 
   @Then("купити {string} батьки не можуть")
@@ -419,7 +423,7 @@ public class CancelSteps {
   private void setPlan(String email, String plan, boolean told) throws Exception {
     setFor = email;
     setTo = plan;
-    lastAnswer = send("PUT", Routes.ADMIN_USERS, Map.of(Fields.PARENT_ID, ids.get(email), Fields.PLAN, TIERS.get(plan), Fields.TOLD, told), null, true);
+    lastAnswer = send("PUT", Routes.ADMIN_USERS, Map.of(AccountFields.PARENT_ID, ids.get(email), Fields.PLAN, TIERS.get(plan), AccountFields.TOLD, told), null, true);
     cache.forget(customers.customerOf(ids.get(email), billing.mode()));
   }
 
@@ -434,29 +438,29 @@ public class CancelSteps {
   }
 
   private void goesToFree(String email) throws Exception {
-    send("PUT", Routes.BILLING_SUBSCRIPTION, Map.of(Fields.CANCEL, true, Fields.REASON, "other", Fields.THEN, AfterCancel.FREE.wire()), tokens.get(email), false);
+    send("PUT", Routes.BILLING_SUBSCRIPTION, Map.of(BillingFields.CANCEL, true, BillingFields.REASON, "other", BillingFields.THEN, AfterCancel.FREE.wire()), tokens.get(email), false);
     assertEquals(200, lastStatus);
   }
 
   @When("власник дарує родині {string} {int} міс.")
   public void ownerGives(String email, int months) throws Exception {
     JsonNode plan = me(email).path(Fields.PLAN);
-    String field = "trialing".equals(plan.path(Fields.STATUS).asText()) ? Fields.TRIAL_END : Fields.PERIOD_END;
+    String field = "trialing".equals(plan.path(Fields.STATUS).asText()) ? BillingFields.TRIAL_END : BillingFields.PERIOD_END;
     if (plan.hasNonNull(field)) paidBefore = java.time.Instant.parse(plan.path(field).asText());
-    lastAnswer = send("PUT", Routes.ADMIN_USERS, Map.of(Fields.PARENT_ID, ids.get(email), Fields.GIFT_MONTHS, months), null, true);
+    lastAnswer = send("PUT", Routes.ADMIN_USERS, Map.of(AccountFields.PARENT_ID, ids.get(email), AccountFields.GIFT_MONTHS, months), null, true);
   }
 
   @Then("наступна оплата родини {string} — на {int} міс. пізніше за повною ціною")
   public void paidLater(String email, int months) throws Exception {
     assertEquals(200, lastStatus, lastAnswer.toString());
-    assertEquals("free_months", lastAnswer.at("/" + Fields.BILLING + "/" + Fields.GIFT).asText());
+    assertEquals("free_months", lastAnswer.at("/" + AccountFields.BILLING + "/" + BillingFields.GIFT).asText());
     JsonNode plan = me(email).path(Fields.PLAN);
     java.time.Instant until = paidBefore.atZone(java.time.ZoneOffset.UTC).plusMonths(months).toInstant();
-    assertEquals(until, java.time.Instant.parse(plan.path(Fields.GIFT_UNTIL).asText()));
-    JsonNode payments = plan.path(Fields.PAYMENTS);
+    assertEquals(until, java.time.Instant.parse(plan.path(BillingFields.GIFT_UNTIL).asText()));
+    JsonNode payments = plan.path(BillingFields.PAYMENTS);
     assertEquals(until, java.time.Instant.parse(payments.at("/" + Fields.NEXT + "/" + Fields.AT).asText()));
-    assertTrue(payments.path(Fields.FULL).asLong() > 0);
-    assertEquals(payments.path(Fields.FULL).asLong(), payments.at("/" + Fields.NEXT + "/" + Fields.AMOUNT).asLong());
+    assertTrue(payments.path(BillingFields.FULL).asLong() > 0);
+    assertEquals(payments.path(BillingFields.FULL).asLong(), payments.at("/" + Fields.NEXT + "/" + Fields.AMOUNT).asLong());
   }
 
   @Then("подарунок відхилено з {string}")
@@ -473,7 +477,7 @@ public class CancelSteps {
     assertTrue(paid > 0, "Basic was paid for");
     // Family as its checkout makes it: the webhook of a completed checkout ends the plan before it.
     Catalog.View view = catalogs.catalog();
-    Catalog.Order order = Catalog.order(view, PAID_PLAN, Catalog.regionOf(Catalog.priceById(view, basic.getItems().getData().get(0).getPrice().getId())), BillingPeriod.MONTH, CHILDREN).order();
+    Catalog.Order order = Catalog.order(view, PAID_PLAN, CatalogPrices.regionOf(CatalogPrices.priceById(view, basic.getItems().getData().get(0).getPrice().getId())), BillingPeriod.MONTH, CHILDREN).order();
     Subscription up = billing.client().v1().subscriptions().create(SubscriptionCreateParams.builder().setCustomer(customer)
         .setDefaultPaymentMethod(basic.getDefaultPaymentMethod())
         .addItem(SubscriptionCreateParams.Item.builder().setPrice(order.planPriceId()).setQuantity(1L).build()).build());
@@ -493,9 +497,9 @@ public class CancelSteps {
   @Then("план родини {string} діє до кінця подарунка")
   public void worksToTheGiftsEnd(String email) throws Exception {
     JsonNode plan = me(email).path(Fields.PLAN);
-    assertTrue(plan.path(Fields.CANCEL_AT_PERIOD_END).asBoolean());
+    assertTrue(plan.path(BillingFields.CANCEL_AT_PERIOD_END).asBoolean());
     Subscription subscription = billing.client().v1().subscriptions().retrieve(family.get(email));
-    assertEquals(java.time.Instant.parse(plan.path(Fields.GIFT_UNTIL).asText()).getEpochSecond(), subscription.getCancelAt());
+    assertEquals(java.time.Instant.parse(plan.path(BillingFields.GIFT_UNTIL).asText()).getEpochSecond(), subscription.getCancelAt());
   }
 
   @When("нова родина {string} реєструється")
@@ -514,7 +518,7 @@ public class CancelSteps {
   public void mayWithdraw(String email) throws Exception {
     JsonNode plan = me(email).path(Fields.PLAN);
     java.time.Instant started = java.time.Instant.parse(plan.path(Fields.STARTED_AT).asText());
-    java.time.Instant until = java.time.Instant.parse(plan.path(Fields.WITHDRAW_UNTIL).asText());
+    java.time.Instant until = java.time.Instant.parse(plan.path(BillingFields.WITHDRAW_UNTIL).asText());
     assertEquals(started.plus(java.time.Duration.ofDays(14)), until);
   }
 
@@ -538,12 +542,12 @@ public class CancelSteps {
 
   @Then("родині {string} нічого не повернуто, бо нічого не сплачено")
   public void nothingToRefund(String email) {
-    assertTrue(withdrawn.path(Fields.REFUNDED).isNull(), "a trial paid nothing: " + withdrawn);
+    assertTrue(withdrawn.path(BillingFields.REFUNDED).isNull(), "a trial paid nothing: " + withdrawn);
   }
 
   @Then("родині {string} повернуто сплачене за вирахуванням використаних днів")
   public void refunded(String email) throws Exception {
-    long amount = withdrawn.path(Fields.REFUNDED).path(Fields.AMOUNT).asLong();
+    long amount = withdrawn.path(BillingFields.REFUNDED).path(Fields.AMOUNT).asLong();
     var invoices = billing.client().v1().invoices().list(com.stripe.param.InvoiceListParams.builder().setSubscription(family.get(email)).build()).getData();
     long paid = invoices.stream().mapToLong((i) -> i.getAmountPaid() == null ? 0 : i.getAmountPaid()).sum();
     assertTrue(paid > 0, "the test card paid the first invoice");
@@ -610,7 +614,7 @@ public class CancelSteps {
 
   @Then("план родини {string} — {string}")
   public void planIs(String email, String access) throws Exception {
-    assertEquals(access, me(email).get(Fields.ACCESS).asText());
+    assertEquals(access, me(email).get(BillingFields.ACCESS).asText());
   }
 
   @Then("родині {string} нічого не повернуто")
@@ -629,7 +633,7 @@ public class CancelSteps {
       if (coupon != null && coupon.getPercentOff() != null && coupon.getPercentOff().intValue() == percent && "once".equals(coupon.getDuration())) found = true;
     }
     assertTrue(found, "the discount to stay is on the subscription, for the next payment only");
-    assertTrue(me(email).at("/" + Fields.PLAN + "/" + Fields.RETENTION_TAKEN).asBoolean());
+    assertTrue(me(email).at("/" + Fields.PLAN + "/" + BillingFields.RETENTION_TAKEN).asBoolean());
   }
 
   @Then("вдруге родина {string} знижки не отримує")

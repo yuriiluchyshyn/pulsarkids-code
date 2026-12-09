@@ -1,5 +1,7 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.model.account.AccountFields;
+import com.pulsarkids.api.model.billing.BillingFields;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -177,7 +179,7 @@ public class EngagementSteps {
   @Given("родина {string}: країна {string}, реєстрація {string}")
   public void family(String email, String country, String moment) throws Exception {
     begin();
-    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, Fields.CREATE, true), null);
+    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, AccountFields.CREATE, true), null);
     int id = in.at("/user/id").asInt();
     ids.put(email, id);
     tokens.put(email, in.get("token").asText());
@@ -460,7 +462,7 @@ public class EngagementSteps {
   @Given("родини {string} і {string} на Безкоштовному")
   public void free(String one, String other) throws Exception {
     for (String email : List.of(one, other)) {
-      JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, Fields.CREATE, true), null);
+      JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, AccountFields.CREATE, true), null);
       ids.put(email, in.at("/user/id").asInt());
       tokens.put(email, in.get("token").asText());
       send("POST", Routes.BILLING_CHOOSE, Map.of(Fields.PLAN, "free"), tokens.get(email));
@@ -489,7 +491,7 @@ public class EngagementSteps {
   @Then("код родини {string} для {string} дає {int} %")
   public void gives(String email, String period, int percent) {
     BillingPeriod of = Wire.of(BillingPeriod.class, period);
-    assertEquals(percent, ((Number) promoCodes.checkCode(ids.get(email), personal.get(of), of).get(Fields.PERCENT)).intValue());
+    assertEquals(percent, ((Number) promoCodes.checkCode(ids.get(email), personal.get(of), of).get(BillingFields.PERCENT)).intValue());
   }
 
   private static String refusalOf(Runnable what) {

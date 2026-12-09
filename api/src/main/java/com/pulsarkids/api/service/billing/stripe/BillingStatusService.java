@@ -1,6 +1,7 @@
 package com.pulsarkids.api.service.billing.stripe;
 
 
+import com.pulsarkids.api.model.billing.BillingFields;
 import com.pulsarkids.api.service.billing.catalog.CatalogService;
 import com.pulsarkids.api.common.env.Env;
 import com.pulsarkids.api.common.env.Vars;
@@ -103,27 +104,27 @@ public class BillingStatusService {
   private Map<String, Object> sideStatus(BillingMode mode) {
     boolean keys = billing.configured(mode);
     Map<String, Object> ready = Json.map(
-        Fields.SECRET, keys,
-        Fields.PUBLISHABLE, publishableKey(mode) != null,
-        Fields.WEBHOOK, BillingService.webhookSecret(mode) != null);
-    if (!keys) return Json.map(Fields.CONFIGURED, false, Fields.KEYS, ready);
+        BillingFields.SECRET, keys,
+        BillingFields.PUBLISHABLE, publishableKey(mode) != null,
+        BillingFields.WEBHOOK, BillingService.webhookSecret(mode) != null);
+    if (!keys) return Json.map(BillingFields.CONFIGURED, false, Fields.KEYS, ready);
     try {
       Account account = billing.client(mode).v1().accounts().retrieveCurrent();
       String name = account.getSettings() != null && account.getSettings().getDashboard() != null ? account.getSettings().getDashboard().getDisplayName() : null;
       catalogs.readAnew(mode); // the owner asked: read Stripe anew
       Catalog.View view = catalogs.catalog(mode);
       return Json.map(
-          Fields.CONFIGURED, true,
+          BillingFields.CONFIGURED, true,
           Fields.OK, true,
           Fields.KEYS, ready,
-          Fields.ACCOUNT, Json.map(Fields.ID, account.getId(), Fields.NAME, name, Fields.COUNTRY, account.getCountry()),
+          BillingFields.ACCOUNT, Json.map(Fields.ID, account.getId(), Fields.NAME, name, Fields.COUNTRY, account.getCountry()),
           // Real money only once Stripe let the account charge cards (activation done in the Dashboard).
-          Fields.CHARGES, Boolean.TRUE.equals(account.getChargesEnabled()),
+          BillingFields.CHARGES, Boolean.TRUE.equals(account.getChargesEnabled()),
           Fields.PLANS, view.plans().size(),
           Fields.REGIONS, view.regions().stream().map(Catalog.Region::id).toList());
     } catch (StripeException err) {
       log.error("[billing] Stripe ({}) not reached: {}", mode.wire(), err.getMessage());
-      return Json.map(Fields.CONFIGURED, true, Fields.OK, false, Fields.KEYS, ready, Fields.DETAIL, err.getMessage());
+      return Json.map(BillingFields.CONFIGURED, true, Fields.OK, false, Fields.KEYS, ready, Fields.DETAIL, err.getMessage());
     }
   }
 

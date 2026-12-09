@@ -1,10 +1,11 @@
 package com.pulsarkids.api.core.speech;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.common.env.Env;
 import com.pulsarkids.api.common.env.Vars;
 import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.common.net.Http;
 import com.pulsarkids.api.common.security.Secrets;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.model.ApiError;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -38,8 +39,6 @@ public final class Tts {
   private static final String ERROR = "error";
   private static final String REASON = "message";
   private static final String API_KEY_HEADER = "X-Goog-Api-Key";
-  private static final String CONTENT_TYPE = "Content-Type";
-  private static final String JSON_TYPE = "application/json";
 
   public static final int MAX_TTS_CHARS = 400;
   /** How many phrases one visitor of the trial game may have made anew (not from the cache) in an hour. */
@@ -49,7 +48,7 @@ public final class Tts {
   /** Slightly slower than normal — clearer for small listeners. */
   private static final double SPEAKING_RATE = 0.95;
 
-  private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+  private static final HttpClient HTTP = Http.client(Duration.ofSeconds(10));
 
   /** Speech that could not be made: `error` is the reason for the client, the message Google's own explanation. */
   @Getter
@@ -101,7 +100,7 @@ public final class Tts {
     try {
       HttpRequest request = HttpRequest.newBuilder(URI.create(endpoint()))
           .timeout(Duration.ofSeconds(10))
-          .header(CONTENT_TYPE, JSON_TYPE)
+          .header(Http.CONTENT_TYPE, Http.JSON)
           .header(API_KEY_HEADER, apiKey)
           .POST(HttpRequest.BodyPublishers.ofString(payload, StandardCharsets.UTF_8))
           .build();

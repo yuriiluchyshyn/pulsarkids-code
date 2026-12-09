@@ -1,9 +1,10 @@
 package com.pulsarkids.api.service.marketing.analytics;
 
 import com.pulsarkids.api.common.env.Env;
-import com.pulsarkids.api.common.json.Json;
-import com.pulsarkids.api.core.marketing.MetaConversions;
 import com.pulsarkids.api.common.env.Vars;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.common.net.Http;
+import com.pulsarkids.api.core.marketing.MetaConversions;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -26,10 +27,8 @@ public class ConversionsService {
   private static final String GRAPH = "https://graph.facebook.com/v21.0/";
   private static final String EVENTS = "/events";
   private static final String ACCESS_TOKEN = "access_token";
-  private static final String CONTENT_TYPE = "Content-Type";
-  private static final String JSON_TYPE = "application/json";
   private static final Duration TIMEOUT = Duration.ofSeconds(5);
-  private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
+  private static final HttpClient HTTP = Http.client(TIMEOUT);
 
 
   public boolean ready() {
@@ -65,7 +64,7 @@ public class ConversionsService {
     try {
       HttpRequest request = HttpRequest.newBuilder(URI.create(url))
           .timeout(TIMEOUT)
-          .header(CONTENT_TYPE, JSON_TYPE)
+          .header(Http.CONTENT_TYPE, Http.JSON)
           .POST(HttpRequest.BodyPublishers.ofString(Json.write(body), StandardCharsets.UTF_8))
           .build();
       HttpResponse<String> res = HTTP.send(request, HttpResponse.BodyHandlers.ofString());

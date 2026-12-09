@@ -1,5 +1,6 @@
 package com.pulsarkids.api.service.billing.subscription.checkout;
 
+import com.pulsarkids.api.core.billing.CatalogProducts;
 import com.pulsarkids.api.service.billing.stripe.StripeWords;
 import com.pulsarkids.api.core.billing.subscription.Begun;
 import com.pulsarkids.api.service.billing.stripe.StripeWords;
@@ -86,7 +87,7 @@ public class CheckoutService {
   public Begun checkout(int parentId, String email, Catalog.Order order, String promo, Lang lang, String returnUrl) throws StripeException {
     Plan plan = currentPlans.planOrFail(parentId);
     // A family on Basic may pay for Family; anything else it holds is changed, not bought again.
-    boolean upgrade = plan.access() == Access.BASIC && Catalog.tierOf(catalogs.catalog(), order.planId()) == PlanTier.FAMILY;
+    boolean upgrade = plan.access() == Access.BASIC && CatalogProducts.tierOf(catalogs.catalog(), order.planId()) == PlanTier.FAMILY;
     if (plan.held() && !upgrade) throw new HttpError(ApiError.ALREADY_PAID);
     BillingMode mode = billing.mode();
     String customer = customers.ensureCustomer(parentId, email, lang, mode);

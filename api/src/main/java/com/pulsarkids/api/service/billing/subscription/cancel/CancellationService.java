@@ -1,5 +1,6 @@
 package com.pulsarkids.api.service.billing.subscription.cancel;
 
+import com.pulsarkids.api.core.billing.CatalogCoupons;
 import com.pulsarkids.api.core.billing.subscription.Retention;
 import com.pulsarkids.api.core.billing.subscription.Withdrawn;
 import com.pulsarkids.api.service.billing.subscription.CurrentPlanService;
@@ -163,7 +164,7 @@ public class CancellationService {
     Plan plan = currentPlans.familyOrFail(parentId);
     if (plan.access() == Access.MAX || plan.cancelAtPeriodEnd() || plan.next() != null) return Retention.NOT_FAMILY;
     if (plan.retentionTaken()) return Retention.TAKEN;
-    Catalog.Coupon coupon = Catalog.retentionOf(catalogs.catalog(), plan.planId(), Wire.of(BillingPeriod.class, plan.period()));
+    Catalog.Coupon coupon = CatalogCoupons.retentionOf(catalogs.catalog(), plan.planId(), Wire.of(BillingPeriod.class, plan.period()));
     if (coupon == null) return Retention.NONE;
     Subscription subscription = billing.client().v1().subscriptions().retrieve(plan.subscriptionId());
     SubscriptionUpdateParams.Builder update = SubscriptionUpdateParams.builder().putMetadata(META_RETENTION, coupon.id());

@@ -1,5 +1,6 @@
 package com.pulsarkids.api.service.billing.subscription.owner;
 
+import com.pulsarkids.api.model.billing.BillingFields;
 import com.pulsarkids.api.core.billing.subscription.PlanSet;
 import com.pulsarkids.api.core.billing.subscription.Directory;
 import com.pulsarkids.api.core.billing.subscription.Plan;
@@ -85,19 +86,19 @@ public class OwnerBillingService {
         Customer customer = directory.customers().get(customerId);
         Map<String, String> meta = customer == null || customer.getMetadata() == null ? Map.of() : customer.getMetadata();
         out.put(parent.getId(), Json.map(
-            Fields.ACCESS, plan.access().wire(),
+            BillingFields.ACCESS, plan.access().wire(),
             Fields.STATUS, plan.status(),
             Fields.PERIOD, plan.period(),
             Fields.CHILDREN, plan.access() == Access.MAX ? null : plan.children(),
-            Fields.PERIOD_END, Json.iso(plan.periodEnd()),
-            Fields.TRIAL_END, Json.iso(plan.trialEnd()),
-            Fields.CANCEL_AT_PERIOD_END, plan.cancelAtPeriodEnd(),
-            Fields.GIFT, plan.gift() == null ? null : plan.gift().wire(),
-            Fields.GIFT_CODE, plan.giftCode(),
-            Fields.GIFT_UNTIL, Json.iso(plan.giftUntil()),
+            BillingFields.PERIOD_END, Json.iso(plan.periodEnd()),
+            BillingFields.TRIAL_END, Json.iso(plan.trialEnd()),
+            BillingFields.CANCEL_AT_PERIOD_END, plan.cancelAtPeriodEnd(),
+            BillingFields.GIFT, plan.gift() == null ? null : plan.gift().wire(),
+            BillingFields.GIFT_CODE, plan.giftCode(),
+            BillingFields.GIFT_UNTIL, Json.iso(plan.giftUntil()),
             Fields.OFFER, meta.get(META_SIGNUP_OFFER),
-            Fields.PROMO_CODE, meta.get(META_SIGNUP_PROMO),
-            Fields.STRIPE_CUSTOMER_ID, customerId));
+            BillingFields.PROMO_CODE, meta.get(META_SIGNUP_PROMO),
+            BillingFields.STRIPE_CUSTOMER_ID, customerId));
       }
     } catch (StripeException err) {
       log.error("[billing] the admin's plans not read from Stripe ({}): {}", mode.wire(), err.getMessage());

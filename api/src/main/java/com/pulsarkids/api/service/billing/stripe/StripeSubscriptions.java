@@ -1,5 +1,7 @@
 package com.pulsarkids.api.service.billing.stripe;
 
+import com.pulsarkids.api.core.billing.CatalogPrices;
+import com.pulsarkids.api.core.billing.CatalogProducts;
 import static com.pulsarkids.api.core.billing.subscription.SubscriptionMeta.ACTIVE;
 import static com.pulsarkids.api.core.billing.subscription.SubscriptionMeta.ENDED;
 import static com.pulsarkids.api.core.billing.subscription.SubscriptionMeta.META_PARENT;
@@ -49,7 +51,7 @@ public class StripeSubscriptions {
   public Subscription makeZero(int parentId, String email, String country, Lang lang, PlanTier tier, Map<String, String> meta) throws StripeException {
     BillingMode mode = billing.mode();
     Catalog.View view = catalogs.catalog(mode);
-    Catalog.Price zero = Catalog.zeroPrice(view, tier, PlanOf.regionOf(view, country));
+    Catalog.Price zero = CatalogPrices.zeroPrice(view, tier, PlanOf.regionOf(view, country));
     if (zero == null) {
       log.error("[billing] the {} plan has no price of nothing in Stripe ({}): run scripts/stripe-setup.mjs", tier.wire(), mode.wire());
       return null;
@@ -69,8 +71,8 @@ public class StripeSubscriptions {
   /** Family for nothing by a code of a coupon free for ever, in the region of the parent's country, yearly, the children the plan includes. */
   public void freeSubscription(int parentId, String email, String country, String promotionCodeId, Lang lang) throws StripeException {
     Catalog.View view = catalogs.catalog();
-    String planId = Catalog.paidPlanId(view);
-    Catalog.OrderResult result = planId == null ? null : Catalog.order(view, planId, PlanOf.regionOf(view, country), BillingPeriod.YEAR, Catalog.childrenIncluded(view, planId));
+    String planId = CatalogProducts.paidPlanId(view);
+    Catalog.OrderResult result = planId == null ? null : Catalog.order(view, planId, PlanOf.regionOf(view, country), BillingPeriod.YEAR, CatalogProducts.childrenIncluded(view, planId));
     if (result == null || result.order() == null) throw new HttpError(ApiError.INVALID_PLAN);
     freeSubscription(parentId, email, result.order(), promotionCodeId, lang);
   }

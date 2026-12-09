@@ -1,5 +1,6 @@
 package com.pulsarkids.api.core.marketing;
 
+import com.pulsarkids.api.model.marketing.MarketingFields;
 import com.pulsarkids.api.common.env.Env;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.security.Secrets;
@@ -64,10 +65,10 @@ public final class Analytics {
 
   /** The request's body as the browser sent it, kept to the lists and the limits. */
   public static Batch read(JsonNode body, long now) {
-    String device = Json.text(Json.at(body, Fields.CLIENT));
+    String device = Json.text(Json.at(body, MarketingFields.CLIENT));
     String session = Json.text(Json.at(body, Fields.SESSION));
     List<Event> events = new ArrayList<>();
-    JsonNode list = Json.at(body, Fields.EVENTS);
+    JsonNode list = Json.at(body, MarketingFields.EVENTS);
     if (list.isArray()) {
       for (JsonNode item : list) {
         if (events.size() == MAX_EVENTS) break;
@@ -76,7 +77,7 @@ public final class Analytics {
         JsonNode atNode = Json.at(item, Fields.AT);
         long at = Json.isInt(atNode) ? Json.intOf(atNode) : now;
         if (at > now || now - at > MAX_AGE_MS) at = now;
-        events.add(new Event(name, params(Json.at(item, Fields.PARAMS)), at));
+        events.add(new Event(name, params(Json.at(item, MarketingFields.PARAMS)), at));
       }
     }
     return new Batch(device != null && DEVICE.matcher(device).matches() ? device : null,

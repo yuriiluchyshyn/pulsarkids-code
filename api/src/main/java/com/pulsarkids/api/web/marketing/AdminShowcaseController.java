@@ -1,4 +1,6 @@
 package com.pulsarkids.api.web.marketing;
+import com.pulsarkids.api.core.billing.CatalogCoupons;
+import com.pulsarkids.api.model.marketing.MarketingFields;
 import com.pulsarkids.api.service.billing.catalog.CatalogService;
 import com.pulsarkids.api.common.aop.AdminOnly;
 import com.pulsarkids.api.http.Routes;
@@ -7,6 +9,7 @@ import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.model.HttpError;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.core.billing.Catalog;
+import com.pulsarkids.api.core.billing.CatalogPrices;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.core.marketing.Showcase;
 import com.pulsarkids.api.model.Fields;
@@ -62,19 +65,19 @@ public class AdminShowcaseController extends ApiController {
     try {
       return edit.get();
     } catch (Showcase.Invalid err) {
-      throw err.getConflict() == null ? new HttpError(err.getError()) : new HttpError(err.getError(), Map.of(Fields.CONFLICT, err.getConflict()));
+      throw err.getConflict() == null ? new HttpError(err.getError()) : new HttpError(err.getError(), Map.of(MarketingFields.CONFLICT, err.getConflict()));
     }
   }
   private Map<String, Object> view(Showcase.Config config) {
     Showcase.Active active = Showcase.activeAt(config, showcase.now());
     Map<String, Object> out = config.view();
-    out.put(Fields.ACTIVE, Json.map(Fields.CAMPAIGN_ID, active.campaign() == null ? null : active.campaign().id(), Fields.STOREFRONTS, active.storefronts().view()));
-    out.put(Fields.NOW, Json.iso(showcase.now()));
+    out.put(MarketingFields.ACTIVE, Json.map(MarketingFields.CAMPAIGN_ID, active.campaign() == null ? null : active.campaign().id(), MarketingFields.STOREFRONTS, active.storefronts().view()));
+    out.put(MarketingFields.NOW, Json.iso(showcase.now()));
     if (billing.configured()) {
       try {
         Catalog.View catalog = catalogs.catalog();
-        out.put(Fields.OFFERS, Catalog.offersView(catalog));
-        out.put(Fields.CATALOG, Json.map(Fields.REGIONS, catalog.regions().stream().map(Catalog::regionView).toList(), Fields.PLANS, catalog.plans()));
+        out.put(MarketingFields.OFFERS, CatalogCoupons.offersView(catalog));
+        out.put(MarketingFields.CATALOG, Json.map(Fields.REGIONS, catalog.regions().stream().map(CatalogPrices::regionView).toList(), Fields.PLANS, catalog.plans()));
       } catch (StripeException err) {
         log.error("[showcase] catalogue not read: {}", err.getMessage());
       }
@@ -83,7 +86,7 @@ public class AdminShowcaseController extends ApiController {
     out.putAll(catalogs.showcaseOf(active.of(ShowcaseAudience.SITE)));
     Map<String, Object> seen = new java.util.LinkedHashMap<>();
     for (ShowcaseAudience audience : ShowcaseAudience.values()) seen.put(audience.wire(), catalogs.showcaseOf(active.of(audience)));
-    out.put(Fields.SEEN, seen);
+    out.put(MarketingFields.SEEN, seen);
     return out;
   }
 }

@@ -1,5 +1,6 @@
 package com.pulsarkids.api.service.marketing.links;
 
+import com.pulsarkids.api.model.marketing.MarketingFields;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.core.marketing.Marketing;
 import com.pulsarkids.api.data.account.ParentRepository;
@@ -52,12 +53,12 @@ public class LinkService {
           Fields.NOTE, link.getNote(),
           Fields.CREATED_AT, Json.iso(link.getCreatedAt()),
           Fields.VISITS, s == null ? 0 : s.getVisits(),
-          Fields.VISITORS, s == null ? 0 : s.getVisitors(),
-          Fields.DEMOS, s == null ? 0 : s.getDemos(),
-          Fields.EXPIRED, s == null ? 0 : s.getExpired(),
-          Fields.CTA, s == null ? 0 : s.getCta(),
+          MarketingFields.VISITORS, s == null ? 0 : s.getVisitors(),
+          MarketingFields.DEMOS, s == null ? 0 : s.getDemos(),
+          MarketingFields.EXPIRED, s == null ? 0 : s.getExpired(),
+          MarketingFields.CTA, s == null ? 0 : s.getCta(),
           Fields.ACCOUNTS, accounts.getOrDefault(link.getCode(), 0L),
-          Fields.LAST_VISIT_AT, s == null ? null : Json.iso(s.getLastVisitAt())));
+          MarketingFields.LAST_VISIT_AT, s == null ? null : Json.iso(s.getLastVisitAt())));
     }
     return out;
   }
@@ -129,18 +130,18 @@ public class LinkService {
       out.add(Json.map(
           Fields.ID, row.getId(),
           Fields.LINK, row.getLinkCode(),
-          Fields.LINK_NAME, row.getLinkCode() == null ? null : names.get(row.getLinkCode()),
+          MarketingFields.LINK_NAME, row.getLinkCode() == null ? null : names.get(row.getLinkCode()),
           Fields.MODE, row.getMode(),
-          Fields.VIA, row.getVia(),
+          MarketingFields.VIA, row.getVia(),
           Fields.COUNTRY, row.getCountry(),
           Fields.LANG, row.getLang(),
           Fields.DEVICE, row.getDevice(),
-          Fields.REFERRER, row.getReferrer(),
+          MarketingFields.REFERRER, row.getReferrer(),
           Fields.GAME, row.getGame(),
           // Only to tell visitors apart in the browser — a short piece of the hash.
-          Fields.VISITOR, row.getVisitor().length() > 10 ? row.getVisitor().substring(0, 10) : row.getVisitor(),
-          Fields.EXPIRED_AT, Json.iso(row.getExpiredAt()),
-          Fields.CTA_AT, Json.iso(row.getCtaAt()),
+          MarketingFields.VISITOR, row.getVisitor().length() > 10 ? row.getVisitor().substring(0, 10) : row.getVisitor(),
+          MarketingFields.EXPIRED_AT, Json.iso(row.getExpiredAt()),
+          MarketingFields.CTA_AT, Json.iso(row.getCtaAt()),
           Fields.CREATED_AT, Json.iso(row.getCreatedAt())));
     }
     return out;

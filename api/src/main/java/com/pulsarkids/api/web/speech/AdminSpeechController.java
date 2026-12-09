@@ -1,4 +1,5 @@
 package com.pulsarkids.api.web.speech;
+import com.pulsarkids.api.model.speech.SpeechFields;
 import com.pulsarkids.api.common.aop.AdminOnly;
 import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.http.ApiController;
@@ -53,7 +54,7 @@ public class AdminSpeechController extends ApiController {
   private List<Map<String, Object>> keys() {
     List<Map<String, Object>> out = new ArrayList<>();
     for (Map<String, Object> key : speech.listKeys()) {
-      String plain = Secrets.decrypt((String) key.remove(Fields.ENCRYPTED_KEY));
+      String plain = Secrets.decrypt((String) key.remove(SpeechFields.ENCRYPTED_KEY));
       key.put(Fields.KEY_HINT, plain == null || plain.isEmpty() ? "" : "…" + plain.substring(Math.max(0, plain.length() - 4)));
       // False when the secret can no longer be decrypted (SECRETS_KEY changed).
       key.put(Fields.READABLE, plain != null && !plain.isEmpty());
@@ -69,7 +70,7 @@ public class AdminSpeechController extends ApiController {
 
   @PostMapping
   public ResponseEntity<Object> create(
-      HttpServletRequest request, @RequestParam(name = Fields.TEST, required = false) String test, @RequestBody(required = false) JsonNode body) {
+      HttpServletRequest request, @RequestParam(name = SpeechFields.TEST, required = false) String test, @RequestBody(required = false) JsonNode body) {
     if (test != null && !test.isEmpty()) return testKey(body);
     return save(body, true);
   }
@@ -93,26 +94,26 @@ public class AdminSpeechController extends ApiController {
    * Google's reason.
    */
   private ResponseEntity<Object> testKey(JsonNode body) {
-    boolean trial = Json.at(body, Fields.TRIAL).asBoolean(false);
+    boolean trial = Json.at(body, SpeechFields.TRIAL).asBoolean(false);
     Lang lang = Wire.of(Lang.class, Json.at(body, Fields.LANG), Lang.DEFAULT);
     String apiKey;
     if (trial) {
       apiKey = Secrets.decrypt(speech.trialSpeech().encryptedKey());
     } else {
-      JsonNode keyId = Json.at(body, Fields.KEY_ID);
+      JsonNode keyId = Json.at(body, SpeechFields.KEY_ID);
       if (!Json.isInt(keyId)) return refuse(ApiError.INVALID_ID);
       TtsKey key = speech.key((int) Json.intOf(keyId));
       apiKey = key == null ? null : Secrets.decrypt(key.getEncryptedKey());
     }
     if (apiKey == null || apiKey.isEmpty()) return ok(Fields.OK, false, Fields.ERROR, ApiError.NO_KEY.getCode(), Fields.DETAIL, messages.of(ApiError.NO_KEY));
 
-    String raw = Json.text(Json.at(body, Fields.TEXT));
+    String raw = Json.text(Json.at(body, SpeechFields.TEXT));
     String text = raw == null ? "" : raw.replaceAll("(?U)\\s+", " ").strip();
     if (Tts.lengthOf(text) > Tts.MAX_TTS_CHARS) return refuse(ApiError.INVALID_TEXT);
     // Read as the game reads `lang`: by that language's own voice.
     try {
       String said = text.isEmpty() ? messages.of(Text.SPEECH_SAMPLE, lang) : text;
-      return ok(Fields.OK, true, Fields.AUDIO, Tts.synthesize(apiKey, lang.getCloudVoice(), said));
+      return ok(Fields.OK, true, SpeechFields.AUDIO, Tts.synthesize(apiKey, lang.getCloudVoice(), said));
     } catch (Tts.Failed err) {
       return ok(Fields.OK, false, Fields.ERROR, err.getError().getCode(), Fields.DETAIL, err.getMessage());
     }
@@ -129,7 +130,7 @@ public class AdminSpeechController extends ApiController {
     SpeechScope scope = Wire.of(SpeechScope.class, Json.at(body, Fields.SCOPE));
     if (scope == null) return refuse(ApiError.INVALID_SCOPE);
     List<Integer> ids = new ArrayList<>();
-    JsonNode accountIds = Json.at(body, Fields.ACCOUNT_IDS);
+    JsonNode accountIds = Json.at(body, SpeechFields.ACCOUNT_IDS);
     if (accountIds.isArray()) {
       for (JsonNode accountId : accountIds) {
         if (!Json.isInt(accountId)) return refuse(ApiError.INVALID_ACCOUNT_IDS);
@@ -137,7 +138,7 @@ public class AdminSpeechController extends ApiController {
       }
     }
 
-    String rawLabel = Json.text(Json.at(body, Fields.LABEL));
+    String rawLabel = Json.text(Json.at(body, SpeechFields.LABEL));
     String label = rawLabel == null ? "" : rawLabel.strip();
     if (label.length() > 80) label = label.substring(0, 80);
 

@@ -1,5 +1,6 @@
 package com.pulsarkids.api.core.marketing;
 
+import com.pulsarkids.api.model.marketing.MarketingFields;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.security.Secrets;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -76,7 +77,7 @@ public final class MetaConversions {
   /** The ids in a sign-in's `meta` field, or null when there are none (then nothing is sent). */
   public static Ids clean(JsonNode raw) {
     if (raw == null || !raw.isObject()) return null;
-    Ids ids = new Ids(cookie(raw.get(Fields.FBP)), cookie(raw.get(Fields.FBC)));
+    Ids ids = new Ids(cookie(raw.get(MarketingFields.FBP)), cookie(raw.get(MarketingFields.FBC)));
     return ids.present() ? ids : null;
   }
 
@@ -93,8 +94,8 @@ public final class MetaConversions {
     user.put(EXTERNAL_ID, List.of(Secrets.sha256Hex(String.valueOf(parentId))));
     if (ip != null && IP.matcher(ip).matches()) user.put(CLIENT_IP, ip);
     if (userAgent != null && !userAgent.isBlank()) user.put(CLIENT_UA, userAgent);
-    if (ids.fbp() != null) user.put(Fields.FBP, ids.fbp());
-    if (ids.fbc() != null) user.put(Fields.FBC, ids.fbc());
+    if (ids.fbp() != null) user.put(MarketingFields.FBP, ids.fbp());
+    if (ids.fbc() != null) user.put(MarketingFields.FBC, ids.fbc());
     if (country != null && country.length() == 2) user.put(COUNTRY, List.of(Secrets.sha256Hex(country.toLowerCase())));
 
     Map<String, Object> event = new LinkedHashMap<>();

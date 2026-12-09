@@ -1,5 +1,6 @@
 package com.pulsarkids.api.web.child;
 
+import com.pulsarkids.api.model.child.ChildFields;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.common.security.Auth;
@@ -53,7 +54,7 @@ public class ActivityController extends ApiController {
   }
 
   private static String gameOf(JsonNode body) {
-    String game = Json.text(Json.at(body, Fields.GAME_ID));
+    String game = Json.text(Json.at(body, ChildFields.GAME_ID));
     if (game == null || !GameIndex.has(game)) throw new HttpError(ApiError.INVALID_REQUEST);
     return game;
   }
@@ -75,7 +76,7 @@ public class ActivityController extends ApiController {
   public ResponseEntity<Object> played(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
     Auth.User user = Requests.requireUser(request);
     String child = childOf(user, Json.text(Json.at(body, Fields.CHILD_ID)));
-    activity.played((int) user.id(), child, gameOf(body), count(body, Fields.AT_ONCE), count(body, Fields.FIRST_MISTAKES), count(body, Fields.REPEAT_MISTAKES));
+    activity.played((int) user.id(), child, gameOf(body), count(body, ChildFields.AT_ONCE), count(body, ChildFields.FIRST_MISTAKES), count(body, ChildFields.REPEAT_MISTAKES));
     return ok(Fields.OK, true);
   }
 
@@ -96,6 +97,6 @@ public class ActivityController extends ApiController {
     if (user.childId() != null) throw new HttpError(ApiError.PARENT_ONLY);
     String child = childOf(user, childId);
     if (!allowances.allowanceOf((int) user.id()).progress()) throw new HttpError(ApiError.PLAN_REQUIRED);
-    return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Json.map(Fields.ROWS, activity.qualityOf((int) user.id(), child)));
+    return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Json.map(ChildFields.ROWS, activity.qualityOf((int) user.id(), child)));
   }
 }

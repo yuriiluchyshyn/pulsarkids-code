@@ -1,5 +1,7 @@
 package com.pulsarkids.api.service.billing.subscription.change;
 
+import com.pulsarkids.api.core.billing.CatalogCoupons;
+import com.pulsarkids.api.core.billing.CatalogProducts;
 import com.pulsarkids.api.service.billing.subscription.CurrentPlanService;
 import com.pulsarkids.api.core.billing.subscription.ItemChange;
 import com.pulsarkids.api.core.billing.subscription.ItemChanges;
@@ -62,7 +64,7 @@ public class PlanChangeService {
     Subscription subscription = billing.client().v1().subscriptions().retrieve(plan.subscriptionId());
     Catalog.View view = catalogs.catalog();
     BillingPeriod nextPeriod = period != null ? period : Wire.of(BillingPeriod.class, plan.period());
-    int nextChildren = children != null ? children : plan.children() == null ? Catalog.childrenIncluded(view, plan.planId()) : plan.children();
+    int nextChildren = children != null ? children : plan.children() == null ? CatalogProducts.childrenIncluded(view, plan.planId()) : plan.children();
     // A place in the plan cannot be given up while a child's profile is in it: the profile goes first.
     if (children != null && nextChildren < tx.execute((status) -> childProfiles.countByParentId(parentId))) throw new HttpError(ApiError.CHILDREN_IN_USE);
     Catalog.OrderResult result = Catalog.order(view, plan.planId(), plan.region(), nextPeriod, nextChildren);
@@ -73,10 +75,10 @@ public class PlanChangeService {
     // Another period: as the showcase offers it to an account with a paid plan (`members`) — switched off is refused,
     // its coupon (the everyday or the season's) is added to the discounts the subscription already has.
     if (period != null && !period.wire().equals(plan.period())) {
-      boolean family = Catalog.tierOf(view, plan.planId()) == PlanTier.FAMILY;
+      boolean family = CatalogProducts.tierOf(view, plan.planId()) == PlanTier.FAMILY;
       com.pulsarkids.api.model.billing.OfferChoice choice = !family ? com.pulsarkids.api.model.billing.OfferChoice.STANDARD : showcase.active().of(com.pulsarkids.api.model.marketing.ShowcaseAudience.MEMBERS).of(period);
       if (choice == com.pulsarkids.api.model.billing.OfferChoice.OFF) throw new HttpError(ApiError.PERIOD_UNAVAILABLE);
-      String coupon = Catalog.offerCouponId(view, plan.planId(), period, choice);
+      String coupon = CatalogCoupons.offerCouponId(view, plan.planId(), period, choice);
       if (coupon != null) {
         for (String discount : subscription.getDiscounts() == null ? List.<String>of() : subscription.getDiscounts()) {
           update.addDiscount(SubscriptionUpdateParams.Discount.builder().setDiscount(discount).build());
@@ -99,8 +101,8 @@ public class PlanChangeService {
     if (plan.access() != Access.FAMILY || plan.cancelAtPeriodEnd()) throw new HttpError(ApiError.NO_SUBSCRIPTION);
     if (OVERDUE.contains(plan.status())) throw new HttpError(ApiError.PAYMENT_OVERDUE);
     Catalog.View view = catalogs.catalog();
-    String basic = Catalog.planId(view, PlanTier.BASIC);
-    Catalog.Order order = basic == null ? null : Catalog.order(view, basic, plan.region(), period, Catalog.childrenIncluded(view, basic)).order();
+    String basic = CatalogProducts.planId(view, PlanTier.BASIC);
+    Catalog.Order order = basic == null ? null : Catalog.order(view, basic, plan.region(), period, CatalogProducts.childrenIncluded(view, basic)).order();
     if (order == null) throw new HttpError(ApiError.INVALID_PLAN);
     long left = tx.execute((status) -> childProfiles.countByParentId(parentId)) - childrenToRemove.stream().distinct().count();
     if (!planRights.of(PlanTier.BASIC).unlimitedChildren() && left > order.children()) throw new HttpError(ApiError.CHILDREN_IN_USE);
