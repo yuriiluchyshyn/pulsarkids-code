@@ -48,7 +48,7 @@ Tests run on plain Node (≥ 22.18, `.ts` stripping): what they import must be f
 
 ## Hosting
 
-One AWS EC2 box (`pulsarkids-1`, eu-north-1), Caddy (`scripts/aws/Caddyfile` — the whole truth of addresses/redirects/headers), prod + dev on the same box, PostgreSQL local. No Vercel (removed 2026-11-20). Site and game share one origin: `/`, `/play/…`, `/parents/…`, `/app/…`. Secrets `../.secrets/aws/api*.env`, AWS creds `../.aws/` (profile `pulsarkids`). Country only from `core/GeoIp`, never a client header. Full picture: `docs/env-aws-prod/infra-aws.md`, `code-guide/workspace-commands-hosting.md`.
+One AWS EC2 box (`pulsarkids-1`, eu-north-1), Caddy (`scripts/aws/Caddyfile` — the whole truth of addresses/redirects/headers), prod + dev on the same box, PostgreSQL local. No Vercel (removed 2026-11-20). Site and game share one origin: `/`, `/play/…`, `/parents/…`, `/app/…`. Secrets `../.secrets/aws/api*.env`, AWS creds `../.aws/` (profile `pulsarkids`). Country only from `common/geo/GeoIp`, never a client header. Full picture: `docs/env-aws-prod/infra-aws.md`, `code-guide/workspace-commands-hosting.md`.
 
 ## Code guide — where each topic is described
 

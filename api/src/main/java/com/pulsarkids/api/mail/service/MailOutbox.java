@@ -1,11 +1,11 @@
 package com.pulsarkids.api.mail.service;
 
-import com.pulsarkids.api.core.Env;
-import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.core.Mail;
-import com.pulsarkids.api.core.Vars;
-import com.pulsarkids.api.data.entity.Parent;
-import com.pulsarkids.api.data.repo.ParentRepository;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.core.brevo.Mail;
+import com.pulsarkids.api.common.env.Vars;
+import com.pulsarkids.api.data.account.Parent;
+import com.pulsarkids.api.data.account.ParentRepository;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.data.MailLetter;
 import com.pulsarkids.api.mail.data.MailLetterRepository;
@@ -15,7 +15,7 @@ import com.pulsarkids.api.mail.model.MailSwitch;
 import com.pulsarkids.api.mail.model.MailStatus;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.service.SchemaService;
+import com.pulsarkids.api.service.schema.SchemaService;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashMap;

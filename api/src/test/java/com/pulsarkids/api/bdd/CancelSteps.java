@@ -5,17 +5,17 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Catalog;
-import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.model.AfterCancel;
-import com.pulsarkids.api.model.BillingPeriod;
+import com.pulsarkids.api.core.billing.Catalog;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.model.billing.AfterCancel;
+import com.pulsarkids.api.model.billing.BillingPeriod;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.service.BillingService;
-import com.pulsarkids.api.service.SubscriptionService;
+import com.pulsarkids.api.service.billing.BillingService;
+import com.pulsarkids.api.service.billing.SubscriptionService;
 import com.pulsarkids.api.support.TestEnv;
 import com.pulsarkids.api.http.Headers;
-import com.pulsarkids.api.web.Routes;
+import com.pulsarkids.api.http.Routes;
 import com.stripe.model.Customer;
 import com.stripe.model.Discount;
 import com.stripe.model.PaymentMethod;
@@ -184,9 +184,9 @@ public class CancelSteps {
 
   /** An event of Stripe's about a subscription, signed as Stripe signs it. */
   private void webhook(String type, Subscription subscription) throws Exception {
-    String previous = com.pulsarkids.api.core.Env.get("STRIPE_WEBHOOK_SECRET");
+    String previous = com.pulsarkids.api.common.env.Env.get("STRIPE_WEBHOOK_SECRET");
     String secret = "whsec_bdd_cancel";
-    com.pulsarkids.api.core.Env.set("STRIPE_WEBHOOK_SECRET", secret);
+    com.pulsarkids.api.common.env.Env.set("STRIPE_WEBHOOK_SECRET", secret);
     try {
       String payload = "{\"id\":\"evt_" + System.nanoTime() + "\",\"object\":\"event\",\"api_version\":\"" + com.stripe.Stripe.API_VERSION
           + "\",\"type\":\"" + type + "\",\"data\":{\"object\":" + subscription.toJson() + "}}";
@@ -199,7 +199,7 @@ public class CancelSteps {
           .build(), HttpResponse.BodyHandlers.ofString());
       assertEquals(200, res.statusCode(), res.body());
     } finally {
-      com.pulsarkids.api.core.Env.set("STRIPE_WEBHOOK_SECRET", previous);
+      com.pulsarkids.api.common.env.Env.set("STRIPE_WEBHOOK_SECRET", previous);
     }
   }
 
@@ -358,9 +358,9 @@ public class CancelSteps {
   private void catchLetters() throws Exception {
     if (brevo != null) return;
     brevo = com.pulsarkids.api.support.BrevoMailStub.start(letters::add, () -> false);
-    for (String name : List.of("BREVO_API_KEY", "BREVO_ENDPOINT")) mailBefore.put(name, com.pulsarkids.api.core.Env.get(name));
-    com.pulsarkids.api.core.Env.set("BREVO_API_KEY", "xkeysib-test");
-    com.pulsarkids.api.core.Env.set("BREVO_ENDPOINT", brevo.endpoint());
+    for (String name : List.of("BREVO_API_KEY", "BREVO_ENDPOINT")) mailBefore.put(name, com.pulsarkids.api.common.env.Env.get(name));
+    com.pulsarkids.api.common.env.Env.set("BREVO_API_KEY", "xkeysib-test");
+    com.pulsarkids.api.common.env.Env.set("BREVO_ENDPOINT", brevo.endpoint());
   }
 
   @After(value = "@stripe", order = 200)
@@ -368,7 +368,7 @@ public class CancelSteps {
     if (brevo == null) return;
     brevo.stop();
     brevo = null;
-    mailBefore.forEach(com.pulsarkids.api.core.Env::set);
+    mailBefore.forEach(com.pulsarkids.api.common.env.Env::set);
     mailBefore.clear();
   }
 

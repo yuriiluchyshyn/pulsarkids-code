@@ -1,9 +1,9 @@
 package com.pulsarkids.api.site.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Emails;
-import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.core.RateWindow;
+import com.pulsarkids.api.core.account.Emails;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.common.security.RateWindow;
 import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.service.BrevoSync;
 import com.pulsarkids.api.model.ApiError;
@@ -11,8 +11,8 @@ import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.core.Brevo;
-import com.pulsarkids.api.service.SchemaService;
+import com.pulsarkids.api.core.brevo.Brevo;
+import com.pulsarkids.api.service.schema.SchemaService;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;

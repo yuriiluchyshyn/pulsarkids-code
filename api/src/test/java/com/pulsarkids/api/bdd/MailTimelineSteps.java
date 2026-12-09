@@ -11,7 +11,7 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.mail.core.Programmes;
 import com.pulsarkids.api.mail.model.BrevoList;
 import com.pulsarkids.api.mail.model.EngagementStatus;

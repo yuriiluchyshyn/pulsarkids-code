@@ -1,7 +1,7 @@
 package com.pulsarkids.api.mail.service;
 
-import com.pulsarkids.api.core.Brevo;
-import com.pulsarkids.api.data.entity.Parent;
+import com.pulsarkids.api.core.brevo.Brevo;
+import com.pulsarkids.api.data.account.Parent;
 import com.pulsarkids.api.mail.model.BrevoAttribute;
 import com.pulsarkids.api.mail.model.BrevoList;
 import com.pulsarkids.api.mail.model.MailSwitch;
@@ -30,7 +30,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class MailSwitches implements com.pulsarkids.api.service.DigestWanted {
+public class MailSwitches implements com.pulsarkids.api.service.perks.DigestWanted {
   static final Duration FRESH = Duration.ofMinutes(5);
   static final Duration STALE = Duration.ofHours(1);
 

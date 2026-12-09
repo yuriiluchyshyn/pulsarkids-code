@@ -3,12 +3,12 @@ package com.pulsarkids.api.bdd;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.pulsarkids.api.core.Catalog;
+import com.pulsarkids.api.core.billing.Catalog;
 import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.mail.service.BrevoLetters;
-import com.pulsarkids.api.model.PlanChosen;
-import com.pulsarkids.api.model.PlanTier;
-import com.pulsarkids.api.service.SubscriptionService;
+import com.pulsarkids.api.model.billing.PlanChosen;
+import com.pulsarkids.api.model.plans.PlanTier;
+import com.pulsarkids.api.service.billing.SubscriptionService;
 import com.pulsarkids.api.support.StubLetters;
 import com.stripe.model.Subscription;
 import com.stripe.net.ApiResource;

@@ -345,7 +345,7 @@ public final class Fields {
   public static final String BY_CODE = "byCode";
   /** The login's answer: the address was proved by the code, and a password is still to be set on Auth0's sign-up. */
   public static final String NEEDS_PASSWORD = "needsPassword";
-  /** The proof of the code that goes with it, brought back with the password user's ID token (`core/CodeProofs`). */
+  /** The proof of the code that goes with it, brought back with the password user's ID token (`core/account/CodeProofs`). */
   public static final String PROOF = "proof";
   /** The subject of an Auth0 ID token: the user id, `auth0|…` (password), `email|…` (code by email), `google-oauth2|…`. */
   public static final String SUB = "sub";

@@ -28,7 +28,7 @@ const PER_FREE_GAME = 4;
 /** A game that makes its tasks as it goes is counted by drawing this many tasks a step: the count is a floor, said as «more than». */
 const UNIQUE_SAMPLES_PER_STEP = 30;
 
-/** The API's list of games and the plans each is open in (`core/GameIndex`). */
+/** The API's list of games and the plans each is open in (`core/content/GameIndex`). */
 const API_GAMES = new URL('../../api/src/main/resources/content/games.json', import.meta.url);
 /** Where a game new to the list is open when its card says nothing: the owner opens it in the free plan in the admin panel. */
 const DEFAULT_PLANS = ['basic', 'family', 'max'];

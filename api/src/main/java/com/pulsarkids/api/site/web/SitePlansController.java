@@ -1,9 +1,9 @@
 package com.pulsarkids.api.site.web;
-import com.pulsarkids.api.model.ShowcaseAudience;
+import com.pulsarkids.api.model.marketing.ShowcaseAudience;
 
 import com.pulsarkids.api.model.ApiError;
-import com.pulsarkids.api.service.BillingService;
-import com.pulsarkids.api.service.MarketingService;
+import com.pulsarkids.api.service.billing.BillingService;
+import com.pulsarkids.api.service.marketing.MarketingService;
 import com.pulsarkids.api.site.SiteRoutes;
 import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.model.HttpError;

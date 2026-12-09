@@ -1,13 +1,13 @@
 package com.pulsarkids.api.promo.web;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Auth;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.security.Auth;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.model.ApiError;
-import com.pulsarkids.api.model.PromoReward;
+import com.pulsarkids.api.model.billing.PromoReward;
 import com.pulsarkids.api.promo.PromoFields;
 import com.pulsarkids.api.promo.PromoRoutes;
-import com.pulsarkids.api.service.SubscriptionService;
+import com.pulsarkids.api.service.billing.SubscriptionService;
 import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.http.Requests;

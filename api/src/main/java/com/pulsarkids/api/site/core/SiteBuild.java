@@ -1,9 +1,9 @@
 package com.pulsarkids.api.site.core;
 
-import com.pulsarkids.api.core.Env;
-import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.core.Vars;
-import com.pulsarkids.api.model.SiteBuildState;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.common.env.Vars;
+import com.pulsarkids.api.site.model.SiteBuildState;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;

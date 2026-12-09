@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The machine-to-machine application the API deletes a parent's Auth0 users with, when an account is deleted
-# (`core/Auth0Users`, `AccountErasureService`): «Pulsar Kids API (delete users)», granted read:users + delete:users + update:users (marking a password user confirmed after the code by email) on
+# (`core/account/auth0/Auth0Users`, `AccountErasureService`): «Pulsar Kids API (delete users)», granted read:users + delete:users + update:users (marking a password user confirmed after the code by email) on
 # the tenant's Management API and nothing else. Run again, it keeps the application and only re-checks the grant.
 # It writes AUTH0_MGMT_DOMAIN / _CLIENT_ID / _CLIENT_SECRET into ../.secrets/aws/api.env and api.dev.env (replacing
 # old values); upload them with `scripts/deploy.sh prod env` / `dev env`. Without them deleting an account leaves the

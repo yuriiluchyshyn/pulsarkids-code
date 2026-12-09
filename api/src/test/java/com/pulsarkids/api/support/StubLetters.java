@@ -1,6 +1,6 @@
 package com.pulsarkids.api.support;
 
-import com.pulsarkids.api.core.Brevo;
+import com.pulsarkids.api.core.brevo.Brevo;
 import com.pulsarkids.api.mail.service.BrevoLetters;
 import com.pulsarkids.api.mail.service.BrevoLists;
 import com.pulsarkids.api.mail.service.BrevoSync;

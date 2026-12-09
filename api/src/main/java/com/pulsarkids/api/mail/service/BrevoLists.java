@@ -1,6 +1,6 @@
 package com.pulsarkids.api.mail.service;
 
-import com.pulsarkids.api.core.Brevo;
+import com.pulsarkids.api.core.brevo.Brevo;
 import com.pulsarkids.api.mail.model.BrevoList;
 import java.util.EnumMap;
 import java.util.Map;

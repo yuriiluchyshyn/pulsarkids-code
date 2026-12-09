@@ -1,8 +1,8 @@
 package com.pulsarkids.api.site.service;
 
-import com.pulsarkids.api.core.Availability;
-import com.pulsarkids.api.model.SiteBuildState;
-import com.pulsarkids.api.service.MarketingService;
+import com.pulsarkids.api.core.marketing.Availability;
+import com.pulsarkids.api.site.model.SiteBuildState;
+import com.pulsarkids.api.service.marketing.MarketingService;
 import com.pulsarkids.api.site.core.SiteBuild;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;

@@ -17,7 +17,7 @@
 - Синтаксис Resend — потрійні дужки: `{{{NAME}}}`. Resend вставляє значення як є, тому API екранує слова (`MailHtml.escape`) і не екранує адреси.
 - Список змінних шаблону — у `templates.json`; тест `scripts/brevo-templates.test.mjs` перевіряє, що HTML кожної мови використовує саме їх.
 - Що залежить від родини, плану чи дня — змінна; її слова лежать у `api/src/main/resources/messages*.properties`. Слова, що не змінюються, — у самому шаблоні, своїми для кожної мови.
-- Слова з числом мають форму на кожне число (`<ключ>.one|few|many`, `core/Plural`): «22 відкриті гри», «25 відкритих ігор».
+- Слова з числом мають форму на кожне число (`<ключ>.one|few|many`, `common/i18n/Plural`): «22 відкриті гри», «25 відкритих ігор».
 
 ## Приклади даних (`pulsar-kids-mail-templates/email-templates/mocks/<назва>.json`)
 
@@ -41,7 +41,7 @@
 ## Перегляд в адмінці: «Пошта» → «Шаблони»
 
 ```
-Brevo  ──GET /smtp/templates──► API (core/MailTemplates, BREVO_API_KEY) ──GET /api/admin/mail-templates──► MailTemplatesPage
+Brevo  ──GET /smtp/templates──► API (core/brevo/MailTemplates, BREVO_API_KEY) ──GET /api/admin/mail-templates──► MailTemplatesPage
                                                                                                          │ шаблон: тема, HTML, змінні
 pulsar-kids-mail-templates/email-templates/mocks/*.json ──(у збірці гри, mailMocks.ts)────────────────────────────────────────────► MailTemplatePreview
                                                                                                          │ mailPreview.ts: fill()
@@ -49,7 +49,7 @@ pulsar-kids-mail-templates/email-templates/mocks/*.json ──(у збірці �
                                                                                       лист у пісочниці + панель значень
 ```
 
-- **Список** (`MailTemplatesPage.tsx`) — усі шаблони, як їх зберігає Brevo, щоразу з Brevo (копії шаблонів у нас немає; гілки мов `{% if … %}` розбирає `core/MailTemplates`). Фільтри лишаються в адресі. API — `GET /api/admin/mail-templates[?id=]` (`AdminMailTemplatesController`, `MailTemplatesService`); без `BREVO_API_KEY` — `templates_not_configured`, Brevo не відповідає — `templates_unreachable`.
+- **Список** (`MailTemplatesPage.tsx`) — усі шаблони, як їх зберігає Brevo, щоразу з Brevo (копії шаблонів у нас немає; гілки мов `{% if … %}` розбирає `core/brevo/MailTemplates`). Фільтри лишаються в адресі. API — `GET /api/admin/mail-templates[?id=]` (`AdminMailTemplatesController`, `MailTemplatesService`); без `BREVO_API_KEY` — `templates_not_configured`, Brevo не відповідає — `templates_unreachable`.
 - **Шаблон** (`MailTemplatePreview.tsx`): ліворуч лист у `iframe sandbox` на 600 або 375 px, праворуч панель:
   - «Приклад» — приклади з файлу цього типу і «Як у Brevo, без даних» (шаблон із незаповненими `{{{…}}}`);
   - поле на кожну змінну шаблону (довгий текст — багаторядкове), з підказкою; лист змінюється одразу під час введення;

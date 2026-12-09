@@ -1,6 +1,6 @@
 package com.pulsarkids.api.mail.web;
 
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.WebhookToken;
 import com.pulsarkids.api.mail.service.MailInbox;

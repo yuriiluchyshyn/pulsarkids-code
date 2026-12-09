@@ -1,14 +1,14 @@
 package com.pulsarkids.api.mail.service;
 
-import com.pulsarkids.api.core.GameIndex;
-import com.pulsarkids.api.core.LockedGames;
-import com.pulsarkids.api.core.PlanPerks;
-import com.pulsarkids.api.data.entity.Child;
-import com.pulsarkids.api.data.entity.LockedInterest;
-import com.pulsarkids.api.data.entity.Parent;
-import com.pulsarkids.api.data.repo.ChildRepository;
-import com.pulsarkids.api.data.repo.LockedInterestRepository;
-import com.pulsarkids.api.data.repo.ParentRepository;
+import com.pulsarkids.api.core.content.GameIndex;
+import com.pulsarkids.api.core.plans.LockedGames;
+import com.pulsarkids.api.core.perks.PlanPerks;
+import com.pulsarkids.api.data.child.Child;
+import com.pulsarkids.api.data.plans.LockedInterest;
+import com.pulsarkids.api.data.account.Parent;
+import com.pulsarkids.api.data.child.ChildRepository;
+import com.pulsarkids.api.data.plans.LockedInterestRepository;
+import com.pulsarkids.api.data.account.ParentRepository;
 import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.MailHtml;
 import com.pulsarkids.api.mail.core.MailLinks;
@@ -17,8 +17,8 @@ import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.mail.model.MailSwitch;
 import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.service.Messages;
-import com.pulsarkids.api.service.SchemaService;
+import com.pulsarkids.api.service.i18n.Messages;
+import com.pulsarkids.api.service.schema.SchemaService;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -32,7 +32,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * The evening letter (19:00–20:00 where the parent is): one for the account, with every closed game its children touched
- * three times or more, the most touched first (`core/LockedGames`, docs/specs/features/locked-games.feature). A game the
+ * three times or more, the most touched first (`core/plans/LockedGames`, docs/specs/features/locked-games.feature). A game the
  * plan opened meanwhile is left out; what was told is counted from nothing again.
  */
 @Slf4j

@@ -8,9 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.pulsarkids.api.core.Env;
-import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.core.Vars;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.common.env.Vars;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.MailTokens;
@@ -18,7 +18,7 @@ import com.pulsarkids.api.mail.model.BrevoAttribute;
 import com.pulsarkids.api.mail.service.BrevoSync;
 import com.pulsarkids.api.mail.service.DemoLetter;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.web.Routes;
+import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.support.StubPerks;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -66,7 +66,7 @@ public class BrevoSteps {
   private com.pulsarkids.api.mail.service.MailSwitches switches;
 
   @Autowired
-  private com.pulsarkids.api.data.repo.ParentRepository switchParents;
+  private com.pulsarkids.api.data.account.ParentRepository switchParents;
 
   @Autowired
   private JdbcTemplate db;
@@ -75,7 +75,7 @@ public class BrevoSteps {
   private BrevoSync sync;
 
   @Autowired
-  private com.pulsarkids.api.service.DemoService demos;
+  private com.pulsarkids.api.service.demo.DemoService demos;
 
   @Autowired
   private com.pulsarkids.api.mail.service.EngagementService engagement;
@@ -158,7 +158,7 @@ public class BrevoSteps {
     Env.set(Vars.BREVO_SYNC, on ? "on" : "off");
     Env.set(Vars.BREVO_ENDPOINT, "http://127.0.0.1:" + brevo.getAddress().getPort() + "/v3");
     Env.set(Vars.BREVO_WEBHOOK_TOKEN, WEBHOOK_TOKEN);
-    com.pulsarkids.api.core.Brevo.forgetTemplates();
+    com.pulsarkids.api.core.brevo.Brevo.forgetTemplates();
   }
 
   // ---- the stand-in Brevo ----

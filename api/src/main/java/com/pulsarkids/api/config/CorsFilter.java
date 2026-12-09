@@ -1,10 +1,10 @@
 package com.pulsarkids.api.config;
 
-import com.pulsarkids.api.core.Env;
-import com.pulsarkids.api.core.Vars;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.common.env.Vars;
 import com.pulsarkids.api.site.SiteRoutes;
 import com.pulsarkids.api.http.Headers;
-import com.pulsarkids.api.web.Routes;
+import com.pulsarkids.api.http.Routes;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

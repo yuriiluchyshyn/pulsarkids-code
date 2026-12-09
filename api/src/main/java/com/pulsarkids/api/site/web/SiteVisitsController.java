@@ -1,10 +1,10 @@
 package com.pulsarkids.api.site.web;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Marketing;
+import com.pulsarkids.api.core.marketing.Marketing;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.model.LinkMode;
-import com.pulsarkids.api.service.VisitService;
+import com.pulsarkids.api.model.marketing.LinkMode;
+import com.pulsarkids.api.service.marketing.VisitService;
 import com.pulsarkids.api.site.SiteRoutes;
 import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.http.Requests;

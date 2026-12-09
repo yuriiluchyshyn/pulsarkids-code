@@ -1,7 +1,7 @@
 package com.pulsarkids.api.mail.core;
 
-import com.pulsarkids.api.core.GameIndex;
-import com.pulsarkids.api.core.TalkBook;
+import com.pulsarkids.api.core.content.GameIndex;
+import com.pulsarkids.api.core.content.TalkBook;
 import com.pulsarkids.api.mail.model.DigestSubject;
 import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.model.Gender;
@@ -49,7 +49,7 @@ public final class DigestNarrativeEngine {
     /** A text by its key; holes, when given, fill it (the child's gender as 0 — a boy, 1 — a girl). */
     String key(String key, Object... holes);
 
-    /** One set of a game's words for parents at a level (`core/TalkBook`); `pick` chooses the set. */
+    /** One set of a game's words for parents at a level (`core/content/TalkBook`); `pick` chooses the set. */
     Optional<TalkBook.Said> talk(String game, int level, String name, int gender, int pick);
   }
 

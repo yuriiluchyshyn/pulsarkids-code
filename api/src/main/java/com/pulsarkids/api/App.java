@@ -1,6 +1,6 @@
 package com.pulsarkids.api;
 
-import com.pulsarkids.api.core.Env;
+import com.pulsarkids.api.common.env.Env;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 

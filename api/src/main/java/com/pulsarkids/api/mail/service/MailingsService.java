@@ -1,9 +1,9 @@
 package com.pulsarkids.api.mail.service;
 
-import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.core.EngagementPerks;
-import com.pulsarkids.api.data.entity.Parent;
-import com.pulsarkids.api.data.repo.ParentRepository;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.core.perks.EngagementPerks;
+import com.pulsarkids.api.data.account.Parent;
+import com.pulsarkids.api.data.account.ParentRepository;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.Engagement;
@@ -14,8 +14,8 @@ import com.pulsarkids.api.mail.model.EngagementStep;
 import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.mail.model.Mailing;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.model.PlanTier;
-import com.pulsarkids.api.service.SchemaService;
+import com.pulsarkids.api.model.plans.PlanTier;
+import com.pulsarkids.api.service.schema.SchemaService;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;

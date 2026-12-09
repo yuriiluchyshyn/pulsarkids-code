@@ -1,7 +1,7 @@
 package com.pulsarkids.api.mail.web;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.http.Requests;
 import com.pulsarkids.api.mail.MailFields;
@@ -13,7 +13,7 @@ import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.model.PlanTier;
+import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.model.Wire;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;

@@ -1,7 +1,7 @@
 package com.pulsarkids.api.mail.core;
 
-import com.pulsarkids.api.core.Env;
-import com.pulsarkids.api.core.Secrets;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.common.security.Secrets;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Arrays;

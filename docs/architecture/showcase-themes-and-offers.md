@@ -51,7 +51,7 @@ sequenceDiagram
     participant UI as Сайт / вікно планів
 
     O->>API: PUT /api/admin/showcase { base?, campaigns? }
-    API->>DB: зберігає вибір (core/Showcase)
+    API->>DB: зберігає вибір (core/marketing/Showcase)
     UI->>API: GET /api/billing/plans · /api/site/plans · /api/site/visitor · /api/health
     API->>DB: що діє зараз (база або акція — за годинником)
     API->>ST: каталог і купони (кеш 5 хв)
@@ -59,7 +59,7 @@ sequenceDiagram
     Note over API: ShowcaseBuilds раз на хвилину: що діє змінилось → перебудова статичного сайту
 ```
 
-### Дані (`core/Showcase`)
+### Дані (`core/marketing/Showcase`)
 
 ```
 { base: Storefronts, campaigns: [ { id, name, startsAt, endsAt, ...Storefronts } ] }
@@ -149,7 +149,7 @@ Stripe приймає одну знижку на сесію, тому промо
 | Плани й стрічка для клієнтів | `api/…/service/BillingService.java` (`plansFor`, `showcase`, `showcaseOf`) |
 | Адмінка API | `api/…/web/AdminShowcaseController.java` |
 | Перебудова сайту | `api/…/site/service/ShowcaseBuilds.java` |
-| Енуми | `model/SiteTheme`, `model/OfferChoice` |
+| Енуми | `model/marketing/SiteTheme`, `model/billing/OfferChoice` |
 | Розрахунки клієнтів | `packages/plans/src/index.ts` (`periodsOf`, `offeredView`, `yearBadge`, `maxPromoDiscountPercent`, `offeredCatalog`, `tickerPercent`) |
 | Сайт | `website/src/scripts/ticker.ts`, `website/src/styles/ticker.css`, `website/src/plans.ts` |
 | Гра | `game/src/components/paywall/{PromoTicker,PlanCards,Paywall}.tsx`, `PromoTicker.module.css`, `PlanCards.module.css` (`[data-site-theme=…] .cardPro`), `pages/admin/ShowcasePage.tsx` |

@@ -27,7 +27,7 @@
 
 У Максимальному дітей без обмежень (`PlanRights.unlimitedChildren`; число в рядку `max` таблиці не діє). Купити його не можна: `admin_only`, у каталозі клієнтів його немає, `Catalog.order` відмовляє.
 
-`core/PlanRights` (типові значення й перевірка правок), `service/PlansService` (читання раз на 10 с), `Allowance` (`SubscriptionService.allowanceOf`) — що діє для акаунта. Клієнти отримують `limits.rights` і `limits.closedGames` (`GET /api/state`) та `allowance` (`GET /api/billing/me`). Діти й хвилини йдуть і в каталог планів (`BillingService.withRights`), тож картки й ліміти не розходяться.
+`core/plans/PlanRights` (типові значення й перевірка правок), `service/plans/PlansService` (читання раз на 10 с), `Allowance` (`SubscriptionService.allowanceOf`) — що діє для акаунта. Клієнти отримують `limits.rights` і `limits.closedGames` (`GET /api/state`) та `allowance` (`GET /api/billing/me`). Діти й хвилини йдуть і в каталог планів (`BillingService.withRights`), тож картки й ліміти не розходяться.
 
 | Право | Де діє |
 |---|---|
@@ -62,13 +62,13 @@
 
 ## Числа ігор на картці
 
-`core/PlanGames` → `games: { <мова>: { open, all, topics } }` кожного плану в `GET /api/billing/plans` і `/api/site/plans`: ігри мови без схованих і ще не відкритих (`Availability`), з них відкриті в плані. У рядках Stripe: `{open_games}` («33 гри з 42» або «Усі 42 гри»), `{games}`, `{topics}`. Кілька рядків в одному ключі metadata розділяє `|` (у продукту Stripe не більше 50 ключів); рядок із `{keep}` видно на картці кожного плану («Якісна озвучка»). **Рядок про право** починається з мітки `{if_time}`, `{if_minutes}`, `{if_goals}`, `{if_progress}`, `{if_themes}` чи `{if_level}` і видно його лише поки план має це право в адмінці (`core/PlanLines`); `{kids}` і `{minutes}` — числа плану звідти ж. Тобто права й числа редагуються в адмінці (наша база), а картка на сайті й у кабінеті йде за ними сама; слова лишаються в Stripe. Зміна планів в адмінці чи каталогу Stripe замовляє нову збірку сайту (`ShowcaseBuilds`).
+`core/plans/PlanGames` → `games: { <мова>: { open, all, topics } }` кожного плану в `GET /api/billing/plans` і `/api/site/plans`: ігри мови без схованих і ще не відкритих (`Availability`), з них відкриті в плані. У рядках Stripe: `{open_games}` («33 гри з 42» або «Усі 42 гри»), `{games}`, `{topics}`. Кілька рядків в одному ключі metadata розділяє `|` (у продукту Stripe не більше 50 ключів); рядок із `{keep}` видно на картці кожного плану («Якісна озвучка»). **Рядок про право** починається з мітки `{if_time}`, `{if_minutes}`, `{if_goals}`, `{if_progress}`, `{if_themes}` чи `{if_level}` і видно його лише поки план має це право в адмінці (`core/plans/PlanLines`); `{kids}` і `{minutes}` — числа плану звідти ж. Тобто права й числа редагуються в адмінці (наша база), а картка на сайті й у кабінеті йде за ними сама; слова лишаються в Stripe. Зміна планів в адмінці чи каталогу Stripe замовляє нову збірку сайту (`ShowcaseBuilds`).
 
 ## Закрита гра
 
 Уся картка трохи розмита, але читається, замок чіткий; такі ігри стоять останніми (`HubPage`); дотик будь-де по картці відкриває `ClosedGameModal` — без планів, цін і прохань (правило `NO_PAYWALL_IN_CHILD_MODE` у скілі `game-implementation`). Рядок для батьків не озвучується (`data-no-read`). Сервер не починає сеанс такої гри (`POST /api/v1/session/start` із `gameId` → 403 `game_closed`).
 
-Торкання рахує `POST /api/child/locked-game` (`wk_blurred_game_interest`). Увечері 19:00–20:00 за часом батьків іде один лист на акаунт (`mail/service/LockedGamesLetter`, правила — `core/LockedGames`): ігри з 3+ торканнями, повтор не частіше ніж раз на 3 дні. Вимикач — «Розсилка» й відписка в листі. Посилання `?openPaywall=1&games=…` відкриває вікно планів (`core/app/closedGames.ts`).
+Торкання рахує `POST /api/child/locked-game` (`wk_blurred_game_interest`). Увечері 19:00–20:00 за часом батьків іде один лист на акаунт (`mail/service/LockedGamesLetter`, правила — `core/plans/LockedGames`): ігри з 3+ торканнями, повтор не частіше ніж раз на 3 дні. Вимикач — «Розсилка» й відписка в листі. Посилання `?openPaywall=1&games=…` відкриває вікно планів (`core/app/closedGames.ts`).
 
 ## Якість завдань
 

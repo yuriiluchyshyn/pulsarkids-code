@@ -1,9 +1,9 @@
 package com.pulsarkids.api.mail.service;
 
-import com.pulsarkids.api.core.Availability;
-import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.data.entity.Parent;
-import com.pulsarkids.api.data.repo.ParentRepository;
+import com.pulsarkids.api.core.marketing.Availability;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.data.account.Parent;
+import com.pulsarkids.api.data.account.ParentRepository;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.data.MailAnswerEntry;
@@ -14,7 +14,7 @@ import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.service.SchemaService;
+import com.pulsarkids.api.service.schema.SchemaService;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;

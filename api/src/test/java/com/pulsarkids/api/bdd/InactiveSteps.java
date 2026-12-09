@@ -5,14 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.service.InactiveService;
 import com.pulsarkids.api.mail.service.MailInbox;
 import com.pulsarkids.api.mail.service.MailOutbox;
-import com.pulsarkids.api.model.PlanTier;
+import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.support.StubPerks;
-import com.pulsarkids.api.web.Routes;
+import com.pulsarkids.api.http.Routes;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -35,7 +35,7 @@ public class InactiveSteps {
   private com.pulsarkids.api.mail.service.MailSwitches switches;
 
   @Autowired
-  private com.pulsarkids.api.data.repo.ParentRepository switchParents;
+  private com.pulsarkids.api.data.account.ParentRepository switchParents;
 
   @Autowired
   JdbcTemplate db;

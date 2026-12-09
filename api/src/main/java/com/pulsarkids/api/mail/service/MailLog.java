@@ -1,13 +1,13 @@
 package com.pulsarkids.api.mail.service;
 
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.data.MailEntry;
 import com.pulsarkids.api.mail.data.MailEntryRepository;
 import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.service.SchemaService;
-import com.pulsarkids.api.core.Availability;
+import com.pulsarkids.api.service.schema.SchemaService;
+import com.pulsarkids.api.core.marketing.Availability;
 import jakarta.persistence.criteria.Predicate;
 import java.time.Instant;
 import java.time.LocalDate;

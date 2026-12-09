@@ -1,6 +1,6 @@
 package com.pulsarkids.api.asyncjobs;
 
-import com.pulsarkids.api.core.Brevo;
+import com.pulsarkids.api.core.brevo.Brevo;
 import com.pulsarkids.api.mail.service.BrevoSync;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

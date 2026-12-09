@@ -1,5 +1,6 @@
 package com.pulsarkids.api.model;
 
+import com.pulsarkids.api.model.feedback.FeedbackKind;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 

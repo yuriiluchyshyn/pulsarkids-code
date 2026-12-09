@@ -1,14 +1,14 @@
 package com.pulsarkids.api.bdd;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Env;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.mail.service.MailOutbox;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.model.PlanTier;
+import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.support.StubPerks;
 import com.pulsarkids.api.support.TestEnv;
-import com.pulsarkids.api.web.Routes;
+import com.pulsarkids.api.http.Routes;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.net.URI;

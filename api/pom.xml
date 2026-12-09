@@ -77,7 +77,7 @@
       <artifactId>stripe-java</artifactId>
       <version>33.4.0</version>
     </dependency>
-    <!-- The visitor's country by address (core/GeoIp: a DB-IP country .mmdb). -->
+    <!-- The visitor's country by address (common/geo/GeoIp: a DB-IP country .mmdb). -->
     <dependency>
       <groupId>com.maxmind.geoip2</groupId>
       <artifactId>geoip2</artifactId>
@@ -255,19 +255,21 @@
             </dependencies>
             <configuration>
               <targetClasses>
-                <param>com.pulsarkids.api.core.Pauses</param>
-                <param>com.pulsarkids.api.core.Reading</param>
-                <param>com.pulsarkids.api.core.ScreenTime</param>
-                <param>com.pulsarkids.api.core.RateWindow</param>
-                <param>com.pulsarkids.api.core.FeedbackRules</param>
-                <param>com.pulsarkids.api.core.Emails</param>
-                <param>com.pulsarkids.api.core.Analytics</param>
-                <param>com.pulsarkids.api.core.MetaConversions</param>
-                <param>com.pulsarkids.api.core.Secrets</param>
+                <param>com.pulsarkids.api.core.speech.Pauses</param>
+                <param>com.pulsarkids.api.core.speech.Reading</param>
+                <param>com.pulsarkids.api.core.child.ScreenTime</param>
+                <param>com.pulsarkids.api.common.security.RateWindow</param>
+                <param>com.pulsarkids.api.core.feedback.FeedbackRules</param>
+                <param>com.pulsarkids.api.core.account.Emails</param>
+                <param>com.pulsarkids.api.core.marketing.Analytics</param>
+                <param>com.pulsarkids.api.core.marketing.MetaConversions</param>
+                <param>com.pulsarkids.api.common.security.Secrets</param>
                 <param>com.pulsarkids.api.mail.core.*</param>
               </targetClasses>
               <targetTests>
                 <param>com.pulsarkids.api.core.*Test</param>
+                <param>com.pulsarkids.api.core.**.*Test</param>
+                <param>com.pulsarkids.api.common.**.*Test</param>
                 <param>com.pulsarkids.api.mail.*Test</param>
               </targetTests>
               <!-- 2026-11-23: 73% killed, 84% test strength (506 mutants). The build fails below this — raise it as tests grow. -->

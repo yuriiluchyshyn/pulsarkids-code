@@ -49,11 +49,11 @@ description: Як додати в Pulsar Kids нову мову (зараз uk, 
 
 - Константа в `model/Lang.java` (код, голос Google, локалі). Більше ніде немає списку, який треба доповнювати.
 - `src/main/resources/messages_xx.properties`: усі ключі з `messages.properties`, разом із `mail.*`. Тест `MessagesTest` знаходить пропуски.
-- `core/Plural.java`: правило множини мови (`case XX ->`).
-- `core/Tts.java` / `Lang`: хмарний голос.
+- `common/i18n/Plural.java`: правило множини мови (`case XX ->`).
+- `core/speech/Tts.java` / `Lang`: хмарний голос.
 - `facts.tsv`, `talk.tsv`: колонка мови.
 - Портал оплати Stripe: `SubscriptionService.portal…`, `.setLocale(...)` біля рядка `Locale.PL`. Додай гілку, бо інакше буде англійська.
-- Країна → мова: `core/GeoIp` + `offeredLang` (гра) і `Lang.of(locale)`.
+- Країна → мова: `common/geo/GeoIp` + `offeredLang` (гра) і `Lang.of(locale)`.
 - `ApiTest` і всі `*.feature`, які перелічують мови.
 
 ## 5. Листи (Brevo)
@@ -63,7 +63,7 @@ description: Як додати в Pulsar Kids нову мову (зараз uk, 
 - `pulsar-kids-mail-templates/email-templates/templates.json`: у кожного листа є `subject.xx`.
 - HTML кожною мовою: `pulsar-kids-mail-templates/email-templates/xx/<name>.html` (нова тека мови; `LANGS` і `byLanguage` у `scripts/brevo-templates.mjs` — нова гілка `{% elif … == "xx" %}`, потім `--build` для `brevo/`). Генератори: `scripts/service-templates.mjs`, `scripts/engagement-templates.mjs`, `scripts/mail-tasks.mjs`, `scripts/mail-layout.mjs` (підвал, «Налаштувати листи»). Приклади даних для перегляду лежать у `email-templates/mocks/`.
 - `scripts/brevo-templates.mjs`: `LANGS`. Порядок має значення: гілки `{% if params.LANG == "xx" %}` / `{% elif … %}` пишуться в цьому порядку, а **`else` — завжди українська**.
-- `core/MailTemplates.java` (`OTHERWISE`) розбирає ці гілки для адмінки. Нова мова з'являється там сама, якщо шаблон має гілку.
+- `core/brevo/MailTemplates.java` (`OTHERWISE`) розбирає ці гілки для адмінки. Нова мова з'являється там сама, якщо шаблон має гілку.
 - Атрибут контакту `MAIL_LANG` у Brevo — текстовий, нового значення не потребує. Але сценарії (`scripts/brevo-workflow.mjs`) нічого не знають про мову, бо мова живе в шаблоні.
 - Після змін: `node scripts/brevo-templates.mjs` (сухий прогін), потім `--apply`. Старі шаблони видаляються тільки за «так» власника.
 

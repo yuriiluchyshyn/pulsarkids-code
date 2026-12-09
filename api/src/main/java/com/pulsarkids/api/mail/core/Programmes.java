@@ -1,8 +1,8 @@
 package com.pulsarkids.api.mail.core;
 
-import com.pulsarkids.api.core.Weeks;
+import com.pulsarkids.api.common.time.Weeks;
 import com.pulsarkids.api.mail.model.InfoProgramme;
-import com.pulsarkids.api.model.PlanTier;
+import com.pulsarkids.api.model.plans.PlanTier;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;

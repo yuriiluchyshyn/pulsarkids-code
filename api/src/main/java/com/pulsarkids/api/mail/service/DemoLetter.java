@@ -1,8 +1,8 @@
 package com.pulsarkids.api.mail.service;
 
-import com.pulsarkids.api.core.EngagementPerks;
-import com.pulsarkids.api.core.Plural;
-import com.pulsarkids.api.data.entity.Parent;
+import com.pulsarkids.api.core.perks.EngagementPerks;
+import com.pulsarkids.api.common.i18n.Plural;
+import com.pulsarkids.api.data.account.Parent;
 import com.pulsarkids.api.mail.core.MailHtml;
 import com.pulsarkids.api.mail.core.MailLinks;
 import com.pulsarkids.api.mail.model.MailKind;
@@ -10,8 +10,8 @@ import com.pulsarkids.api.mail.model.MailStatus;
 import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.service.DemoService;
-import com.pulsarkids.api.service.Messages;
+import com.pulsarkids.api.service.demo.DemoService;
+import com.pulsarkids.api.service.i18n.Messages;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

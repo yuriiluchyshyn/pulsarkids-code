@@ -467,7 +467,7 @@ Stripe Tax → Monitoring сам показує, де наближаються �
 | 2026-11-24 | «Видно прогрес: кабінет і лист щотижня» — лише Family; щотижневий лист Базовому не йде | рядки «що входить» у Stripe, `SubscriptionService.Allowance.progress`, `DigestService` |
 | 2026-11-24 | Сторінка підписки: що входить ✓ і закресленим, чого немає; «Змінити план» — вікно | `SubscriptionPage` (`PlanIncludes`), `ChangePlanDialog` |
 | 2026-11-24 | Підпис біля «Перейти на Family»: навіщо переходити | `BillingSection`, `billing.section.upgradeWhy` |
-| 2026-11-24 | Офери й партнерські коди — лише промокоди Stripe; посилання `?offer=` / `?promo=` проходить вхід чи реєстрацію і застосовує код у пейволі; в адмінці немає створення оферів і кодів; в «Акаунтах» видно офер і промокод, кнопки Auth0 і Stripe | `core/app/offer.ts`, `PaywallGate`, `SubscriptionService.signedIn`, `AccountsPage` (`ConsoleLinks`), `core/Consoles` |
+| 2026-11-24 | Офери й партнерські коди — лише промокоди Stripe; посилання `?offer=` / `?promo=` проходить вхід чи реєстрацію і застосовує код у пейволі; в адмінці немає створення оферів і кодів; в «Акаунтах» видно офер і промокод, кнопки Auth0 і Stripe | `core/app/offer.ts`, `PaywallGate`, `SubscriptionService.signedIn`, `AccountsPage` (`ConsoleLinks`), `core/account/Consoles` |
 | 2026-11-24 | 10 кодів «безкоштовно назавжди» (`FREE-…`, одна сім'я кожен); використання рахує Stripe | купон `FREE_100_FOREVER`, `freeSubscription` |
 | 2026-11-24 | «VIP» прибрано звідусіль; «довічного» подарунка в базі більше немає | — |
 | 2026-11-24 | У нашій базі нічого про плани й оплати — лише id клієнта Stripe; Basic — підписка на 0; засновники — Family з `FOUNDER_100_FOREVER` | `SubscriptionService`, `schema.sql` |

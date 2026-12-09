@@ -4,7 +4,7 @@ import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.model.MailAnswer;
 import com.pulsarkids.api.mail.model.MailKind;
-import com.pulsarkids.api.model.BillingPeriod;
+import com.pulsarkids.api.model.billing.BillingPeriod;
 import com.pulsarkids.api.model.Lang;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -18,9 +18,9 @@ import lombok.NoArgsConstructor;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MailLinks {
-  /** `https://pulsarkids.com/parents` — the portal's path on the site's domain (`core/Portals`). */
+  /** `https://pulsarkids.com/parents` — the portal's path on the site's domain (`common/env/Portals`). */
   public static String parents() {
-    return com.pulsarkids.api.core.Portals.parents();
+    return com.pulsarkids.api.common.env.Portals.parents();
   }
 
   private static String q(String value) {
@@ -34,7 +34,7 @@ public final class MailLinks {
 
   /** What a mail client calls to unsubscribe from this kind of letter in one click (RFC 8058). */
   public static String oneClick(long parentId, MailKind kind) {
-    return com.pulsarkids.api.core.Portals.api() + MailRoutes.UNSUBSCRIBE + "?" + MailFields.TOKEN + "=" + q(MailTokens.sign(parentId)) + "&" + MailFields.KIND + "=" + kind.wire();
+    return com.pulsarkids.api.common.env.Portals.api() + MailRoutes.UNSUBSCRIBE + "?" + MailFields.TOKEN + "=" + q(MailTokens.sign(parentId)) + "&" + MailFields.KIND + "=" + kind.wire();
   }
 
   /** The parents' sign-in with an invitation in it. */
@@ -66,14 +66,14 @@ public final class MailLinks {
     return parents() + MailRoutes.ANSWER_PAGE + "?" + MailFields.TOKEN + "=" + q(MailTokens.sign(parentId)) + "&" + MailFields.ANSWER + "=" + answer.wire() + "&" + MailFields.LANG + "=" + lang.wire();
   }
 
-  /** The «Ви почали демо» letter's button: the demo's parents' area, opened without signing in (`core/DemoTokens`). */
+  /** The «Ви почали демо» letter's button: the demo's parents' area, opened without signing in (`core/demo/DemoTokens`). */
   public static String demo(long parentId) {
-    return com.pulsarkids.api.core.Portals.api() + com.pulsarkids.api.web.Routes.DEMO_RESUME + "?" + com.pulsarkids.api.model.Fields.TOKEN + "=" + q(com.pulsarkids.api.core.DemoTokens.sign(parentId));
+    return com.pulsarkids.api.common.env.Portals.api() + com.pulsarkids.api.http.Routes.DEMO_RESUME + "?" + com.pulsarkids.api.model.Fields.TOKEN + "=" + q(com.pulsarkids.api.core.demo.DemoTokens.sign(parentId));
   }
 
   /** The letter's second button: the same way in, then Family's payment for a year (the code by email first). */
   public static String demoFamily(long parentId) {
-    return demo(parentId) + "&" + com.pulsarkids.api.model.Fields.NEXT + "=" + com.pulsarkids.api.model.PlanTier.FAMILY.wire();
+    return demo(parentId) + "&" + com.pulsarkids.api.model.Fields.NEXT + "=" + com.pulsarkids.api.model.plans.PlanTier.FAMILY.wire();
   }
 
   /** The way to the game from a letter of an information programme (`InfoProgramme`): the cabinet, where the children are. */

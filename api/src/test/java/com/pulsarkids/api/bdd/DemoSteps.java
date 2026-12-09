@@ -7,27 +7,27 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Auth;
-import com.pulsarkids.api.core.Auth0;
-import com.pulsarkids.api.core.Auth0Users;
-import com.pulsarkids.api.core.DemoTokens;
-import com.pulsarkids.api.core.Env;
-import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.core.Vars;
+import com.pulsarkids.api.common.security.Auth;
+import com.pulsarkids.api.core.account.auth0.Auth0;
+import com.pulsarkids.api.core.account.auth0.Auth0Users;
+import com.pulsarkids.api.core.demo.DemoTokens;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.common.env.Vars;
 import com.pulsarkids.api.mail.service.EngagementService;
 import com.pulsarkids.api.mail.service.LockedGamesLetter;
 import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.mail.service.MailOutbox;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.service.Messages;
+import com.pulsarkids.api.service.i18n.Messages;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.model.PlanTier;
-import com.pulsarkids.api.service.DemoService;
-import com.pulsarkids.api.service.MarketingService;
-import com.pulsarkids.api.service.SubscriptionService;
-import com.pulsarkids.api.core.GameIndex;
+import com.pulsarkids.api.model.plans.PlanTier;
+import com.pulsarkids.api.service.demo.DemoService;
+import com.pulsarkids.api.service.marketing.MarketingService;
+import com.pulsarkids.api.service.billing.SubscriptionService;
+import com.pulsarkids.api.core.content.GameIndex;
 import com.pulsarkids.api.model.Defaults;
-import com.pulsarkids.api.web.Routes;
+import com.pulsarkids.api.http.Routes;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
@@ -72,7 +72,7 @@ public class DemoSteps {
   private com.pulsarkids.api.mail.service.MailSwitches switches;
 
   @Autowired
-  private com.pulsarkids.api.data.repo.ParentRepository switchParents;
+  private com.pulsarkids.api.data.account.ParentRepository switchParents;
 
   @Autowired
   JdbcTemplate db;
@@ -99,7 +99,7 @@ public class DemoSteps {
   SubscriptionService subscriptions;
 
   @Autowired
-  com.pulsarkids.api.data.repo.SettingRepository settings;
+  com.pulsarkids.api.data.marketing.SettingRepository settings;
 
   /** The paid mode stored before a scenario switched it on; null — the scenario left it alone. */
   private Boolean paidBefore;
@@ -131,12 +131,12 @@ public class DemoSteps {
     List<com.pulsarkids.api.mail.service.BrevoLetters.Letter> got = com.pulsarkids.api.support.StubLetters.to(email);
     assertEquals(1, got.size(), got.toString());
     com.pulsarkids.api.mail.service.BrevoLetters.Letter one = got.get(0);
-    com.fasterxml.jackson.databind.node.ObjectNode out = com.pulsarkids.api.core.Json.object();
+    com.fasterxml.jackson.databind.node.ObjectNode out = com.pulsarkids.api.common.json.Json.object();
     out.put("subject", one.subject());
     out.put("list", one.template().getList().getTitle());
     com.fasterxml.jackson.databind.node.ObjectNode template = out.putObject("template");
     template.put("id", one.template().getBrevoName());
-    template.set("variables", com.pulsarkids.api.core.Json.MAPPER.valueToTree(one.variables()));
+    template.set("variables", com.pulsarkids.api.common.json.Json.MAPPER.valueToTree(one.variables()));
     return out;
   }
 

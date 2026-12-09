@@ -5,15 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.core.PlanRights;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.core.plans.PlanRights;
 import com.pulsarkids.api.http.Headers;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.Discover;
 import com.pulsarkids.api.mail.core.Engagement;
 import com.pulsarkids.api.mail.core.Programmes;
 import com.pulsarkids.api.mail.model.InfoProgramme;
-import com.pulsarkids.api.model.PlanTier;
+import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.support.TestEnv;
 import io.cucumber.java.After;
 import io.cucumber.java.en.When;
@@ -266,7 +266,7 @@ public class ProgrammeSteps {
     // The weeks end with the one before TODAY's; the facts fall on its first days.
     LocalDate monday = TODAY.minusWeeks(1).with(DayOfWeek.MONDAY);
     Set<String> weeks = new HashSet<>();
-    for (int i = 0; i < taskWeeks; i++) weeks.add(com.pulsarkids.api.core.Weeks.key(monday.minusWeeks(i).atStartOfDay(ZONE).toInstant(), ZONE));
+    for (int i = 0; i < taskWeeks; i++) weeks.add(com.pulsarkids.api.common.time.Weeks.key(monday.minusWeeks(i).atStartOfDay(ZONE).toInstant(), ZONE));
     Set<LocalDate> told = new HashSet<>();
     for (int i = 0; i < factDays; i++) told.add(monday.plusDays(i));
     assertEquals(expected, Programmes.seenPlayDays(weeks, told, ZONE));
@@ -625,7 +625,7 @@ public class ProgrammeSteps {
   @Given("^родина на плані (\\S+), у якому немає (\\S+)$")
   public void planWithout(String plan, String slug) {
     onPlan(plan);
-    rhythmOpen = new java.util.LinkedHashSet<>(com.pulsarkids.api.core.GameIndex.ids());
+    rhythmOpen = new java.util.LinkedHashSet<>(com.pulsarkids.api.core.content.GameIndex.ids());
     rhythmOpen.remove(com.pulsarkids.api.mail.core.Rhythm.gameOf(slug));
   }
 

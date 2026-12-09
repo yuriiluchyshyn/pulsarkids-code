@@ -1,18 +1,18 @@
 package com.pulsarkids.api.mail.service;
 
 import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.pulsarkids.api.core.Emails;
-import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.core.Mail;
-import com.pulsarkids.api.data.entity.Parent;
-import com.pulsarkids.api.data.repo.ParentRepository;
+import com.pulsarkids.api.core.account.Emails;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.core.brevo.Mail;
+import com.pulsarkids.api.data.account.Parent;
+import com.pulsarkids.api.data.account.ParentRepository;
 import com.pulsarkids.api.mail.data.MailEntry;
 import com.pulsarkids.api.mail.data.MailEntryRepository;
 import com.pulsarkids.api.mail.model.MailDirection;
 import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.mail.model.MailStatus;
-import com.pulsarkids.api.service.SchemaService;
+import com.pulsarkids.api.service.schema.SchemaService;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -22,7 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The one door every letter of ours leaves by: hands it to Brevo (`core/Mail`) and writes it into the journal
+ * The one door every letter of ours leaves by: hands it to Brevo (`core/brevo/Mail`) and writes it into the journal
  * (`wk_mail_log`) — sent or not, with its text — so the owner sees every conversation in the admin's «Пошта».
  * Letters to families go from `Mail.familyFrom()` (`hello@`), the forwards to the owner from `Mail.ownerFrom()`.
  */

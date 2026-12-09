@@ -1,6 +1,6 @@
 package com.pulsarkids.api.mail.core;
 
-import com.pulsarkids.api.core.Weeks;
+import com.pulsarkids.api.common.time.Weeks;
 import com.pulsarkids.api.mail.model.DigestSubject;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Wire;

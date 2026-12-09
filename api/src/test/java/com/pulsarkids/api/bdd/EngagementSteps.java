@@ -7,9 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.EngagementPerks;
-import com.pulsarkids.api.core.Env;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.core.perks.EngagementPerks;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.MailTokens;
 import com.pulsarkids.api.mail.model.BrevoAttribute;
@@ -17,18 +17,18 @@ import com.pulsarkids.api.mail.model.EngagementStatus;
 import com.pulsarkids.api.mail.model.EngagementStep;
 import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.mail.service.EngagementService;
-import com.pulsarkids.api.model.BillingPeriod;
+import com.pulsarkids.api.model.billing.BillingPeriod;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.model.PlanTier;
+import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.service.MarketingService;
-import com.pulsarkids.api.service.Messages;
-import com.pulsarkids.api.service.SubscriptionService;
+import com.pulsarkids.api.service.marketing.MarketingService;
+import com.pulsarkids.api.service.i18n.Messages;
+import com.pulsarkids.api.service.billing.SubscriptionService;
 import com.pulsarkids.api.support.StubPerks;
 import com.pulsarkids.api.support.TestEnv;
-import com.pulsarkids.api.web.Routes;
+import com.pulsarkids.api.http.Routes;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
@@ -397,9 +397,9 @@ public class EngagementSteps {
   }
 
   @Autowired
-  com.pulsarkids.api.data.repo.ParentRepository parents;
+  com.pulsarkids.api.data.account.ParentRepository parents;
 
-  private com.pulsarkids.api.data.entity.Parent parent(String email) {
+  private com.pulsarkids.api.data.account.Parent parent(String email) {
     return parents.findById(ids.get(email)).orElseThrow();
   }
 

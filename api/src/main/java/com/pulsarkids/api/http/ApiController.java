@@ -1,10 +1,10 @@
 package com.pulsarkids.api.http;
 
 import com.pulsarkids.api.model.HttpError;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.service.Messages;
+import com.pulsarkids.api.service.i18n.Messages;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

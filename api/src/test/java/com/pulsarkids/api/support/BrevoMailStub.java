@@ -2,8 +2,8 @@ package com.pulsarkids.api.support;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.pulsarkids.api.core.Brevo;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.core.brevo.Brevo;
+import com.pulsarkids.api.common.json.Json;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;

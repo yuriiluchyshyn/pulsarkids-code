@@ -9,11 +9,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Auth0Users;
-import com.pulsarkids.api.core.Env;
-import com.pulsarkids.api.core.FeedbackRules;
-import com.pulsarkids.api.core.GeoIp;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.core.account.auth0.Auth0Users;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.core.feedback.FeedbackRules;
+import com.pulsarkids.api.common.geo.GeoIp;
+import com.pulsarkids.api.common.json.Json;
 import com.sun.net.httpserver.HttpServer;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import java.net.InetSocketAddress;
@@ -904,14 +904,14 @@ class ApiTest {
   com.pulsarkids.api.mail.service.LockedGamesLetter lockedGames;
 
   @org.springframework.beans.factory.annotation.Autowired
-  com.pulsarkids.api.service.BillingService billingService;
+  com.pulsarkids.api.service.billing.BillingService billingService;
 
   @org.springframework.beans.factory.annotation.Autowired
-  com.pulsarkids.api.service.MarketingService marketingService;
+  com.pulsarkids.api.service.marketing.MarketingService marketingService;
 
   /** As if paying had first been switched on at `at` (the switch itself is left as it is). */
   private void paidSince(java.time.Instant at) {
-    marketingService.setSetting(com.pulsarkids.api.service.MarketingService.PAID_SINCE_KEY, com.fasterxml.jackson.databind.node.TextNode.valueOf(at.toString()));
+    marketingService.setSetting(com.pulsarkids.api.service.marketing.MarketingService.PAID_SINCE_KEY, com.fasterxml.jackson.databind.node.TextNode.valueOf(at.toString()));
     // Saving the switch makes the service read the day anew.
     marketingService.setPaidMode(marketingService.paidModeStored());
   }
@@ -1005,7 +1005,7 @@ class ApiTest {
   // ---------------------------------------------------------------------------
 
   @org.springframework.beans.factory.annotation.Autowired
-  com.pulsarkids.api.service.SubscriptionService subscriptionService;
+  com.pulsarkids.api.service.billing.SubscriptionService subscriptionService;
 
   @FunctionalInterface
   private interface Sandboxed {
@@ -1055,7 +1055,7 @@ class ApiTest {
       JsonNode chosen = call("GET", "/api/billing/me", null, auth).body();
       assertEquals("free", chosen.get("access").asText(), chosen.toString());
       assertFalse(chosen.get("mustChoose").asBoolean());
-      String customer = subscriptionService.customerOf((int) id, com.pulsarkids.api.model.BillingMode.TEST);
+      String customer = subscriptionService.customerOf((int) id, com.pulsarkids.api.model.billing.BillingMode.TEST);
       assertNotNull(customer);
       com.stripe.model.Subscription basic = sandbox().v1().subscriptions().list(com.stripe.param.SubscriptionListParams.builder().setCustomer(customer).build()).getData().get(0);
       assertEquals(0L, basic.getItems().getData().get(0).getPrice().getUnitAmount());
@@ -1137,13 +1137,13 @@ class ApiTest {
       long id = login.body().at("/user/id").asLong();
       String[] auth = {"Authorization", "Bearer " + login.text("token")};
       assertEquals("free", call("GET", "/api/billing/me", null, auth).body().get("access").asText());
-      String customer = subscriptionService.customerOf((int) id, com.pulsarkids.api.model.BillingMode.TEST);
+      String customer = subscriptionService.customerOf((int) id, com.pulsarkids.api.model.billing.BillingMode.TEST);
       com.stripe.model.PaymentMethod card = sandbox().v1().paymentMethods().attach("pm_card_visa", com.stripe.param.PaymentMethodAttachParams.builder().setCustomer(customer).build());
-      com.pulsarkids.api.core.Catalog.View view = billingService.catalog(com.pulsarkids.api.model.BillingMode.TEST);
+      com.pulsarkids.api.core.billing.Catalog.View view = billingService.catalog(com.pulsarkids.api.model.billing.BillingMode.TEST);
       String family = null;
-      for (com.pulsarkids.api.model.PlanTier tier : new com.pulsarkids.api.model.PlanTier[] {com.pulsarkids.api.model.PlanTier.BASIC, com.pulsarkids.api.model.PlanTier.FAMILY}) {
-        String plan = com.pulsarkids.api.core.Catalog.planId(view, tier);
-        com.pulsarkids.api.core.Catalog.Order order = com.pulsarkids.api.core.Catalog.order(view, plan, "US", com.pulsarkids.api.model.BillingPeriod.MONTH, com.pulsarkids.api.core.Catalog.childrenIncluded(view, plan)).order();
+      for (com.pulsarkids.api.model.plans.PlanTier tier : new com.pulsarkids.api.model.plans.PlanTier[] {com.pulsarkids.api.model.plans.PlanTier.BASIC, com.pulsarkids.api.model.plans.PlanTier.FAMILY}) {
+        String plan = com.pulsarkids.api.core.billing.Catalog.planId(view, tier);
+        com.pulsarkids.api.core.billing.Catalog.Order order = com.pulsarkids.api.core.billing.Catalog.order(view, plan, "US", com.pulsarkids.api.model.billing.BillingPeriod.MONTH, com.pulsarkids.api.core.billing.Catalog.childrenIncluded(view, plan)).order();
         family = sandbox().v1().subscriptions().create(com.stripe.param.SubscriptionCreateParams.builder().setCustomer(customer).setDefaultPaymentMethod(card.getId())
             .addItem(com.stripe.param.SubscriptionCreateParams.Item.builder().setPrice(order.planPriceId()).setQuantity(1L).build()).build()).getId();
         subscriptionService.forget(customer);
@@ -1193,7 +1193,7 @@ class ApiTest {
         assertTrue(List.of("uk", "en", "pl").contains(letter.at("/template/variables/LANG").asText()), letter.toString());
         String told = letter.at("/template/variables/GAMES").asText();
         assertEquals(2, told.split("\n").length, told);
-        assertTrue(told.startsWith(com.pulsarkids.api.core.GameIndex.title("math:add", com.pulsarkids.api.model.Lang.EN)) || told.contains("4"), told);
+        assertTrue(told.startsWith(com.pulsarkids.api.core.content.GameIndex.title("math:add", com.pulsarkids.api.model.Lang.EN)) || told.contains("4"), told);
         assertTrue(letter.at("/headers/List-Unsubscribe").asText().contains("locked_games"), letter.toString());
         assertEquals(0, lockedGames.pass(evening.plusSeconds(600)), "one letter an evening");
         // Switched off: nothing, however many touches.

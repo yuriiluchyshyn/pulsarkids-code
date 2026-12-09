@@ -1,12 +1,12 @@
 package com.pulsarkids.api.mail.service;
 
-import com.pulsarkids.api.core.Billing;
+import com.pulsarkids.api.core.billing.Billing;
 import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Text;
-import com.pulsarkids.api.model.WithdrawalReceived;
-import com.pulsarkids.api.service.Messages;
+import com.pulsarkids.api.model.billing.WithdrawalReceived;
+import com.pulsarkids.api.service.i18n.Messages;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;

@@ -1,6 +1,6 @@
 package com.pulsarkids.api.asyncjobs;
 
-import com.pulsarkids.api.service.DemoService;
+import com.pulsarkids.api.service.demo.DemoService;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

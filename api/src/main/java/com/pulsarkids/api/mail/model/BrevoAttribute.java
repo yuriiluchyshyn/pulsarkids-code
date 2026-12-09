@@ -1,6 +1,6 @@
 package com.pulsarkids.api.mail.model;
 
-import com.pulsarkids.api.core.Brevo;
+import com.pulsarkids.api.core.brevo.Brevo;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 

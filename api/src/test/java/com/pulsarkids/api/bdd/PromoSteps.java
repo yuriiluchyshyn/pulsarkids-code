@@ -5,15 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.model.PromoReward;
+import com.pulsarkids.api.model.billing.PromoReward;
 import com.pulsarkids.api.promo.PromoFields;
 import com.pulsarkids.api.promo.PromoRoutes;
 import com.pulsarkids.api.support.StripeSandbox;
 import com.pulsarkids.api.support.TestEnv;
 import com.pulsarkids.api.http.Headers;
-import com.pulsarkids.api.web.Routes;
+import com.pulsarkids.api.http.Routes;
 import com.stripe.StripeClient;
 import com.stripe.model.Coupon;
 import com.stripe.model.PromotionCode;

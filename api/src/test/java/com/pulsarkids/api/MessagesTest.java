@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Currency;
-import com.pulsarkids.api.model.FeedbackKind;
-import com.pulsarkids.api.core.GameIndex;
+import com.pulsarkids.api.model.feedback.FeedbackKind;
+import com.pulsarkids.api.core.content.GameIndex;
 import com.pulsarkids.api.mail.core.DigestNarrativeEngine;
 import com.pulsarkids.api.mail.model.DigestSubject;
 import com.pulsarkids.api.mail.model.MailText;

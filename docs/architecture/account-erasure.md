@@ -5,7 +5,7 @@
 - **Батьки самі** — кабінет → «Видалити акаунт» (`DELETE /api/state`).
 - **Власник в адмінці** — «Акаунти» → 🗑️ → **майстер видалення** (`ErasureWizard.tsx`, `/api/admin/erasure`). Старий `DELETE /api/admin/users` теж ще працює й робить те саме, що й батьки.
 
-Код: `api/…/service/AccountErasureService.java`, `core/Auth0Users.java`, `web/AdminErasureController.java`, `model/ErasureStep.java`, `model/ErasureStatus.java`; у грі `game/src/pages/admin/ErasureWizard.tsx`, `AccountsPage.tsx`.
+Код: `api/…/service/AccountErasureService.java`, `core/account/auth0/Auth0Users.java`, `web/account/AdminErasureController.java`, `model/account/ErasureStep.java`, `model/account/ErasureStatus.java`; у грі `game/src/pages/admin/ErasureWizard.tsx`, `AccountsPage.tsx`.
 
 ## Кроки
 

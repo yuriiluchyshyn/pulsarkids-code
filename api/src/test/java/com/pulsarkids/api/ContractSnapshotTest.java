@@ -142,7 +142,7 @@ class ContractSnapshotTest {
   /** (Again) a parent with two children — the same save ApiTest makes — and a child's token for the first. */
   private String[] login() throws Exception {
     HttpResponse<String> res = call("POST", "/api/auth/login", "anonymous", null, "{\"email\":\"contract.snapshot@gmail.com\",\"create\":true}");
-    String parent = com.pulsarkids.api.core.Json.parse(res.body()).path("token").asText();
+    String parent = com.pulsarkids.api.common.json.Json.parse(res.body()).path("token").asText();
     String save = """
         {"state": {"activeChildId": "kid-1", "parentLang": "uk", "children": [
           {"id": "kid-1", "profile": {"name": "Марко", "nickname": "Marko_Snap", "pin": "1234", "gender": "boy", "birthYear": 2019},
@@ -153,7 +153,7 @@ class ContractSnapshotTest {
           {"id": "kid-2", "profile": {"name": "Оля"}}]}}""";
     call("PUT", "/api/state", "parent", new String[] {parent, null}, save);
     HttpResponse<String> child = call("POST", "/api/auth/child-login", "parent", new String[] {parent, null}, "{\"childId\":\"kid-1\"}");
-    return new String[] {parent, com.pulsarkids.api.core.Json.parse(child.body()).path("token").asText()};
+    return new String[] {parent, com.pulsarkids.api.common.json.Json.parse(child.body()).path("token").asText()};
   }
 
   private HttpResponse<String> call(String method, String path, String who, String[] tokens) throws Exception {

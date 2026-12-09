@@ -1,6 +1,6 @@
 package com.pulsarkids.api.mail.model;
 
-import com.pulsarkids.api.core.Plural;
+import com.pulsarkids.api.common.i18n.Plural;
 import java.util.Arrays;
 import java.util.List;
 import lombok.Getter;
@@ -58,7 +58,7 @@ public enum MailText {
   DEMO_BADGE_TRIAL("mail.demo.badge.trial", true),
   DEMO_UPGRADE("mail.demo.upgrade"),
   DEMO_UPGRADE_TRIAL("mail.demo.upgrade.trial", true),
-  /** Texts with a number keep a key per form (`core/Plural`): `<key>.one|few|many`. */
+  /** Texts with a number keep a key per form (`common/i18n/Plural`): `<key>.one|few|many`. */
   ENGAGEMENT_PROGRESS("mail.engagement.progress", true),
   ENGAGEMENT_PROGRESS_WEEK("mail.engagement.progressWeek", true),
   ENGAGEMENT_FREE_GAMES("mail.engagement.freeGames", true),
@@ -117,7 +117,7 @@ public enum MailText {
   NOTICE_FROM("mail.notice.from");
 
   private final String key;
-  /** A text with a number: its words are kept under `key.one`, `key.few` and `key.many` (`core/Plural`). */
+  /** A text with a number: its words are kept under `key.one`, `key.few` and `key.many` (`common/i18n/Plural`). */
   private final boolean plural;
 
   MailText(String key) {

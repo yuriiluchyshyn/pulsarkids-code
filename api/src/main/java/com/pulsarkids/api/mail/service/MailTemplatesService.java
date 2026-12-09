@@ -1,8 +1,8 @@
 package com.pulsarkids.api.mail.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.core.MailTemplates;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.core.brevo.MailTemplates;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * The admin's «Пошта» → «Шаблони»: every template Brevo keeps, with its kind and language read from its alias
- * (`<kind>-<lang>`: a template of Brevo holds its three languages, `core/MailTemplates` shows each as a row), and one
+ * (`<kind>-<lang>`: a template of Brevo holds its three languages, `core/brevo/MailTemplates` shows each as a row), and one
  * template's subject, HTML and variables. Nothing is kept here: every call asks Brevo.
  */
 @Slf4j

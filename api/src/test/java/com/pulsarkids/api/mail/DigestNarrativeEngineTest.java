@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.pulsarkids.api.core.TalkBook;
+import com.pulsarkids.api.core.content.TalkBook;
 import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.DigestNarrativeEngine;
 import com.pulsarkids.api.mail.core.DigestNarrativeEngine.Input;

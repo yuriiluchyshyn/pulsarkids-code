@@ -1,7 +1,7 @@
 package com.pulsarkids.api.support;
 
-import com.pulsarkids.api.core.Brevo;
-import com.pulsarkids.api.data.entity.Parent;
+import com.pulsarkids.api.core.brevo.Brevo;
+import com.pulsarkids.api.data.account.Parent;
 import com.pulsarkids.api.mail.model.MailSwitch;
 import com.pulsarkids.api.mail.service.BrevoLists;
 import com.pulsarkids.api.mail.service.MailSwitches;
@@ -30,12 +30,12 @@ public class StubSwitches {
   }
 
   /** Sets an account's switches the way the cabinet would: in Brevo's lists (or this stand-in of them). */
-  public static void set(MailSwitches switches, com.pulsarkids.api.data.repo.ParentRepository parents, int parentId, Map<MailSwitch, Boolean> changes) {
+  public static void set(MailSwitches switches, com.pulsarkids.api.data.account.ParentRepository parents, int parentId, Map<MailSwitch, Boolean> changes) {
     switches.set(parents.findById(parentId).orElseThrow(), changes);
   }
 
   /** The account's switches as Brevo (or this stand-in) has them. */
-  public static Set<MailSwitch> of(MailSwitches switches, com.pulsarkids.api.data.repo.ParentRepository parents, int parentId) {
+  public static Set<MailSwitch> of(MailSwitches switches, com.pulsarkids.api.data.account.ParentRepository parents, int parentId) {
     switches.forget();
     return switches.of(parents.findById(parentId).orElseThrow());
   }

@@ -116,7 +116,7 @@ export interface AuthState {
 export const PASSWORD_NEEDED = 'password_needed';
 
 /**
- * The API's proof that this browser has just proved the address by the code (`core/CodeProofs`, 30 min), kept for the
+ * The API's proof that this browser has just proved the address by the code (`core/account/CodeProofs`, 30 min), kept for the
  * way to Auth0's sign-up and back: the password user made there is then confirmed with no letter's link.
  */
 const CODE_PROOF_KEY = 'pk.auth0.codeProof';

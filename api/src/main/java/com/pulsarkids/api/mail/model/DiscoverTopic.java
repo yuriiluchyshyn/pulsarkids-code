@@ -1,6 +1,6 @@
 package com.pulsarkids.api.mail.model;
 
-import com.pulsarkids.api.core.PlanRights;
+import com.pulsarkids.api.core.plans.PlanRights;
 import java.util.Arrays;
 import java.util.function.Predicate;
 import lombok.Getter;

@@ -1,10 +1,10 @@
 package com.pulsarkids.api.referral.service;
 
-import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.data.entity.Child;
-import com.pulsarkids.api.data.entity.Parent;
-import com.pulsarkids.api.data.repo.ChildRepository;
-import com.pulsarkids.api.data.repo.ParentRepository;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.data.child.Child;
+import com.pulsarkids.api.data.account.Parent;
+import com.pulsarkids.api.data.child.ChildRepository;
+import com.pulsarkids.api.data.account.ParentRepository;
 import com.pulsarkids.api.mail.core.MailLinks;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Lang;
@@ -16,7 +16,7 @@ import com.pulsarkids.api.referral.model.GiftState;
 import com.pulsarkids.api.referral.model.ReferralChannel;
 import com.pulsarkids.api.referral.model.ReferralStatus;
 import com.pulsarkids.api.referral.model.RewardType;
-import com.pulsarkids.api.service.SchemaService;
+import com.pulsarkids.api.service.schema.SchemaService;
 import com.pulsarkids.api.model.HttpError;
 import java.time.Duration;
 import java.time.Instant;

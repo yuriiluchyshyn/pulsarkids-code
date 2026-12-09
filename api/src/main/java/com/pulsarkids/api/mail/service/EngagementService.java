@@ -2,17 +2,17 @@ package com.pulsarkids.api.mail.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.pulsarkids.api.core.Billing;
-import com.pulsarkids.api.core.Brevo;
-import com.pulsarkids.api.core.EngagementPerks;
-import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.core.Plural;
-import com.pulsarkids.api.data.entity.Child;
-import com.pulsarkids.api.data.entity.ChildStats;
-import com.pulsarkids.api.data.entity.Parent;
-import com.pulsarkids.api.data.repo.ChildRepository;
-import com.pulsarkids.api.data.repo.ChildStatsRepository;
-import com.pulsarkids.api.data.repo.ParentRepository;
+import com.pulsarkids.api.core.billing.Billing;
+import com.pulsarkids.api.core.brevo.Brevo;
+import com.pulsarkids.api.core.perks.EngagementPerks;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.common.i18n.Plural;
+import com.pulsarkids.api.data.child.Child;
+import com.pulsarkids.api.data.child.ChildStats;
+import com.pulsarkids.api.data.account.Parent;
+import com.pulsarkids.api.data.child.ChildRepository;
+import com.pulsarkids.api.data.child.ChildStatsRepository;
+import com.pulsarkids.api.data.account.ParentRepository;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.Engagement;
@@ -25,12 +25,12 @@ import com.pulsarkids.api.mail.model.EngagementBlock;
 import com.pulsarkids.api.mail.model.EngagementStep;
 import com.pulsarkids.api.mail.model.MailAnswer;
 import com.pulsarkids.api.mail.model.MailText;
-import com.pulsarkids.api.model.BillingPeriod;
+import com.pulsarkids.api.model.billing.BillingPeriod;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.service.MarketingService;
-import com.pulsarkids.api.service.Messages;
-import com.pulsarkids.api.service.SchemaService;
+import com.pulsarkids.api.service.marketing.MarketingService;
+import com.pulsarkids.api.service.i18n.Messages;
+import com.pulsarkids.api.service.schema.SchemaService;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -52,7 +52,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * chain of automations «Залучення · день N», one a letter, each started by its own list; `forBrevo` decides who may get
  * them, writes each letter's words into the contact and puts a family into the list of its next letter. Where a family
  * is lives only in Brevo (`EngagementStatus`). The server sends none of them itself.
- * The switch for everyone — the row `engagement` of `wk_settings`; plans, numbers and personal codes — `core/EngagementPerks`.
+ * The switch for everyone — the row `engagement` of `wk_settings`; plans, numbers and personal codes — `core/perks/EngagementPerks`.
  */
 @Slf4j
 @Service

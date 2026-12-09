@@ -405,11 +405,11 @@ description: Як додати в Pulsar Kids нову мову (зараз uk, 
 
 - Константа в `model/Lang.java` (код, голос Google, локалі). Більше ніде немає списку, який треба доповнювати.
 - `src/main/resources/messages_xx.properties`: усі ключі з `messages.properties`, разом із `mail.*`. Тест `MessagesTest` знаходить пропуски.
-- `core/Plural.java`: правило множини мови (`case XX ->`).
-- `core/Tts.java` / `Lang`: хмарний голос.
+- `common/i18n/Plural.java`: правило множини мови (`case XX ->`).
+- `core/speech/Tts.java` / `Lang`: хмарний голос.
 - `facts.tsv`, `talk.tsv`: колонка мови.
 - Портал оплати Stripe: `SubscriptionService.portal…`, `.setLocale(...)` біля рядка `Locale.PL`. Додай гілку, бо інакше буде англійська.
-- Країна → мова: `core/GeoIp` + `offeredLang` (гра) і `Lang.of(locale)`.
+- Країна → мова: `common/geo/GeoIp` + `offeredLang` (гра) і `Lang.of(locale)`.
 - `ApiTest` і всі `*.feature`, які перелічують мови.
 
 #### 5. Листи (Brevo)
@@ -419,7 +419,7 @@ description: Як додати в Pulsar Kids нову мову (зараз uk, 
 - `pulsar-kids-mail-templates/email-templates/templates.json`: у кожного листа є `subject.xx`.
 - HTML кожною мовою: `pulsar-kids-mail-templates/email-templates/xx/<name>.html` (нова тека мови; `LANGS` і `byLanguage` у `scripts/brevo-templates.mjs` — нова гілка `{% elif … == "xx" %}`, потім `--build` для `brevo/`). Генератори: `scripts/service-templates.mjs`, `scripts/engagement-templates.mjs`, `scripts/mail-tasks.mjs`, `scripts/mail-layout.mjs` (підвал, «Налаштувати листи»). Приклади даних для перегляду лежать у `email-templates/mocks/`.
 - `scripts/brevo-templates.mjs`: `LANGS`. Порядок має значення: гілки `{% if params.LANG == "xx" %}` / `{% elif … %}` пишуться в цьому порядку, а **`else` — завжди українська**.
-- `core/MailTemplates.java` (`OTHERWISE`) розбирає ці гілки для адмінки. Нова мова з'являється там сама, якщо шаблон має гілку.
+- `core/brevo/MailTemplates.java` (`OTHERWISE`) розбирає ці гілки для адмінки. Нова мова з'являється там сама, якщо шаблон має гілку.
 - Атрибут контакту `MAIL_LANG` у Brevo — текстовий, нового значення не потребує. Але сценарії (`scripts/brevo-workflow.mjs`) нічого не знають про мову, бо мова живе в шаблоні.
 - Після змін: `node scripts/brevo-templates.mjs` (сухий прогін), потім `--apply`. Старі шаблони видаляються тільки за «так» власника.
 
@@ -2155,7 +2155,7 @@ description: Як у Pulsar Kids створити чи змінити шабло
 - Лист сервера чи лист сценарію Brevo? Лист у відповідь на дію, який має піти одразу з нашими даними (квитанція відмови, попередження) — сервер. Лист, час і долю якого власник хоче бачити й міняти в Brevo (демо, звіт, план, залучення) — сценарій: префікс атрибутів і список у `MailTemplate`, запис в `AUTOMATED` (`scripts/brevo-templates.mjs`) і сценарій у `WORKFLOWS` (`scripts/brevo-workflow.mjs`).
 - Змінна — те, що різниться від родини до родини або залежить від плану, дня, акції: імена, числа, код, дата, адреси, пропозиція. Слова змінної пишуться в `api/src/main/resources/messages{,_uk,_pl}.properties` (ключ у `MailText`), не в Java.
 - Слова, що однакові для всіх, — прямо в HTML шаблону, своїми для кожної мови.
-- Число в тексті — форми на кожне число: ключі `<ключ>.one|few|many` і `MailText(…, true)` (`core/Plural`). «Днів: 7» замість форми не пиши.
+- Число в тексті — форми на кожне число: ключі `<ключ>.one|few|many` і `MailText(…, true)` (`common/i18n/Plural`). «Днів: 7» замість форми не пиши.
 - Не покладайся на умови в шаблоні (`{% if %}` ставить лише скрипт — мова, `PLAYED` дня залучення): якщо частини листа може не бути, зроби змінну, що буває порожньою (`YEAR_LOWEST` поза ЄС, `TRIAL` у `PLAN_WELCOME-new-plan`), або окреме джерело (`-played` / `-new`).
 - Змінна до 2000 символів (`Mail.MAX_VARIABLE`).
 
@@ -2445,7 +2445,7 @@ description: Як голоси Pulsar Kids читають текст — пау�
 
 | Що | Гра | Ролики |
 |---|---|---|
-| Паузи | Сервер: `api/src/main/java/com/pulsarkids/api/core/Pauses.java`, викликає `Tts.said` перед кожним запитом до Google | `reading` у `wonderkids-marketing-handoff/projects/pulsar-kids/engine/voice.mjs` (`<break>` для ElevenLabs) |
+| Паузи | Сервер: `api/src/main/java/com/pulsarkids/api/core/speech/Pauses.java`, викликає `Tts.said` перед кожним запитом до Google | `reading` у `wonderkids-marketing-handoff/projects/pulsar-kids/engine/voice.mjs` (`<break>` для ElevenLabs) |
 | Наголос | Словник `game/src/core/language/uk/stress.json` (U+0301 після наголошеної голосної), підставляє `stressed` у `SpeechEngine.fetchCloud` | Пишеться прямо в репліці або в `reading` |
 | Числа словами | `voiced` у `game/src/core/language/<мова>/voice.ts` | Пишуться словами в репліці |
 | Запасний голос браузера | `paused` у `language/marks.ts`: тире → кома (інших пауз він не розуміє) | — |
@@ -2609,7 +2609,7 @@ description: Як Pulsar Kids змінює Stripe — будь-яка зміна
 - **У нашій базі — лише id клієнта Stripe** (`wk_parents.stripe_customer_test` / `_live`) і перемикачі `paid_mode` / `stripe_mode` у `wk_settings`.
 - **Виняток — що план відкриває в грі** (власник, 2026-11-29): id плану, права (стовпець на кожне), стан ігор, видимість. Без назв, текстів, цін і без «платний чи ні» — це Stripe. Про акаунт і його підписку в базі нічого. Опис — `docs/architecture/plans.md`.
 - **Не додавай** у базу таблиць чи колонок про плани, коди, подарунки, рахунки, оплати, лічильники. Якщо щось треба знати — читай зі Stripe (`SubscriptionService.plan`, кеш у пам'яті), а не копіюй.
-- Наші в оплаті лише листи (у Stripe немає української), і вони нічого не зберігають (`core/Seen`).
+- Наші в оплаті лише листи (у Stripe немає української), і вони нічого не зберігають (`common/security/Seen`).
 
 #### 1а. Що вміє Stripe — робить Stripe (жорстке правило, 2026-11-25)
 

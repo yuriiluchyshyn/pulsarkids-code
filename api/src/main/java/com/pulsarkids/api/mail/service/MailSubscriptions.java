@@ -1,17 +1,17 @@
 package com.pulsarkids.api.mail.service;
 
-import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.core.Mail;
-import com.pulsarkids.api.data.entity.Parent;
-import com.pulsarkids.api.data.repo.ParentRepository;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.core.brevo.Mail;
+import com.pulsarkids.api.data.account.Parent;
+import com.pulsarkids.api.data.account.ParentRepository;
 import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.Engagement;
 import com.pulsarkids.api.mail.model.MailKind;
-import com.pulsarkids.api.service.SchemaService;
-import com.pulsarkids.api.model.ConsentBasis;
+import com.pulsarkids.api.service.schema.SchemaService;
+import com.pulsarkids.api.model.billing.ConsentBasis;
 import com.pulsarkids.api.mail.model.MailSwitch;
-import com.pulsarkids.api.service.AccountService;
+import com.pulsarkids.api.service.account.AccountService;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.EnumMap;

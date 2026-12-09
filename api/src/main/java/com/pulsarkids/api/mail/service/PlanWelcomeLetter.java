@@ -1,7 +1,7 @@
 package com.pulsarkids.api.mail.service;
 
-import com.pulsarkids.api.data.entity.Parent;
-import com.pulsarkids.api.data.repo.ParentRepository;
+import com.pulsarkids.api.data.account.Parent;
+import com.pulsarkids.api.data.account.ParentRepository;
 import com.pulsarkids.api.mail.core.Digest;
 import com.pulsarkids.api.mail.core.MailHtml;
 import com.pulsarkids.api.mail.core.MailLinks;
@@ -9,8 +9,8 @@ import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.model.PlanChosen;
-import com.pulsarkids.api.service.Messages;
+import com.pulsarkids.api.model.billing.PlanChosen;
+import com.pulsarkids.api.service.i18n.Messages;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.List;

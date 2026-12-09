@@ -16,7 +16,7 @@ The first journal game is «Погода» (`observation:weather`) in the galaxy
 | The clock | `game/src/components/clock/ClockDial.tsx` | a clock whose hands the child drags (hour hand → hours, minute hand → minutes, carrying the hour past 12), with the rim painted by parts of the day and pictures beside it. It can be used by any game |
 | The weather | `game/src/games/observation/weather/` | `weather.ts` (ids, day phases, temperature colours), `sun.ts` (sunrise and sunset, NOAA), `place.ts` (time zone → city), `advice.ts` (what to wear), `game.ts` (the `JournalGame`) |
 | The words | `game/src/locales/app/<lang>/games/observation.json` → `weather.*`; the shared screen's words in `common.json` → `journal.*` | |
-| Storage | the child's `journals` in the store (`migrateChild` → `sanitizeJournals`); `wk_child_journal` on the server (`ChildJournal`, cleaned by `core/Journal.java`) | `{ "observation:weather": { "2026-11-05": { "at": "<ISO>", "answers": { … } } } }` |
+| Storage | the child's `journals` in the store (`migrateChild` → `sanitizeJournals`); `wk_child_journal` on the server (`ChildJournal`, cleaned by `core/account/Journal.java`) | `{ "observation:weather": { "2026-11-05": { "at": "<ISO>", "answers": { … } } } }` |
 
 ## How a journal game plays
 

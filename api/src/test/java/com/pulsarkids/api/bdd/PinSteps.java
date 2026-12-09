@@ -7,11 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.service.ChildLoginService;
-import com.pulsarkids.api.service.SchemaService;
-import com.pulsarkids.api.web.Routes;
+import com.pulsarkids.api.service.child.ChildLoginService;
+import com.pulsarkids.api.service.schema.SchemaService;
+import com.pulsarkids.api.http.Routes;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
