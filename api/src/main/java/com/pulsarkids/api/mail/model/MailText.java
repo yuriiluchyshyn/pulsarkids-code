@@ -48,6 +48,13 @@ public enum MailText {
   PLAN_WELCOME_TITLE("mail.plan_welcome.title"),
   PLAN_WELCOME_INTRO("mail.plan_welcome.intro"),
   PLAN_WELCOME_TRIAL("mail.plan_welcome.trial"),
+  /** The numbers in the plan's lines (`{kids}`, `{minutes}`, `{games}`, `{open_games}`, `{topics}`), as its card says them. */
+  PLAN_WELCOME_KIDS("mail.plan_welcome.kids", true),
+  PLAN_WELCOME_MINUTES("mail.plan_welcome.minutes", true),
+  PLAN_WELCOME_GAMES("mail.plan_welcome.games", true),
+  PLAN_WELCOME_TOPICS("mail.plan_welcome.topics", true),
+  PLAN_WELCOME_GAMES_SOME("mail.plan_welcome.gamesSome"),
+  PLAN_WELCOME_GAMES_ALL("mail.plan_welcome.gamesAll"),
   /** The note of a DISCOVER letter about what the family's plan lacks: the plan that has it. */
   DISCOVER_PLAN_BASIC("mail.discover.plan.basic"),
   DISCOVER_PLAN_FAMILY("mail.discover.plan.family"),

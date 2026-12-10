@@ -111,4 +111,13 @@ class PlanRightsTest {
     assertEquals(java.util.List.of("Без реклами", "Час задаєте ви", "Усі теми"), PlanLines.shown(lines, PlanRights.defaults(PlanTier.FAMILY)));
     assertEquals(java.util.List.of("Без реклами", "{minutes} на день", "Усі теми"), PlanLines.shown(lines, edit(PlanTier.BASIC, Map.of("customThemes", true))));
   }
+
+  @Test
+  void aLetterSaysTheLinesWithTheirNumbersAndNoMarks() {
+    java.util.List<String> lines = java.util.List.of("{if_minutes}{minutes} на день", "{if_time}Час задаєте ви", "{kids} у плані", "{open_games}: {topics}", "{keep}Якісна озвучка", "{weird} рядок", "{if_nothing}Обіцянка");
+    Map<String, String> words = Map.of(PlanLines.KIDS, "3 дитини", PlanLines.OPEN_GAMES, "Усі 47 ігор", PlanLines.TOPICS, "8 тем", PlanLines.MINUTES, "15 хвилин");
+    assertEquals(java.util.List.of("Час задаєте ви", "3 дитини у плані", "Усі 47 ігор: 8 тем", "Якісна озвучка"), PlanLines.said(lines, PlanRights.defaults(PlanTier.FAMILY), words));
+    assertEquals(java.util.List.of("15 хвилин на день", "Якісна озвучка"), PlanLines.said(lines, PlanRights.defaults(PlanTier.BASIC), Map.of(PlanLines.MINUTES, "15 хвилин")));
+    assertEquals(java.util.List.of("Якісна озвучка"), PlanLines.said(lines, null, Map.of()));
+  }
 }

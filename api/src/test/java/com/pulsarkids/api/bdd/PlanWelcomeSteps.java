@@ -36,6 +36,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 public class PlanWelcomeSteps {
   private static final String BASIC = "pulsar_basic";
   private static final String FAMILY = "pulsar_family";
+  /** «Сімейний» with its lines as the live catalogue writes them: marks of rights and holes for the plan's numbers. */
+  private static final String MARKED = "pulsar_family_marked";
   private static final Map<String, String> PLAN = Map.of("«Базовий»", BASIC, "«Сімейний»", FAMILY);
   /** The two plans as the catalogue has them: names and the lines of their cards in three languages. */
   private static final Catalog.View VIEW = Catalog.build(
@@ -47,15 +49,22 @@ public class PlanWelcomeSteps {
           new Catalog.Product(FAMILY, "Family", true, Map.ofEntries(Map.entry("app", "pulsar-kids"), Map.entry("kind", "paid"), Map.entry("tier", "family"),
               Map.entry("children_included", "3"), Map.entry("name_uk", "Сімейний"), Map.entry("name_en", "Family"), Map.entry("name_pl", "Rodzinny"),
               Map.entry("feature_1_uk", "Усі ігри в усіх галактиках|До 3 дітей"), Map.entry("feature_1_en", "Every game in every galaxy|Up to 3 children"),
-              Map.entry("feature_1_pl", "Wszystkie gry we wszystkich galaktykach|Do 3 dzieci")), List.of())),
+              Map.entry("feature_1_pl", "Wszystkie gry we wszystkich galaktykach|Do 3 dzieci")), List.of()),
+          new Catalog.Product(MARKED, "Family", true, Map.ofEntries(Map.entry("app", "pulsar-kids"), Map.entry("kind", "paid"), Map.entry("tier", "family"),
+              Map.entry("name_uk", "Сімейний"), Map.entry("name_en", "Family"), Map.entry("name_pl", "Rodzinny"),
+              Map.entry("feature_1_pl", "{if_time}Czas gry ustawiasz Ty: bez dziennego limitu planu|{if_minutes}{minutes} dziennie: stały limit|{kids} w planie: można dodać więcej"),
+              Map.entry("feature_2_pl", "{open_games}: {topics} — matematyka, język|{if_nothing}Obietnica|{keep}Jakościowe nagranie głosowe")), List.of())),
       List.of(
           new Catalog.Price("price_basic_ua", BASIC, "uah", "month", 4900, true, Map.of("region", "UA", "countries", "UA"), "inclusive"),
-          new Catalog.Price("price_family_ua", FAMILY, "uah", "year", 69900, true, Map.of("region", "UA", "countries", "UA"), "inclusive")));
+          new Catalog.Price("price_family_ua", FAMILY, "uah", "year", 69900, true, Map.of("region", "UA", "countries", "UA"), "inclusive"),
+          new Catalog.Price("price_marked_ua", MARKED, "uah", "year", 69900, true, Map.of("region", "UA", "countries", "UA"), "inclusive")));
 
   @Autowired
   private JdbcTemplate db;
   @Autowired
   private ApplicationEventPublisher events;
+  @Autowired
+  private com.pulsarkids.api.service.plans.PlansService plans;
   @LocalServerPort
   private int port;
 
@@ -87,7 +96,7 @@ public class PlanWelcomeSteps {
 
   /** A subscription as Stripe's webhook sends it: of the family, in this status, with this plan and so many children. */
   private Subscription subscription(String family, String status, String product, int quantity, Long trialEnd) {
-    String price = product.equals(BASIC) ? "price_basic_ua" : "price_family_ua";
+    String price = product.equals(BASIC) ? "price_basic_ua" : product.equals(MARKED) ? "price_marked_ua" : "price_family_ua";
     String json = "{\"id\":\"sub_" + family + "\",\"object\":\"subscription\",\"customer\":\"cus_1\",\"status\":\"" + status + "\",\"livemode\":false,"
         + (trialEnd == null ? "" : "\"trial_end\":" + trialEnd + ",") + "\"metadata\":{\"parent_id\":\"" + families.get(family) + "\"},"
         + "\"items\":{\"object\":\"list\",\"data\":[{\"id\":\"si_1\",\"object\":\"subscription_item\",\"quantity\":" + quantity + ","
@@ -138,6 +147,11 @@ public class PlanWelcomeSteps {
     told(subscription(family, "active", BASIC, 1, null), null, true);
   }
 
+  @When("Stripe повідомляє, що родина {string} почала «Сімейний» з мітками в рядках")
+  public void marked(String family) {
+    told(subscription(family, "active", MARKED, 1, null), null, true);
+  }
+
   @When("Stripe повідомляє, що підписка родини {string} перейшла з «Базового» на «Сімейний»")
   public void up(String family) {
     told(subscription(family, "active", FAMILY, 1, null), itemsBefore(BASIC, 1), false);
@@ -186,6 +200,32 @@ public class PlanWelcomeSteps {
     assertEquals(2, lines.size(), lines.toString());
     assertEquals(String.join("\n", lines), letter.variables().get("FEATURES"));
     assertTrue(letter.variables().get("TITLE").contains(CatalogProducts.planName(VIEW, PLAN.get(plan), com.pulsarkids.api.model.Wire.of(com.pulsarkids.api.model.Lang.class, lang))), letter.toString());
+  }
+
+  private List<String> lines() {
+    return List.of(letter.variables().get("FEATURES").split("\n"));
+  }
+
+  @Then("у листі немає жодної мітки чи місця для числа")
+  public void noMarks() {
+    assertTrue(!letter.variables().get("FEATURES").contains("{") && !letter.text().contains("{"), letter.toString());
+  }
+
+  @Then("лист каже рядок {string}")
+  public void says(String line) {
+    assertTrue(lines().contains(line), lines().toString());
+  }
+
+  @Then("лист не каже рядка про сталий денний ліміт")
+  public void noFixedLimit() {
+    assertTrue(lines().stream().noneMatch((line) -> line.contains("stały limit")), lines().toString());
+  }
+
+  @Then("лист каже, скільки дітей у плані «Сімейний»")
+  public void children() {
+    int included = plans.of(PlanTier.FAMILY).childrenIncluded();
+    assertTrue(lines().stream().anyMatch((line) -> line.startsWith(included + " dzie") && line.endsWith("w planie: można dodać więcej")), lines().toString());
+    assertTrue(lines().stream().anyMatch((line) -> line.matches("(Wszystkie )?\\d+ gi?e?r[ya]?( z \\d+)?: \\d+ temat\\S* — matematyka, język")), lines().toString());
   }
 
   @Then("лист каже, що пробний період триває до {string}")

@@ -17,7 +17,19 @@ import lombok.NoArgsConstructor;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PlanLines {
+  /** The holes of a line, the words `said` fills them with. */
+  public static final String KIDS = "kids";
+  public static final String MINUTES = "minutes";
+  public static final String GAMES = "games";
+  public static final String OPEN_GAMES = "open_games";
+  public static final String TOPICS = "topics";
   private static final Pattern MARK = Pattern.compile("^\\{if_([a-z]+)}\\s*");
+  /** A number of the plan the clients put into a line (`@pulsar/plans` `fillCounts`). */
+  private static final Pattern HOLE = Pattern.compile("\\{(games|open_games|topics|kids|minutes)}");
+  /** Any hole left: a line with one is never said. */
+  private static final Pattern ANY_HOLE = Pattern.compile("\\{[a-z_]+}");
+  /** The mark of a line said on every plan's card; only the cards care about it. */
+  private static final String KEEP = "{keep}";
 
   /** The lines of every language, as these rights show them. */
   public static Map<String, Object> shown(Map<?, ?> features, PlanRights rights) {
@@ -37,7 +49,26 @@ public final class PlanLines {
     return out;
   }
 
+  /**
+   * The lines as a letter says them: judged by the rights (`shown`; null — no line of a right), each hole filled with its word from `words`
+   * (`kids`, `minutes`, `games`, `open_games`, `topics`), `{keep}` taken off. A line with a hole left unfilled is not
+   * said — a letter never shows a mark.
+   */
+  public static List<String> said(List<?> lines, PlanRights rights, Map<String, String> words) {
+    List<String> out = new ArrayList<>();
+    for (String line : shown(lines, rights)) {
+      Matcher hole = HOLE.matcher(line.replace(KEEP, ""));
+      StringBuilder filled = new StringBuilder();
+      while (hole.find()) hole.appendReplacement(filled, Matcher.quoteReplacement(words.getOrDefault(hole.group(1), hole.group())));
+      hole.appendTail(filled);
+      String text = filled.toString().strip();
+      if (!text.isEmpty() && !ANY_HOLE.matcher(text).find()) out.add(text);
+    }
+    return out;
+  }
+
   private static boolean has(PlanRights rights, String right) {
+    if (rights == null) return false;
     return switch (right) {
       case "time" -> rights.timeControl();
       // The plan's own minutes: where the parents do not set the time.

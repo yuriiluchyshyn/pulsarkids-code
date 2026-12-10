@@ -12,9 +12,17 @@ import com.pulsarkids.api.mail.model.MailKind;
 import com.pulsarkids.api.mail.model.MailStatus;
 import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.mail.model.MailText;
+import com.pulsarkids.api.common.i18n.Plural;
+import com.pulsarkids.api.core.plans.PlanGames;
+import com.pulsarkids.api.core.plans.PlanLines;
+import com.pulsarkids.api.core.plans.PlanRights;
+import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.Lang;
+import com.pulsarkids.api.model.plans.PlanFields;
 import com.pulsarkids.api.model.billing.PlanChosen;
 import com.pulsarkids.api.service.i18n.Messages;
+import com.pulsarkids.api.service.marketing.settings.AvailabilityService;
+import com.pulsarkids.api.service.plans.PlansService;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
@@ -32,7 +40,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * «Вітаємо з планом» (`docs/specs/features/plan-welcome-letter.feature`): a plan bought or changed — what it opens,
  * line by line as its card on the prices page (Stripe's catalogue), and its trial's last day if it has one. Brevo's
- * automation «Новий план» sends it (`BrevoLetters`). Invoices and receipts are Stripe's own letters, not this one.
+ * automation «Новий план» sends it (`BrevoLetters`). The lines are said as the card says them (`PlanLines.said`): a line of
+ * a right the plan lacks is left out, `{kids}`, `{open_games}`… become the plan's own numbers. Invoices and receipts are Stripe's own letters, not this one.
  */
 @Slf4j
 @Service
@@ -53,6 +62,8 @@ public class PlanWelcomeLetter {
   private final BrevoLetters letters;
   private final MailEntryRepository journal;
   private final TransactionTemplate tx;
+  private final PlansService plans;
+  private final AvailabilityService availability;
 
   @EventListener
   public void chosen(PlanChosen plan) {
@@ -71,7 +82,7 @@ public class PlanWelcomeLetter {
   BrevoLetters.Letter letterOf(Parent parent, PlanChosen plan) {
     Lang lang = Digest.langOf(parent.getLang(), parent.getCountry());
     String name = plan.names().getOrDefault(lang, plan.tier().wire());
-    List<String> features = plan.features().getOrDefault(lang, List.of());
+    List<String> features = featuresOf(parent, plan, lang);
     String trial = plan.trialEnd() == null ? ""
         : say(MailText.PLAN_WELCOME_TRIAL, lang, DateTimeFormatter.ofPattern(DAY, lang.locale()).format(plan.trialEnd().atZone(Digest.zoneOf(parent.getTimeZone()))));
     Map<String, String> variables = new LinkedHashMap<>();
@@ -84,6 +95,30 @@ public class PlanWelcomeLetter {
     String text = Stream.of(say(MailText.PLAN_WELCOME_INTRO, lang, name), String.join(LINE, features), trial, MailLinks.cabinet())
         .filter((part) -> !part.isEmpty()).collect(Collectors.joining(LINE + LINE));
     return new BrevoLetters.Letter(MailKind.PLAN_WELCOME, MailTemplate.PLAN_WELCOME, parent.getEmail(), variables, subject, text);
+  }
+
+  /** The plan's lines in `lang`, as its card on the prices page says them to this family's country. */
+  private List<String> featuresOf(Parent parent, PlanChosen plan, Lang lang) {
+    List<String> raw = plan.features().getOrDefault(lang, List.of());
+    PlanRights rights = plan.tier() == null ? null : plans.of(plan.tier());
+    if (rights == null) return PlanLines.said(raw, null, Map.of());
+    Map<String, String> words = new java.util.HashMap<>();
+    if (!rights.unlimitedChildren()) words.put(PlanLines.KIDS, count(MailText.PLAN_WELCOME_KIDS, lang, rights.childrenIncluded()));
+    if (rights.dailyMinutes() != null) words.put(PlanLines.MINUTES, count(MailText.PLAN_WELCOME_MINUTES, lang, rights.dailyMinutes()));
+    if (PlanGames.counts(rights, availability.availabilityOf(parent.getCountry())).get(lang.wire()) instanceof Map<?, ?> games) {
+      int open = ((Number) games.get(Fields.OPEN_COUNT)).intValue();
+      int all = ((Number) games.get(PlanFields.ALL_COUNT)).intValue();
+      String shown = count(MailText.PLAN_WELCOME_GAMES, lang, open);
+      words.put(PlanLines.GAMES, shown);
+      words.put(PlanLines.OPEN_GAMES, open < all ? say(MailText.PLAN_WELCOME_GAMES_SOME, lang, shown, String.valueOf(all)) : say(MailText.PLAN_WELCOME_GAMES_ALL, lang, shown));
+      words.put(PlanLines.TOPICS, count(MailText.PLAN_WELCOME_TOPICS, lang, ((Number) games.get(PlanFields.TOPICS)).intValue()));
+    }
+    return PlanLines.said(raw, rights, words);
+  }
+
+  /** «3 дитини», «15 minut»: the number in the form its language asks for. */
+  private String count(MailText text, Lang lang, int n) {
+    return messages.text(Plural.key(text.getKey(), lang, n), lang, String.valueOf(n));
   }
 
   private String say(MailText text, Lang lang, Object... holes) {
