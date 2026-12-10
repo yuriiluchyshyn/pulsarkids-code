@@ -49,7 +49,9 @@ type Pick = 'free' | 'basic' | 'family';
  * left there is no switch; a period on promotion (Black Friday) carries its pill — the month its −50 %, the year what
  * it saves with its −35 % against twelve months (−46 %).
  */
-export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, onFree, onPaid, onDown, footer }: {
+export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, onFree, onPaid, onDown, footer, demoEnds = null }: {
+  /** A demo's week: the day it ends — the free plan comes then («З <date>»), it is not «your current plan». */
+  demoEnds?: string | null;
   catalog: Catalog;
   view: View;
   access: Access;
@@ -112,7 +114,7 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
   /** What the one button under the cards says and does for the plan chosen; `run` absent — nothing to do (its own plan), `own` — quiet. */
   const go = ((): { label: string; run?: () => void; own?: boolean } | null => {
     if (picked === 'free' && free) {
-      if (onFreePlan) return { label: own, own: true };
+      if (onFreePlan) return { label: demoEnds ? t('billing.demo.freeFrom', { date: demoEnds }) : own, own: true };
       return { label: onWith(free), run: onFree };
     }
     if (picked === 'basic' && basic) {
@@ -146,7 +148,7 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
 
       <div ref={grid} className={cardStyles.cards} style={{ '--plans': shown.length } as CSSProperties} role="radiogroup" aria-label={t('billing.paywall.title')}>
         {free && (
-          <PlanCard plan={free} current={onFreePlan} own={onFreePlan} locked={holds ? t('billing.change.freeByCancel') : null} on={picked === 'free'} onPick={() => setPicked('free')}>
+          <PlanCard plan={free} current={onFreePlan} tag={demoEnds ? t('billing.demo.freeFrom', { date: demoEnds }) : undefined} own={onFreePlan} locked={holds ? t('billing.change.freeByCancel') : null} on={picked === 'free'} onPick={() => setPicked('free')}>
             <div className={cardStyles.priceSlot}>
               <PriceBox big={formatPrice(0, catalog.regions.find((r) => r.id === view.region)?.currency ?? 'USD', lang)} side={t('billing.paywall.forever')} />
             </div>
@@ -205,10 +207,12 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
   );
 }
 
-function PlanCard({ plan, current, own, locked, on, onPick, pro, trial, children }: {
+function PlanCard({ plan, current, tag, own, locked, on, onPick, pro, trial, children }: {
   plan: CatalogPlan;
   /** The family's plan, whatever its period. */
   current: boolean;
+  /** What the current plan's tag says instead of «your current plan» (a demo: «З <date>»). */
+  tag?: string;
   /** …as it is: active, not to be chosen. */
   own: boolean;
   /** Why this plan cannot be chosen here. */
@@ -229,7 +233,7 @@ function PlanCard({ plan, current, own, locked, on, onPick, pro, trial, children
     <article className={[cardStyles.card, pro && cardStyles.cardPro, on && !own && cardStyles.cardOn, own && cardStyles.cardOwn, own && on && cardStyles.cardOpen, locked && cardStyles.cardLocked].filter(Boolean).join(' ')} onClick={own || locked ? undefined : onPick}>
       <div className={cardStyles.planHead}>
         <h3 className={cardStyles.planName}>{name}</h3>
-        {current ? <span className={cardStyles.currentTag}>{t('billing.paywall.current')}</span> : trial ? <span className={cardStyles.trialBanner}>{trial}</span> : null}
+        {current ? <span className={cardStyles.currentTag}>{tag ?? t('billing.paywall.current')}</span> : trial ? <span className={cardStyles.trialBanner}>{trial}</span> : null}
         {!own && !locked && <input type="radio" name="paywall-plan" checked={on} onChange={onPick} aria-label={name} />}
       </div>
       <p className={cardStyles.tagline}>{locked || plan.tagline[lang]}</p>

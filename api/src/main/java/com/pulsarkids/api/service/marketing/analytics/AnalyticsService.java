@@ -64,6 +64,13 @@ public class AnalyticsService {
     Thread.ofVirtual().start(() -> post(body));
   }
 
+  /** An activation letter went (`ActivationLetters`). */
+  public void activationEmailSent(String email, String campaign) {
+    if (!ready()) return;
+    Map<String, Object> body = Analytics.activationEmailSent(email, campaign);
+    Thread.ofVirtual().start(() -> post(body));
+  }
+
   /** A paid Family ended (from Stripe's webhook, live only). */
   public void subscriptionCancelled(String email, String period, String reason) {
     if (!ready()) return;

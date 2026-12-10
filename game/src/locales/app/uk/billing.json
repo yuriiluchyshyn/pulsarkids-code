@@ -428,6 +428,13 @@
       "few": "{count} теми",
       "many": "{count} тем",
       "other": "{count} теми"
+    },
+    "demo": {
+      "name": "Демо",
+      "status": "Ще {days} дн.",
+      "ends": "Завершиться {date}.",
+      "current": "Зараз у вас демо — воно завершиться {date}.",
+      "freeFrom": "З {date}"
     }
   }
 }

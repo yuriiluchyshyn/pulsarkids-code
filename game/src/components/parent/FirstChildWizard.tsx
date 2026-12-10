@@ -1,42 +1,27 @@
-import { useEffect, useState } from 'react';
-import { Button } from '@/components/ui/Button';
-import { Modal } from '@/components/ui/Modal';
-import { ChildIcon } from '@/components/ui/ChildIcon';
+import { useEffect, useRef } from 'react';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { usePlan, usePlanOfferDue } from '@/core/account/billing/usePlan';
 import { useGameStore } from '@/core/child/store/useGameStore';
-import { useT } from '@/core/translator';
-import styles from './FirstChildWizard.module.css';
+import { wizardAsked, wizardSkipped, wizardTaken } from '@/core/app/childWizardLinks';
+import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
 
-/** «Skip» lasts until the next sign-in: the sign-in it was pressed in (`since` of the session), kept for reloads. */
-const SKIPPED_KEY = 'pk.childWizard.skippedFor';
+/** Why the child's wizard opened, as counted (`child_wizard_open`). */
+export type WizardReason = 'auto' | 'link' | 'add';
 
-function skippedFor(): string | null {
-  try {
-    return sessionStorage.getItem(SKIPPED_KEY);
-  } catch {
-    return null;
-  }
-}
-function skip(since: number | null): void {
-  try {
-    sessionStorage.setItem(SKIPPED_KEY, String(since));
-  } catch {
-    /* storage off — the window then stays away while this page lives */
-  }
-}
+/** Counts an opening of the child's wizard. */
+export const countWizardOpen = (reason: WizardReason): void => track(AnalyticsEvent.ChildWizardOpen, { [AnalyticsParam.Reason]: reason });
 
 /**
- * The first child's wizard (`docs/specs/features/first-child-wizard.feature`): a parent
- * signed in to an account with no child gets a window that tells how to make a profile — «Створити» opens the
- * form of `ChildManager` (`onCreate`), «Пропустити» puts it away until the next sign-in. It comes back at every
- * sign-in while the account has no child: there is no «never again» (an old `childWizardOff` is not read).
+ * When the child's wizard (`wizard/ChildWizard`, opened through `ChildManager`) opens by itself
+ * (`docs/specs/features/first-child-wizard.feature`): a parent signed in to an account with no child, once the window of
+ * plans is out of the way (`PaywallGate`, `planOffer.ts`) —
  *
- * Nothing opens by itself on the first sign-in: the wizard comes from the second one
- * on, after the window of plans where that opens by itself (`PaywallGate`, `planOffer.ts`).
+ * - from the second sign-in on, at every sign-in, until «Налаштувати пізніше» puts it away till the next one;
+ * - at any sign-in, the first too, when the activation letter's link asked for it (`?openWizard=create-child`).
+ *
+ * The first sign-in leaves the cabinet to the parent; there the wizard comes with «Додати дитину» or after the plan.
  */
-export function FirstChildWizard({ onCreate }: { onCreate: () => void }) {
-  const t = useT();
+export function FirstChildWizard({ onCreate }: { onCreate: (reason: WizardReason) => void }) {
   const token = useAuthStore((s) => s.token);
   const childId = useAuthStore((s) => s.childId);
   const since = useAuthStore((s) => s.since);
@@ -44,50 +29,20 @@ export function FirstChildWizard({ onCreate }: { onCreate: () => void }) {
   const logins = useGameStore((s) => s.logins ?? 0);
   const plan = usePlan((s) => s.state);
   const paywall = usePlan((s) => s.paywall);
-  // The window of plans comes first, the wizard once it is closed.
   const offer = usePlanOfferDue();
-  const [gone, setGone] = useState(() => skippedFor() === String(since));
+  /** The sign-in the wizard already opened in: once per sign-in. */
+  const openedFor = useRef<number | null | undefined>(undefined);
 
-  // A new sign-in on the same page is a new chance.
-  useEffect(() => setGone(skippedFor() === String(since)), [since]);
+  const asked = wizardAsked();
+  const ready = Boolean(token) && !childId && children === 0 && plan !== null && paywall === null && !offer;
+  const due = ready && (asked || (logins >= 2 && !wizardSkipped(since)));
 
-  const planReady = plan !== null;
-  // From the second sign-in on: the first is left to the parent.
-  const open = Boolean(token) && !childId && logins >= 2 && children === 0 && !gone && planReady && paywall === null && !offer;
+  useEffect(() => {
+    if (!due || openedFor.current === since) return;
+    openedFor.current = since;
+    wizardTaken();
+    onCreate(asked ? 'link' : 'auto');
+  }, [due, since]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const close = () => {
-    skip(since);
-    setGone(true);
-  };
-
-  return (
-    <Modal open={open} onClose={close} title={t('parent.wizard.title')} icon={<ChildIcon />}>
-      <div className="stack">
-        <p className={styles.text}>{t('parent.wizard.text')}</p>
-        <ol className={styles.steps}>
-          <li>{t('parent.wizard.step1')}</li>
-          <li>{t('parent.wizard.step2')}</li>
-          <li>{t('parent.wizard.step3')}</li>
-          <li>{t('parent.wizard.step4')}</li>
-          <li>{t('parent.wizard.step5')}</li>
-        </ol>
-        <div className={styles.actions}>
-          <Button
-            block
-            size="lg"
-            icon="➕"
-            onClick={() => {
-              close();
-              onCreate();
-            }}
-          >
-            {t('parent.wizard.create')}
-          </Button>
-          <Button block variant="ghost" onClick={close}>
-            {t('parent.wizard.skip')}
-          </Button>
-        </div>
-      </div>
-    </Modal>
-  );
+  return null;
 }

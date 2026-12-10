@@ -117,9 +117,10 @@
 }
 
 /* ---- the demo by a parent's email (`scripts/demo.ts`): the same window, with the consent line under the button ---- */
-.demo-consent {
-  /* Stretched to the box's edges and set small, so the consent takes two short lines, not four. */
-  margin-inline: -12px;
+.sheet-gate-box .demo-consent {
+  /* Stretched nearly to the window's edges (over `.sheet-gate-box p`'s zero margin) and set small, so the consent
+     fits one line on a phone. */
+  margin-inline: -20px;
   font-size: 0.74rem;
   line-height: 1.35;
   text-wrap: balance;

@@ -51,7 +51,11 @@ public enum MailKind implements Wire {
   /** A letter of the programme DISCOVER (`mail/core/Discover`): what the playing family has not tried; answers to `MailSwitch.OFFERS`. */
   DISCOVER,
   /** A letter of PLAN_RHYTHM (`mail/core/Rhythm`): a game for a family on a paid plan, by how its children play; answers to `MailSwitch.OFFERS`. */
-  PLAN_RHYTHM;
+  PLAN_RHYTHM,
+  /** An account 15 minutes old with no child (`mail/core/Activation`); answers to `MailSwitch.OFFERS`. */
+  NO_CHILD_REMINDER,
+  /** A first child 15 minutes old who has not played (`mail/core/Activation`); answers to `MailSwitch.OFFERS`. */
+  CHILD_NO_FIRST_GAME;
 
   @Override
   public String wire() {

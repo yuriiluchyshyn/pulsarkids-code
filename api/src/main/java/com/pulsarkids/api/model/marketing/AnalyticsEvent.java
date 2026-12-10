@@ -31,6 +31,14 @@ public enum AnalyticsEvent implements Wire {
   PAGE_VIEW("page_view"),
   SIGN_UP("sign_up"),
   CHILD_CREATED("child_created"),
+  /** The child's wizard opened (`reason`: auto, link, add). */
+  CHILD_WIZARD_OPEN("child_wizard_open"),
+  /** The child's wizard reached a step (`step`: 2, 3, done). */
+  CHILD_WIZARD_STEP("child_wizard_step"),
+  /** «Налаштувати пізніше» on a step of the child's wizard (`step`). */
+  CHILD_WIZARD_LATER("child_wizard_later"),
+  /** A child's first game was started for them (`game`, `via`: wizard, email). */
+  FIRST_GAME_LAUNCH("first_game_launch"),
   FIRST_TASK("first_task"),
   DAILY_LIMIT_REACHED("daily_limit_reached"),
   PAYWALL_VIEW("paywall_view"),

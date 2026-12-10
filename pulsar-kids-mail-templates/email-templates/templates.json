@@ -288,16 +288,47 @@
     ]
   },
   {
+    "name": "NO_CHILD_REMINDER-add-a-child",
+    "about": "Activation letter 1: an account 15 minutes old with no child — the cabinet with the child's wizard open (mail/service/letters/ActivationLetters)",
+    "subject": {
+      "uk": "Майже готово: додайте профіль дитини в Pulsar Kids за 30 секунд",
+      "en": "Almost ready: create your child’s profile in Pulsar Kids in 30 seconds",
+      "pl": "Prawie gotowe: utwórz profil dziecka w Pulsar Kids w 30 sekund"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "CHILD_NO_FIRST_GAME-start-playing",
+    "about": "Activation letter 2: a first child 15 minutes old who has not played — straight into the child's first game (mail/service/letters/ActivationLetters)",
+    "subject": {
+      "uk": "Профіль дитини готовий! Спробуйте першу гру за 5 хвилин",
+      "en": "Your child’s profile is ready! Try the first 5-minute game",
+      "pl": "Profil dziecka gotowy! Wypróbujcie pierwszą grę w 5 minut"
+    },
+    "variables": [
+      "CHILD_NAME",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
     "name": "DEMO-started",
-    "about": "The one letter of a demo begun on the site with the address alone: the way in, the demo week with every game, Family's trial (mail/service/DemoLetter)",
+    "about": "The one letter of a demo begun on the site with the address alone: the way in, the demo's days with every game (Stripe's demo_days), Family's trial (mail/service/DemoLetter)",
     "subject": {
       "uk": "Демо Pulsar Kids відкрито — усі ігри на 7 днів",
       "en": "Your Pulsar Kids demo is open — every game for 7 days",
       "pl": "Demo Pulsar Kids otwarte — wszystkie gry przez 7 dni"
     },
     "variables": [
+      "TITLE",
       "USER_EMAIL",
+      "TERMS",
       "CABINET_URL",
+      "WEEK_DAYS",
+      "AFTER_DAY",
       "UPGRADE_URL",
       "TRIAL_BADGE",
       "UPGRADE_BUTTON",

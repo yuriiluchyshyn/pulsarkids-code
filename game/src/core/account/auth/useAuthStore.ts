@@ -1,6 +1,6 @@
 import { tApp, useDeviceLang, type AppKey } from '@/core/translator';
 import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
-import { getPortal } from '@/core/app/portal';
+import { addressOf, getPortal } from '@/core/app/portal';
 import { DEMO_HANDOFF, DEMO_HANDOFF_SPLIT, GAME_PARAM, gameOfQuery } from '@pulsar/platform';
 import { rememberWantedGame } from '@/core/app/wantedGame';
 import { markDemoArrival } from '@/core/app/demoArrival';
@@ -21,8 +21,50 @@ import { isStale, markAuth, wipeDevice } from './wipe';
  * so the child's portal keeps its own: a parent signed in to the cabinet and a child playing in the next tab must not
  * overwrite each other (the cabinet's «Відкрити гру дитини» hands a child's session to the game's tab).
  */
+/** The fragment the parent cabinet opens the child portal with: `#child=<token>`. */
+export const CHILD_HANDOFF = '#child=';
 const AUTH_STORAGE_KEYS = { kid: 'wonderkids-auth-kid-v1', other: 'wonderkids-auth-v1' } as const;
-const AUTH_STORAGE_KEY = getPortal() === 'kid' ? AUTH_STORAGE_KEYS.kid : AUTH_STORAGE_KEYS.other;
+/** A tab of a developer's machine that took a child's session: it keeps the child's key for as long as it lives. */
+const DEV_CHILD_TAB = 'pk.dev.childTab';
+
+/**
+ * A developer's machine has one portal for both (`dev`), and so one key — but a child's session handed to a tab (the
+ * cabinet's «Відкрити гру», a demo opened on a game's page, a letter's link to a first game) would then be written
+ * over the parents' session the cabinet keeps there: the cabinet, reloaded, would work with the child's session and
+ * every parents' call answer «Only a parent can do this». Such a tab keeps the child's key, as the child's portal does.
+ */
+function devChildTab(): boolean {
+  if (typeof window === 'undefined' || getPortal() !== 'dev') return false;
+  const { hash, pathname, search } = window.location;
+  // The cabinet is always the parents' — even in a tab that went to the child's game before (the wizard's «Почати
+  // першу гру» opens it in the same tab, and «back» or the cabinet's address leads here again).
+  if (onCabinet()) return false;
+  try {
+    if (sessionStorage.getItem(DEV_CHILD_TAB) === '1') return true;
+  } catch {
+    /* no storage: decided by the address alone */
+  }
+  const inGame = !pathname.startsWith('/parent');
+  const arrives =
+    hash.startsWith(CHILD_HANDOFF) ||
+    (inGame && hash.startsWith(DEMO_HANDOFF) && (hash.split(DEMO_HANDOFF_SPLIT)[1] ?? '') !== '') ||
+    (inGame && new URLSearchParams(search).has('childId'));
+  if (arrives) {
+    try {
+      sessionStorage.setItem(DEV_CHILD_TAB, '1');
+    } catch {
+      /* the tab forgets it on reload */
+    }
+  }
+  return arrives;
+}
+/** The page is the parents' cabinet: the parents' portal, or its pages on a developer's machine. */
+export function onCabinet(): boolean {
+  if (typeof window === 'undefined') return false;
+  const portal = getPortal();
+  return portal === 'parent' || (portal === 'dev' && window.location.pathname.startsWith('/parent'));
+}
+const AUTH_STORAGE_KEY = getPortal() === 'kid' || devChildTab() ? AUTH_STORAGE_KEYS.kid : AUTH_STORAGE_KEYS.other;
 
 /** The accounts whose sessions this device keeps — of either portal (they share one origin). */
 function storedAccounts(): number[] {
@@ -265,6 +307,13 @@ export const useAuthStore = create<AuthState>()(
   ),
 );
 
+// The cabinet never works with a child's session (every parents' call would answer «Only a parent can do this», and
+// the plan would not load). One left in the cabinet's key — by a child's tab of a developer's machine before the keys
+// were split — goes: the parents sign in again.
+if (onCabinet() && useAuthStore.getState().childId) {
+  useAuthStore.setState({ token: null, user: null, childId: null, since: null, error: null });
+}
+
 /**
  * A new sign-in here: whatever another account left on this device goes, and
  * the other portal learns about it (a session there for another account ends).
@@ -316,9 +365,6 @@ export function watchSession(): void {
   });
 }
 
-/** The fragment the parent cabinet opens the child portal with: `#child=<token>`. */
-export const CHILD_HANDOFF = '#child=';
-
 /**
  * A parent opened this tab from the cabinet to play as one of their children
  * (see `ParentDashboard`): take the child session from the URL fragment — which
@@ -341,6 +387,35 @@ export function adoptChildHandoff(): void {
   } catch {
     /* not a token — ignore, the login page shows as usual */
   }
+}
+
+/**
+ * The letter's link to a child's first game (`core/app/childWizardLinks.ts`) on the child's portal: the child's
+ * session already here stays; else the parents' session of this device (the cabinet's key on the same origin) signs
+ * the child in, as the cabinet's «Відкрити гру» does. With neither the child's login opens — the link's nickname in it.
+ */
+export async function adoptChildLink(childId: string): Promise<void> {
+  if (useAuthStore.getState().childId === childId) return;
+  let grown: string | null = null;
+  try {
+    grown = (JSON.parse(localStorage.getItem(AUTH_STORAGE_KEYS.other) ?? 'null')?.state?.token as string | null) ?? null;
+  } catch {
+    grown = null;
+  }
+  const parent = grown ? tokenOf(grown) : null;
+  if (grown && parent && !parent.childId) {
+    try {
+      const session = await api.openChild(grown, childId);
+      if (storedAccounts().some((id) => id !== parent.user)) wipeDevice();
+      useGameStore.getState().resetAll();
+      useAuthStore.setState({ token: session.token, user: { id: parent.user }, childId: session.childId, since: Date.now(), error: null });
+      return;
+    } catch {
+      /* not this family's child, or the session is over: the child's login */
+    }
+  }
+  if (useAuthStore.getState().token) return;
+  window.history.replaceState(null, '', addressOf('/login'));
 }
 
 /** What a session token says of itself: the account, and the child for a child's session. */

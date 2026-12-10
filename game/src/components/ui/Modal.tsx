@@ -52,7 +52,7 @@ const SHEET = perf.lite
 /** How many sheets are open: the page under them rests while there is one (`global.css`). */
 let openSheets = 0;
 
-function useRestingPage(open: boolean): void {
+export function useRestingPage(open: boolean): void {
   useEffect(() => {
     if (!open) return;
     const root = document.documentElement;

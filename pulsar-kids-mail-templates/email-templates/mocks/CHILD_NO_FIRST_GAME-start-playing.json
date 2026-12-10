@@ -1,0 +1,23 @@
+{
+  "about": "Лист активації №2: першій дитині 15 хвилин, а гри ще не було — кнопка одразу відкриває першу гру дитини (ActivationLetters).",
+  "hints": {
+    "CHILD_NAME": "Ім'я першої дитини, як його ввели батьки",
+    "BUTTON_URL": "Портал дитини: /play?childId=…&autoLaunch=first-recommended&nick=… з мітками utm",
+    "MANAGE_URL": "Сторінка «Розсилка» за токеном листа"
+  },
+  "examples": [
+    {
+      "id": "main",
+      "name": "Звичайний стан",
+      "values": {
+        "all": {
+          "BUTTON_URL": "https://pulsarkids.com/play?childId=c_example&autoLaunch=first-recommended&nick=maria_star&utm_source=email&utm_medium=activation&utm_campaign=no_first_game_15m",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": { "CHILD_NAME": "Марія" },
+        "en": { "CHILD_NAME": "Maria" },
+        "pl": { "CHILD_NAME": "Maria" }
+      }
+    }
+  ]
+}

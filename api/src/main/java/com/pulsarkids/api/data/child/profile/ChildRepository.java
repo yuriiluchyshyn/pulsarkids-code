@@ -10,6 +10,10 @@ import org.springframework.data.repository.query.Param;
 public interface ChildRepository extends JpaRepository<Child, String> {
   List<Child> findByParentIdOrderBySortIndexAscCreatedAtAsc(Integer parentId);
 
+  /** The families with a child made since a moment (the second activation letter's candidates). */
+  @Query("SELECT DISTINCT c.parentId FROM Child c WHERE c.createdAt > :since")
+  List<Integer> parentsWithChildSince(@Param("since") java.time.Instant since);
+
   List<Child> findAllByOrderByParentIdAscSortIndexAscCreatedAtAsc();
 
   boolean existsByIdAndParentId(String id, Integer parentId);

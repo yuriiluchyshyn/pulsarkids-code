@@ -24,6 +24,12 @@ public final class Portals {
     return own.isEmpty() ? DEFAULT_SITE + PARENTS_PATH : own;
   }
 
+  /** The child's portal as letters name it: the parents' with `/play` for `/parents`; on a developer's machine the same root. */
+  public static String play() {
+    String parents = parents();
+    return parents.endsWith(PARENTS_PATH) ? parents.substring(0, parents.length() - PARENTS_PATH.length()) + PLAY_PATH : parents;
+  }
+
   /**
    * The parents' portal of the page a request came from (its `Origin`): `https://pulsarkids.com/parents` for the site's
    * domain or an old subdomain of it, the origin itself on a developer's machine (no portals there).

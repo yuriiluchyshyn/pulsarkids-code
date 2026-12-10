@@ -2,7 +2,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MotionConfig } from 'framer-motion';
 import { App } from './App';
-import { adoptChildHandoff, adoptDemoHandoff, dropStaleSession, watchSession } from '@/core/account/auth/useAuthStore';
+import { adoptChildHandoff, adoptChildLink, adoptDemoHandoff, dropStaleSession, watchSession } from '@/core/account/auth/useAuthStore';
+import { keepWizardLinks } from '@/core/app/childWizardLinks';
 import { rememberSource } from '@/core/app/attribution';
 import { rememberAdClick } from '@/core/app/adClick';
 import { keepGames } from '@/core/app/closedGames';
@@ -39,6 +40,8 @@ import './games';
 adoptChildHandoff();
 // A demo begun on the site: its sessions arrive in the fragment the same way.
 adoptDemoHandoff();
+// The activation letters' links: the child's wizard in the cabinet, a child's first game in the child's portal.
+const wizardLink = keepWizardLinks();
 // Quick access (an icon on the home screen): keep the browser's install prompt
 // for when the family says «Add», and open the offer if the address asks for it
 // (the cabinet's «add the child's game» arrives with `?quick`).
@@ -82,7 +85,10 @@ if (!leaving) void loadAvailability((import.meta.env.VITE_API_URL ?? '').replace
 const rootEl = document.getElementById('root');
 if (!rootEl) throw new Error('Root element #root not found');
 
-if (!leaving) createRoot(rootEl).render(
+// A letter's link to a child's first game signs the child in before the first render, as the cabinet's handoff does.
+const signedIn = wizardLink.childId && getPortal() !== 'parent' ? adoptChildLink(wizardLink.childId) : Promise.resolve();
+
+if (!leaving) void signedIn.finally(() => createRoot(rootEl).render(
   <StrictMode>
     {/* A device set to reduce motion gets framer-motion's moves as fades too,
         as the stylesheets already do for CSS (`prefers-reduced-motion`). */}
@@ -90,4 +96,4 @@ if (!leaving) createRoot(rootEl).render(
       <App />
     </MotionConfig>
   </StrictMode>,
-);
+));

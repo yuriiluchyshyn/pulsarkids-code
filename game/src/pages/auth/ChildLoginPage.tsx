@@ -3,6 +3,7 @@ import { SIGNUP_PARAM } from '@pulsar/platform';
 import { useT } from '@/core/translator';
 import { usePublicPageMeta } from '@/core/app/seo/usePageMeta';
 import { useState, type FormEvent } from 'react';
+import { launchNick } from '@/core/app/childWizardLinks';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
@@ -41,7 +42,9 @@ export function ChildLoginPage() {
   const error = useAuthStore((s) => s.error);
   const clearError = useAuthStore((s) => s.clearError);
 
-  const [identifier, setIdentifier] = useState('');
+  // A letter's link to the first game brings the child's nickname: only the PIN is left to type.
+  const [identifier, setIdentifier] = useState(launchNick);
+  const [prefilled] = useState(() => launchNick() !== '');
   const [pin, setPin] = useState('');
 
   if (token) return <Navigate to="/" replace />;
@@ -119,7 +122,7 @@ export function ChildLoginPage() {
             type="text"
             autoCapitalize="none"
             autoCorrect="off"
-            autoFocus
+            autoFocus={!prefilled}
             placeholder={t('childLogin.nickPlaceholder')}
             value={identifier}
             onChange={(e) => {
@@ -138,6 +141,7 @@ export function ChildLoginPage() {
             type="password"
             inputMode="numeric"
             autoComplete="off"
+            autoFocus={prefilled}
             maxLength={4}
             placeholder="••••"
             value={pin}

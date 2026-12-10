@@ -44,7 +44,7 @@ const DIMENSIONS = [
   ['lang', 'Мова', 'The language of the screen'],
   ['portal', 'Портал', 'kid (play.), parent (parents.) or dev'],
   ['trial', 'Пробна гра', '1 while the trial game is played'],
-  ['via', 'Шлях у пробну гру', 'link, site or page'],
+  ['via', 'Шлях у пробну гру', 'trial: link, site or page; first_game_launch: wizard or email'],
   ['link', 'Посилання власника', 'The code of the owner’s link (?l=)'],
   ['galaxy', 'Галактика', 'A galaxy of games (math, geography…)'],
   ['game', 'Гра', 'A game: <galaxy>:<game>'],
@@ -57,12 +57,13 @@ const DIMENSIONS = [
   ['children', 'Children in account', 'child_created: how many children the account has now'],
   ['plan', 'Plan', 'basic or family'],
   ['period', 'Plan period', 'month or year'],
-  ['reason', 'Reason', 'paywall_view: why the plans opened; subscription_cancelled: why Family ended'],
+  ['reason', 'Reason', 'paywall_view: why the plans opened; subscription_cancelled: why Family ended; child_wizard_open: auto, link or add; activation_email_sent: the letter'],
+  ['step', 'Wizard step', 'child_wizard_step and child_wizard_later: 1, 2, 3 or done'],
 ];
 // `currency` and `value` are GA4's own; `source`, `medium`, `campaign` of `campaign_details` set the session's source.
 
 /** The steps that lead to money (docs/specs/features/funnel-events.feature). `purchase` is GA4's own and always key. */
-const KEY_EVENTS = ['trial_click', 'sign_up', 'begin_checkout', 'purchase'];
+const KEY_EVENTS = ['trial_click', 'sign_up', 'child_created', 'first_game_launch', 'begin_checkout', 'purchase'];
 /** Key events no longer wanted: GA4's lead-form suggestions, never sent by us. */
 const NOT_KEY_EVENTS = ['qualify_lead', 'close_convert_lead'];
 

@@ -416,6 +416,13 @@
     "topics": {
       "one": "{count} subject",
       "other": "{count} subjects"
+    },
+    "demo": {
+      "name": "Demo",
+      "status": "{days} d left",
+      "ends": "Ends on {date}.",
+      "current": "You are on the demo — it ends on {date}.",
+      "freeFrom": "From {date}"
     }
   }
 }

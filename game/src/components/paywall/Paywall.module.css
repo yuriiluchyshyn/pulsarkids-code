@@ -303,6 +303,17 @@
   line-height: 1;
 }
 
+/* Read by a screen reader only. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .lockHead .primary {
   min-height: 48px;
   margin: 0 0 0 auto;

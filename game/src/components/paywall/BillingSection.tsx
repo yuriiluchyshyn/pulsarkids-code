@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { childrenIncluded, formatPrice, freePlan, paidPlan, planName, totalOf } from '@pulsar/plans';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
-import { planNameOf, usePlan } from '@/core/account/billing/usePlan';
+import { planNameOf, useDemoWeek, usePlan } from '@/core/account/billing/usePlan';
 import { useLang, useT } from '@/core/translator';
 import { PlanBadge, type PlanTone } from './PlanBadge';
 import { factLines } from './factLines';
@@ -26,6 +26,7 @@ export function BillingSection() {
   const token = useAuthStore((s) => s.token);
   const { state, catalog, load, open } = usePlan();
   const kids = useGameStore((s) => s.children);
+  const demoWeek = useDemoWeek();
 
   useEffect(() => {
     if (token && !state) void load(token);
@@ -46,6 +47,18 @@ export function BillingSection() {
   const manage = () => navigate('/parent/subscription');
   const choose = () => open({ reason: 'upgrade', step: 'plans', view: null });
 
+  // A demo's week: «Демо», how many days are left and the day it ends (Stripe's free plan is what comes after it).
+  if (demoWeek && (state.access === 'free' || state.access === 'none')) {
+    return (
+      <PlanTile tone="free" name={t('billing.demo.name')} status={t('billing.demo.status', { days: demoWeek.days })} note={<p className={styles.planNowNote}>{t('billing.demo.ends', { date: new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long' }).format(new Date(demoWeek.ends)) })}</p>}>
+        <div className={pStyles.chipRow}>
+          <button type="button" className={styles.primary} onClick={choose}>
+            {t('billing.section.upgrade', { name: paidName })}
+          </button>
+        </div>
+      </PlanTile>
+    );
+  }
   if (state.access === 'none') {
     return (
       <PlanTile tone="none" name={t('billing.section.none')} status={t('billing.now.status.none')}>

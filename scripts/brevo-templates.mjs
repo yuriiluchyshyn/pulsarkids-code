@@ -41,7 +41,7 @@ export { LANGS };
  * one attribute: the API keeps each under 2000 characters (`Mail.MAX_VARIABLE`), Brevo takes 10 000.
  */
 export const AUTOMATED = {
-  'DEMO-started': { prefix: 'DEMO_', subject: false },
+  'DEMO-started': { prefix: 'DEMO_', subject: true },
   'WEEKLY_REPORT-digest': { prefix: 'WEEK_', subject: true },
   'PLAN_WELCOME-new-plan': { prefix: 'PLAN_', subject: true },
 };

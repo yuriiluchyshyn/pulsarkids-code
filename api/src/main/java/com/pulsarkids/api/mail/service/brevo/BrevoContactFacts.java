@@ -14,7 +14,7 @@ import com.pulsarkids.api.mail.core.MailLinks;
 import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.mail.model.brevo.BrevoAttribute;
 import com.pulsarkids.api.model.plans.PlanTier;
-import com.pulsarkids.api.service.billing.subscription.allowance.PlanAllowanceService;
+import com.pulsarkids.api.service.billing.subscription.allowance.DemoTerms;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -38,6 +38,7 @@ class BrevoContactFacts {
   private final ChildRepository children;
   private final ChildStatsRepository stats;
   private final EngagementPerks perks;
+  private final DemoTerms demoTerms;
 
   PlanTier tierOf(Parent parent, Map<Integer, PlanTier> tiers) {
     Map<Integer, PlanTier> known = tiers == null ? perks.tiers() : tiers;
@@ -55,7 +56,7 @@ class BrevoContactFacts {
     if (tier != null) out.put(BrevoAttribute.PLAN.name(), tier.wire());
     day(out, BrevoAttribute.CREATED_AT, parent.getCreatedAt());
     day(out, BrevoAttribute.CONFIRMED_AT, parent.getConfirmedAt());
-    day(out, BrevoAttribute.DEMO_UNTIL, PlanAllowanceService.demoWeekEnd(parent));
+    day(out, BrevoAttribute.DEMO_UNTIL, demoTerms.weekEnd(parent));
     out.put(BrevoAttribute.DEMO_URL.name(), demo ? MailLinks.demo(parent.getId()) : NONE);
     out.put(BrevoAttribute.PLAYED.name(), played(parent.getId()));
     // Every letter carries the way to its settings; the automations' letters read it from the contact.

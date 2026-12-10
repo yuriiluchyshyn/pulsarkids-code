@@ -30,6 +30,8 @@ public enum AnalyticsParam implements Wire {
   METHOD("method"),
   /** How many children the account has now. */
   CHILDREN("children"),
+  /** A step of the child's wizard: 1, 2, 3, `done`. */
+  STEP("step"),
   /** A plan's kind: `basic`, `family`. */
   PLAN("plan"),
   /** A plan's period: `month`, `year`. */

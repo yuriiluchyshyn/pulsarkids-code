@@ -3,7 +3,8 @@ import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { VoiceGuard } from '@/core/audio/voice';
 import { useTapToRead } from '@/core/audio/tapToRead';
-import { AnalyticsPages } from '@/core/app/analytics';
+import { AnalyticsEvent, AnalyticsPages, AnalyticsParam, track } from '@/core/app/analytics';
+import { gameOfPath } from '@/core/child/starterGame';
 import { ThemeProvider } from '@/core/theme/ThemeProvider';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useGameStore } from '@/core/child/store/useGameStore';
@@ -20,6 +21,8 @@ import { DemoOver } from '@/components/demo/DemoOver';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { ChildLoginPage } from '@/pages/auth/ChildLoginPage';
 import { HubPage } from '@/pages/child/HubPage';
+import { firstGamePath } from '@/core/child/firstGame';
+import { launchAsked, launchTaken } from '@/core/app/childWizardLinks';
 import { GamePage } from '@/pages/child/GamePage';
 import { VaultPage } from '@/pages/child/VaultPage';
 import { WorldPage } from '@/pages/child/WorldPage';
@@ -120,7 +123,36 @@ function InLang({ of, children }: { of: 'game' | 'parent'; children: ReactNode }
   return <LangProvider lang={of === 'parent' ? parent : game}>{children}</LangProvider>;
 }
 
+/**
+ * The hub — or, when a letter's link asked for the child's first game (`core/app/childWizardLinks.ts`), that game,
+ * once: the link is used up as it leads there.
+ */
+function HubOrFirstGame() {
+  const [to] = useState(() => {
+    if (!launchAsked()) return null;
+    const { profile } = useGameStore.getState();
+    return firstGamePath(profile.birthYear ?? null, profile.birthMonth ?? null);
+  });
+  useEffect(() => {
+    if (!to) return;
+    launchTaken();
+    track(AnalyticsEvent.FirstGameLaunch, { [AnalyticsParam.Game]: gameOfPath(to), [AnalyticsParam.Via]: 'email' });
+  }, [to]);
+  return to && to !== '/' ? <Navigate to={to} replace /> : <HubPage />;
+}
+
 /** Routes available only once a save is loaded for the signed-in user. */
+/**
+ * A developer's machine: a tab of the child's game moved to the cabinet within the app, still with the child's
+ * session. The page loads again: on the cabinet's address the parents' session is read (`useAuthStore`, `onCabinet`).
+ */
+function CabinetReload() {
+  useEffect(() => {
+    window.location.reload();
+  }, []);
+  return <SyncSplash />;
+}
+
 function SyncedRoutes() {
   const status = useRemoteSync();
   const children = useGameStore((s) => s.children);
@@ -183,13 +215,13 @@ function SyncedRoutes() {
   return (
     <InLang of="game">
     <Routes>
-      {canReachParent && <Route path="/parent" element={<InLang of="parent"><ParentPage /></InLang>} />}
-      {canReachParent && <Route path="/parent/subscription" element={<InLang of="parent"><SubscriptionPage /></InLang>} />}
+      {canReachParent && <Route path="/parent" element={childSession ? <CabinetReload /> : <InLang of="parent"><ParentPage /></InLang>} />}
+      {canReachParent && <Route path="/parent/subscription" element={childSession ? <CabinetReload /> : <InLang of="parent"><SubscriptionPage /></InLang>} />}
       {canReachParent && <Route path="/parent/subscription/plan" element={<Navigate to="/parent/subscription?change=1" replace />} />}
       {canReachParent && <Route path="/parent/audio" element={<Navigate to="/parent" replace />} />}
       <Route path="/who" element={<ChildSelectPage />} />
 
-      <Route path="/" element={activeOk ? <HubPage /> : <Navigate to={noActiveFallback} replace />} />
+      <Route path="/" element={activeOk ? <HubOrFirstGame /> : <Navigate to={noActiveFallback} replace />} />
       <Route
         path="/play/:moduleId/:subId"
         element={activeOk ? <GamePage /> : <Navigate to={noActiveFallback} replace />}

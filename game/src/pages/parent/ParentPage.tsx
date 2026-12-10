@@ -1,7 +1,6 @@
 import { useT } from '@/core/translator';
 import { AnalyticsEvent, useTrackOpen } from '@/core/app/analytics';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
-import { DemoModeBadge } from '@/components/demo/DemoModeBadge';
 import { ParentDashboard } from '@/components/parent/ParentDashboard';
 import { PaywallGate } from '@/components/paywall/PaywallGate';
 import { QuickAccess } from '@/components/quick/QuickAccess';
@@ -24,8 +23,6 @@ export function ParentPage() {
       <QuickAccess audience="parent" offerByItself />
       {/* A parent from a Meta ad: the cookie question, after the sign-up — a quiet bar at the bottom. */}
       <AdConsentBar />
-      {/* A demo account: «Демо-режим» and «Зберегти назавжди», a small card at the bottom of the screen. */}
-      <DemoModeBadge place="bottom" />
     </div>
   );
 }

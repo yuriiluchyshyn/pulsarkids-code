@@ -117,6 +117,10 @@ export class AudioEngine {
     this.tone({ freq: 660, type: 'triangle', duration: 0.08, gain: 0.25 });
   }
 
+  /** A dial's click: one number passing the middle of a sliding row (very short and quiet — it repeats fast). */
+  tick(): void {
+    this.tone({ freq: 1500, type: 'triangle', duration: 0.03, gain: 0.12 });
+  }
   /** Pentatonic chime for tap-to-count — index selects the step. */
   chime(index: number): void {
     const freq = PENTATONIC[index % PENTATONIC.length];

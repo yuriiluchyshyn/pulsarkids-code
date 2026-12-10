@@ -119,7 +119,7 @@ async function prepare() {
   if (!products.has('pulsar_free')) {
     step('+ product pulsar_free', () => stripe('POST', '/products', {
       id: 'pulsar_free', name: 'Pulsar Kids Free', description: was.description ?? '', marketing_features: features(was),
-      metadata: { ...without(was.metadata, 'daily_minutes', 'children_included'), kind: 'free', tier: 'free', order: '1', ...names('name', { uk: 'Безкоштовний', en: 'Free', pl: 'Darmowy' }) },
+      metadata: { ...without(was.metadata, 'daily_minutes', 'children_included'), kind: 'free', tier: 'free', order: '1', demo_days: '7', demo_plan: 'basic', ...names('name', { uk: 'Безкоштовний', en: 'Free', pl: 'Darmowy' }) },
     }));
   }
   for (const zero of freeZeros) addPrice('pulsar_free', zero.metadata.region, 'month', 0, `free_${zero.metadata.region.toLowerCase()}_monthly`, zero);

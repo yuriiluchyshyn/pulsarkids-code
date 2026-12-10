@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { freePlan, offeredView, paidPlan, planName, viewFor, type PaidTier, type View } from '@pulsar/plans';
 import { ApiError, api, billingApi } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
-import { planNameOf, usePlan } from '@/core/account/billing/usePlan';
+import { planNameOf, useDemoWeek, usePlan } from '@/core/account/billing/usePlan';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useLang, useT } from '@/core/translator';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
@@ -35,6 +35,9 @@ import styles from './Paywall.module.css';
 export function Paywall() {
   const t = useT();
   const lang = useLang();
+  // A demo's week: «Демо», and the day it ends — not the free plan Stripe has for it.
+  const demoWeek = useDemoWeek();
+  const demoEnds = demoWeek ? new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long' }).format(new Date(demoWeek.ends)) : null;
   const token = useAuthStore((s) => s.token);
   const { paywall, catalog, state, update, close: shut, setState, load, giveUp, setGiveUp } = usePlan();
   const [busy, setBusy] = useState(false);
@@ -182,7 +185,7 @@ export function Paywall() {
                     {/* The offer: which plan the parent has now, and what the plan they reached for would give. */}
                     {paywall.perk && (
                       <p className={styles.offer}>
-                        <b>{t('billing.offer.current', { name: planNameOf(state, lang) || freeName })}</b> {t(`billing.offer.${paywall.perk}` as const, { paid: paid ? planName(paid, lang) : '', minutes: t('parent.time.minutes', { n: freeMinutes }) })}
+                        <b>{demoEnds ? t('billing.demo.current', { date: demoEnds }) : t('billing.offer.current', { name: planNameOf(state, lang) || freeName })}</b> {t(`billing.offer.${paywall.perk}` as const, { paid: paid ? planName(paid, lang) : '', minutes: t('parent.time.minutes', { n: freeMinutes }) })}
                       </p>
                     )}
                     {holder && <p className={styles.hint}>{t('billing.change.hint')}</p>}
@@ -196,6 +199,7 @@ export function Paywall() {
                       onFree={() => void chooseFree()}
                       onPaid={onPaid}
                       onDown={() => setMovingDown(true)}
+                      demoEnds={demoEnds}
                       footer={
                         reminder ? (
                           <label className={styles.never}>

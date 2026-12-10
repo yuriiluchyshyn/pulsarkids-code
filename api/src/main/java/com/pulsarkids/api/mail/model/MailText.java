@@ -43,6 +43,10 @@ public enum MailText {
   DIGEST_NAMED("mail.digest.named"),
   LOCKED_SUBJECT("mail.locked.subject"),
   LOCKED_LINE("mail.locked.line"),
+  NO_CHILD_SUBJECT("mail.activation.noChild.subject"),
+  NO_CHILD_TEXT("mail.activation.noChild.text"),
+  FIRST_GAME_SUBJECT("mail.activation.firstGame.subject"),
+  FIRST_GAME_TEXT("mail.activation.firstGame.text"),
   /** The greeting of a plan bought or changed (`PlanWelcomeLetter`): the plan's name in each; the trial's last day. */
   PLAN_WELCOME_SUBJECT("mail.plan_welcome.subject"),
   PLAN_WELCOME_TITLE("mail.plan_welcome.title"),
@@ -60,8 +64,13 @@ public enum MailText {
   DISCOVER_PLAN_FAMILY("mail.discover.plan.family"),
   DISCOVER_PLAN_MAX("mail.discover.plan.max"),
   /** The one letter a demo account gets (`DemoLetter`). */
-  DEMO_SUBJECT("mail.demo.subject"),
-  DEMO_TEXT("mail.demo.text"),
+  DEMO_SUBJECT("mail.demo.subject", true),
+  DEMO_TEXT("mail.demo.text", true),
+  /** The demo's days in it (`DemoTerms.days`, Stripe's `demo_days`): the title, the first lines, «days 1–N», «from day N+1». */
+  DEMO_TITLE("mail.demo.title", true),
+  DEMO_TERMS("mail.demo.terms", true),
+  DEMO_WEEK("mail.demo.week", true),
+  DEMO_AFTER("mail.demo.after"),
   /** Family's card in it: the badge and the button, with Family's free days from Stripe or without them. */
   DEMO_BADGE("mail.demo.badge"),
   DEMO_BADGE_TRIAL("mail.demo.badge.trial", true),

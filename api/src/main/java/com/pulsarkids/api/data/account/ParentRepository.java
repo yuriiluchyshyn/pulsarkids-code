@@ -22,6 +22,9 @@ public interface ParentRepository extends JpaRepository<Parent, Integer> {
   /** The accounts made before a moment — the founders, here before paying was first switched on. */
   List<Parent> findAllByCreatedAtBefore(java.time.Instant at);
 
+  /** Accounts begun — made, or a demo confirmed — since a moment (the first activation letter's candidates). */
+  List<Parent> findByCreatedAtAfterOrConfirmedAtAfter(java.time.Instant made, java.time.Instant confirmed);
+
   /** The account that owns this mailbox, however the address was typed: by its key first, by the address as stored otherwise. */
   @Query(
       value = "SELECT * FROM wk_parents WHERE email_key = :key OR email = :email ORDER BY (email_key = :key) DESC, id LIMIT 1",

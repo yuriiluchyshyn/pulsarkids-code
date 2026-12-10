@@ -100,6 +100,8 @@ public class DemoSteps {
 
   @Autowired
   PlanAllowanceService allowances;
+  @Autowired
+  com.pulsarkids.api.service.billing.subscription.allowance.DemoTerms demoTerms;
 
   @Autowired
   com.pulsarkids.api.data.marketing.SettingRepository settings;
@@ -592,7 +594,7 @@ public class DemoSteps {
     assertEquals(email, letter.at("/template/variables/USER_EMAIL").asText(), letter.toString());
     String upgrade = letter.at("/template/variables/UPGRADE_URL").asText();
     assertTrue(upgrade.contains(Routes.DEMO_RESUME + "?" + Fields.TOKEN + "=" + DemoTokens.sign(parent)) && upgrade.endsWith("&" + Fields.NEXT + "=" + PlanTier.FAMILY.wire()), upgrade);
-    String text = messages.text(MailText.DEMO_TEXT.getKey(), Lang.UK, email, "", "", "");
+    String text = messages.text(com.pulsarkids.api.common.i18n.Plural.key(MailText.DEMO_TEXT.getKey(), Lang.UK, 7), Lang.UK, email, "", "", "", "7");
     assertTrue(text.contains("усі ігри на 7 днів") && text.contains("«Сімейний»") && text.contains(email), text);
     // Family's free days come from the plans (the stand-in has 7), in the form the number takes.
     assertEquals("7 днів безкоштовно · Без реклами", letter.at("/template/variables/TRIAL_BADGE").asText(), letter.toString());
@@ -605,6 +607,21 @@ public class DemoSteps {
     com.pulsarkids.api.support.StubPerks.trialDays = 0;
   }
 
+  @Given("у Stripe демо триває {int} днів")
+  public void demoDays(int days) throws Exception {
+    world();
+    com.pulsarkids.api.support.StubDemoTerms.days = days;
+  }
+  @Then("тема й заголовок листа кажуть «усі ігри на {int} днів», а розклад — {string} і {string}")
+  public void letterDays(int days, String week, String after) {
+    JsonNode letter = demoLetter();
+    String said = "усі ігри на " + days + " днів";
+    assertTrue(letter.get("subject").asText().contains(said), letter.toString());
+    assertTrue(letter.at("/template/variables/TITLE").asText().contains(said), letter.toString());
+    assertTrue(letter.at("/template/variables/TERMS").asText().contains(days + " днів"), letter.toString());
+    assertEquals(week, letter.at("/template/variables/WEEK_DAYS").asText(), letter.toString());
+    assertEquals(after, letter.at("/template/variables/AFTER_DAY").asText(), letter.toString());
+  }
   @Then("картка «Сімейного» в листі не обіцяє безкоштовних днів")
   public void noTrialInLetter() {
     JsonNode letter = demoLetter();
@@ -655,7 +672,7 @@ public class DemoSteps {
     JsonNode state = state();
     String until = state.findPath(AccountFields.DEMO_FULL_GAMES_UNTIL).asText();
     Instant created = db.queryForObject("SELECT created_at FROM wk_parents WHERE id = ?", Timestamp.class, parent).toInstant();
-    assertEquals(created.plus(Duration.ofDays(Defaults.DEMO_FULL_GAMES_DAYS)), Instant.parse(until), state.toString());
+    assertEquals(created.plus(Duration.ofDays(demoTerms.days())), Instant.parse(until), state.toString());
   }
 
   @Then("в демо відкриті лише ігри Безкоштовного плану")

@@ -52,6 +52,26 @@ export function useAllowance(): { goals: boolean; time: boolean; progress: boole
   };
 }
 
+const DAY_MS = 24 * 60 * 60_000;
+
+/** Whole days left of the demo's week, at least one while it lasts; null — the week is over or there was none. */
+export function demoDaysLeft(until: string | null | undefined, now = Date.now()): number | null {
+  const end = until ? Date.parse(until) : NaN;
+  if (!Number.isFinite(end) || end <= now) return null;
+  return Math.max(1, Math.ceil((end - now) / DAY_MS));
+}
+
+/**
+ * A demo account (not confirmed yet) in its first week (`demo-access.md`): the cabinet and the window of plans call it
+ * «Демо» and say when it ends — not the free plan Stripe has for it, nor whose rights it has. Null — no demo week.
+ */
+export function useDemoWeek(): { days: number; ends: string } | null {
+  const demo = useGameStore((s) => s.confirmed === false);
+  const until = useGameStore((s) => s.demoFullGamesUntil);
+  const days = demo ? demoDaysLeft(until) : null;
+  return days !== null && until ? { days, ends: until } : null;
+}
+
 /** Whether the window of plans is to open by itself in this sign-in. */
 export function usePlanOfferDue(): boolean {
   const state = usePlan((s) => s.state);

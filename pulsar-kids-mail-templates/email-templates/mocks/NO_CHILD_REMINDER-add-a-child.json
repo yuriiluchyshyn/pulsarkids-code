@@ -1,0 +1,22 @@
+{
+  "about": "Лист активації №1: акаунту 15 хвилин, а дитини немає — кнопка відкриває кабінет із майстром дитини (ActivationLetters).",
+  "hints": {
+    "BUTTON_URL": "Кабінет батьків з ?openWizard=create-child і мітками utm",
+    "MANAGE_URL": "Сторінка «Розсилка» за токеном листа"
+  },
+  "examples": [
+    {
+      "id": "main",
+      "name": "Звичайний стан",
+      "values": {
+        "all": {
+          "BUTTON_URL": "https://pulsarkids.com/parents/parent?openWizard=create-child&utm_source=email&utm_medium=activation&utm_campaign=no_child_15m",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": {},
+        "en": {},
+        "pl": {}
+      }
+    }
+  ]
+}

@@ -28,6 +28,9 @@ public enum MailTemplate {
   DEMO_STARTED("DEMO-started", "DEMO_", BrevoList.DEMO_LETTER, "demo-started"),
   DIGEST("WEEKLY_REPORT-digest", "WEEK_", BrevoList.WEEK, "digest"),
   PLAN_WELCOME("PLAN_WELCOME-new-plan", "PLAN_", BrevoList.NEW_PLAN, "plan-welcome"),
+  /** The activation letters (`mail/service/letters/ActivationLetters`): no child yet, and a child who has not played. */
+  NO_CHILD_REMINDER("NO_CHILD_REMINDER-add-a-child", null, null, "no-child-reminder"),
+  CHILD_NO_FIRST_GAME("CHILD_NO_FIRST_GAME-start-playing", null, null, "child-no-first-game"),
   /** The engagement days: Brevo's automations «Залучення · день N» send them; the attributes are `EngagementService`'s. */
   ENGAGEMENT_DAY_ZERO("ENGAGEMENT-day-zero", null, BrevoList.ENGAGEMENT_0, "engagement-day-zero"),
   ENGAGEMENT_DAY_ONE("ENGAGEMENT-day-one", null, BrevoList.ENGAGEMENT_1, "engagement-day-one"),

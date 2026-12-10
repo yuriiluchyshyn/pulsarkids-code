@@ -1196,7 +1196,7 @@ export const mailApi = {
 export type MailKind =
   | 'digest' | 'engagement_0' | 'engagement_1' | 'engagement_3' | 'engagement_7' | 'engagement_14' | 'locked_games'
   | 'demo' | 'offers' | 'marketing' | 'referral'
-  | 'withdrawal' | 'inactive' | 'notice' | 'plan_welcome' | 'start_program' | 'return_program' | 'discover' | 'plan_rhythm' | 'preview' | 'feedback' | 'reply' | 'invoice' | 'billing' | 'answer' | 'inbound';
+  | 'withdrawal' | 'inactive' | 'notice' | 'plan_welcome' | 'start_program' | 'return_program' | 'discover' | 'plan_rhythm' | 'no_child_reminder' | 'child_no_first_game' | 'preview' | 'feedback' | 'reply' | 'invoice' | 'billing' | 'answer' | 'inbound';
 export type MailStatus = 'pending' | 'sent' | 'failed' | 'skipped' | 'received';
 
 export interface AdminMailLetter {

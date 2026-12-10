@@ -2,7 +2,6 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { paidPlan, planName } from '@pulsar/plans';
 import { usePlan, type Perk } from '@/core/account/billing/usePlan';
 import { useLang, useT } from '@/core/translator';
-import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import styles from './Paywall.module.css';
 
 // React 18's types do not know `inert` yet, the DOM does.
@@ -21,11 +20,12 @@ export function PlanLock({ perk, children }: { perk: Exclude<Perk, 'children'>; 
   const minutes = own ?? 15;
   return (
     <div className={styles.lock}>
+      {/* No sentence about the plan here (the owner, 2026-12-10): the blurred controls and the button say it; the window of
+          plans says which plan gives it (`perk`). The words stay for a screen reader. */}
       <div className={styles.lockHead}>
-        <p className={styles.lockText}>
-          <FeatureIcon id="lock" className={styles.lockIcon} />
-          <span>{perk !== 'time' ? t(`billing.lock.${perk}` as const, { paid: paid ? planName(paid, lang) : '' }) : t('billing.lock.time', { minutes: t('parent.time.minutes', { n: minutes }), paid: paid ? planName(paid, lang) : '' })}</span>
-        </p>
+        <span className={styles.srOnly}>
+          {perk !== 'time' ? t(`billing.lock.${perk}` as const, { paid: paid ? planName(paid, lang) : '' }) : t('billing.lock.time', { minutes: t('parent.time.minutes', { n: minutes }), paid: paid ? planName(paid, lang) : '' })}
+        </span>
         <button type="button" className={styles.primary} onClick={() => open({ reason: 'upgrade', step: 'plans', view: null, perk })}>
           {t('billing.lock.see')}
         </button>

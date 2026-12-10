@@ -29,7 +29,13 @@ function room(of: HTMLElement): { left: number; right: number; top: number; bott
  * never a grey paragraph between the title and the field (the owner's rule, 2026-11-21). What the page
  * must say right now (a status: «saved», «the code did not fit») stays a visible line.
  */
-export function InfoTip({ text, label }: { text: React.ReactNode; /** What the field is called, for the button's name. */ label?: string }) {
+export function InfoTip({ text, label, alert = false }: {
+  text: React.ReactNode;
+  /** What the field is called, for the button's name. */
+  label?: string;
+  /** The field has something wrong in it: the «?» turns red, and the bubble says what (`text`). */
+  alert?: boolean;
+}) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const id = useId();
@@ -81,7 +87,7 @@ export function InfoTip({ text, label }: { text: React.ReactNode; /** What the f
     <span ref={box} className={styles.box}>
       <button
         type="button"
-        className={styles.button}
+        className={alert ? `${styles.button} ${styles.alert}` : styles.button}
         aria-expanded={open}
         aria-controls={id}
         aria-label={label ? t('ui.infoAbout', { name: label }) : t('ui.info')}
@@ -103,11 +109,11 @@ export function InfoTip({ text, label }: { text: React.ReactNode; /** What the f
 }
 
 /** A title with its «?»: the usual way a field of the grown-ups' pages is headed. */
-export function TitleWithInfo({ children, info, label }: { children: React.ReactNode; info: React.ReactNode; label?: string }) {
+export function TitleWithInfo({ children, info, label, alert }: { children: React.ReactNode; info: React.ReactNode; label?: string; alert?: boolean }) {
   return (
     <span className={styles.title}>
       <span>{children}</span>
-      <InfoTip text={info} label={label ?? (typeof children === 'string' ? children : undefined)} />
+      <InfoTip text={info} alert={alert} label={label ?? (typeof children === 'string' ? children : undefined)} />
     </span>
   );
 }

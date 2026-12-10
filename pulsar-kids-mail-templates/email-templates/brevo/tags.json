@@ -1,4 +1,5 @@
 {
+  "CHILD_NO_FIRST_GAME-start-playing": "CHILD_NO_FIRST_GAME",
   "DEMO-started": "DEMO",
   "DISCOVER-a-time-for-play": "DISCOVER",
   "DISCOVER-child-theme": "DISCOVER",
@@ -38,6 +39,7 @@
   "INACTIVE-account-deletion": "INACTIVE",
   "LOCKED_GAMES-evening": "LOCKED_GAMES",
   "NOTICE-terms-change": "NOTICE",
+  "NO_CHILD_REMINDER-add-a-child": "NO_CHILD_REMINDER",
   "OWNER_ANSWER-reply": "OWNER_ANSWER",
   "PLAN_RHYTHM-art-mixer": "PLAN_RHYTHM",
   "PLAN_RHYTHM-astronomy-constellations": "PLAN_RHYTHM",

@@ -23,6 +23,9 @@ public enum MailScenario {
   WEEKLY_REPORT(true, true),
   PLAN_WELCOME(true, true),
   LOCKED_GAMES(true, false),
+  /** The activation letters: 15 minutes without a child, then 15 minutes of a child without a game. */
+  NO_CHILD_REMINDER(true, false),
+  CHILD_NO_FIRST_GAME(true, false),
   INACTIVE(true, false),
   NOTICE(true, false),
   WITHDRAWAL(true, false),

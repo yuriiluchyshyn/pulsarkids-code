@@ -9,7 +9,8 @@
  * `POST /api/demo/start` makes an account to be confirmed later, with no child, and its session goes to the cabinet in
  * the fragment (`#demo=<parents'>~`, read by the game's `adoptDemoHandoff`): the form of the first child opens at once
  * (`?add=child`); made, the child's card lights up «Відкрити гру», and a game's page's game is offered there. An address with an account leads to the parents' sign-in; one whose demo was begun
- * elsewhere — to Auth0's one-time code by email for that address (`?otp=1`). Without this script the links still
+ * elsewhere (or confirmed by the code only) goes straight on to Auth0's one-time code by email for that address
+ * (`?otp=1`), where the code is typed. Without this script the links still
  * lead to the sign-up.
  *
  * «Don't want letters» under the address, unticked by default, goes with the address (`mailOffers`) and on the Google
@@ -185,11 +186,15 @@ export function wireDemo(): void {
           return;
         }
         const parents = words.parents ?? '';
+        // A demo begun elsewhere, or an account confirmed by the code by email only (`byCode`, no password to sign in
+        // with): there is nothing to choose here, so the stars leave for Auth0's code by email for this address at once.
+        if (body.error === 'demo_exists' || (body.error === 'account_exists' && body.byCode)) {
+          await flying.warp();
+          window.location.assign(parentsUrl(parents, email, true));
+          return;
+        }
         // The API's own words say what happened, in the page's language; the button leads on.
-        // An account confirmed by the code by email only (`byCode`) has no password to sign in with: the code again.
-        if (body.error === 'account_exists' && body.byCode) say(body.message ?? '', { href: parentsUrl(parents, email, true), text: words.confirm ?? '' });
-        else if (body.error === 'account_exists') say(body.message ?? '', { href: parentsUrl(parents, email, false), text: words.signIn ?? '' });
-        else if (body.error === 'demo_exists') say(body.message ?? '', { href: parentsUrl(parents, email, true), text: words.confirm ?? '' });
+        if (body.error === 'account_exists') say(body.message ?? '', { href: parentsUrl(parents, email, false), text: words.signIn ?? '' });
         else if (body.error === 'invalid_email') say(words.invalid ?? '');
         else say(body.message ?? words.failed ?? '');
         await back(flying);

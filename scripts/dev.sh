@@ -13,11 +13,11 @@
 # phone or tablet on the same Wi-Fi — the primary target devices for this project.
 #
 # Usage:
-#   ./scripts/dev.sh              # the game + the API behind it
+#   ./scripts/dev.sh              # all three (= all); Ctrl+C stops them
 #   ./scripts/dev.sh 4500         # the same, the game on another port
+#   ./scripts/dev.sh game         # the game + the API behind it
 #   ./scripts/dev.sh site         # the site
 #   ./scripts/dev.sh api          # the API alone (rebuilt first)
-#   ./scripts/dev.sh all          # all three; Ctrl+C stops them
 #
 # The API reads DATABASE_URL / JWT_SECRET / … from api/.env.local or,
 # as before, game/.env.local (currently the production Neon database).
@@ -29,7 +29,7 @@
 #
 set -euo pipefail
 
-WHAT="game"
+WHAT="all"
 PORT=""
 for arg in "$@"; do
   case "$arg" in
@@ -64,20 +64,24 @@ build_api() {
   fi
 }
 
-# An API left behind by an earlier run still holds the port, and the new one would not start: the game and the site would
-# go on talking to old code. Only our own jar is stopped; anything else on the port is named and left alone.
+# A server left behind by an earlier run still holds its port: the new one would not start (the API) or would move to
+# another port (Vite), and the browser would go on showing old code. Only our own servers are stopped — the API's jar,
+# this repository's Vite; anything else on the port is named and left alone.
 free_port() {
-  local pid command
-  for pid in $(lsof -tnP -iTCP:"$API_PORT" -sTCP:LISTEN 2>/dev/null); do
+  local port="$1" mine="$2" name="$3" pid command
+  for pid in $(lsof -tnP -iTCP:"$port" -sTCP:LISTEN 2>/dev/null); do
     command="$(ps -o command= -p "$pid")"
     case "$command" in
-      *pulsar-api.jar*) echo "♻️   Зупиняю старий API (процес $pid), що тримав порт $API_PORT"; kill "$pid" 2>/dev/null || true ;;
-      *) echo "✋  Порт $API_PORT зайнято іншою програмою: $command"; exit 1 ;;
+      *"$mine"*) echo "♻️   Зупиняю старий сервер ($name, процес $pid), що тримав порт $port"; kill "$pid" 2>/dev/null || true ;;
+      *) echo "✋  Порт $port зайнято іншою програмою: $command"; exit 1 ;;
     esac
   done
-  for _ in 1 2 3 4 5 6 7 8 9 10; do lsof -tnP -iTCP:"$API_PORT" -sTCP:LISTEN >/dev/null 2>&1 || return 0; sleep 1; done
-  echo "✋  Старий API не зупинився — порт $API_PORT досі зайнято"; exit 1
+  for _ in 1 2 3 4 5 6 7 8 9 10; do lsof -tnP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 || return 0; sleep 1; done
+  echo "✋  Старий сервер ($name) не зупинився — порт $port досі зайнято"; exit 1
 }
+free_api() { free_port "$API_PORT" "pulsar-api.jar" "API"; }
+# Vite of this repository (the game or the site — both run the workspace's own node_modules/.bin/vite).
+free_vite() { free_port "$1" "$APP_DIR/node_modules/.bin/vite" "$2"; }
 
 # The API in the foreground; its working folder is api, where it finds `.env.local` (its own or ../game's).
 serve_api() { (cd "$BACKEND_DIR" && PORT="$API_PORT" exec java -jar target/pulsar-api.jar); }
@@ -89,7 +93,7 @@ api_in_background() {
     return
   fi
   build_api
-  free_port
+  free_api
   serve_api &
   echo "☕  API стартує: http://localhost:$API_PORT/api/health"
 }
@@ -99,6 +103,7 @@ trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
 echo ""
 case "$WHAT" in
   game)
+    free_vite "${PORT:-4321}" "гра"
     api_in_background
     echo "🪐  Гра стартує: http://localhost:${PORT:-4321}"
     echo "    На телефоні/планшеті: відкрий 'Network' URL нижче (та сама Wi-Fi)"
@@ -106,6 +111,7 @@ case "$WHAT" in
     run game "$PORT"
     ;;
   site)
+    free_vite "${PORT:-4322}" "сайт"
     echo "🌌  Сайт стартує: http://localhost:${PORT:-4322}  (/en/, /pl/ — інші мови)"
     echo "    Кнопки «Грати» і форма листа ведуть на гру на порту 4321 — запусти її окремо, якщо потрібна."
     echo ""
@@ -113,16 +119,18 @@ case "$WHAT" in
     ;;
   api)
     build_api
-    free_port
+    free_api
     echo "☕  API стартує: http://localhost:$API_PORT/api/health"
     echo ""
     serve_api
     ;;
   all)
+    free_vite "${PORT:-4321}" "гра"
+    free_vite 4322 "сайт"
     api_in_background
-    echo "🪐  Гра:  http://localhost:4321     🌌  Сайт: http://localhost:4322"
+    echo "🪐  Гра:  http://localhost:${PORT:-4321}     🌌  Сайт: http://localhost:4322"
     echo ""
     run site "" &
-    run game ""
+    run game "$PORT"
     ;;
 esac

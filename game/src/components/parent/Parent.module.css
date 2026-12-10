@@ -21,6 +21,13 @@
   gap: 10px;
 }
 
+/* The child's card, under its title: «Відкрити гру» and «Вийти на всіх пристроях» under it, both as wide as the card. */
+.playRow {
+  display: grid;
+  gap: 12px;
+  margin: 4px 0 6px;
+}
+
 /* Buttons side by side, each as wide as the row allows; one under the other on a narrow phone. */
 .buttonRow {
   display: grid;
@@ -719,6 +726,24 @@
 
 .accountHead .sectionTitle {
   margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* «Акаунт / <address>»: the address in the accent, smaller, broken anywhere on a narrow phone. */
+.accountSlash {
+  margin: 0 8px;
+  color: var(--text-soft);
+  font-weight: 400;
+}
+
+.accountEmail {
+  min-width: 0;
+  font-size: 0.8em;
+  color: var(--accent);
+  overflow-wrap: anywhere;
 }
 
 .gearButton {

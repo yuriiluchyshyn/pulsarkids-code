@@ -33,6 +33,8 @@ public final class CatalogProducts {
   private static final String ORDER = "order";
 
   private static final String PLAN = "plan";
+  /** The free plan only: whose rights a demo's week has (`basic`). */
+  private static final String DEMO_PLAN = "demo_plan";
 
   private static final String FEATURE = "feature_";
 
@@ -61,6 +63,23 @@ public final class CatalogProducts {
         .findFirst()
         .map((p) -> facts(p).get(PlanFact.DAILY_MINUTES.wire()) instanceof Integer n && n > 0 ? n : fallback)
         .orElse(fallback);
+  }
+
+  /** The days a demo plays by `demo_plan`'s rights (the free plan's `demo_days`; 0 — no such week), or `fallback` when it does not say. */
+  public static int demoDays(View view, int fallback) {
+    Product free = activeFree(view);
+    return free != null && facts(free).get(PlanFact.DEMO_DAYS.wire()) instanceof Integer n && n >= 0 ? n : fallback;
+  }
+
+  /** Whose rights a demo's week has (the free plan's `demo_plan`: basic | family), or `fallback` when it does not say. */
+  public static PlanTier demoTier(View view, PlanTier fallback) {
+    Product free = activeFree(view);
+    PlanTier tier = free == null ? null : Wire.of(PlanTier.class, meta(free, DEMO_PLAN));
+    return tier == null || tier == PlanTier.FREE || tier == PlanTier.MAX ? fallback : tier;
+  }
+
+  private static Product activeFree(View view) {
+    return view.products().stream().filter((p) -> p.active() && isOurs(p) && tierOf(p) == PlanTier.FREE).findFirst().orElse(null);
   }
 
   /** The id of the paid plan of the catalogue (Family), or null. */

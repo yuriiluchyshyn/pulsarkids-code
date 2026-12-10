@@ -6,6 +6,9 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-10 18:35 | `e7428574bff3` | змінено 4: `architecture/demo-access.md`, `architecture/emails.md`, `specs/features/email-demo-access.feature`, `specs/features/first-child-wizard.feature` | ✓ 2026-12-10 18:37 |
+| 2026-12-10 17:09 | `876f57dd77be` | змінено 4: `architecture/code-guide/analytics.md`, `architecture/code-guide/workspace-commands-hosting.md`, `specs/features/email-demo-access.feature`, `specs/features/first-child-wizard.feature` | ✓ 2026-12-10 17:10 |
+| 2026-12-10 14:59 | `7df3da3516c7` | +1: `specs/features/activation-letters.feature`; змінено 6: `architecture/emails.md`, `architecture/code-guide/pricing-and-stripe.md`, `specs/README.md`, `specs/features/first-child-wizard.feature`, `test-cases/parents/cabinet.md` та ще 1 | ✓ 2026-12-10 15:01 |
 | 2026-12-10 13:33 | `a91b36c4f607` | змінено 2: `architecture/plans.md`, `specs/features/plan-welcome-letter.feature` | ✓ 2026-12-10 13:35 |
 | 2026-12-09 18:45 | `f77f6e9b8e19` | змінено 1: `architecture/testing.md` | ✓ 2026-12-09 18:48 |
 | 2026-12-09 17:59 | `7a0a93a04896` | змінено 3: `architecture/emails.md`, `architecture/code-guide/admin-area.md`, `legal/data-retention-policy.md` | ✓ 2026-12-09 18:00 |

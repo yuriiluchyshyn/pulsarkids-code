@@ -3,18 +3,9 @@ import { useT } from '@/core/translator';
 import { letParentsSessionGo, useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useLimits } from '@/core/account/billing/useLimits';
-import { usePlan } from '@/core/account/billing/usePlan';
+import { demoDaysLeft, usePlan } from '@/core/account/billing/usePlan';
 import { portalUrl } from '@/core/app/portal';
 import styles from './DemoModeBadge.module.css';
-
-const DAY_MS = 24 * 60 * 60_000;
-
-/** Whole days left of the demo's week, at least one while it lasts; null — the week is over or there was none. */
-export function demoDaysLeft(until: string | null | undefined, now = Date.now()): number | null {
-  const end = until ? Date.parse(until) : NaN;
-  if (!Number.isFinite(end) || end <= now) return null;
-  return Math.max(1, Math.ceil((end - now) / DAY_MS));
-}
 
 /**
  * A demo account not confirmed yet (`email-demo-access.feature`): one calm line at the top of the parents' cabinet and

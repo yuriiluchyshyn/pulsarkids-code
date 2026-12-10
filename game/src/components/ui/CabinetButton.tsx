@@ -9,8 +9,11 @@ import styles from './CabinetButton.module.css';
  * something with its section, `open` (filled) opens a window or a page of settings. They stand at the right of their
  * section (`styles.actions`). The buttons of the plan and of paying are the paywall's own.
  */
-export function CabinetButton({ kind = 'act', icon, children, disabled, glow, onClick }: {
-  kind?: 'act' | 'open';
+export function CabinetButton({ kind = 'act', icon, children, disabled, glow, block = false, onClick }: {
+  /** `main` — the one big action of a card (the child's «Відкрити гру»): the accent, taller. */
+  kind?: 'act' | 'open' | 'main';
+  /** As wide as its card. */
+  block?: boolean;
   /** Breathes with a soft light: the one thing to press next (a child just made → «Відкрити гру»). */
   glow?: boolean;
   icon: FeatureIconId;
@@ -23,7 +26,7 @@ export function CabinetButton({ kind = 'act', icon, children, disabled, glow, on
     <button
       type="button"
       disabled={disabled}
-      className={cn(styles.button, styles[kind], glow && styles.glow)}
+      className={cn(styles.button, styles[kind], block && styles.block, glow && styles.glow)}
       onClick={() => {
         play('tap');
         onClick();

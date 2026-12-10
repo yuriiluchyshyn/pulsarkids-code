@@ -15,7 +15,7 @@ public final class EventLetters implements MailTimelineSource {
   @Override
   public Set<MailScenario> scenarios() {
     return Set.of(MailScenario.DEMO, MailScenario.LOCKED_GAMES, MailScenario.PLAN_WELCOME, MailScenario.NOTICE,
-        MailScenario.WITHDRAWAL, MailScenario.OWNER_ANSWER);
+        MailScenario.WITHDRAWAL, MailScenario.OWNER_ANSWER, MailScenario.NO_CHILD_REMINDER, MailScenario.CHILD_NO_FIRST_GAME);
   }
 
   @Override

@@ -1,12 +1,16 @@
 {
-  "about": "Єдиний лист демо, яке почали на сайті з самою адресою (DemoLetter): угорі вхід у кабінет і гру, як влаштоване демо (7 днів усі ігри, далі безкоштовні базові), три завдання, картка плану «Сімейний» зі своєю кнопкою і «це були не ви?».",
+  "about": "Єдиний лист демо, яке почали на сайті з самою адресою (DemoLetter): угорі вхід у кабінет і гру, як влаштоване демо (N днів усі ігри — demo_days продукту «Безкоштовний» у Stripe, далі безкоштовні базові), три завдання, картка плану «Сімейний» зі своєю кнопкою і «це були не ви?».",
   "hints": {
     "USER_EMAIL": "Адреса, з якою почали демо",
     "CABINET_URL": "Вхід у демо-кабінет без логіна (/api/demo/resume?token=…)",
     "UPGRADE_URL": "Той самий вхід, далі оплата «Сімейного» на рік (…&next=family); перед оплатою — код із пошти",
     "TRIAL_BADGE": "Бейдж картки «Сімейного»: пробні дні зі Stripe для країни родини; без пробного періоду — лише «Без реклами»",
     "UPGRADE_BUTTON": "Напис другої кнопки: «Спробувати «Сімейний» N днів безкоштовно» або, без пробного періоду, «Обрати «Сімейний»»",
-    "MANAGE_URL": "Керувати листами або відписатися"
+    "MANAGE_URL": "Керувати листами або відписатися",
+    "TITLE": "Заголовок: «Демо відкрито — усі ігри на N днів» (N — demo_days зі Stripe)",
+    "TERMS": "Друге речення вступу: скільки днів відкриті всі ігри і що далі",
+    "WEEK_DAYS": "«Дні 1–N:» у плашці «Як влаштовано ваше демо»",
+    "AFTER_DAY": "«З (N+1)-го дня:» там само"
   },
   "examples": [
     {
@@ -21,15 +25,27 @@
         },
         "uk": {
           "TRIAL_BADGE": "7 днів безкоштовно · Без реклами",
-          "UPGRADE_BUTTON": "Спробувати «Сімейний» 7 днів безкоштовно"
+          "UPGRADE_BUTTON": "Спробувати «Сімейний» 7 днів безкоштовно",
+          "TITLE": "Демо відкрито — усі ігри на 7 днів",
+          "TERMS": "Перші 7 днів відкриті всі ігри, а далі безкоштовно залишаться базові ігри (15 хв/день) — без картки і без пароля.",
+          "WEEK_DAYS": "Дні 1–7:",
+          "AFTER_DAY": "З 8-го дня:"
         },
         "en": {
           "TRIAL_BADGE": "7 days free · No ads",
-          "UPGRADE_BUTTON": "Try Family free for 7 days"
+          "UPGRADE_BUTTON": "Try Family free for 7 days",
+          "TITLE": "Your demo is open — every game for 7 days",
+          "TERMS": "For the first 7 days every game is open, and after that the basic games stay free (15 min a day) — no card and no password.",
+          "WEEK_DAYS": "Days 1–7:",
+          "AFTER_DAY": "From day 8:"
         },
         "pl": {
           "TRIAL_BADGE": "7 dni za darmo · Bez reklam",
-          "UPGRADE_BUTTON": "Wypróbuj plan Rodzinny przez 7 dni za darmo"
+          "UPGRADE_BUTTON": "Wypróbuj plan Rodzinny przez 7 dni za darmo",
+          "TITLE": "Demo otwarte — wszystkie gry przez 7 dni",
+          "TERMS": "Przez pierwsze 7 dni otwarte są wszystkie gry, a potem za darmo zostaną gry podstawowe (15 min dziennie) — bez karty i bez hasła.",
+          "WEEK_DAYS": "Dni 1–7:",
+          "AFTER_DAY": "Od 8. dnia:"
         }
       }
     },
@@ -45,15 +61,27 @@
         },
         "uk": {
           "TRIAL_BADGE": "Без реклами",
-          "UPGRADE_BUTTON": "Обрати «Сімейний»"
+          "UPGRADE_BUTTON": "Обрати «Сімейний»",
+          "TITLE": "Демо відкрито — усі ігри на 7 днів",
+          "TERMS": "Перші 7 днів відкриті всі ігри, а далі безкоштовно залишаться базові ігри (15 хв/день) — без картки і без пароля.",
+          "WEEK_DAYS": "Дні 1–7:",
+          "AFTER_DAY": "З 8-го дня:"
         },
         "en": {
           "TRIAL_BADGE": "No ads",
-          "UPGRADE_BUTTON": "Choose Family"
+          "UPGRADE_BUTTON": "Choose Family",
+          "TITLE": "Your demo is open — every game for 7 days",
+          "TERMS": "For the first 7 days every game is open, and after that the basic games stay free (15 min a day) — no card and no password.",
+          "WEEK_DAYS": "Days 1–7:",
+          "AFTER_DAY": "From day 8:"
         },
         "pl": {
           "TRIAL_BADGE": "Bez reklam",
-          "UPGRADE_BUTTON": "Wybierz plan Rodzinny"
+          "UPGRADE_BUTTON": "Wybierz plan Rodzinny",
+          "TITLE": "Demo otwarte — wszystkie gry przez 7 dni",
+          "TERMS": "Przez pierwsze 7 dni otwarte są wszystkie gry, a potem za darmo zostaną gry podstawowe (15 min dziennie) — bez karty i bez hasła.",
+          "WEEK_DAYS": "Dni 1–7:",
+          "AFTER_DAY": "Od 8. dnia:"
         }
       }
     }

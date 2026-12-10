@@ -92,3 +92,29 @@
     opacity: 1;
   }
 }
+
+/* As wide as its card. */
+.block {
+  display: flex;
+  width: 100%;
+}
+
+/* The one big action of a card (the child's «Відкрити гру»): the accent, taller, its words bigger. */
+.main {
+  min-height: 52px;
+  padding: 6px 20px;
+  font-size: calc(var(--cab-body) * 1.1);
+  font-weight: 800;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.main.glow {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.main.glow::after {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 22px 6px color-mix(in srgb, var(--accent) 60%, transparent);
+}

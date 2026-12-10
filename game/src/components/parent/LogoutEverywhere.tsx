@@ -11,7 +11,7 @@ import pStyles from '@/components/paywall/Paywall.module.css';
  * ends on every phone, tablet and computer and goes back to its login page; the progress is saved and the game is
  * free at once. The cabinet and the other children are not touched. Asked once more first, in a window over the page.
  */
-export function LogoutEverywhere({ childId, name }: { childId: string; name: string }) {
+export function LogoutEverywhere({ childId, name, block = false }: { childId: string; name: string; block?: boolean }) {
   const t = useT();
   const token = useAuthStore((s) => s.token);
   const [step, setStep] = useState<'idle' | 'asked' | 'busy' | 'done' | 'failed'>('idle');
@@ -27,7 +27,7 @@ export function LogoutEverywhere({ childId, name }: { childId: string; name: str
   };
   return (
     <>
-      <CabinetButton icon="door" onClick={() => setStep('asked')}>
+      <CabinetButton icon="door" block={block} onClick={() => setStep('asked')}>
         {t('parent.logoutAll.button')}
       </CabinetButton>
       {step !== 'idle' && (

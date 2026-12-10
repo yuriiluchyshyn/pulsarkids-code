@@ -3,6 +3,7 @@ package com.pulsarkids.api.asyncjobs;
 import com.pulsarkids.api.mail.service.digest.DigestWeeks;
 import com.pulsarkids.api.mail.service.digest.DigestService;
 import com.pulsarkids.api.mail.service.programmes.InactiveService;
+import com.pulsarkids.api.mail.service.letters.ActivationLetters;
 import com.pulsarkids.api.mail.service.letters.LockedGamesLetter;
 import com.pulsarkids.api.mail.service.delivery.MailOutbox;
 import com.pulsarkids.api.mail.service.programmes.ProgrammeLetters;
@@ -18,7 +19,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * The mail module's clock — only where `MAIL_SENDING=on` (production): every minute the outbox is handed to Brevo,
- * every ten minutes the digests, the letters of closed games and of the information programmes and DISCOVER that are due, every hour the warnings to accounts
+ * every minute the activation letters, every ten minutes the digests, the letters of closed games and of the information programmes and DISCOVER that are due, every hour the warnings to accounts
  * nobody opens. The engagement letters are timed by Brevo's automation (`BrevoSync`, `EngagementService.forBrevo`).
  */
 @Slf4j
@@ -34,12 +35,21 @@ public class MailJobs {
   private final ProgrammeLetters programmes;
   private final DiscoverLetters discover;
   private final RhythmLetters rhythm;
+  private final ActivationLetters activation;
 
   @Job("[mail] dispatch")
   @Scheduled(initialDelay = 120_000, fixedDelay = 60_000)
   public void dispatch() {
     if (!MailOutbox.sendingOn()) return;
     outbox.dispatch(Instant.now());
+  }
+
+  /** The activation letters are timed to the minute: 15 minutes without a child, 15 minutes of a child without a game. */
+  @Job("[mail] activation")
+  @Scheduled(initialDelay = 150_000, fixedDelay = 60_000)
+  public void activation() {
+    if (!MailOutbox.sendingOn()) return;
+    activation.pass(Instant.now());
   }
 
   @Job("[mail] digests")

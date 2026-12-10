@@ -152,6 +152,14 @@ public final class Analytics {
   public static final String TRIAL_STARTED = "trial_started";
   /** A Family the family paid for has ended (Stripe's `customer.subscription.deleted`). */
   public static final String SUBSCRIPTION_CANCELLED = "subscription_cancelled";
+  /** An activation letter went (`reason` — the letter's `utm_campaign`), so its clicks can be set against its sends. */
+  public static final String ACTIVATION_EMAIL_SENT = "activation_email_sent";
+
+  /** An activation letter, told when it is handed to Brevo: the same client id as the account's other server events. */
+  public static Map<String, Object> activationEmailSent(String email, String campaign) {
+    return serverEvent(ACTIVATION_EMAIL_SENT, email, Json.map(AnalyticsParam.REASON.wire(), campaign));
+  }
+
   /** The plan the server's own events are about: only Family is paid for. */
   public static final String FAMILY = "family";
 

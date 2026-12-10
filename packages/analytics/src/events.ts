@@ -43,6 +43,14 @@ export const AnalyticsEvent = {
   SignUp: 'sign_up',
   /** A parent added a child (`children` — how many there are now). */
   ChildCreated: 'child_created',
+  /** The child's wizard opened (`reason`: auto — by itself at a sign-in, link — the activation letter's link, add — «Додати дитину»). */
+  ChildWizardOpen: 'child_wizard_open',
+  /** The child's wizard reached a step (`step`: 2, 3, done). */
+  ChildWizardStep: 'child_wizard_step',
+  /** «Налаштувати пізніше» on a step of the child's wizard (`step`: 1, 2, 3). */
+  ChildWizardLater: 'child_wizard_later',
+  /** A child's first game was started for them (`game`; `via`: wizard — «Почати першу гру», email — the activation letter). */
+  FirstGameLaunch: 'first_game_launch',
   /** A child finished their very first task (`game`). */
   FirstTask: 'first_task',
   /** The day's limit of play ran out (`plan`), once a day a child. */
@@ -88,6 +96,8 @@ export const AnalyticsParam = {
   Method: 'method',
   /** How many children the account has now. */
   Children: 'children',
+  /** A step of the child's wizard: 1, 2, 3, `done`. */
+  Step: 'step',
   /** A plan's kind: `basic`, `family`. */
   Plan: 'plan',
   /** A plan's period: `month`, `year`. */

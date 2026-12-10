@@ -43,6 +43,9 @@ public final class MailLinks {
     return cabinet() + "?openPaywall=1&games=" + Urls.encode(String.join(",", games));
   }
 
+  /** The activation letters' campaigns: the same in the link's `utm_campaign` and in the server's `activation_email_sent`. */
+  public static final String NO_CHILD_CAMPAIGN = "no_child_15m";
+  public static final String FIRST_GAME_CAMPAIGN = "no_first_game_15m";
   private static final String UTM = "utm_source=email&utm_medium=engagement&utm_campaign=";
   /** The letter with the survey, as the address of its plans names it. */
   public static final String SURVEY = "survey";
@@ -86,6 +89,21 @@ public final class MailLinks {
   /** The way to the game from a letter of DISCOVER: the cabinet, with the topic it came from. */
   public static String discover(String topic) {
     return cabinet() + "?utm_source=email&utm_medium=" + com.pulsarkids.api.mail.model.MailKind.DISCOVER.wire() + "&utm_campaign=" + Urls.encode(topic);
+  }
+
+  /** The first activation letter's button: the cabinet with the child's wizard open (after the sign-in, if one is needed). */
+  public static String noChild() {
+    return cabinet() + "?openWizard=create-child&utm_source=email&utm_medium=activation&utm_campaign=" + NO_CHILD_CAMPAIGN;
+  }
+
+  /**
+   * The second activation letter's button: the child's portal, the child signed in by the parents' session of the device
+   * (or at the child's login with the nickname filled in), straight into the first game of the child's age.
+   */
+  public static String firstGame(String childId, String nickname) {
+    return com.pulsarkids.api.common.env.Portals.play() + "?childId=" + Urls.encode(childId) + "&autoLaunch=first-recommended"
+        + (nickname == null || nickname.isBlank() ? "" : "&nick=" + Urls.encode(nickname))
+        + "&utm_source=email&utm_medium=activation&utm_campaign=" + FIRST_GAME_CAMPAIGN;
   }
 
   /** The cabinet itself. */

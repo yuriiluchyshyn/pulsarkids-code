@@ -428,6 +428,13 @@
       "few": "{count} tematy",
       "many": "{count} tematów",
       "other": "{count} tematu"
+    },
+    "demo": {
+      "name": "Demo",
+      "status": "Jeszcze {days} dni",
+      "ends": "Kończy się {date}.",
+      "current": "Masz teraz demo — kończy się {date}.",
+      "freeFrom": "Od {date}"
     }
   }
 }

@@ -5,6 +5,7 @@ import { audioEngine } from './AudioEngine';
 
 type SfxName =
   | 'tap'
+  | 'tick'
   | 'success'
   | 'gentle'
   | 'listen'

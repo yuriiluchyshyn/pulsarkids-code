@@ -17,7 +17,9 @@ public enum PlanFact implements Wire {
   /** Days a paid plan is tried before the first charge. */
   TRIAL_DAYS("trial_days", "trialDays"),
   /** Children a paid plan includes before a slot is added. */
-  CHILDREN_INCLUDED("children_included", "childrenIncluded");
+  CHILDREN_INCLUDED("children_included", "childrenIncluded"),
+  /** The free plan only: the days from its start a demo not yet confirmed plays by `demo_plan`'s rights (`DemoTerms`). */
+  DEMO_DAYS("demo_days", "demoDays");
 
   /** Its key in Stripe's metadata. */
   private final String metadataKey;

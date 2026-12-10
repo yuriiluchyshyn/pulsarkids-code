@@ -1,5 +1,6 @@
 {
-  "DEMO-started": "{% if contact.MAIL_LANG == \"pl\" %}Demo Pulsar Kids otwarte — wszystkie gry przez 7 dni{% elif contact.MAIL_LANG == \"en\" %}Your Pulsar Kids demo is open — every game for 7 days{% else %}Демо Pulsar Kids відкрито — усі ігри на 7 днів{% endif %}",
+  "CHILD_NO_FIRST_GAME-start-playing": "{% if params.LANG == \"pl\" %}Profil dziecka gotowy! Wypróbujcie pierwszą grę w 5 minut{% elif params.LANG == \"en\" %}Your child’s profile is ready! Try the first 5-minute game{% else %}Профіль дитини готовий! Спробуйте першу гру за 5 хвилин{% endif %}",
+  "DEMO-started": "{{ contact.DEMO_SUBJECT }}",
   "DISCOVER-a-time-for-play": "{% if params.LANG == \"pl\" %}Stała pora na grę w ciągu dnia{% elif params.LANG == \"en\" %}A set time for play in your day{% else %}Свій час для гри в розпорядку дня{% endif %}",
   "DISCOVER-child-theme": "{% if params.LANG == \"pl\" %}Dziecko może wybrać wygląd swojego świata{% elif params.LANG == \"en\" %}Your child can choose how their world looks{% else %}Дитина може обрати вигляд свого світу{% endif %}",
   "DISCOVER-companion-speed": "{% if params.LANG == \"pl\" %}Co robi satelita, gdy dziecko długo myśli{% elif params.LANG == \"en\" %}What the satellite does when your child thinks long{% else %}Що робить супутник, коли дитина довго думає{% endif %}",
@@ -38,6 +39,7 @@
   "INACTIVE-account-deletion": "{% if params.LANG == \"pl\" %}Państwa konto Pulsar Kids zostanie usunięte{% elif params.LANG == \"en\" %}Your Pulsar Kids account will be deleted{% else %}Ваш акаунт Pulsar Kids буде видалено{% endif %}",
   "LOCKED_GAMES-evening": "{% if params.LANG == \"pl\" %}Gry, które interesują Twoje dziecko{% elif params.LANG == \"en\" %}Games your child is interested in{% else %}Ігри, які цікавлять вашу дитину{% endif %}",
   "NOTICE-terms-change": "{% if params.LANG == \"pl\" %}Zmiany w Pulsar Kids{% elif params.LANG == \"en\" %}Changes at Pulsar Kids{% else %}Зміни в Pulsar Kids{% endif %}",
+  "NO_CHILD_REMINDER-add-a-child": "{% if params.LANG == \"pl\" %}Prawie gotowe: utwórz profil dziecka w Pulsar Kids w 30 sekund{% elif params.LANG == \"en\" %}Almost ready: create your child’s profile in Pulsar Kids in 30 seconds{% else %}Майже готово: додайте профіль дитини в Pulsar Kids за 30 секунд{% endif %}",
   "OWNER_ANSWER-reply": "{% if params.LANG == \"pl\" %}Odpowiedź od Pulsar Kids{% elif params.LANG == \"en\" %}An answer from Pulsar Kids{% else %}Відповідь від Pulsar Kids{% endif %}",
   "PLAN_RHYTHM-art-mixer": "{% if params.LANG == \"pl\" %}{{ params.SUBJECT_HOOK }} · „Mieszalnik Kolorów”: jak rodzi się kolor{% elif params.LANG == \"en\" %}{{ params.SUBJECT_HOOK }} · “Color Mixer”: how colours are born{% else %}{{ params.SUBJECT_HOOK }} · «Змішувач Кольорів»: як народжується колір{% endif %}",
   "PLAN_RHYTHM-astronomy-constellations": "{% if params.LANG == \"pl\" %}{{ params.SUBJECT_HOOK }} · „Kosmiczny nawigator”: szukamy gwiazdozbiorów{% elif params.LANG == \"en\" %}{{ params.SUBJECT_HOOK }} · “Space Navigator”: finding constellations{% else %}{{ params.SUBJECT_HOOK }} · «Космічний Навігатор»: шукаємо сузір'я{% endif %}",

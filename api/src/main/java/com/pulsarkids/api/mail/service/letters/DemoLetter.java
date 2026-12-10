@@ -14,6 +14,7 @@ import com.pulsarkids.api.mail.model.MailTemplate;
 import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.service.demo.DemoService;
+import com.pulsarkids.api.service.billing.subscription.allowance.DemoTerms;
 import com.pulsarkids.api.service.i18n.Messages;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -36,11 +37,16 @@ public class DemoLetter {
   private static final String UPGRADE_URL = "UPGRADE_URL";
   private static final String TRIAL_BADGE = "TRIAL_BADGE";
   private static final String UPGRADE_BUTTON = "UPGRADE_BUTTON";
+  private static final String TITLE = "TITLE";
+  private static final String TERMS = "TERMS";
+  private static final String WEEK_DAYS = "WEEK_DAYS";
+  private static final String AFTER_DAY = "AFTER_DAY";
 
   private final MailSender sender;
   private final BrevoLetters letters;
   private final Messages messages;
   private final EngagementPerks perks;
+  private final DemoTerms demoTerms;
 
   @EventListener
   public void begun(DemoService.DemoBegun demo) {
@@ -52,7 +58,7 @@ public class DemoLetter {
 
   public void send(Parent parent, Lang lang) {
     if (!MailOutbox.sendingOn()) {
-      sender.note(MailKind.DEMO, parent.getEmail(), messages.text(MailText.DEMO_SUBJECT.getKey(), lang), null, null, MailStatus.SKIPPED, SENDING_OFF);
+      sender.note(MailKind.DEMO, parent.getEmail(), count(MailText.DEMO_SUBJECT, lang, demoTerms.days()), null, null, MailStatus.SKIPPED, SENDING_OFF);
       return;
     }
     try {
@@ -65,11 +71,21 @@ public class DemoLetter {
       int trial = facts == null ? 0 : facts.trialDays();
       String badge = trial > 0 ? count(MailText.DEMO_BADGE_TRIAL, lang, trial) : messages.text(MailText.DEMO_BADGE.getKey(), lang);
       String button = trial > 0 ? count(MailText.DEMO_UPGRADE_TRIAL, lang, trial) : messages.text(MailText.DEMO_UPGRADE.getKey(), lang);
-      String subject = messages.text(MailText.DEMO_SUBJECT.getKey(), lang);
-      String text = messages.text(MailText.DEMO_TEXT.getKey(), lang, parent.getEmail(), cabinet, upgrade, button);
-      letters.hand(new BrevoLetters.Letter(MailKind.DEMO, MailTemplate.DEMO_STARTED, parent.getEmail(),
-          Map.of(EMAIL, MailHtml.escape(parent.getEmail()), CABINET_URL, cabinet, UPGRADE_URL, upgrade, TRIAL_BADGE, MailHtml.escape(badge), UPGRADE_BUTTON, MailHtml.escape(button)),
-          subject, text));
+      // The demo's own days, as Stripe's free plan says them (`demo_days`; none said — `Defaults.DEMO_FULL_GAMES_DAYS`).
+      int days = demoTerms.days();
+      String subject = count(MailText.DEMO_SUBJECT, lang, days);
+      String text = messages.text(Plural.key(MailText.DEMO_TEXT.getKey(), lang, days), lang, parent.getEmail(), cabinet, upgrade, button, String.valueOf(days));
+      Map<String, String> variables = Map.ofEntries(
+          Map.entry(EMAIL, MailHtml.escape(parent.getEmail())),
+          Map.entry(CABINET_URL, cabinet),
+          Map.entry(UPGRADE_URL, upgrade),
+          Map.entry(TRIAL_BADGE, MailHtml.escape(badge)),
+          Map.entry(UPGRADE_BUTTON, MailHtml.escape(button)),
+          Map.entry(TITLE, MailHtml.escape(count(MailText.DEMO_TITLE, lang, days))),
+          Map.entry(TERMS, MailHtml.escape(count(MailText.DEMO_TERMS, lang, days))),
+          Map.entry(WEEK_DAYS, MailHtml.escape(count(MailText.DEMO_WEEK, lang, days))),
+          Map.entry(AFTER_DAY, MailHtml.escape(messages.text(MailText.DEMO_AFTER.getKey(), lang, String.valueOf(days + 1)))));
+      letters.hand(new BrevoLetters.Letter(MailKind.DEMO, MailTemplate.DEMO_STARTED, parent.getEmail(), variables, subject, text));
     } catch (RuntimeException err) {
       log.error("[mail] demo letter to account {} not sent: {}", parent.getId(), err.getMessage());
     }

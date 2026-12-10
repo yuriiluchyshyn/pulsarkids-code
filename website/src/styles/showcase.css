@@ -144,16 +144,11 @@
   }
 }
 
-/* The heading on one line, from the left (owner 2026-12-07). */
+/* The heading from the left, the same size as the other sections' headings (owner 2026-12-08: on a phone it may
+   wrap, like «Screen time you can feel good about» above it). */
 .play > h2 {
   justify-self: stretch;
   text-align: left;
-}
-@media (max-width: 859px) {
-  .play > h2 {
-    font-size: clamp(1.3rem, 6vw, 2.2rem);
-    white-space: nowrap;
-  }
 }
 
 /* A short word about the game shown: only on a wide screen, where it stands to the right of the phone. */

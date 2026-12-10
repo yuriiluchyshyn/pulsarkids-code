@@ -24,6 +24,31 @@ export function backArrowSvg(className = 'icon-back'): string {
 }
 
 /**
+ * «Next»: «back» turned round — the chunky arrow points right and the little star trails behind its tail, a comet
+ * flying on. The arrow takes the colour of the text; the star is `.icon-spark`.
+ */
+export const NEXT_ARROW = {
+  viewBox: '0 0 24 24',
+  /** Stroked, round caps and joins. */
+  arrow: ['M14 5.5 20.5 12 14 18.5', 'M19.5 12H9'],
+  /** Filled. */
+  spark: 'M4.4 8.6c.25 1.6.95 2.6 2.4 3.4-1.45.8-2.15 1.8-2.4 3.4-.25-1.6-.95-2.6-2.4-3.4 1.45-.8 2.15-1.8 2.4-3.4Z',
+  strokeWidth: 2.8,
+} as const;
+
+/**
+ * «Go, it is safe»: the bold green tick of the site's warm buttons (`website/src/styles/journey.css` `.btn-check`) —
+ * no badge, its long stroke reaching the top-right corner, a green gradient.
+ */
+export const CHECK_MARK = {
+  viewBox: '0 0 24 24',
+  path: 'M3 13.5l6 6.2L22 3',
+  from: '#059669',
+  to: '#22c55e',
+  strokeWidth: 4,
+} as const;
+
+/**
  * «Parents»: a grown-up and a child side by side — round heads, chunky
  * shoulders — and a little heart above the child, as on the parents' home
  * screen icon. The two take the colour of the text (`currentColor`); the heart

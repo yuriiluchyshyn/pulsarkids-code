@@ -15,13 +15,13 @@ import {
 import { api, ApiError } from '@/core/account/api/client';
 import { saveState } from '@/core/account/sync/saveState';
 import { useSyncControl } from '@/core/account/sync/syncControl';
-import { birthYears, computeAge, monthNames } from '@/core/utils/age';
+import { birthMonths, birthYears, computeAge, monthNames } from '@/core/utils/age';
 import { subSteps, pathKey } from '@/core/child/progress/path';
 import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { titleFor } from '@/core/game/kernel/types';
 import { isFreePlay } from '@/core/game/kernel/gameConfig';
 import { GALAXIES, galaxyKey } from '@/core/game/galaxies';
-import { Rich, useCurrency, useDeviceLang, useGameLang, useLang, useParentLang, useT, useVoiceLang } from '@/core/translator';
+import { useCurrency, useDeviceLang, useGameLang, useLang, useParentLang, useT, useVoiceLang } from '@/core/translator';
 import { setsOf } from '@/core/game/kernel/sets';
 import { language, type LangCode } from '@/core/language';
 import { galaxyState, gameState, useAvailability, useGameLangChoices } from '@/core/app/availability';
@@ -46,7 +46,7 @@ import { OverLimitNotice } from '@/components/paywall/OverLimitNotice';
 import { TaskQuality } from './TaskQuality';
 import { useAllowance } from '@/core/account/billing/usePlan';
 import { ChildManager } from './ChildManager';
-import { FirstChildWizard } from './FirstChildWizard';
+import { FirstChildWizard, type WizardReason } from './FirstChildWizard';
 import { MailConsentBar } from './MailConsentBar';
 import { NoticeBar } from './NoticeBar';
 import { CabinetFooter } from './FamilyData';
@@ -224,6 +224,7 @@ export function ParentDashboard() {
   const [saveError, setSaveError] = useState<string | null>(null);
   /** Bumped by the first child's wizard: `ChildManager` opens its form of a new child. */
   const [addSignal, setAddSignal] = useState(0);
+  const [addReason, setAddReason] = useState<WizardReason>('add');
   /** A child was just made: its card's «Відкрити гру» glows (and is brought into sight) until it is pressed. */
   const [playLit, setPlayLit] = useState(false);
   const playRef = useRef<HTMLDivElement>(null);
@@ -237,6 +238,7 @@ export function ParentDashboard() {
     if (url.searchParams.get(ADD_CHILD_PARAM) !== ADD_CHILD_VALUE) return;
     url.searchParams.delete(ADD_CHILD_PARAM);
     window.history.replaceState(window.history.state, '', url);
+    setAddReason('add');
     setAddSignal((n) => n + 1);
   }, []);
   const [timeReset, setTimeReset] = useState(false);
@@ -319,6 +321,34 @@ export function ParentDashboard() {
     }
   };
 
+  // «Так, видалити» is final: the profile is deleted on the server at once, with no «Зберегти» after it. The save
+  // takes the page as it is, so edits not yet saved go with it. Refused, the child is put back and the reason shown.
+  const removeChildNow = async (id: string) => {
+    if (!token || saving) return;
+    const { children: hadChildren, activeChildId: hadActive } = useGameStore.getState();
+    setSaving(true);
+    try {
+      const data = await blocking(async () => {
+        useGameStore.getState().removeChild(id);
+        return saveState(token);
+      });
+      savedSnapshot.current = data;
+      setSavedJson(settingsJson(data));
+      setSaveError(null);
+    } catch (err) {
+      if (err instanceof ApiError && err.code === 'state_conflict') {
+        // Another cabinet saved first: the page shows what the server has (`saveState`), the parent deletes once more.
+        savedSnapshot.current = selectPersistable(useGameStore.getState());
+        setSavedJson(settingsJson(useGameStore.getState()));
+      } else {
+        useGameStore.setState({ children: hadChildren });
+        if (hadActive) useGameStore.getState().setActiveChild(hadActive);
+      }
+      setSaveError(err instanceof ApiError ? err.text : null);
+    } finally {
+      setSaving(false);
+    }
+  };
   // Give the child a fresh tank right now: clear the cooldown + session + used
   // minutes. Takes effect immediately, without a full "Save".
   const budget = useTimeBudget();
@@ -421,15 +451,22 @@ export function ParentDashboard() {
           who is signed in, «⚙️ Налаштування акаунта», «Вийти», and the plan (paid mode only) ---- */}
       <section className={styles.section}>
         <div className={styles.accountHead}>
+        {/* «Акаунт / <address>»: who is signed in, on the title's own line. */}
         <h3 className={styles.sectionTitle}>
           <LogoMark className={styles.accountMark} />
           {t('parent.account.title')}
+          {email && (
+            <>
+              <span className={styles.accountSlash} aria-hidden>/</span>
+              <span className={styles.accountEmail}>{email}</span>
+            </>
+          )}
         </h3>
           <button type="button" className={styles.gearButton} aria-label={t('parent.account.settings')} title={t('parent.account.settings')} onClick={() => setAccountOpen(true)}>
             <FeatureIcon id="settings" />
           </button>
         </div>
-        <p className={styles.accountWho}>{email ? <Rich k="parent.signedInAs" name="email" value={email} /> : t('parentLogin.title')}</p>
+        {!email && <p className={styles.accountWho}>{t('parentLogin.title')}</p>}
         <BillingSection />
       </section>
 
@@ -450,18 +487,25 @@ export function ParentDashboard() {
       <WantedGameBanner onOpen={openChildGame} />
 
       {/* No child yet: the window that tells how to make one (after the plan, when one must be chosen). */}
-      <FirstChildWizard onCreate={() => setAddSignal((n) => n + 1)} />
+      <FirstChildWizard
+        onCreate={(reason) => {
+          setAddReason(reason);
+          setAddSignal((n) => n + 1);
+        }}
+      />
       <MailConsentBar />
 
       {/* A new profile is saved on the server when it is made: the dashboard's «unsaved» mark starts from there. */}
       <ChildManager
         addSignal={addSignal}
+        addReason={addReason}
         onCreated={() => {
           const data = selectPersistable(useGameStore.getState());
           savedSnapshot.current = data;
           setSavedJson(settingsJson(data));
           setPlayLit(true);
         }}
+        onRemove={removeChildNow}
       />
 
       {activeChildId ? (
@@ -472,21 +516,23 @@ export function ParentDashboard() {
             {t('parent.profile.cardTitle', { name: profile.name || '…' })}
             {profile.nickname && <span className={styles.childNick}> @{profile.nickname}</span>}
           </h3>
-          {/* The way into this child's game — a child's action, so it is here and nowhere above. */}
-          <div className={styles.actions} ref={playRef}>
-            <CabinetButton
-              icon="play"
-              glow={playLit}
-              onClick={() => {
-                setPlayLit(false);
-                openChildGame();
-              }}
-            >
-              {t('parent.profile.openGame')}
-            </CabinetButton>
-            {/* This child's games end on every device — the child's own action, so here. */}
-            <LogoutEverywhere childId={activeChildId} name={profile.name || '…'} />
-          </div>
+        </div>
+        {/* The way into this child's game — the card's one big action, as wide as the card, under its title. */}
+        <div className={styles.playRow} ref={playRef}>
+          <CabinetButton
+            kind="main"
+            block
+            icon="play"
+            glow={playLit}
+            onClick={() => {
+              setPlayLit(false);
+              openChildGame();
+            }}
+          >
+            {t('parent.profile.openGame')}
+          </CabinetButton>
+          {/* This child's games end on every device: right under the way in, as wide as the card. */}
+          <LogoutEverywhere childId={activeChildId} name={profile.name || '…'} block />
         </div>
         {openGameError && <p className={styles.hint}>{t('parent.profile.openFailed')}</p>}
 
@@ -548,8 +594,19 @@ export function ParentDashboard() {
           {t('parent.profile.birth')} <span className={styles.labelNote}>· {t('parent.profile.age', { age })}</span>
         </label>
         <div className={styles.inline}>
-          <Select value={profile.birthMonth} label={t('parent.profile.birthMonth')} onChange={(birthMonth) => setProfile({ birthMonth })} options={monthNames(lang).map((name, i) => ({ value: i + 1, label: name }))} />
-          <Select value={profile.birthYear} label={t('parent.profile.birthYear')} onChange={(birthYear) => setProfile({ birthYear })} options={years.map((y) => ({ value: y, label: String(y) }))} />
+          <Select value={profile.birthMonth} label={t('parent.profile.birthMonth')} onChange={(birthMonth) => setProfile({ birthMonth })} options={monthNames(lang).map((name, i) => ({ value: i + 1, label: name })).filter((m) => m.value === profile.birthMonth || birthMonths(profile.birthYear).includes(m.value))} />
+          <Select
+            value={profile.birthYear}
+            label={t('parent.profile.birthYear')}
+            // A month the new year has not (the child would be under 4 or over 18): the nearest one it has.
+            onChange={(birthYear) => {
+              const allowed = birthMonths(birthYear);
+              const birthMonth = allowed.includes(profile.birthMonth) ? profile.birthMonth : allowed.reduce((a, b) => (Math.abs(b - profile.birthMonth) < Math.abs(a - profile.birthMonth) ? b : a), allowed[0] ?? profile.birthMonth);
+              setProfile({ birthYear, birthMonth });
+            }}
+            // The 4–18 years; a date saved before that rule stays in the list as it is.
+            options={(years.includes(profile.birthYear) ? years : [...years, profile.birthYear].sort((a, b) => b - a)).map((y) => ({ value: y, label: String(y) }))}
+          />
         </div>
         </div>
 

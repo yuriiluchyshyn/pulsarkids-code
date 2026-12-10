@@ -15,12 +15,11 @@ const WORDS = {
     digest: { title: 'Тиждень у Pulsar Kids', talk: 'Ідея для розмови з дитиною', why: 'Ви отримуєте цей лист, бо в кабінеті батьків Pulsar Kids увімкнено щотижневі звіти.' },
     locked: { title: 'Ігри, які цікавлять вашу дитину', intro: 'За останні дні дитина кілька разів відкривала ігри, яких немає у вашому плані:', after: 'Які ігри й можливості є в кожному плані, видно в кабінеті батьків.', button: 'Переглянути плани', why: 'Ви отримуєте цей лист, бо в «Розсилці» увімкнено повідомлення про закриті ігри.' },
     demo: {
-      title: 'Демо відкрито — усі ігри на 7 днів',
-      intro: 'Демо-доступ для <strong>{{{USER_EMAIL}}}</strong> вже працює. На перші 7 днів відкриті всі ігри, а далі безкоштовно залишаться базові ігри (15 хв/день) — без картки і без пароля.',
+      intro: 'Демо-доступ для <strong>{{{USER_EMAIL}}}</strong> вже працює.',
       open: 'Відкрити кабінет і&nbsp;гру&nbsp;→',
       how: 'Як влаштовано ваше демо',
-      week: ['Дні 1–7:', 'відкриті всі ігри в усіх галактиках, 15 хв гри на день, прогрес дитини зберігається.'],
-      after: ['З 8-го дня:', 'безкоштовно залишаються базові ігри без обмеження по днях.'],
+      week: 'відкриті всі ігри в усіх галактиках, 15 хв гри на день, прогрес дитини зберігається.',
+      after: 'безкоштовно залишаються базові ігри без обмеження по днях.',
       try: 'Спробуйте ці інтерактивні завдання вже сьогодні:',
       tasks: {
         oceans: ['Водойми на глобусі', 'Знайти океан, море, річку чи озеро на справжньому глобусі.'],
@@ -40,6 +39,19 @@ const WORDS = {
       foot: 'Це були не ви? Просто проігноруйте лист — без підтвердження акаунт видалиться автоматично за 30 днів без активності.',
     },
     planWelcome: { what: 'Що тепер відкрито вашій родині', receipts: 'Рахунки й квитанції про оплату надсилає Stripe окремими листами.', team: 'Команда Pulsar Kids' },
+    activation: {
+      noChild: {
+        title: 'Вітаємо в Pulsar Kids!',
+        text: ['Ваш батьківський акаунт уже готовий до роботи. Залишився лише один швидкий крок — створити профіль для дитини, щоб підібрати ігри за її віком та зберігати прогрес.', 'Це займе менше хвилини: потрібно вказати ім’я, обрати героя, придумати унікальний нікнейм та задати 4-значний PIN. Одразу після цього дитина зможе розпочати першу гру.'],
+        button: 'Додати дитину та почати&nbsp;гру&nbsp;→',
+      },
+      firstGame: {
+        title: '{{{CHILD_NAME}}}: профіль готовий!',
+        text: ['Ви молодці — <strong>{{{CHILD_NAME}}}</strong> вже має свій профіль, і все готово до старту!', 'Щоб легко познайомитися з Pulsar Kids, спробуйте зіграти першу коротку гру разом (вона займе лише 3–5 хвилин). Якщо дитина помилиться, гра не сваритиме і не ставитиме червоних хрестиків — натомість дасть м’яку візуальну підказку, щоб дитина сама знайшла правильну відповідь.', 'Натисніть кнопку нижче — перша гра відкриється одразу:'],
+        button: 'Запустити першу&nbsp;гру&nbsp;→',
+      },
+      why: 'Ви отримуєте цей лист, бо щойно створили акаунт у Pulsar Kids і погодилися отримувати поради.',
+    },
     manage: 'Керувати листами або відписатися',
     account: 'Це повідомлення про ваш акаунт; воно надходить незалежно від увімкнених розсилок.',
     open: 'Відкрити кабінет',
@@ -51,12 +63,11 @@ const WORDS = {
     digest: { title: 'A week in Pulsar Kids', talk: 'Something to talk about', why: 'You are receiving this email because weekly reports are switched on in the Pulsar Kids parents’ area.' },
     locked: { title: 'Games your child is interested in', intro: 'Over the last days your child has opened games that are not in your plan several times:', after: 'The parents’ area shows which games and features each plan has.', button: 'See the plans', why: 'You get this email because notices about locked games are on in “Emails”.' },
     demo: {
-      title: 'Your demo is open — every game for 7 days',
-      intro: 'Demo access for <strong>{{{USER_EMAIL}}}</strong> already works. For the first 7 days every game is open, and after that the basic games stay free (15 min a day) — no card and no password.',
+      intro: 'Demo access for <strong>{{{USER_EMAIL}}}</strong> already works.',
       open: 'Open the parents’ area and the&nbsp;game&nbsp;→',
       how: 'How your demo works',
-      week: ['Days 1–7:', 'every game in every galaxy is open, 15 minutes of play a day, your child’s progress is saved.'],
-      after: ['From day 8:', 'the basic games stay free, with no limit on the number of days.'],
+      week: 'every game in every galaxy is open, 15 minutes of play a day, your child’s progress is saved.',
+      after: 'the basic games stay free, with no limit on the number of days.',
       try: 'Try these interactive tasks today:',
       tasks: {
         oceans: ['Waters on the globe', 'Find an ocean, a sea, a river or a lake on a real globe.'],
@@ -76,6 +87,19 @@ const WORDS = {
       foot: 'Wasn’t you? Just ignore this email — without confirmation the account is deleted automatically after 30 days of no activity.',
     },
     planWelcome: { what: 'What your family has now', receipts: 'Invoices and payment receipts come from Stripe in separate emails.', team: 'The Pulsar Kids team' },
+    activation: {
+      noChild: {
+        title: 'Welcome to Pulsar Kids!',
+        text: ['Your parent account is all set. There is just one quick step left — creating a profile for your child so games match their age and their progress is saved.', 'It takes less than a minute: enter their name, pick an avatar, choose a unique nickname, and set a 4-digit PIN. Right after that, your child can jump straight into their first game.'],
+        button: 'Add a child &amp; start&nbsp;playing&nbsp;→',
+      },
+      firstGame: {
+        title: '{{{CHILD_NAME}}}’s profile is ready!',
+        text: ['Great job — <strong>{{{CHILD_NAME}}}’s</strong> profile is all set up and ready to go!', 'For an easy start with Pulsar Kids, try playing one short game together (it takes just 3–5 minutes). If your child makes a mistake, there are no red X’s or scolding — instead, the game offers gentle visual hints so they can discover the right answer on their own.', 'Tap the button below to launch {{{CHILD_NAME}}}’s first game right away:'],
+        button: 'Start {{{CHILD_NAME}}}’s first&nbsp;game&nbsp;→',
+      },
+      why: 'You get this email because you have just created a Pulsar Kids account and agreed to receive tips.',
+    },
     manage: 'Manage emails or unsubscribe',
     account: 'This is a message about your account, sent whatever mailings are switched on.',
     open: 'Open the parents’ area',
@@ -87,12 +111,11 @@ const WORDS = {
     digest: { title: 'Tydzień w Pulsar Kids', talk: 'Pomysł na rozmowę z dzieckiem', why: 'Otrzymujesz tę wiadomość, ponieważ w panelu rodzica Pulsar Kids włączone są cotygodniowe raporty.' },
     locked: { title: 'Gry, które interesują Twoje dziecko', intro: 'W ostatnich dniach dziecko kilka razy otwierało gry, których nie ma w Twoim planie:', after: 'W panelu rodzica widać, jakie gry i możliwości ma każdy plan.', button: 'Zobacz plany', why: 'Otrzymujesz tę wiadomość, bo w powiadomieniach włączone są wiadomości o zamkniętych grach.' },
     demo: {
-      title: 'Demo otwarte — wszystkie gry przez 7 dni',
-      intro: 'Dostęp demo dla <strong>{{{USER_EMAIL}}}</strong> już działa. Przez pierwsze 7 dni otwarte są wszystkie gry, a potem za darmo zostaną gry podstawowe (15 min dziennie) — bez karty i bez hasła.',
+      intro: 'Dostęp demo dla <strong>{{{USER_EMAIL}}}</strong> już działa.',
       open: 'Otwórz panel rodzica i&nbsp;grę&nbsp;→',
       how: 'Jak działa Państwa demo',
-      week: ['Dni 1–7:', 'otwarte są wszystkie gry we wszystkich galaktykach, 15 minut gry dziennie, postępy dziecka są zapisywane.'],
-      after: ['Od 8. dnia:', 'za darmo zostają gry podstawowe, bez limitu dni.'],
+      week: 'otwarte są wszystkie gry we wszystkich galaktykach, 15 minut gry dziennie, postępy dziecka są zapisywane.',
+      after: 'za darmo zostają gry podstawowe, bez limitu dni.',
       try: 'Wypróbujcie te interaktywne zadania już dziś:',
       tasks: {
         oceans: ['Wody na globusie', 'Odnaleźć ocean, morze, rzekę czy jezioro na prawdziwym globusie.'],
@@ -112,6 +135,19 @@ const WORDS = {
       foot: 'To nie Państwo? Wystarczy zignorować tę wiadomość — bez potwierdzenia konto zostanie usunięte automatycznie po 30 dniach bez aktywności.',
     },
     planWelcome: { what: 'Co jest teraz otwarte dla Państwa rodziny', receipts: 'Faktury i potwierdzenia płatności Stripe wysyła w osobnych wiadomościach.', team: 'Zespół Pulsar Kids' },
+    activation: {
+      noChild: {
+        title: 'Witamy w Pulsar Kids!',
+        text: ['Twoje konto rodzica jest już gotowe. Został tylko jeden szybki krok — utworzenie profilu dziecka, aby dopasować gry do jego wieku i zapisywać postępy.', 'Zajmie to mniej niż minutę: wpisz imię, wybierz awatar, wymyśl unikalny nick i ustaw 4-cyfrowy kod PIN. Zaraz potem dziecko będzie mogło rozpocząć pierwszą grę.'],
+        button: 'Dodaj dziecko i zacznij&nbsp;grę&nbsp;→',
+      },
+      firstGame: {
+        title: '{{{CHILD_NAME}}}: profil gotowy!',
+        text: ['Świetna robota — <strong>{{{CHILD_NAME}}}</strong> ma już swój profil i wszystko jest gotowe do startu!', 'Aby łatwo poznać Pulsar Kids, zagrajcie razem w pierwszą krótką grę (zajmie to tylko 3–5 minut). Gdy dziecko się pomyli, gra nie stawia czerwonych krzyżyków ani nie ocenia — zamiast tego daje łagodną podpowiedź wizualną, dzięki której dziecko samo dochodzi do właściwej odpowiedzi.', 'Kliknij przycisk poniżej, aby od razu uruchomić pierwszą grę:'],
+        button: 'Uruchom pierwszą&nbsp;grę&nbsp;→',
+      },
+      why: 'Otrzymujesz tę wiadomość, bo masz nowe konto w Pulsar Kids z włączonymi poradami.',
+    },
     manage: 'Zarządzaj wiadomościami lub wypisz się',
     account: 'To wiadomość o Państwa koncie; wysyłamy ją niezależnie od włączonych powiadomień.',
     open: 'Otwórz panel rodzica',
@@ -127,13 +163,14 @@ const LETTERS = {
   }),
   'LOCKED_GAMES-evening': (w) => ({ body: [h1(w.locked.title), p(w.locked.intro), card('', inCard('{{{GAMES}}}')), p(w.locked.after), button('PLANS_URL', w.locked.button)], foot: manage(w.locked.why, w.manage) }),
   // The demo: the way in first, how the demo goes (every game for a week, then the free plan's), three tasks, Family with its own button.
-  // Family's badge and button are variables: its free days come from Stripe (none — no word of a trial).
+  // Family's badge and button are variables: its free days come from Stripe (none — no word of a trial). The demo's own
+  // days are too (TITLE, TERMS, WEEK_DAYS, AFTER_DAY; the subject is the contact's): Stripe's demo_days, DemoLetter.
   'DEMO-started': (w, lang, d = w.demo) => ({
     body: [
-      h1(d.title),
-      p(d.intro),
+      h1('{{{TITLE}}}'),
+      p(`${d.intro} {{{TERMS}}}`),
       button('CABINET_URL', d.open),
-      card(d.how, inCard(`<strong>${d.week[0]}</strong> ${d.week[1]}\n<strong>${d.after[0]}</strong> ${d.after[1]}`)),
+      card(d.how, inCard(`<strong>{{{WEEK_DAYS}}}</strong> ${d.week}\n<strong>{{{AFTER_DAY}}}</strong> ${d.after}`)),
       p(`<strong>${d.try}</strong>`, ' margin:8px 0 12px 0;'),
       gallery(Object.entries(d.tasks).map(([name, [title, text]]) => ({ title, text, picture: `${name}-${lang}`, alt: `${d.taskAlt}: ${title}` })), 'CABINET_URL'),
       ...d.points.map(([icon, title, text]) => point(icon, title, text)),
@@ -152,6 +189,9 @@ ${button('UPGRADE_URL', '{{{UPGRADE_BUTTON}}}&nbsp;→', '14px 0 0 0')}`),
     body: [h1('{{{TITLE}}}'), lines('INTRO'), card(w.planWelcome.what, inCard('{{{FEATURES}}}')), lines('TRIAL'), button('CABINET_URL', w.open), small(w.planWelcome.receipts), p(w.planWelcome.team, ` margin:18px 0 0 0; font-weight:700; color:${C.title};`)],
     foot: manage(w.account, w.manage),
   }),
+  // The activation letters (ActivationLetters): 15 minutes with no child — the wizard; 15 minutes of a child with no game — the game.
+  'NO_CHILD_REMINDER-add-a-child': ({ activation: a, manage: m }) => ({ body: [h1(a.noChild.title), ...a.noChild.text.map((t) => p(t)), button('BUTTON_URL', a.noChild.button)], foot: manage(a.why, m) }),
+  'CHILD_NO_FIRST_GAME-start-playing': ({ activation: a, manage: m }) => ({ body: [h1(a.firstGame.title), ...a.firstGame.text.map((t) => p(t)), button('BUTTON_URL', a.firstGame.button)], foot: manage(a.why, m) }),
   'INACTIVE-account-deletion': (w) => ({ body: [h1('{{{TITLE}}}'), lines('BODY'), card('', inCard('{{{KEEP}}}')), button('CABINET_URL', w.open)], foot: manage(w.account, w.manage) }),
   'NOTICE-terms-change': (w) => ({ body: [h1('{{{TITLE}}}'), lines('TEXT'), lines('FROM'), card('', inCard('{{{RIGHT}}}')), button('PAGE_URL', w.read)], foot: manage(w.account, w.manage) }),
   // The owner's own answer from the admin's «Пошта»: their words (TEXT) in our look; a reply, not a mailing.

@@ -25,7 +25,6 @@ import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.service.billing.stripe.BillingService;
 import com.pulsarkids.api.service.plans.PlansService;
 import com.stripe.exception.StripeException;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +51,7 @@ public class PlanAllowanceService implements PlanPerks {
   private final PlansService planRights;
   private final CurrentPlanService currentPlans;
   private final PlanCache cache;
+  private final DemoTerms demo;
 
   public Allowance allowanceOf(int parentId) {
     if (!siteSettings.paidModeOn() || !billing.configured()) return Allowance.UNLIMITED;
@@ -65,39 +65,27 @@ public class PlanAllowanceService implements PlanPerks {
       if (plan == null) return Allowance.UNLIMITED;
     }
     PlanTier tier = plan.access().tier();
-    // A demo's first week (the reverse trial): Basic's rights — every game — on no subscription, then the free plan's.
+    // A demo's first week (the reverse trial): the rights of Stripe's `demo_plan` (Basic) on no subscription, then the free plan's.
     Instant demoUntil = tier == PlanTier.FREE ? demoFullGamesUntil(parentId) : null;
-    PlanRights rights = planRights.of(demoUntil != null ? PlanTier.BASIC : tier);
+    PlanRights rights = planRights.of(demoUntil != null ? demo.tier() : tier);
     Integer children = rights.unlimitedChildren() ? null : plan.held() && plan.children() != null ? plan.children() : Integer.valueOf(rights.childrenIncluded());
     int minutes = rights.timeControl() ? 0 : rights.dailyMinutes() == null ? Defaults.FREE_DAILY_MINUTES : rights.dailyMinutes();
     return new Allowance(children, rights.familyGoals(), rights.timeControl(), minutes, rights.progress(), rights, demoUntil);
   }
 
   /**
-   * Until when a demo not yet confirmed has every game: `Defaults.DEMO_FULL_GAMES_DAYS` from its start; null — the
-   * account is confirmed, the week is over, or there is no such account. Confirming the address does not carry the week on.
+   * Until when a demo not yet confirmed has its week (`DemoTerms`: the days and the plan Stripe's free product says);
+   * null — the account is confirmed, the week is over, or there is no such account. Confirming does not carry the week on.
    */
   private Instant demoFullGamesUntil(int parentId) {
     Parent parent = tx.execute((status) -> parents.findById(parentId).orElse(null));
-    return demoFullGamesUntil(parent, Instant.now());
-  }
-
-  /** The same for an account already read; `now` — the moment asked of. */
-  public static Instant demoFullGamesUntil(Parent parent, Instant now) {
-    Instant until = demoWeekEnd(parent);
-    return until != null && now.isBefore(until) ? until : null;
-  }
-
-  /** When a demo not yet confirmed has (or had) its every-game week end, past or not; null — confirmed or unknown. */
-  public static Instant demoWeekEnd(Parent parent) {
-    if (parent == null || parent.isConfirmed() || parent.getCreatedAt() == null) return null;
-    return parent.getCreatedAt().plus(Duration.ofDays(Defaults.DEMO_FULL_GAMES_DAYS));
+    return demo.until(parent, Instant.now());
   }
 
   /** What the account's state tells the game of a demo's first week: the moment it ends, or null (paid mode off — nothing is limited). */
   public Instant demoFullGamesUntilOf(Parent parent) {
     if (!siteSettings.paidModeOn() || !billing.configured()) return null;
-    return demoFullGamesUntil(parent, Instant.now());
+    return demo.until(parent, Instant.now());
   }
 
   @Override
