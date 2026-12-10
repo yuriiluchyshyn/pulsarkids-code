@@ -3,9 +3,9 @@
 #
 #   push to main         → tests and builds → only when all are green, deploy to PRODUCTION (pulsarkids.com)
 #   push to development  → the same, to dev (dev.pulsarkids.com)
-#   push to another branch → only checked; deployed to PRODUCTION only when its head commit's «Deploy:» line names
-#                          prod (scripts/deploy.sh, «prod» or «dev + prod» chosen on that branch)
-#   «Run workflow»       → any environment (dev or prod) and any parts, from the chosen branch
+#   push to another branch → only checked, never deployed: production goes only from main (another branch reaches
+#                          it through a pull request the owner merges — scripts/deploy.sh opens it)
+#   «Run workflow»       → any parts; dev from any branch, prod only from main
 #
 # What is deployed: every part that changed since the commit that part last went out with — recorded on the
 # server in /srv/pulsar[-dev]/.deployed/<part> after each deploy (a part with no record, or one deployed from a
@@ -42,11 +42,9 @@ on:
         default: auto
 
 concurrency:
-  # Another branch whose head commit names prod shares production's queue.
   group: >-
     deploy-${{ inputs.environment
       || (github.ref_name == 'main' && 'prod')
-      || (github.ref_name != 'development' && (contains(github.event.head_commit.message, 'Deploy: prod') || contains(github.event.head_commit.message, 'Deploy: dev, prod')) && 'prod')
       || 'dev' }}
   cancel-in-progress: false
 
@@ -103,15 +101,17 @@ jobs:
           }
           if [ "$EVENT" = workflow_dispatch ]; then
             env="$IN_ENV"; mode="$IN_PARTS"; deploy=true
+            if [ "$env" = prod ] && [ "$GITHUB_REF_NAME" != main ]; then
+              echo "::error::Production is deployed only from main, not from $GITHUB_REF_NAME"; exit 1
+            fi
           else
             mode=auto; deploy=true
             line="$(grep -iE '^deploy:' <<<"$HEAD_MESSAGE" | tail -1 || true)"
             case "$GITHUB_REF_NAME" in
               main)        env=prod ;;
               development) env=dev ;;
-              # Another branch: dev is deployed from the developer's machine; GitHub deploys only production,
-              # and only when the head commit asks for it — otherwise the push is just checked.
-              *) if grep -qiw prod <<<"$line"; then env=prod; else env=dev; deploy=false; fi ;;
+              # Another branch: only checked. dev is deployed from the developer's machine, production only from main.
+              *) env=dev; deploy=false ;;
             esac
             if [ -n "$line" ] && ! grep -qiw "$env" <<<"$line"; then deploy=false; fi
           fi

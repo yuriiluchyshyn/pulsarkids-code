@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-10 11:52 | `0bc34abfb093` | +4: `architecture/hub-scene.md`, `architecture/star-path.md`, `specs/features/hub-orbit.feature`, `test-cases/platform/star-path.md`; змінено 17: `architecture/README.md`, `architecture/checkpoint-review-levels.md`, `architecture/docs-sync.md`, `architecture/path-length.md`, `architecture/game-code-implementation/browser-support.md` та ще 12 | ✓ 2026-12-10 11:54 |
 | 2026-12-09 18:45 | `f77f6e9b8e19` | змінено 1: `architecture/testing.md` | ✓ 2026-12-09 18:48 |
 | 2026-12-09 17:59 | `7a0a93a04896` | змінено 3: `architecture/emails.md`, `architecture/code-guide/admin-area.md`, `legal/data-retention-policy.md` | ✓ 2026-12-09 18:00 |
 | 2026-12-09 17:51 | `81b682e4d8fd` | змінено 1: `specs/features/plan-welcome-letter.feature` | ✓ 2026-12-09 17:53 |

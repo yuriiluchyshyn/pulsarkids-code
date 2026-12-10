@@ -17,7 +17,7 @@
 //   login  once: sign in with the owner's Google account (the browser opens)
 //   share <email>   another Google account (Gemini's): reads the folder, writes into inbox/
 //   status          signed in?, the folder's link
-//   hook            what the SessionStart hook runs: pull, then push in the background;
+//   hook            what the SessionStart hook runs: pull only (push is a production deploy's job);
 //                   silent and harmless without login or network
 //
 // The owner's own sign-in (OAuth), not a service account: a service account has no space
@@ -883,10 +883,7 @@ async function hook() {
     /* no gh, no network, workflow not on main yet: the session starts anyway */
   }
   await pull();
-  // push can take a while on a big change: in the background, output to scripts/docs-sync.log
-  const out = fs.openSync(LOG_FILE, 'a');
-  fs.writeSync(out, `\n[${new Date().toISOString()}] push\n`);
-  spawn(process.execPath, [fileURLToPath(import.meta.url), 'push'], { detached: true, stdio: ['ignore', out, out] }).unref();
+  // No push here: the documents are built and sent to Drive only by a production deploy (scripts/deploy.sh).
 }
 
 const commands = { login, intake, pull, push, share: () => share(args[1]), status, hook, 'backup-upload': () => backupUpload(args[1]), 'backup-list': backupList };
