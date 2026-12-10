@@ -1,7 +1,7 @@
 package com.pulsarkids.api.mail.core;
 
-import com.pulsarkids.api.core.Weeks;
-import com.pulsarkids.api.mail.model.DigestSubject;
+import com.pulsarkids.api.common.time.Weeks;
+import com.pulsarkids.api.mail.model.digest.DigestSubject;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Wire;
 import java.time.DateTimeException;
@@ -27,9 +27,9 @@ public final class Digest {
   /** The zone of a parent whose browser has not told one yet (the spec's default). */
   public static final ZoneId DEFAULT_ZONE = Weeks.DEFAULT_ZONE;
   public static final DayOfWeek DAY = DayOfWeek.FRIDAY;
-  /** When the letter comes; Resend sends it then. */
+  /** When the letter comes; Brevo sends it then. */
   public static final LocalTime AT = LocalTime.of(18, 30);
-  /** From when it is made and handed to Resend: close to its hour, so the week told is the week and little can change meanwhile. */
+  /** From when it is made and handed to Brevo: close to its hour, so the week told is the week and little can change meanwhile. */
   public static final LocalTime FROM = LocalTime.of(17, 30);
   /** The country a language is told by when the parent never chose one: Ukraine and Poland, else English. */
   private static final Map<String, Lang> COUNTRY_LANG = Map.of("ua", Lang.UK, "pl", Lang.PL);
@@ -65,7 +65,7 @@ public final class Digest {
     }
   }
 
-  /** The moment Resend is to send a letter made now; null — its hour is past, at once. */
+  /** The moment Brevo is to send a letter made now; null — its hour is past, at once. */
   public static Instant sendAt(Instant now, ZoneId zone) {
     Instant at = now.atZone(zone).with(AT).toInstant();
     return at.isAfter(now) ? at : null;

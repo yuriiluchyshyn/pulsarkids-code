@@ -41,7 +41,7 @@ Coordinator of the program: the operator of Pulsar Kids, hello@pulsarkids.com.
 ## 4. Assessment, testing, review
 
 - Risks are assessed at least once a year and whenever a new kind of data, service or provider appears.
-- Every deploy runs the automated tests. Twice a year: a restore of a backup, a review of who has access (AWS, GitHub, Google, Auth0, Stripe, Resend, ImprovMX, Meta), two-factor sign-in confirmed on each.
+- Every deploy runs the automated tests. Twice a year: a restore of a backup, a review of who has access (AWS, GitHub, Google, Auth0, Stripe, Resend, Brevo, ImprovMX, Meta), two-factor sign-in confirmed on each.
 - The result of each review is written below.
 
 ## 5. Providers
@@ -55,6 +55,7 @@ Before a provider receives children's data: its written assurance of confidentia
 | Google (Drive, Analytics) | encrypted backup; statistics without identity | ☐ |
 | GitHub | the database in transit during the backup | ☐ |
 | Resend | weekly report (child's name, totals) | ☐ |
+| Brevo | none about a child (address, language, plan, dates, «has played») | ✅ 2026-12-07 — DPA = Appendix 3 of Brevo's Terms of Use, accepted with the account |
 | Auth0, Stripe, ImprovMX, Meta | none about a child | ☐ |
 
 ## 6. Incident

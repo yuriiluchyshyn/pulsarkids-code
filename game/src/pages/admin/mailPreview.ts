@@ -1,7 +1,7 @@
 /**
- * The engine of «Пошта» → «Шаблони»: a letter's template as Resend keeps it, filled with example values the owner may
- * change. It knows nothing of any one letter — a template brings its `{{{VARIABLES}}}` (Resend's syntax), its examples
- * come from `pulsar-kids-mail-templates/resend/mocks/<kind>.json` (`MailMocks`); a new template needs a mock file and nothing here.
+ * The engine of «Пошта» → «Шаблони»: a letter's template as Brevo keeps it, filled with example values the owner may
+ * change. It knows nothing of any one letter — a template brings its `{{{VARIABLES}}}` (the API shows Brevo's `{{ params.X | safe }}` so), its examples
+ * come from `pulsar-kids-mail-templates/email-templates/mocks/<kind>.json` (`MailMocks`); a new template needs a mock file and nothing here.
  * Plain TypeScript, no React: `tests/mail-preview.test.ts` runs it on Node. Docs: `docs/architecture/mail-templates.md`.
  */
 
@@ -18,7 +18,7 @@ export interface MockExample {
   values: MockValues;
 }
 
-/** One file of `pulsar-kids-mail-templates/resend/mocks/`: what the letter is, what each variable holds, and its examples. */
+/** One file of `pulsar-kids-mail-templates/email-templates/mocks/`: what the letter is, what each variable holds, and its examples. */
 export interface MailMock {
   about?: string;
   hints?: Record<string, string>;
@@ -41,7 +41,7 @@ export function variablesOf(html: string): string[] {
   return out;
 }
 
-/** What Resend does with a value in triple braces is to put it in as it is; the API escapes words first (`MailHtml.escape`). */
+/** Brevo puts a `| safe` value in as it is; the API escapes words first (`MailHtml.escape`). */
 export function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
@@ -67,7 +67,7 @@ export function fillText(text: string, values: Record<string, string>): string {
 }
 
 /**
- * The template with the values put in, as Resend would send it: each value escaped; a variable with no value takes
+ * The template with the values put in, as Brevo would send it: each value escaped; a variable with no value takes
  * Resend's fallback (`{{{NAME|…}}}`) if the template has one, else stays visible and marked.
  */
 export function fill(html: string, values: Record<string, string>): Filling {

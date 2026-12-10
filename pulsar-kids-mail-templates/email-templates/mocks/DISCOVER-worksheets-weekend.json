@@ -1,0 +1,17 @@
+{
+  "about": "Discover: безкоштовні аркуші для друку (математика й прапори) на вихідні чи в дорогу; кнопка веде на сторінку аркушів.",
+  "hints": {
+    "MANAGE_URL": "Сторінка «Розсилка» за токеном листа"
+  },
+  "examples": [
+    {
+      "id": "default",
+      "name": "Лист",
+      "values": {
+        "all": {
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        }
+      }
+    }
+  ]
+}

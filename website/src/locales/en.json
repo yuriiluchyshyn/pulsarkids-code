@@ -8,7 +8,7 @@
   },
   "hero": {
     "title": "Learning games for kids <span>aged 4–10</span>",
-    "lead": "A screen that teaches: no losing, no fights over the phone, parents set the play time.",
+    "lead": "A screen that teaches: no losing, no fights, parents set the play time.",
     "demo": "Try the demo",
     "demoShort": "Demo",
     "orAccount": "Or create a parent account"
@@ -27,19 +27,23 @@
     "label": "The game in action",
     "balance": {
       "title": "Math Scales",
-      "page": "math/balance"
+      "page": "math/balance",
+      "desc": "Your child adds up the left pan and picks the weight that makes the scales level. Addition, seen and counted in the head."
     },
     "shop": {
       "title": "The Shop",
-      "page": "math/shop"
+      "page": "math/shop",
+      "desc": "Real prices, coins and notes: your child buys, pays and counts the change. Money starts to make sense."
     },
     "bubbles": {
       "title": "Bubble Pop",
-      "page": "language/en-bubbles"
+      "page": "language/en-bubbles",
+      "desc": "Letters and syllables hide in the bubbles — your child pops them in order and builds words. A voice says every sound."
     },
     "oceans": {
       "title": "Bodies of Water",
-      "page": "geography/oceans"
+      "page": "geography/oceans",
+      "desc": "A globe to spin with a finger: the oceans, seas, rivers and lakes of the whole world. Geography you want to touch."
     }
   },
   "about": {
@@ -199,6 +203,7 @@
     "accept": "Accept",
     "decline": "Decline",
     "manage": "Manage",
+    "close": "Close",
     "essential": "Essential cookies",
     "always": "(always active)",
     "essentialText": "Needed for the site to work, for security, for parents to sign in and to remember the language.",
@@ -458,6 +463,7 @@
     "consentAnd": " and the ",
     "consentPrivacy": "privacy policy",
     "consentAfter": ".",
+    "noLetters": "I don't want tips and offers from Pulsar Kids by email",
     "close": "Close",
     "invalid": "Please check the email address: it looks mistyped.",
     "failed": "The game didn’t open just now. Please try again in a minute.",

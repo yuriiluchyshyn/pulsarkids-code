@@ -1,8 +1,8 @@
 package com.pulsarkids.api.config;
 
-import com.pulsarkids.api.core.Env;
-import com.pulsarkids.api.core.Json;
-import com.pulsarkids.api.core.Vars;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.common.env.Vars;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import java.net.URI;

@@ -11,8 +11,11 @@
  * (`?add=child`); made, the child's card lights up «Відкрити гру», and a game's page's game is offered there. An address with an account leads to the parents' sign-in; one whose demo was begun
  * elsewhere — to Auth0's one-time code by email for that address (`?otp=1`). Without this script the links still
  * lead to the sign-up.
+ *
+ * «Don't want letters» under the address, unticked by default, goes with the address (`mailOffers`) and on the Google
+ * button (`?mailOffers=`): unticked is the consent to tips and offers, ticked turns them and the news off.
  */
-import { ADD_CHILD_PARAM, ADD_CHILD_VALUE, DEMO_HANDOFF, DEMO_HANDOFF_SPLIT, GAME_PARAM, LANG_PARAM, LOGIN_HINT_PARAM, OTP_PARAM, gameOfId, sourceOfQuery } from '@pulsar/platform';
+import { ADD_CHILD_PARAM, ADD_CHILD_VALUE, DEMO_HANDOFF, DEMO_HANDOFF_SPLIT, GAME_PARAM, LANG_PARAM, LOGIN_HINT_PARAM, MAIL_OFFERS_PARAM, OTP_PARAM, gameOfId, sourceOfQuery } from '@pulsar/platform';
 import { readSource } from '@pulsar/platform/browser';
 import { localGameOrigin } from './portals.ts';
 import { burst } from './starburst.ts';
@@ -94,6 +97,17 @@ export function wireDemo(): void {
   const next = form.querySelector<HTMLAnchorElement>('[data-demo-next]');
   const submit = form.querySelector<HTMLButtonElement>('[data-demo-submit]');
   const submitHtml = submit?.innerHTML ?? '';
+  const noLetters = form.querySelector<HTMLInputElement>('[data-demo-no-letters]');
+  const google = form.querySelector<HTMLAnchorElement>('a.btn-google');
+  /** The tick's answer as the API takes it: true — tips and offers are welcome. */
+  const mailOffers = (): boolean => !noLetters?.checked;
+  const markGoogle = (): void => {
+    if (!google || !noLetters) return;
+    const url = new URL(google.href);
+    url.searchParams.set(MAIL_OFFERS_PARAM, mailOffers() ? '1' : '0');
+    google.href = url.href;
+  };
+  noLetters?.addEventListener('change', markGoogle);
 
   const say = (text: string | null, link?: { href: string; text: string }): void => {
     if (error) {
@@ -116,6 +130,8 @@ export function wireDemo(): void {
   };
   const open = (again: boolean): void => {
     box.classList.toggle('demo-reformed', again);
+    // The portal links are pointed at their portals by now: the Google button carries the tick from the start.
+    markGoogle();
     box.showModal();
     document.documentElement.classList.add(DEMO_OPEN);
   };
@@ -157,7 +173,7 @@ export function wireDemo(): void {
     const begun = fetch(api, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept-Language': lang },
-      body: JSON.stringify({ email, lang, ...(source ? { source } : {}) }),
+      body: JSON.stringify({ email, lang, ...(source ? { source } : {}), ...(noLetters ? { mailOffers: mailOffers() } : {}) }),
     }).then(async (res) => ({ ok: res.ok, body: (await res.json().catch(() => ({}))) as Partial<Begun> & { error?: string; message?: string; byCode?: boolean } }));
 
     // The stars fly for their whole flight however fast the API answers; then they leave, or come back.

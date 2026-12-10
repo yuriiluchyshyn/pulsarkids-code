@@ -11,6 +11,7 @@ import { wirePortalLinks } from './portals.ts';
 import { wireSheet } from './sheets.ts';
 import { wireSheetGate } from './sheet-gate.ts';
 import { wireFaq } from './faq.ts';
+import { stampVersions } from './version.ts';
 import { wireDemo } from './demo.ts';
 
 wirePortalLinks();
@@ -25,6 +26,7 @@ wirePricingLinks();
 wireSheetGate();
 wireSheet();
 wireFaq();
+stampVersions();
 // The letter form is only on `/contacts/`: its code is fetched there alone.
 if (document.querySelector('#letter-modal')) void import('./letter/index.ts').then(({ wireLetterForm }) => wireLetterForm());
 // The sheet maker is only on `/worksheets/`: its code is fetched there alone.

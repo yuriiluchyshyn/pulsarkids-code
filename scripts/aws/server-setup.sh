@@ -5,7 +5,7 @@
 #
 #   Java 21 (the API), Caddy (HTTPS, the two static sites, the proxy to the API),
 #   a 2 GB swap file, the API as two systemd services (prod, dev), PostgreSQL 18
-#   (their databases, dumped nightly), and DB-IP's country database refreshed every month (core/GeoIp).
+#   (their databases, dumped nightly), and DB-IP's country database refreshed every month (common/geo/GeoIp).
 #
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive

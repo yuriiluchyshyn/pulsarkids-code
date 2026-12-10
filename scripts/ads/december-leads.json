@@ -68,7 +68,7 @@
     },
     "pl": {
       "from": "Polska",
-      "budget": 9000,
+      "budget": 15000,
       "tz": "+0100",
       "langs": [
         "pl",
@@ -97,7 +97,7 @@
     },
     "ua": {
       "from": "Україна",
-      "budget": 9000,
+      "budget": 12000,
       "tz": "+0200",
       "langs": [
         "uk",

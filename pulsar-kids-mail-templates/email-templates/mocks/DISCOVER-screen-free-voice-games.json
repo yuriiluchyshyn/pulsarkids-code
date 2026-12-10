@@ -1,0 +1,19 @@
+{
+  "about": "Discover: три голосові ігри без екрана для машини чи черги за темами гри — рахунок, рими, «Я бачу щось…».",
+  "hints": {
+    "BUTTON_URL": "Кабінет батьків із міткою листа (utm)",
+    "MANAGE_URL": "Сторінка «Розсилка» за токеном листа"
+  },
+  "examples": [
+    {
+      "id": "default",
+      "name": "Лист",
+      "values": {
+        "all": {
+          "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=start_program&utm_campaign=example",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        }
+      }
+    }
+  ]
+}

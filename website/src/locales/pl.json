@@ -8,7 +8,7 @@
   },
   "hero": {
     "title": "Gry edukacyjne dla dzieci <span>4–10 lat</span>",
-    "lead": "Ekran, który uczy: bez przegranych i kłótni o telefon, czas gry ustalają rodzice.",
+    "lead": "Ekran, który uczy: bez przegranych i kłótni, czas gry ustalają rodzice.",
     "demo": "Wypróbuj demo",
     "demoShort": "Demo",
     "orAccount": "Lub utwórz konto rodzica"
@@ -27,19 +27,23 @@
     "label": "Gra w akcji",
     "balance": {
       "title": "Matematyczna waga",
-      "page": "math/balance"
+      "page": "math/balance",
+      "desc": "Dziecko liczy sumę na lewej szalce i wybiera odważnik, z którym waga staje równo. Dodawanie — na oko i w pamięci."
     },
     "shop": {
       "title": "Sklep",
-      "page": "math/shop"
+      "page": "math/shop",
+      "desc": "Prawdziwe ceny, monety i banknoty: dziecko kupuje, płaci i liczy resztę. Pieniądze stają się zrozumiałe."
     },
     "bubbles": {
       "title": "Bańki mydlane",
-      "page": "language/pl-bubbles"
+      "page": "language/pl-bubbles",
+      "desc": "W bańkach ukryły się litery i sylaby — dziecko przebija je po kolei i układa słowa. Głos podpowiada każdy dźwięk."
     },
     "oceans": {
       "title": "Wody świata",
-      "page": "geography/oceans"
+      "page": "geography/oceans",
+      "desc": "Globus, który kręci się palcem: oceany, morza, rzeki i jeziora całego świata. Geografia, której chce się dotykać."
     }
   },
   "about": {
@@ -199,6 +203,7 @@
     "accept": "Akceptuj",
     "decline": "Odrzuć",
     "manage": "Ustawienia",
+    "close": "Zamknij",
     "essential": "Niezbędne pliki cookie",
     "always": "(zawsze aktywne)",
     "essentialText": "Wymagane do działania strony, bezpieczeństwa, logowania rodziców i zapamiętania języka.",
@@ -474,6 +479,7 @@
     "consentAnd": " i ",
     "consentPrivacy": "politykę prywatności",
     "consentAfter": ".",
+    "noLetters": "Nie chcę otrzymywać porad i ofert od Pulsar Kids e-mailem",
     "close": "Zamknij",
     "invalid": "Sprawdź adres e-mail: wygląda na to, że jest w nim błąd.",
     "failed": "Gra nie otworzyła się teraz. Spróbuj ponownie za minutę.",

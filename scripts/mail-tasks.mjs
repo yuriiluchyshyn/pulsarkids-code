@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The pictures of the engagement letter of day 1: three tasks of the real game in a phone frame — the shop's tray of
-// money, the flags to choose from, the globe of waters — website/public/brand/mail/tasks/<task>-<lang>.png.
+// The pictures of the letters' tasks (day 1 of engagement, the demo letter): boards of the real game in a phone frame —
+// the shop's tray of money, the flags, the globe of waters, the number maze, multiplication — website/public/brand/mail/tasks/<task>-<lang>.png.
 // It plays as a child of a throwaway account on the browser tests' own servers (nothing of a developer's or
 // production's is touched):
 //   (cd api && PORT=4390 mvn -q -Pe2e test-compile exec:java) &
@@ -23,6 +23,8 @@ const TASKS = {
   shop: { module: 'math', sub: 'shop', step: 12, steps: 100 },
   flags: { module: 'geography', sub: 'flags', step: 6, steps: 210 },
   oceans: { module: 'geography', sub: 'oceans', step: 8, steps: 200 },
+  maze: { module: 'math', sub: 'maze', step: 20, steps: 250 },
+  mul: { module: 'math', sub: 'mul', step: 10, steps: 147 },
 };
 
 async function call(method, url, body, token) {

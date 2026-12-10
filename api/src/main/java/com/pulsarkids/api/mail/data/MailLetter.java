@@ -10,7 +10,7 @@ import java.time.Instant;
 import lombok.Getter;
 import lombok.Setter;
 
-/** A letter in the outbox (`wk_mail_outbox`): written whole when it is queued, handed to Resend by `MailOutbox.dispatch`. */
+/** A letter in the outbox (`wk_mail_outbox`): written whole when it is queued, handed to Brevo by `MailOutbox.dispatch`. */
 @Getter
 @Setter
 @Entity

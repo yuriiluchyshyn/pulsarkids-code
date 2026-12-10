@@ -1,11 +1,11 @@
 package com.pulsarkids.api.http;
 
 import com.pulsarkids.api.model.HttpError;
-import com.pulsarkids.api.core.Auth;
-import com.pulsarkids.api.core.Env;
-import com.pulsarkids.api.core.GeoIp;
-import com.pulsarkids.api.core.Secrets;
-import com.pulsarkids.api.core.Vars;
+import com.pulsarkids.api.common.security.Auth;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.common.geo.GeoIp;
+import com.pulsarkids.api.common.security.Secrets;
+import com.pulsarkids.api.common.env.Vars;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,7 +22,7 @@ public final class Requests {
 
   /** The signed-in user of a request (a parent's session or a child's), or null. */
   public static Auth.User user(HttpServletRequest request) {
-    // Ended by «Вийти на всіх пристроях» (`config/SessionCutoffFilter`): as if there were no session.
+    // Ended by «Вийти на всіх пристроях» (`web/session/SessionCutoffFilter`): as if there were no session.
     if (request.getAttribute(Auth.ENDED) != null) return null;
     return Auth.userOf(request.getHeader(Headers.AUTHORIZATION));
   }

@@ -1,4 +1,4 @@
-# Шаблони листів: джерело, Resend, приклади й перегляд в адмінці
+# Шаблони листів: джерело, Brevo, приклади й перегляд в адмінці
 
 Як влаштовані листи зі сталим виглядом (дайджест, програма залучення, закриті ігри, відмова від договору, неактивні акаунти, зміни умов) і як власник бачить кожен шаблон із прикладом даних, які сам міняє. Як додати новий шаблон крок за кроком — скіл `mail-templates` (`.claude/skills/mail-templates/SKILL.md`). Черга, відписка, домен і решта модуля листів — [`emails.md`](emails.md).
 
@@ -6,20 +6,20 @@
 
 | Частина | Де | Хто читає |
 |---|---|---|
-| **Джерело** — HTML на кожну мову, назва, тема, змінні | `pulsar-kids-mail-templates/resend/<назва>.<мова>.html`, `pulsar-kids-mail-templates/resend/templates.json` | `scripts/resend-templates.mjs` переносить у Resend |
-| **Шаблон у Resend** — те, що справді надсилається | resend.com → Templates, псевдонім `<назва>-<мова>` | API (`core/Mail.sendTemplate`) і адмінка «Шаблони» |
-| **Приклади даних** — значення змінних для перегляду | `pulsar-kids-mail-templates/resend/mocks/<назва>.json` | адмінка «Шаблони» (вбудовані в збірку гри) |
+| **Джерело** — HTML на кожну мову, назва, тема, змінні | `pulsar-kids-mail-templates/email-templates/<назва>.<мова>.html`, `pulsar-kids-mail-templates/email-templates/templates.json` | `scripts/brevo-templates.mjs` переносить у Brevo |
+| **Шаблон у Brevo** — те, що справді надсилається (з 2026-12-07; до того — Resend) | Brevo → Templates, один на лист, три мови всередині (`emails.md`, «З 2026-12-07 усю пошту шле Brevo») | API (`core/Mail.sendTemplate`, сценарії Brevo) і адмінка «Шаблони» (рядок на кожну мову, `<назва>-<мова>`) |
+| **Приклади даних** — значення змінних для перегляду | `pulsar-kids-mail-templates/email-templates/mocks/<назва>.json` | адмінка «Шаблони» (вбудовані в збірку гри) |
 
 Шаблони руками не правлять: їх пишуть `scripts/engagement-templates.mjs` (програма залучення) і `scripts/service-templates.mjs` (решта) зі слів, що не змінюються, і спільного вигляду `scripts/mail-layout.mjs` — шапка зі знаком, картки (`card`, `point`, `period`), кнопка, галерея (`gallery`), підвал. Що з чого складено — [`emails.md`](emails.md), «Шаблони в Resend».
 
 ## Змінні
 
 - Синтаксис Resend — потрійні дужки: `{{{NAME}}}`. Resend вставляє значення як є, тому API екранує слова (`MailHtml.escape`) і не екранує адреси.
-- Список змінних шаблону — у `templates.json`; тест `scripts/resend-templates.test.mjs` перевіряє, що HTML кожної мови використовує саме їх.
-- Що залежить від родини, плану чи дня — змінна; її слова лежать у `api/src/main/resources/messages*.properties`. Слова, що не змінюються, — у самому шаблоні, своїми для кожної мови.
-- Слова з числом мають форму на кожне число (`<ключ>.one|few|many`, `core/Plural`): «22 відкриті гри», «25 відкритих ігор».
+- Список змінних шаблону — у `templates.json`; тест `scripts/brevo-templates.test.mjs` перевіряє, що HTML кожної мови використовує саме їх.
+- Що залежить від родини, плану чи дня — змінна; її слова лежать у `api/src/main/resources/messages/mail*.properties`. Слова, що не змінюються, — у самому шаблоні, своїми для кожної мови.
+- Слова з числом мають форму на кожне число (`<ключ>.one|few|many`, `common/i18n/Plural`): «22 відкриті гри», «25 відкритих ігор».
 
-## Приклади даних (`pulsar-kids-mail-templates/resend/mocks/<назва>.json`)
+## Приклади даних (`pulsar-kids-mail-templates/email-templates/mocks/<назва>.json`)
 
 ```json
 {
@@ -34,24 +34,24 @@
 
 - `<назва>` — назва шаблону з `templates.json`, тобто псевдонім без мови.
 - `values.all` — однакове для всіх мов (адреси, код); `values.<мова>` додається зверху.
-- Прикладів може бути кілька: кожен — окремий стан листа (з кодом / під акцією, звичайний / тихий тиждень). Значення — такі, які дав би API, тими самими словами з `messages*.properties`.
+- Прикладів може бути кілька: кожен — окремий стан листа (з кодом / під акцією, звичайний / тихий тиждень). Значення — такі, які дав би API, тими самими словами з `messages/mail*.properties`.
 - `hints` — що в кожній змінній; панель показує їх під назвою.
 - Тест `game/tests/mail-preview.test.ts`: кожен шаблон із `templates.json` має файл прикладів; кожен приклад дає значення **кожній** змінній кожною мовою і жодної зайвої; заповнений HTML не лишає `{{{…}}}`; файлів прикладів без шаблону немає; підказки — лише для наявних змінних.
 
 ## Перегляд в адмінці: «Пошта» → «Шаблони»
 
 ```
-Resend ──GET /templates──► API (core/MailTemplates, RESEND_ADMIN_KEY) ──GET /api/admin/mail-templates──► MailTemplatesPage
+Brevo  ──GET /smtp/templates──► API (core/brevo/MailTemplates, BREVO_API_KEY) ──GET /api/admin/mail-templates──► MailTemplatesPage
                                                                                                          │ шаблон: тема, HTML, змінні
-pulsar-kids-mail-templates/resend/mocks/*.json ──(у збірці гри, mailMocks.ts)────────────────────────────────────────────► MailTemplatePreview
+pulsar-kids-mail-templates/email-templates/mocks/*.json ──(у збірці гри, mailMocks.ts)────────────────────────────────────────────► MailTemplatePreview
                                                                                                          │ mailPreview.ts: fill()
                                                                                                          ▼
                                                                                       лист у пісочниці + панель значень
 ```
 
-- **Список** (`MailTemplatesPage.tsx`) — усі шаблони, як їх зберігає Resend, щоразу з Resend (копії шаблонів у нас немає). Фільтри «Мова» і «Тип» беруться з псевдоніма `<тип>-<мова>`, лишаються в адресі. API — `GET /api/admin/mail-templates[?id=]` (`AdminMailTemplatesController`, `MailTemplatesService`); читати шаблони вміє лише ключ із повним доступом `RESEND_ADMIN_KEY`, без нього — `templates_not_configured`, Resend не відповідає — `templates_unreachable`.
+- **Список** (`MailTemplatesPage.tsx`) — усі шаблони, як їх зберігає Brevo, щоразу з Brevo (копії шаблонів у нас немає; гілки мов `{% if … %}` розбирає `core/brevo/MailTemplates`). Фільтри лишаються в адресі. API — `GET /api/admin/mail-templates[?id=]` (`AdminMailTemplatesController`, `MailTemplatesService`); без `BREVO_API_KEY` — `templates_not_configured`, Brevo не відповідає — `templates_unreachable`.
 - **Шаблон** (`MailTemplatePreview.tsx`): ліворуч лист у `iframe sandbox` на 600 або 375 px, праворуч панель:
-  - «Приклад» — приклади з файлу цього типу і «Як у Resend, без даних» (шаблон із незаповненими `{{{…}}}`);
+  - «Приклад» — приклади з файлу цього типу і «Як у Brevo, без даних» (шаблон із незаповненими `{{{…}}}`);
   - поле на кожну змінну шаблону (довгий текст — багаторядкове), з підказкою; лист змінюється одразу під час введення;
   - «Повернути приклад» і «Скопіювати як JSON» — щоб перенести вдалі значення у файл прикладів;
   - попередження: змінна без значення (у листі підсвічено жовтим), значення для змінної, якої шаблон не має, немає файлу прикладів для цього типу.
@@ -62,7 +62,7 @@ pulsar-kids-mail-templates/resend/mocks/*.json ──(у збірці гри, ma
 ## Обмеження
 
 - Приклади вбудовуються в збірку гри: новий чи змінений файл прикладів видно в адмінці після деплою гри. Без файлу шаблон однаково відкривається — значення можна ввести руками.
-- Адмінка лише показує: правити шаблон — у `pulsar-kids-mail-templates/resend/` і переносити `deploy.sh prod templates`, правки в дашборді Resend наступне перенесення перезапише.
+- Адмінка лише показує: правити шаблон — у `pulsar-kids-mail-templates/email-templates/` і переносити `deploy.sh prod templates`, правки в дашборді Resend наступне перенесення перезапише.
 - Картинки в листі (`https://pulsarkids.com/brand/mail/…`) видно в перегляді лише після деплою сайту з ними.
 
-Код: `api/…/core/MailTemplates.java`, `api/…/mail/service/MailTemplatesService.java`, `api/…/mail/web/AdminMailTemplatesController.java`, `game/src/pages/admin/{MailTemplatesPage,MailTemplatePreview}.tsx`, `mailPreview.ts`, `mailMocks.ts`. Специфікація — `docs/specs/features/admin-mail-templates.feature`. Тест-кейси — `docs/test-cases/parents/engagement-letters.md` (TC-ENG-007).
+Код: `api/…/core/MailTemplates.java`, `api/…/mail/service/brevo/MailTemplatesService.java`, `api/…/mail/web/admin/AdminMailTemplatesController.java`, `game/src/pages/admin/{MailTemplatesPage,MailTemplatePreview}.tsx`, `mailPreview.ts`, `mailMocks.ts`. Специфікація — `docs/specs/features/admin-mail-templates.feature`. Тест-кейси — `docs/test-cases/parents/engagement-letters.md` (TC-ENG-007).

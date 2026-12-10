@@ -70,7 +70,7 @@ export function MailOutboxPage({ adminKey }: { adminKey: string }) {
         }
       />
       <p className={styles.gamesNote}>
-        Відправник: <b>{overview.from}</b>. {overview.receiving ? '📥 Вхідні листи підключено.' : '📥 Вхідні не підключено (RESEND_INBOUND_SECRET).'}{' '}
+        Відправник: <b>{overview.from}</b>. {overview.receiving ? '📥 Вхідні листи підключено.' : '📥 Вхідні не підключено (BREVO_WEBHOOK_TOKEN і Brevo Inbound — docs/architecture/emails.md).'}{' '}
         {overview.sending ? '🟢 Цей сервер надсилає листи (MAIL_SENDING=on).' : '⚪ Цей сервер не надсилає листи за розкладом (MAIL_SENDING не on): вони лише чекають у черзі.'}
       </p>
       <section className={styles.editor}>

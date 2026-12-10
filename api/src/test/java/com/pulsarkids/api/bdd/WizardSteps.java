@@ -1,13 +1,14 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.model.account.AccountFields;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.web.Routes;
+import com.pulsarkids.api.http.Routes;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.net.URI;
@@ -36,8 +37,8 @@ public class WizardSteps {
   @When("батьки зберігають «Більше не показувати» для акаунта {string}")
   public void parentsSwitchTheWizardOff(String address) throws Exception {
     email = address;
-    parentToken = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, address, Fields.CREATE, true), null).body().get("token").asText();
-    Answer saved = send("PUT", PREFS, Map.of(Fields.CHILD_WIZARD_OFF, true), parentToken);
+    parentToken = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, address, AccountFields.CREATE, true), null).body().get("token").asText();
+    Answer saved = send("PUT", PREFS, Map.of(AccountFields.CHILD_WIZARD_OFF, true), parentToken);
     assertEquals(200, saved.status(), saved.body().toString());
   }
 
@@ -51,14 +52,14 @@ public class WizardSteps {
   }
 
   /** The setting this scenario is about. */
-  private String setting = Fields.CHILD_WIZARD_OFF;
+  private String setting = AccountFields.CHILD_WIZARD_OFF;
 
   @When("батьки зберігають «Більше не показувати ці пропозиції» для акаунта {string}")
   public void parentsSwitchTheOfferOff(String address) throws Exception {
     email = address;
-    setting = Fields.PLAN_OFFER_OFF;
-    parentToken = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, address, Fields.CREATE, true), null).body().get("token").asText();
-    Answer saved = send("PUT", PREFS, Map.of(Fields.PLAN_OFFER_OFF, true), parentToken);
+    setting = AccountFields.PLAN_OFFER_OFF;
+    parentToken = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, address, AccountFields.CREATE, true), null).body().get("token").asText();
+    Answer saved = send("PUT", PREFS, Map.of(AccountFields.PLAN_OFFER_OFF, true), parentToken);
     assertEquals(200, saved.status(), saved.body().toString());
   }
 

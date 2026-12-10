@@ -3,8 +3,6 @@ import { useState, type FormEvent } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { adminApi } from '@/core/account/api/client';
 import { AccountsPage } from './AccountsPage';
-import { FeedbackPage } from './FeedbackPage';
-import { LeadsPage } from './LeadsPage';
 import { LinksPage } from './LinksPage';
 import { MailboxPage } from './MailboxPage';
 import { ReferralsPage } from './ReferralsPage';
@@ -21,7 +19,6 @@ import styles from './Admin.module.css';
  * whose side panel lists them (`SECTIONS`):
  *
  *   /admin           accounts, children and their progress
- *   /admin/feedback  letters from the public site, and the answers to them
  *   /admin/links     every link the owner hands out, and who came by them
  *   /admin/referrals «Запрошення»: every invitation of «Подарунки друзів» and where it is now
  *   /admin/mail      «Пошта»: every letter sent and received, as conversations per address, with answers; `…/outbox` — the queue
@@ -30,7 +27,8 @@ import styles from './Admin.module.css';
  *
  * The addresses these pages had while each was a section of its own
  * (`/admin/sources`, `/admin/games`, `/admin/speech`, `/admin/availability`)
- * lead to where the page is now.
+ * lead to where the page is now; the site form's letters (`/admin/feedback`, now read and answered in the owner's
+ * mailbox) and the worksheets' addresses (`/admin/leads`, now Brevo's list «Аркуші») lead to «Акаунти».
  */
 export function AdminPage() {
   usePageMeta({ title: 'Адмінпанель' });
@@ -92,8 +90,8 @@ export function AdminPage() {
     <AdminShell adminKey={adminKey} onLogout={logout}>
       <Routes>
         <Route index element={<AccountsPage adminKey={adminKey} />} />
-        <Route path="feedback" element={<FeedbackPage adminKey={adminKey} />} />
-        <Route path="leads" element={<LeadsPage adminKey={adminKey} />} />
+        <Route path="feedback" element={<Navigate to="/admin" replace />} />
+        <Route path="leads" element={<Navigate to="/admin" replace />} />
         <Route path="links" element={<LinksPage adminKey={adminKey} />} />
         <Route path="offers" element={<Navigate to="/admin" replace />} />
         <Route path="promocodes" element={<Navigate to="/admin" replace />} />

@@ -88,7 +88,7 @@ Neon зберігає весь стан продукту; у браузері л
 
 - **Підключення.** `AccountService` (`api/…/service`) — а саме `DataSourceConfig` — тримає пул HikariCP (до 5 з'єднань) через pooler-адресу з `DATABASE_URL`; TLS вмикається автоматично для адрес `neon.tech`.
 - **Схема.** 13 таблиць `wk_*`, створюються ідемпотентно в `ensureSchema`; міграцій немає, зміна колонки — явний `ALTER TABLE` у тому ж блоці.
-- **Що зберігає.** Акаунти й діти (`wk_parents`, `wk_children`, `wk_child_*`, `wk_milestones`), екранний час (`wk_screen_time`), ключі та кеш озвучення (`wk_tts_keys`, `wk_tts_cache`), листи (`wk_feedback`, `wk_feedback_parts`, `wk_feedback_replies`).
+- **Що зберігає.** Акаунти й діти (`wk_parents`, `wk_children`, `wk_child_*`, `wk_milestones`), екранний час (`wk_screen_time`), ключі та кеш озвучення (`wk_tts_keys`, `wk_tts_cache`), листи з сайту на шляху до пошти власника (`wk_feedback`, `wk_feedback_parts`).
 - **Локально.** Без `DATABASE_URL` API йде в Docker-базу на порту 54329. Зараз `.env.local` вказує на продакшн-базу Neon.
 
 ### Auth0: вхід батьків
@@ -101,7 +101,7 @@ Auth0 лише підтверджує, що людина володіє пошт
 - **Вихід і пароль.** Вихід закриває і сесію Auth0 (`/v2/logout`); скидання пароля йде на `/dbconnections/change_password`.
 - **Налаштування в панелі Auth0.** Кожен origin потребує `<origin>/parent-login` у Allowed Callback URLs, а `https://pulsarkids.com/play/login` — в Allowed Logout URLs.
 - **Без Auth0.** Якщо змінні не задані, батьки входять лише за адресою пошти. Діти завжди входять за нікнеймом і PIN, без Auth0.
-- **Видалення користувачів (Management API).** Коли акаунт видаляють, API знаходить користувачів Auth0 за адресою й видаляє їх (`core/Auth0Users.java`). Для цього є окремий M2M-застосунок «Pulsar Kids API (delete users)» з правами `read:users`, `delete:users` (`scripts/auth0/mgmt-app.sh`) і змінні `AUTH0_MGMT_DOMAIN` (сам тенант `*.auth0.com`, бо власний домен Management API не обслуговує), `AUTH0_MGMT_CLIENT_ID`, `AUTH0_MGMT_CLIENT_SECRET`. Без них крок Auth0 у майстрі видалення «⚪ не налаштовано», і користувача видаляють вручну в панелі Auth0. Докладно — [`../account-erasure.md`](../account-erasure.md).
+- **Видалення користувачів (Management API).** Коли акаунт видаляють, API знаходить користувачів Auth0 за адресою й видаляє їх (`core/account/auth0/Auth0Users.java`). Для цього є окремий M2M-застосунок «Pulsar Kids API (delete users)» з правами `read:users`, `delete:users` (`scripts/auth0/mgmt-app.sh`) і змінні `AUTH0_MGMT_DOMAIN` (сам тенант `*.auth0.com`, бо власний домен Management API не обслуговує), `AUTH0_MGMT_CLIENT_ID`, `AUTH0_MGMT_CLIENT_SECRET`. Без них крок Auth0 у майстрі видалення «⚪ не налаштовано», і користувача видаляють вручну в панелі Auth0. Докладно — [`../account-erasure.md`](../account-erasure.md).
 
 ### Google Cloud Text-to-Speech
 
@@ -115,7 +115,7 @@ Auth0 лише підтверджує, що людина володіє пошт
 
 ### Resend: пошта
 
-Пересилає листи з форми «Написати листа» на скриньку власника і надсилає відповіді з `/admin/feedback`.
+Пересилає листи з форми «Написати листа» на скриньку власника (шаблон Brevo `site-letter`, Reply-To — автор листа).
 
 - **Виклик.** `Mail.java` → `POST https://api.resend.com/emails`, тайм-аут 60 с, вкладення в base64.
 - **Файли.** Фото й відео ніде не зберігаються: шматки чекають у `wk_feedback_parts`, після відправки листа видаляються, невідправлені чистяться за добу.
@@ -172,14 +172,16 @@ Baloo 2, Fredoka, Handjet і Press Start 2P більше не вантажать
 
 Домен `pulsarkids.com` зареєстрований у Name.com 2026-10-07 на рік, а його DNS веде Vercel (`ns1.vercel-dns.com`, `ns2.vercel-dns.com`). Так виглядає домен, куплений через Vercel, — тоді він керується й оплачується в панелі Vercel → Domains; це варто підтвердити там.
 
-Усі записи живуть в одній зоні Vercel DNS:
+Усі записи живуть в одній зоні **AWS Route 53** (`Z0968984125QT640LUNFP`, акаунт PulsarKids; з Vercel DNS перенесено, у Vercel лишилась хіба реєстрація домену — реєстратор Name.com). Опис записів — `infra/environments/prod/generated.tf`; пошта — `docs/architecture/emails.md`.
 
 | Запис | Значення | Для якого сервісу |
 | --- | --- | --- |
-| A / ALIAS кореня, `play`, `parents` | Vercel | Сайт і застосунок |
+| A кореня, `www`, `api`, `parents`, `*.dev` | сервер EC2 `pulsarkids-1` | Сайт, гра, API |
 | MX `@` | `mx1.improvmx.com`, `mx2.improvmx.com` | ImprovMX: вхідна пошта |
 | TXT `@` (SPF) | `include:spf.improvmx.com include:_spf.google.com` | ImprovMX і Gmail |
 | TXT `@` | `google-site-verification=…` | Google Search Console |
+| TXT `@` | `anthropic-domain-verification-9khywh=…` | Claude (Team): підтвердження домену організації, додано 2026-12-07 |
+| TXT `@` | `brevo-code:…` | Brevo: підтвердження домену |
 | CNAME `auth` | `…edge.tenants.us.auth0.com` | Auth0: власний домен входу |
 | MX `send` | `feedback-smtp.eu-west-1.amazonses.com` | Resend: зворотна адреса (працює поверх Amazon SES) |
 | TXT `resend._domainkey` | DKIM-ключ | Resend: підпис листів |
@@ -214,8 +216,8 @@ TXT-запис `google-site-verification` підтверджує володін�
 
 1. Форма на посадковій надсилає текст (`POST /api/site/letters`) і файли шматками по 1,5 МБ (`PUT /api/site/letters`).
 2. Текст лягає в `wk_feedback`, шматки — у `wk_feedback_parts`.
-3. Крок `finish` збирає лист, надсилає його через Resend на `FEEDBACK_TO` і видаляє шматки.
-4. Власник відповідає з `/admin/feedback`; відповідь зберігається в `wk_feedback_replies`.
+3. Крок `finish` збирає лист, надсилає його через Brevo (шаблон `site-letter`) на `FEEDBACK_TO` і видаляє шматки.
+4. Власник відповідає просто зі своєї скриньки: Reply-To листа — автор. Сторінки `/admin/feedback` немає з 2026-12-08.
 
 ### Деплой
 

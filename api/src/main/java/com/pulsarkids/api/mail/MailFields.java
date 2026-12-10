@@ -57,14 +57,20 @@ public final class MailFields {
   public static final String CONSENT = "consent";
   public static final String EXISTING = "existing";
   public static final String NEEDED = "needed";
+  public static final String BASIS = "basis";
   public static final String STARTED_AT = "startedAt";
-  public static final String STOPPED_AT = "stoppedAt";
   public static final String PLANNED = "planned";
   public static final String STEP = "step";
   public static final String BLOCK = "block";
   public static final String UNTIL = "until";
   public static final String SUBSCRIBED = "subscribed";
   public static final String SOON = "soon";
+  /** The family's contact in Brevo, in an account's «Листи»: its page, the last refusal, what became of Brevo's letters. */
+  public static final String BREVO = "brevo";
+  public static final String CONTACT = "contact";
+  public static final String HISTORY = "history";
+  public static final String EVENTS = "events";
+  public static final String STATE = "state";
   public static final String PLAN = "plan";
   public static final String ROWS = "rows";
   public static final String PAGE_SIZE = "pageSize";
@@ -91,9 +97,12 @@ public final class MailFields {
   public static final String ANSWER = "answer";
   public static final String COMMENT = "comment";
   public static final String GIVEN = "given";
-  public static final String SENT = "sent";
   public static final String ANSWERED = "answered";
   public static final String CODES = "codes";
   public static final String EU_DISCOUNTS = "euDiscounts";
+  /** How many topics each information programme has in Brevo now; null — Brevo out of reach. */
+  public static final String START_TOPICS = "startTopics";
+  public static final String RETURN_TOPICS = "returnTopics";
+  public static final String TOPICS = "topics";
   public static final String PUBLISHED_AT = "publishedAt";
 }

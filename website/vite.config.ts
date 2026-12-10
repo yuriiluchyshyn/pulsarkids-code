@@ -1,4 +1,4 @@
-import { brandAssets } from '@pulsar/ui/vite';
+import { brandAssets, versionStamp } from '@pulsar/ui/vite';
 import { DEV_PORT, publicUrls } from '@pulsar/platform';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';
@@ -16,7 +16,7 @@ export default defineConfig(async ({ mode }) => {
   await loadSiteVisibility(urls);
 
   return {
-    plugins: [brandAssets(), seo(urls), pages(urls)],
+    plugins: [brandAssets(), versionStamp(root), seo(urls), pages(urls)],
     // Bound to the LAN, so the page can be read on a phone beside the game's dev server.
     server: { port: DEV_PORT.site, host: true },
     preview: { port: DEV_PORT.site, host: true },

@@ -37,9 +37,10 @@ test('every page carries the question and the footer link that asks it again', (
     const page = read(`../${file}`);
     assert.match(page, /id="consent"[^>]*hidden/, `${file}: the question, hidden until asked`);
     assert.match(page, /data-consent="granted"/, `${file}: a yes`);
-    assert.match(page, /data-consent="denied"/, `${file}: a no`);
+    assert.match(page, /data-consent="denied" hidden/, `${file}: «decline», shown only where the GDPR asks first`);
     assert.match(page, /data-consent-open hidden/, `${file}: «cookie settings» in the footer`);
     assert.match(page, /data-consent-manage/, `${file}: «manage preferences»`);
+    assert.match(page, /data-consent-close aria-label="\{\{consent\.close\}\}"/, `${file}: × to close, with a name`);
     assert.match(page, /data-consent-pref="analytics"/, `${file}: a switch for analytics`);
     assert.match(page, /data-consent-pref="marketing"/, `${file}: a switch for marketing`);
   }

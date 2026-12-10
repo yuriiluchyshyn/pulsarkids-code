@@ -53,8 +53,38 @@ class ArchitectureTest {
   static final ArchRule servicesDoNotUseControllers = FreezingArchRule.freeze(
       noClasses().that().areAnnotatedWith(Service.class).should().dependOnClassesThat().areAnnotatedWith(RestController.class));
 
+  /** Every job on a clock lives in `asyncjobs`: one place to see what the service does by itself, and none of them lazy. */
+  @ArchTest
+  static final ArchRule scheduledOnlyInAsyncJobs = com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods()
+      .that().areAnnotatedWith(org.springframework.scheduling.annotation.Scheduled.class)
+      .should().beDeclaredInClassesThat().resideInAPackage("..asyncjobs..");
+
   /** The words of the wire (`model`: enums, field names) stand alone — anything may use them, they use nothing of the app's logic. */
   @ArchTest
   static final ArchRule modelStandsAlone = FreezingArchRule.freeze(
       noClasses().that().resideInAPackage("..model..").should().dependOnClassesThat().resideInAnyPackage("..web..", "..service..", "..data.."));
+
+  /** A job on the clock is a {@link com.pulsarkids.api.common.aop.Job}: a failing pass is logged and the schedule goes on (aspect/JobAspect). */
+  @ArchTest
+  static final ArchRule everyScheduledMethodIsAJob = com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods()
+      .that().areAnnotatedWith(org.springframework.scheduling.annotation.Scheduled.class)
+      .should().beAnnotatedWith(com.pulsarkids.api.common.aop.Job.class);
+
+  /** Every controller of the admin panel asks for the owner's key — on the class, so a new handler cannot forget it. */
+  @ArchTest
+  static final ArchRule adminControllersAreAdminOnly = classes()
+      .that().areAnnotatedWith(RestController.class).and().haveSimpleNameStartingWith("Admin")
+      .should().beAnnotatedWith(com.pulsarkids.api.common.aop.AdminOnly.class);
+
+  /** The schema is applied by aspect/SchemaAspect before the database is touched; nobody else calls it. */
+  @ArchTest
+  static final ArchRule onlyTheAspectAppliesTheSchema = noClasses()
+      .that().resideOutsideOfPackages("..aspect..", "..service.schema..")
+      .should().dependOnClassesThat().haveFullyQualifiedName("com.pulsarkids.api.service.schema.SchemaService");
+
+  /** The aspects are found by Spring alone: no code depends on them (only on their annotations in common/aop). */
+  @ArchTest
+  static final ArchRule nothingDependsOnAspects = noClasses()
+      .that().resideOutsideOfPackage("..aspect..")
+      .should().dependOnClassesThat().resideInAPackage("..aspect..");
 }

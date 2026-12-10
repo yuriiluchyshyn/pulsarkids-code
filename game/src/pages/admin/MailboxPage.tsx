@@ -4,6 +4,7 @@ import { adminMailApi, type MailLetter, type MailLogPage } from '@/core/account/
 import { Spinner } from '@/components/ui/Spinner';
 import { MAIL_KIND } from './mailKinds';
 import { MailTemplatesPage } from './MailTemplatesPage';
+import { MailScenariosPage } from './MailScenariosPage';
 import { MailAnswersPage } from './MailAnswersPage';
 import { MailingsPage } from './MailingsPage';
 import { NoticesPage } from './NoticesPage';
@@ -77,7 +78,7 @@ function Conversation({ adminKey, address, onChanged }: { adminKey: string; addr
             </>
           )}
           {l.attachments && l.attachments.length > 0 && (
-            <p className={styles.meta}>📎 {l.attachments.map((a) => a.filename).join(', ')} (файли — у Gmail і 30 днів у Resend)</p>
+            <p className={styles.meta}>📎 {l.attachments.map((a) => a.filename).join(', ')} (файли — у Gmail)</p>
           )}
         </article>
       ))}
@@ -221,8 +222,8 @@ function Letters({ adminKey }: { adminKey: string }) {
 
 /**
  * «📬 Пошта» (`/admin/mail`): every letter of ours (the journal `wk_mail_log`, written by `MailSender`) and every letter
- * to hello@ (Resend Inbound), by filters, a letter's conversation with an answer from hello@; the mailings and who is subscribed; and the outbox of the
- * weekly digests; the letters' templates as Resend keeps them. Backend `mail/`, `docs/architecture/emails.md`.
+ * to hello@ (Brevo Inbound), by filters, a letter's conversation with an answer from hello@; the mailings and who is subscribed; and the outbox of the
+ * weekly digests; the letters' templates as Brevo keeps them. Backend `mail/`, `docs/architecture/emails.md`.
  */
 export function MailboxPage({ adminKey }: { adminKey: string }) {
   return (
@@ -232,6 +233,7 @@ export function MailboxPage({ adminKey }: { adminKey: string }) {
       <Route path="mailings" element={<MailingsPage adminKey={adminKey} />} />
       <Route path="notices" element={<NoticesPage adminKey={adminKey} />} />
       <Route path="outbox" element={<MailOutboxPage adminKey={adminKey} />} />
+      <Route path="scenarios" element={<MailScenariosPage adminKey={adminKey} />} />
       <Route path="templates" element={<MailTemplatesPage adminKey={adminKey} />} />
     </Routes>
   );

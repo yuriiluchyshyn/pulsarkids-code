@@ -10,13 +10,13 @@ const WIDTHS = [
   { px: 640, label: 'Десктоп 600' },
   { px: 375, label: 'Мобільний 375' },
 ];
-/** The choice that shows the template as Resend keeps it, every `{{{VARIABLE}}}` unfilled. */
+/** The choice that shows the template as Brevo keeps it, every variable shown as `{{{VARIABLE}}}`, unfilled. */
 const RAW = '';
 const isAddress = (name: string) => /_URL$/.test(name);
 const isLong = (value: string) => value.length > 60 || value.includes('\n');
 
 /**
- * One template of «Шаблони»: the letter on the left, filled with an example (`pulsar-kids-mail-templates/resend/mocks/<kind>.json`), and on
+ * One template of «Шаблони»: the letter on the left, filled with an example (`pulsar-kids-mail-templates/email-templates/mocks/<kind>.json`), and on
  * the right a panel of every variable the template has, each value changeable — the letter follows at once. Nothing is
  * saved: a changed value lives until another template or example is chosen (the page mounts it with `key={template.id}`).
  * Engine — `mailPreview.ts`.
@@ -63,7 +63,7 @@ export function MailTemplatePreview({ template, onClose }: { template: MailTempl
             {template.kind ? (TEMPLATE_KIND[template.kind] ?? template.kind) : '—'} · {template.lang ? (TEMPLATE_LANG[template.lang] ?? template.lang) : 'без мови'} · <code>{template.alias}</code>
           </p>
           <h3 className={mail.templateSubject}>{subject || '(без теми)'}</h3>
-          <p className={styles.meta}>Тема шаблону в Resend; API може дати листу свою.</p>
+          <p className={styles.meta}>Тема шаблону в Brevo; API може дати листу свою.</p>
         </div>
         <div className={mail.templateTools}>
           <div className={styles.tabs}>
@@ -73,8 +73,8 @@ export function MailTemplatePreview({ template, onClose }: { template: MailTempl
               </button>
             ))}
           </div>
-          <a className={styles.btn} href={`https://resend.com/templates/${encodeURIComponent(template.id)}`} target="_blank" rel="noreferrer">
-            Відкрити в Resend
+          <a className={styles.btn} href="https://app.brevo.com/templates/listing" target="_blank" rel="noreferrer">
+            Відкрити в Brevo
           </a>
           <button type="button" className={styles.btn} onClick={onClose}>
             Закрити
@@ -96,13 +96,13 @@ export function MailTemplatePreview({ template, onClose }: { template: MailTempl
                   {one.name}
                 </option>
               ))}
-              <option value={RAW}>Як у Resend, без даних</option>
+              <option value={RAW}>Як у Brevo, без даних</option>
             </select>
           </label>
           {mock?.about && <p className={styles.meta}>{mock.about}</p>}
           {!mock && (
             <p className={styles.noteErr}>
-              Для цього типу ще немає прикладів: додайте <code>pulsar-kids-mail-templates/resend/mocks/{template.kind ?? '…'}.json</code> (скіл <code>mail-templates</code>). Поки що значення можна ввести руками.
+              Для цього типу ще немає прикладів: додайте <code>pulsar-kids-mail-templates/email-templates/mocks/{template.kind ?? '…'}.json</code> (скіл <code>mail-templates</code>). Поки що значення можна ввести руками.
             </p>
           )}
           {exampleId !== RAW && (

@@ -1,5 +1,7 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.model.account.AccountFields;
+import com.pulsarkids.api.model.billing.BillingFields;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -7,40 +9,39 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.EngagementPerks;
-import com.pulsarkids.api.core.Env;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.common.json.Json;
+import com.pulsarkids.api.core.perks.EngagementPerks;
+import com.pulsarkids.api.http.Routes;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.MailTokens;
-import com.pulsarkids.api.mail.model.EngagementAction;
-import com.pulsarkids.api.mail.model.EngagementStep;
 import com.pulsarkids.api.mail.model.MailText;
-import com.pulsarkids.api.mail.service.EngagementService;
-import com.pulsarkids.api.model.ApiError;
-import com.pulsarkids.api.model.BillingPeriod;
+import com.pulsarkids.api.mail.model.brevo.BrevoAttribute;
+import com.pulsarkids.api.mail.model.engagement.EngagementStatus;
+import com.pulsarkids.api.mail.model.engagement.EngagementStep;
+import com.pulsarkids.api.mail.service.engagement.EngagementProgramme;
+import com.pulsarkids.api.mail.service.engagement.EngagementLetter;
+import com.pulsarkids.api.mail.service.engagement.EngagementService;
 import com.pulsarkids.api.model.Fields;
 import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.model.PlanTier;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.service.MarketingService;
-import com.pulsarkids.api.service.Messages;
-import com.pulsarkids.api.service.SubscriptionService;
+import com.pulsarkids.api.model.billing.BillingPeriod;
+import com.pulsarkids.api.model.plans.PlanTier;
+import com.pulsarkids.api.service.billing.subscription.promo.PromoCodeService;
+import com.pulsarkids.api.service.i18n.Messages;
+import com.pulsarkids.api.service.marketing.settings.SettingsService;
 import com.pulsarkids.api.support.StubPerks;
 import com.pulsarkids.api.support.TestEnv;
-import com.pulsarkids.api.web.Routes;
-import com.sun.net.httpserver.HttpServer;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -57,8 +58,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * The steps of docs/specs/features/engagement-letters.feature and admin-mailings.feature (@api). Plans and codes are
- * `StubPerks` (the @stripe scenario uses the real ones), Resend is a stand-in on this machine, and the journal's moments
- * are moved to the scenario's own clock. Moments are Kyiv's.
+ * `StubPerks` (the @stripe scenario uses the real ones), Brevo is a stand-in on this machine; a moment that comes is
+ * what `BrevoSync` would write into each family's contact then (`EngagementService.forBrevo`). Moments are Kyiv's.
  */
 public class EngagementSteps {
   private static final ZoneId KYIV = ZoneId.of("Europe/Kyiv");
@@ -69,16 +70,18 @@ public class EngagementSteps {
   int port;
 
   @Autowired
+  EngagementProgramme engagementProgramme;
+  @Autowired
   EngagementService engagement;
 
   @Autowired
-  MarketingService settings;
+  SettingsService siteSettings;
 
   @Autowired
   Messages messages;
 
   @Autowired
-  SubscriptionService subscriptions;
+  PromoCodeService promoCodes;
 
   @Autowired
   EngagementPerks perks;
@@ -90,46 +93,40 @@ public class EngagementSteps {
   private final Map<String, String> tokens = new HashMap<>();
   private final Map<String, String> before = new HashMap<>();
   private final List<JsonNode> letters = new java.util.concurrent.CopyOnWriteArrayList<>();
-  private HttpServer resend;
-  private volatile boolean refusing;
+  /** Brevo's mail on this machine. */
+  private com.pulsarkids.api.support.BrevoMailStub brevo;
+  /** The families that played: their letters are read in the played wording. */
+  private final java.util.Set<String> played = new java.util.HashSet<>();
   private Integer refusedWith;
   private JsonNode page;
 
   @Before(value = "@api and not @stripe", order = 50)
   public void clean() {
     StubPerks.campaign = false;
+    StubPerks.noCodes = false;
     StubPerks.CODES.clear();
     StubPerks.TIERS.clear();
   }
 
   private void begin() throws Exception {
-    if (resend != null) return;
+    if (brevo != null) return;
     StubPerks.on = true;
-    resend = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-    resend.createContext("/emails", (exchange) -> {
-      JsonNode letter = Json.parse(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
-      if (!refusing) letters.add(letter);
-      byte[] answer = (refusing ? "{\"message\":\"mailbox is full\"}" : "{\"id\":\"re_test\"}").getBytes(StandardCharsets.UTF_8);
-      exchange.sendResponseHeaders(refusing ? 422 : 200, answer.length);
-      exchange.getResponseBody().write(answer);
-      exchange.close();
-    });
-    resend.start();
-    for (String name : List.of("RESEND_API_KEY", "RESEND_ENDPOINT")) before.put(name, Env.get(name));
-    Env.set("RESEND_API_KEY", "re_test_key");
-    Env.set("RESEND_ENDPOINT", "http://127.0.0.1:" + resend.getAddress().getPort() + "/emails");
+    brevo = com.pulsarkids.api.support.BrevoMailStub.start(letters::add, () -> false);
+    for (String name : List.of("BREVO_API_KEY", "BREVO_ENDPOINT")) before.put(name, Env.get(name));
+    Env.set("BREVO_API_KEY", "xkeysib-test");
+    Env.set("BREVO_ENDPOINT", brevo.endpoint());
   }
 
   @After(value = "@api", order = 150)
   public void end() {
     StubPerks.on = false;
-    if (resend != null) {
-      resend.stop(0);
-      resend = null;
+    if (brevo != null) {
+      brevo.stop();
+      brevo = null;
       before.forEach(Env::set);
     }
     if (!ids.isEmpty()) {
-      db.update("DELETE FROM wk_settings WHERE key = ?", EngagementService.SETTING);
+      db.update("DELETE FROM wk_settings WHERE key = ?", EngagementProgramme.SETTING);
       for (Map.Entry<String, Integer> one : ids.entrySet()) {
         db.update("DELETE FROM wk_mail_log WHERE parent_id = ? OR address = ?", one.getValue(), one.getKey());
         try {
@@ -159,7 +156,7 @@ public class EngagementSteps {
   private void setting(boolean on, Instant since) {
     var value = Json.object().put(Fields.ENABLED, on);
     if (since != null) value.put("since", since.toString());
-    settings.setSetting(EngagementService.SETTING, value);
+    siteSettings.setSetting(EngagementProgramme.SETTING, value);
   }
 
   @Given("програму залучення ввімкнено {string}")
@@ -171,18 +168,18 @@ public class EngagementSteps {
   @Given("програму залучення не вмикали")
   public void never() throws Exception {
     begin();
-    db.update("DELETE FROM wk_settings WHERE key = ?", EngagementService.SETTING);
+    db.update("DELETE FROM wk_settings WHERE key = ?", EngagementProgramme.SETTING);
   }
 
   @When("програму залучення вимкнено")
   public void off() {
-    engagement.switchTo(false, Instant.now());
+    engagementProgramme.switchTo(false, Instant.now());
   }
 
   @Given("родина {string}: країна {string}, реєстрація {string}")
   public void family(String email, String country, String moment) throws Exception {
     begin();
-    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, Fields.CREATE, true), null);
+    JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, AccountFields.CREATE, true), null);
     int id = in.at("/user/id").asInt();
     ids.put(email, id);
     tokens.put(email, in.get("token").asText());
@@ -212,11 +209,6 @@ public class EngagementSteps {
   @Given("родина {string} вимкнена власником")
   public void disabled(String email) {
     db.update("UPDATE wk_parents SET disabled = TRUE WHERE id = ?", ids.get(email));
-  }
-
-  @Given("родина {string} зупинена власником")
-  public void stopped(String email) {
-    db.update("UPDATE wk_parents SET funnel_stopped_at = now() WHERE id = ?", ids.get(email));
   }
 
   @Given("родина {string} не відповіла про листи")
@@ -253,7 +245,7 @@ public class EngagementSteps {
 
   @Given("знижки в листах для ЄС увімкнено")
   public void euDiscounts() {
-    engagement.discountsInEu(true);
+    engagementProgramme.discountsInEu(true);
   }
 
   @Given("родина {string} ще не грала")
@@ -264,137 +256,160 @@ public class EngagementSteps {
   @Given("родина {string} виконала {int} завдань")
   public void played(String email, int tasks) {
     String child = "en-child-" + ids.get(email);
+    played.add(email);
     db.update("INSERT INTO wk_children (id, parent_id, name) VALUES (?, ?, 'Оля')", child, ids.get(email));
     db.update("INSERT INTO wk_child_stats (child_id, tasks_completed) VALUES (?, ?) ON CONFLICT (child_id) DO UPDATE SET tasks_completed = EXCLUDED.tasks_completed", child, tasks);
   }
 
-  @Then("останній лист родини {string} — шаблон {string}")
-  public void lastTemplate(String email, String template) {
-    assertEquals(template, last(email).at("/template/id").asText());
+  /** What the server gave Brevo for each family at the scenario's last moment: its place in the list and its words. */
+  private final Map<String, EngagementService.ForBrevo> contacts = new HashMap<>();
+  /** What Brevo keeps of each family's contact: its status and its engagement list, as the server and the automations left them. */
+  private final Map<String, EngagementService.Contact> kept = new HashMap<>();
+
+  private EngagementService.Contact brevoOf(String email) {
+    return kept.getOrDefault(email, EngagementService.Contact.NONE);
   }
 
-  @Given("пошта не приймає листів")
-  public void refuses() {
-    refusing = true;
-  }
-
-  @When("пошта знову приймає листи")
-  public void takes() {
-    refusing = false;
-  }
-
-  /** The journal writes by the database's clock; the scenario has its own. */
-  private void moved(Instant now, Runnable what) {
-    Long last = db.queryForObject("SELECT COALESCE(MAX(id), 0) FROM wk_mail_log", Long.class);
-    what.run();
-    db.update("UPDATE wk_mail_log SET created_at = ? WHERE id > ?", Timestamp.from(now), last);
-  }
-
+  /** A pass of `BrevoSync` at that moment, without Brevo: what it would write for every family, kept as Brevo would. */
   @When("настає {string}")
   public void pass(String moment) {
-    moved(at(moment), () -> engagement.pass(at(moment)));
-  }
-
-  @When("власник {string} дає родині {string} команду {string}")
-  public void acts(String moment, String email, String action) {
-    act(moment, email, Wire.of(EngagementAction.class, action), null);
-  }
-
-  @When("власник {string} надсилає родині {string} лист {string} зараз")
-  public void sendsNow(String moment, String email, String step) {
-    act(moment, email, EngagementAction.SEND, Wire.of(EngagementStep.class, step));
-  }
-
-  private ApiError refusal;
-
-  private void act(String moment, String email, EngagementAction action, EngagementStep step) {
-    refusal = null;
-    moved(at(moment), () -> {
-      try {
-        engagement.act(ids.get(email), action, step, at(moment));
-      } catch (HttpError err) {
-        refusal = err.getError();
-      }
-    });
-  }
-
-  @Then("команду відхилено")
-  public void refusedIt() {
-    assertEquals(ApiError.ENGAGEMENT_BLOCKED, refusal);
-  }
-
-  private JsonNode timeline(String email, Instant now) {
-    return Json.MAPPER.valueToTree(engagement.timeline(ids.get(email), now));
-  }
-
-  private static String named(String step) {
-    return "день " + step.substring(step.indexOf('_') + 1);
-  }
-
-  @Then("родина {string} отримала листи {string}")
-  public void got(String email, String expected) {
-    List<String> got = new ArrayList<>();
-    for (JsonNode letter : timeline(email, Instant.now()).get("letters")) {
-      if (letter.path("step").isTextual() && "sent".equals(letter.get("status").asText())) got.add(named(letter.get("step").asText()));
+    for (Map.Entry<String, Integer> one : ids.entrySet()) {
+      EngagementService.ForBrevo made = engagement.forBrevo(parent(one.getKey()), perks.free(one.getValue()), brevoOf(one.getKey()), at(moment));
+      contacts.put(one.getKey(), made);
+      Object status = made.attributes().get(BrevoAttribute.ENGAGEMENT_LETTER_STATUS.name());
+      EngagementStatus now = status == null ? brevoOf(one.getKey()).status() : Wire.of(EngagementStatus.class, status.toString());
+      Object tries = made.attributes().get(BrevoAttribute.ENGAGEMENT_CODE_TRIES.name());
+      int codeTries = tries == null ? brevoOf(one.getKey()).codeTries() : ((Number) tries).intValue();
+      kept.put(one.getKey(), new EngagementService.Contact(now, made.list(), codeTries));
     }
-    assertEquals(expected, got.isEmpty() ? "жодного" : String.join(", ", got));
   }
 
-  private List<String> planned(String email, String now) {
-    List<String> out = new ArrayList<>();
-    for (JsonNode one : timeline(email, at(now)).get("planned")) out.add(AT.format(Instant.parse(one.get("at").asText()).atZone(KYIV)));
-    return out;
+  /** What a letter's automation in Brevo does after sending it (scripts/brevo-workflow.mjs). */
+  @When("Brevo надіслав родині {string} лист {string}")
+  public void brevoSent(String email, String step) {
+    EngagementStep letter = Wire.of(EngagementStep.class, step);
+    EngagementStatus sent = EngagementStatus.valueOf(letter.name() + "_SENT");
+    EngagementStep next = letter == EngagementStep.DAY_3 ? EngagementStep.DAY_3 : sent.getNext();
+    kept.put(email, new EngagementService.Contact(sent, next));
   }
 
-  @Then("листи родини {string} станом на {string} заплановано на {string}")
-  public void plannedAll(String email, String now, String expected) {
-    assertEquals(expected, String.join(", ", planned(email, now)));
+  @When("у Brevo минула пауза після листа дня 3 родини {string}")
+  public void codesDue(String email) {
+    kept.put(email, new EngagementService.Contact(EngagementStatus.DAY_7_CODE_NEEDED, null));
   }
 
-  @Then("перший лист родини {string} станом на {string} заплановано на {string}")
-  public void plannedFirst(String email, String now, String expected) {
-    assertEquals(expected, planned(email, now).get(0));
+  @Given("родина {string} дійшла до листа дня 7")
+  public void atDaySeven(String email) {
+    codesDue(email);
   }
 
-  @Then("вечір {string} родини {string} зайнятий")
-  public void busy(String moment, String email) {
-    assertTrue(engagement.thisEvening(parent(email), at(moment)));
+  @Given("Stripe не дає особистих кодів")
+  public void noCodes() {
+    StubPerks.noCodes = true;
   }
 
-  @Then("вечір {string} родини {string} вільний")
-  public void freeEvening(String moment, String email) {
-    assertFalse(engagement.thisEvening(parent(email), at(moment)));
+  @When("Stripe знову дає коди")
+  public void codesAgain() {
+    StubPerks.noCodes = false;
+  }
+
+  @Then("родина {string} у списку листа {string}")
+  public void inList(String email, String step) {
+    assertEquals(step, contact(email).list() == null ? "жодного" : contact(email).list().wire());
+  }
+
+  @Then("статус листів родини {string} — {string}")
+  public void statusIs(String email, String status) {
+    assertEquals(status, brevoOf(email).status() == null ? "порожній" : brevoOf(email).status().wire());
+  }
+
+  private EngagementService.ForBrevo contact(String email) {
+    assertTrue(contacts.containsKey(email), "no moment has come for " + email);
+    return contacts.get(email);
+  }
+
+  @Then("родина {string} у програмі")
+  public void member(String email) {
+    assertTrue(contact(email).member(), email);
+  }
+
+  @Then("родина {string} не в програмі")
+  public void notMember(String email) {
+    assertFalse(contact(email).member(), email);
+    assertNull(contact(email).list(), email);
+    assertTrue(contact(email).attributes().isEmpty(), contact(email).attributes().toString());
+  }
+
+  private static String prefix(String step) {
+    return "E" + step.substring(step.indexOf('_') + 1) + "_";
+  }
+
+  /** The words of one letter as the contact holds them: its own attributes, of the family's variant where it has two. */
+  private String letter(String email, String step) {
+    String start = prefix(step);
+    String mine = played.contains(email) ? "_P" : "_N";
+    String other = played.contains(email) ? "_N" : "_P";
+    StringBuilder out = new StringBuilder();
+    contact(email).attributes().forEach((name, value) -> {
+      if (name.startsWith(start) && !name.endsWith(other)) out.append(name).append('=').append(value).append('\n');
+    });
+    assertFalse(out.isEmpty(), "no letter " + step + " in " + contact(email).attributes().keySet());
+    // A letter keeps «−30 %» together with a non-breaking space; the specification writes a plain one.
+    return out.toString().replace('\u00a0', ' ').replace("&amp;", "&");
+  }
+
+  @Then("лист {string} родини {string} містить {string}")
+  public void letterHas(String step, String email, String text) {
+    assertTrue(letter(email, step).contains(text), letter(email, step));
+  }
+
+  @Then("лист {string} родини {string} не містить {string}")
+  public void letterHasNot(String step, String email, String text) {
+    assertFalse(letter(email, step).contains(text), letter(email, step));
+  }
+
+  @Then("у контакті родини {string} є лист {string} для тих, що грали, і для тих, що ще не грали")
+  public void bothWordings(String email, String step) {
+    for (String variant : List.of("_P", "_N")) {
+      String subject = prefix(step) + EngagementLetter.SUBJECT_VAR + variant;
+      assertTrue(contact(email).attributes().containsKey(subject), subject + " in " + contact(email).attributes().keySet());
+    }
+  }
+
+  @Then("у контакті родини {string} листа {string} ще немає")
+  public void noLetterYet(String email, String step) {
+    assertTrue(contact(email).attributes().keySet().stream().noneMatch((name) -> name.startsWith(prefix(step))), contact(email).attributes().keySet().toString());
+  }
+
+  @Then("у контакті родини {string} є посилання керування листами")
+  public void manageLink(String email) throws Exception {
+    assertTrue(String.valueOf(contact(email).attributes().get("MANAGE_URL")).contains("/parent/mail?t="), contact(email).attributes().toString());
+    assertTrue(java.nio.file.Files.readString(TEMPLATES.resolve("uk/ENGAGEMENT-day-zero.html")).contains("MANAGE_URL"));
+  }
+
+  private static final java.util.regex.Pattern WAIT = java.util.regex.Pattern.compile("\\{ day: '(\\d+)', wait: '([A-Z0-9]+)' }");
+
+  @Then("сценарій Brevo шле листи {string} з паузами {string}")
+  public void schedule(String days, String waits) throws Exception {
+    List<String> gotDays = new ArrayList<>();
+    List<String> gotWaits = new ArrayList<>();
+    var found = WAIT.matcher(java.nio.file.Files.readString(java.nio.file.Path.of("../scripts/brevo-workflow.mjs")));
+    while (found.find()) {
+      gotDays.add("день " + found.group(1));
+      gotWaits.add(found.group(2));
+    }
+    assertEquals(days, String.join(", ", gotDays));
+    assertEquals(waits, String.join(", ", gotWaits));
   }
 
   @Autowired
-  com.pulsarkids.api.data.repo.ParentRepository parents;
+  com.pulsarkids.api.data.account.ParentRepository parents;
 
-  private com.pulsarkids.api.data.entity.Parent parent(String email) {
+  private com.pulsarkids.api.data.account.Parent parent(String email) {
     return parents.findById(ids.get(email)).orElseThrow();
   }
 
-  private JsonNode last(String email) {
-    return letters.stream().filter((one) -> email.equals(one.at("/to/0").asText())).reduce((a, b) -> b).orElseThrow();
-  }
-
-  @Then("останній лист родини {string} містить {string}")
-  public void lastHas(String email, String text) {
-    // A letter keeps «−30 %» together with a non-breaking space; the specification writes a plain one.
-    assertTrue(last(email).at("/template/variables").toString().replace('\u00a0', ' ').contains(text), last(email).toString());
-  }
-
-  @Then("останній лист родини {string} не містить {string}")
-  public void lastHasNot(String email, String text) {
-    assertFalse(last(email).toString().contains(text), last(email).toString());
-  }
-
-  @Then("останній лист родини {string} має відписку одним кліком")
-  public void lastHasUnsubscribe(String email) {
-    assertTrue(last(email).at("/headers/List-Unsubscribe").asText().contains("kind=offers"));
-    assertTrue(last(email).at("/template/variables/MANAGE_URL").asText().contains("/parent/mail?t="));
-  }
-
-  private static final java.nio.file.Path TEMPLATES = java.nio.file.Path.of("../pulsar-kids-mail-templates/resend");
+  private static final java.nio.file.Path TEMPLATES = java.nio.file.Path.of("../pulsar-kids-mail-templates/email-templates");
 
   @Then("шаблон {string} містить {string}")
   public void templateHas(String file, String text) throws Exception {
@@ -405,25 +420,29 @@ public class EngagementSteps {
   public void templatesAre() throws Exception {
     List<String> wanted = new ArrayList<>(List.of("zero"));
     for (String day : List.of("one", "three", "seven", "fourteen")) for (String wording : List.of("new", "played")) wanted.add(day + "-" + wording);
-    List<String> names = wanted.stream().flatMap((name) -> java.util.Arrays.stream(Lang.values()).map((lang) -> "engagement-day-" + name + "." + lang.wire() + ".html")).sorted().toList();
-    try (var files = java.nio.file.Files.list(TEMPLATES)) {
-      assertEquals(names, files.map((f) -> f.getFileName().toString()).filter((f) -> f.startsWith("engagement")).sorted().toList());
+    List<String> names = wanted.stream().map((name) -> "ENGAGEMENT-day-" + name + ".html").sorted().toList();
+    for (Lang lang : Lang.values()) {
+      try (var files = java.nio.file.Files.list(TEMPLATES.resolve(lang.wire()))) {
+        assertEquals(names, files.map((f) -> f.getFileName().toString()).filter((f) -> f.startsWith("ENGAGEMENT-")).sorted().toList(), lang.wire());
+      }
     }
   }
 
-  /** Every word the letters can say: their texts and the fixed words of their templates (pulsar-kids-mail-templates/resend/engagement-day-*). */
+  /** Every word the letters can say: their texts and the fixed words of their templates (pulsar-kids-mail-templates/email-templates/<lang>/ENGAGEMENT-day-*). */
   private List<String> words() {
     List<String> out = new ArrayList<>();
     for (MailText text : MailText.values()) {
       if (!text.name().startsWith("ENGAGEMENT")) continue;
       for (String key : text.keys()) for (Lang lang : Lang.values()) out.add(messages.text(key, lang, "1").toLowerCase());
     }
-    try (var files = java.nio.file.Files.list(java.nio.file.Path.of("../pulsar-kids-mail-templates/resend"))) {
-      for (var file : files.filter((f) -> f.getFileName().toString().startsWith("engagement-day-")).toList()) {
-        out.add(java.nio.file.Files.readString(file).replaceAll("<[^>]+>", " ").toLowerCase());
+    for (Lang lang : Lang.values()) {
+      try (var files = java.nio.file.Files.list(TEMPLATES.resolve(lang.wire()))) {
+        for (var file : files.filter((f) -> f.getFileName().toString().startsWith("ENGAGEMENT-day-")).toList()) {
+          out.add(java.nio.file.Files.readString(file).replaceAll("<[^>]+>", " ").toLowerCase());
+        }
+      } catch (java.io.IOException err) {
+        throw new IllegalStateException(err);
       }
-    } catch (java.io.IOException err) {
-      throw new IllegalStateException(err);
     }
     return out;
   }
@@ -438,25 +457,12 @@ public class EngagementSteps {
     for (String text : words()) for (String word : list.split(", ")) assertFalse(text.contains(word), text);
   }
 
-  @Then("таймлайн родини {string} показує лист {string} з помилкою")
-  public void failed(String email, String step) {
-    JsonNode letter = timeline(email, Instant.now()).get("letters").get(0);
-    assertEquals(step, named(letter.get("step").asText()));
-    assertEquals("failed", letter.get("status").asText());
-    assertTrue(letter.get("error").asText().contains("mailbox is full"));
-  }
-
-  @Then("таймлайн родини {string} каже {string}")
-  public void says(String email, String reason) {
-    assertEquals(reason, timeline(email, Instant.now()).get("block").asText());
-  }
-
   // ---- The code in Stripe ------------------------------------------------------------------------------------------
 
   @Given("родини {string} і {string} на Безкоштовному")
   public void free(String one, String other) throws Exception {
     for (String email : List.of(one, other)) {
-      JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, Fields.CREATE, true), null);
+      JsonNode in = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, email, AccountFields.CREATE, true), null);
       ids.put(email, in.at("/user/id").asInt());
       tokens.put(email, in.get("token").asText());
       send("POST", Routes.BILLING_CHOOSE, Map.of(Fields.PLAN, "free"), tokens.get(email));
@@ -485,7 +491,7 @@ public class EngagementSteps {
   @Then("код родини {string} для {string} дає {int} %")
   public void gives(String email, String period, int percent) {
     BillingPeriod of = Wire.of(BillingPeriod.class, period);
-    assertEquals(percent, ((Number) subscriptions.checkCode(ids.get(email), personal.get(of), of).get(Fields.PERCENT)).intValue());
+    assertEquals(percent, ((Number) promoCodes.checkCode(ids.get(email), personal.get(of), of).get(BillingFields.PERCENT)).intValue());
   }
 
   private static String refusalOf(Runnable what) {
@@ -499,22 +505,22 @@ public class EngagementSteps {
 
   @Then("річний код родини {string} для місяця відхилено з {string}")
   public void notMonth(String email, String error) {
-    assertEquals(error, refusalOf(() -> subscriptions.checkCode(ids.get(email), personal.get(BillingPeriod.YEAR), BillingPeriod.MONTH)));
+    assertEquals(error, refusalOf(() -> promoCodes.checkCode(ids.get(email), personal.get(BillingPeriod.YEAR), BillingPeriod.MONTH)));
   }
 
   @Then("місячний код родини {string} для року відхилено з {string}")
   public void notYear(String email, String error) {
-    assertEquals(error, refusalOf(() -> subscriptions.checkCode(ids.get(email), personal.get(BillingPeriod.MONTH), BillingPeriod.YEAR)));
+    assertEquals(error, refusalOf(() -> promoCodes.checkCode(ids.get(email), personal.get(BillingPeriod.MONTH), BillingPeriod.YEAR)));
   }
 
   @Then("родині {string} ці коди відхилено з {string}")
   public void notOther(String email, String error) {
-    personal.forEach((period, code) -> assertEquals(error, refusalOf(() -> subscriptions.checkCode(ids.get(email), code, period))));
+    personal.forEach((period, code) -> assertEquals(error, refusalOf(() -> promoCodes.checkCode(ids.get(email), code, period))));
   }
 
   @Then("невідомий код родині {string} відхилено з {string}")
   public void unknown(String email, String error) {
-    assertEquals(error, refusalOf(() -> subscriptions.checkCode(ids.get(email), "PK-NONE99", BillingPeriod.YEAR)));
+    assertEquals(error, refusalOf(() -> promoCodes.checkCode(ids.get(email), "PK-NONE99", BillingPeriod.YEAR)));
   }
 
   // ---- The answers -------------------------------------------------------------------------------------------------
@@ -577,11 +583,11 @@ public class EngagementSteps {
     assertEquals(count, answersOf(email).size());
   }
 
-  @Then("в підсумку листа {string} надіслано {int}, відповіли {int}, {string} — {int}")
-  public void summary(String letter, int sent, int answered, String answer, int count) throws Exception {
+  @Then("в підсумку листа {string} відповіли {int}, {string} — {int}")
+  public void summary(String letter, int answered, String answer, int count) throws Exception {
     for (JsonNode one : send("GET", MailRoutes.ADMIN_ANSWERS + "?letter=" + letter, null, null).get("letters")) {
       if (!letter.equals(one.get("letter").asText())) continue;
-      assertEquals(List.of(sent, answered, count), List.of(one.get("sent").asInt(), one.get("answered").asInt(), one.at("/counts/" + answer).asInt()));
+      assertEquals(List.of(answered, count), List.of(one.get("answered").asInt(), one.at("/counts/" + answer).asInt()));
       return;
     }
     throw new AssertionError(letter);

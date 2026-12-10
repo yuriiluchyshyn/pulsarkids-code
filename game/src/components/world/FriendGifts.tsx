@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
 import qrcode from 'qrcode-generator';
@@ -21,7 +20,7 @@ import { cn } from '@/core/utils/cn';
 import { GiftArt } from './art/WorldArt';
 import styles from './FriendGifts.module.css';
 
-const BADGE: Record<GiftState, ReactNode> = { locked: <><FeatureIcon id="lock" />✨</>, invite_sent: '🕊️✉️', ready: '🎁✨', placed: '' };
+const BADGE: Record<GiftState, ReactNode> = { locked: '', invite_sent: '🕊️✉️', ready: '🎁✨', placed: '' };
 
 /** The ways of sending, in this order: the share sheet, SMS, a QR code, copy. All are the family's own device's: no friend's address is typed in or sent to the server. */
 type Way = 'share' | 'sms' | 'qr' | 'copy';
@@ -293,7 +292,6 @@ export function FriendGifts({ world }: { world: World }) {
         </span>{' '}
         {t('gifts.title')}
       </h2>
-      {showText && <p className={styles.hint}>{t('gifts.hint')}</p>}
       <ul className={styles.row}>
         {gifts.map((gift) => {
           const state = viewOf(gift)?.state ?? 'locked';

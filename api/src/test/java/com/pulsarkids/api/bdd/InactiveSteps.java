@@ -5,14 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.mail.MailRoutes;
-import com.pulsarkids.api.mail.service.InactiveService;
-import com.pulsarkids.api.mail.service.MailInbox;
-import com.pulsarkids.api.mail.service.MailOutbox;
-import com.pulsarkids.api.model.PlanTier;
+import com.pulsarkids.api.mail.service.programmes.InactiveService;
+import com.pulsarkids.api.mail.service.inbox.MailInbox;
+import com.pulsarkids.api.mail.service.delivery.MailOutbox;
+import com.pulsarkids.api.model.plans.PlanTier;
 import com.pulsarkids.api.support.StubPerks;
-import com.pulsarkids.api.web.Routes;
+import com.pulsarkids.api.http.Routes;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -30,6 +30,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 public class InactiveSteps {
   @LocalServerPort
   int port;
+
+  @Autowired
+  private com.pulsarkids.api.mail.service.subscriptions.MailSwitches switches;
+
+  @Autowired
+  private com.pulsarkids.api.data.account.ParentRepository switchParents;
 
   @Autowired
   JdbcTemplate db;
@@ -101,14 +107,15 @@ public class InactiveSteps {
   @Given("родина відписалась від усіх розсилок і не заходила 23 місяці")
   public void unsubscribed() throws Exception {
     begin(23);
-    db.update("UPDATE wk_parents SET digest_emails = FALSE, marketing_emails = FALSE, offer_emails = FALSE, blurred_game_emails = FALSE WHERE id = ?", family);
+    com.pulsarkids.api.support.StubSwitches.set(switches, switchParents, family, Map.of(com.pulsarkids.api.mail.model.MailSwitch.DIGEST, false, com.pulsarkids.api.mail.model.MailSwitch.NEWS, false, com.pulsarkids.api.mail.model.MailSwitch.OFFERS, false, com.pulsarkids.api.mail.model.MailSwitch.LOCKED_GAMES, false));
   }
 
   @Then("лист-попередження йде, а рекламних слів у ньому немає")
   public void service() {
     pass();
     JsonNode letter = world.to(family).get(0);
-    assertEquals("inactive-uk", letter.at("/template/id").asText(), letter.toString());
+    assertEquals("INACTIVE-account-deletion", letter.at("/template/id").asText(), letter.toString());
+    assertEquals("uk", letter.at("/template/variables/LANG").asText(), letter.toString());
     String words = letter.at("/template/variables").toString().toLowerCase();
     for (String word : new String[] {"знижк", "план", "підписк", "купи", "%"}) assertFalse(words.contains(word), words);
   }
@@ -172,7 +179,7 @@ public class InactiveSteps {
     world.deliver(outbox);
     assertEquals("warned", row().get("status").asText());
     String id = db.queryForObject("SELECT resend_id FROM wk_mail_log WHERE parent_id = ? AND resend_id IS NOT NULL ORDER BY id DESC LIMIT 1", String.class, family);
-    inbox.take(Json.parse("{\"type\":\"email.bounced\",\"data\":{\"email_id\":\"" + id + "\"}}"));
+    inbox.gaveBack(id, null, "hard_bounce");
     assertEquals("undelivered", row().get("status").asText());
   }
 

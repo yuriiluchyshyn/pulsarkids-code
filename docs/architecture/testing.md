@@ -35,6 +35,7 @@
 - **`ApiTest`:** тести оплати (`paying…`, `aCodeFreeForEver…`, `aFounder…`) працюють так само через `inSandbox`.
 - **Прибирання:** усе, що тест створив у Stripe, він прибирає. Акаунти видаляються через видалення акаунта, а з ними клієнти й підписки. Коди вимикаються, тимчасові купони видаляються.
 - **CI:** секрет `STRIPE_SANDBOX_KEY` (кладе `scripts/aws/github-ci-setup.sh stripe`); без нього ці тести там пропускаються з попередженням, а `deploy.sh` тоді сам ганяє всі тести API локально.
+- **CI паралельно:** сценарій оплати — це ~11 с запитів до пісочниці, тож у `.github/workflows/deploy.yml` сценарії `@stripe` поділено за файлами на три job-и `api-tests (scenarios of paying 1/2/3)` (~20 сценаріїв, ~5 хв кожен; вибір — `-Dcucumber.features=…`). Новий `.feature` з `@stripe` треба дописати в один зі списків `features` і в рядок `all` кроку-перевірки, інакше job падає. `promo-codes.feature` має фіксовані тексти кодів — він завжди цілий в одному job-і.
 
 Відхилення від RFC: замість Testcontainers — вбудований PostgreSQL, як у наявних тестах. Ефект той самий (справжня база для кожного прогону), а Docker не потрібен ні локально, ні в CI.
 
@@ -56,28 +57,32 @@
 
 Іде в `mvn test`. Правила:
 
-| Правило | Стан на 2026-11-23 |
+| Правило | Стан на 2026-12-09 |
 |---|---|
 | Лише конструкторна ін'єкція (без `@Autowired` на полях) | 1 давнє порушення заморожено |
-| Без `System.out` / `System.err` | 2 давні (`Env`, `GeoIp`) заморожено |
+| Без `System.out` / `System.err` | чисто (`Env`, `GeoIp` пишуть через SLF4J з 2026-12-09) |
 | Без java.util.logging | чисто |
-| Модулі (`com.pulsarkids.api.*`) без циклів | наявні цикли заморожено |
+| Модулі (`com.pulsarkids.api.*` — шари `web`, `service`, `core`, `data`, `model`, `common`, `http`, `config`, `aspect` і модулі `mail`, `site`, `referral`, `promo`, `asyncjobs`) без циклів | чисто |
 | `@RestController` — лише в пакетах `..web..` | чисто |
 | `..data..` не залежить від `..web..` / `..service..` | чисто, заморожене правило |
 | `@Service` не залежить від контролерів | чисто, заморожене правило |
 | `..model..` не залежить від `..web..` / `..service..` / `..data..` | чисто, заморожене правило |
+| Кожен `@Scheduled` — це `@Job` (`aspect/JobAspect`) | чисто |
+| Кожен `Admin*Controller` позначено `@AdminOnly` | чисто |
+| `SchemaService` викликає лише `aspect/SchemaAspect` | чисто |
+| Ніхто не залежить від `aspect/` | чисто |
 
 `FreezingArchRule`: давні порушення записано в `api/src/test/resources/archunit_store/` (у git), падає лише **нове** порушення; виправлене старе зникає зі сховища саме.
 
 **Обережно з правилом циклів між модулями** (`modulesFreeOfCycles`). Цикл записано в сховище цілим текстом, разом з усіма залежностями. Тому нова залежність у звичному напрямку (`web → service`, `mail → service`) усередині вже записаного циклу змінює його текст. ArchUnit тоді вважає старий запис «виправленим» і видаляє його зі сховища (файл змінюється сам), а цикл називає «новим». Що робити:
 1. Порівняти **шляхи** циклів («Slice mail -> Slice service -> Slice mail») у звіті `target/surefire-reports/…ArchitectureTest.txt` і в сховищі з git. Новий шлях — це справжній новий цикл, його треба прибрати з коду (наприклад, подією Spring замість прямого виклику, як `BillingLetter`).
-2. Якщо нових шляхів немає: `git checkout -- api/src/test/resources/archunit_store`, потім один раз `mvn test -Dtest=ArchitectureTest -Darchunit.freeze.refreeze=true` і закомітити сховище разом із кодом. Правила шарів `domain`/`infrastructure` з RFC не взято: у API пакети за функціями (`mail`, `promo`, `referral`…), а не за шарами.
+2. Якщо нових шляхів немає: `git checkout -- api/src/test/resources/archunit_store`, потім один раз `mvn test -Dtest=ArchitectureTest -Darchunit.freeze.refreeze=true` і закомітити сховище разом із кодом. Правила шарів `domain`/`infrastructure` з RFC не взято. З 2026-12-09 угорі шари (`web`, `service`, `core`, `data`, `model`), а в кожному — домени (`account`, `billing`, `child`…); модулі `mail`, `promo`, `referral`, `site` — окремі зрізи (`code-guide/api.md`).
 
 ## PITest (мутаційне тестування)
 
 - `mvn -Ppitest test-compile org.pitest:pitest-maven:mutationCoverage` (з `api/`); у CI — `quality.yml`. Звіт — `api/target/pit-reports/index.html`.
 - Мутує класи, правила яких закріплені модульними тестами (`core.Pauses`, `Reading`, `ScreenTime`, `RateWindow`, `FeedbackRules`, `Emails`, `Analytics`, `MetaConversions`, `Secrets`, `mail.core.*`), а не Spring-контекст: так прогін займає ~20 с.
-- Базовий рівень 2026-11-23: 506 мутантів, знищено 73%, сила тестів 84%. Поріг — 70% (`mutationThreshold` у `pom.xml`): нижче — збірка падає. Піднімати разом із тестами; новий клас із модульними тестами додавати в `targetClasses`.
+- Базовий рівень 2026-11-23: 506 мутантів, знищено 73%, сила тестів 84%. 2026-12-09: 907 мутантів, знищено 84% (модульні тести `mail/core`: `ProgrammesRulesTest`, `DiscoverRulesTest`, `RhythmRulesTest`). Поріг — 80% (`mutationThreshold` у `pom.xml`): нижче — збірка падає. Піднімати разом із тестами; новий клас із модульними тестами додавати в `targetClasses`.
 
 ## Цикл нової фічі чи гри (Spec-First)
 
@@ -85,3 +90,17 @@
 2. Код API + кроки Cucumber (`@api`) → `mvn test` (з ArchUnit), PITest для нових правил.
 3. Код гри / сайту + кроки Playwright-BDD (`@ui`) → `npm run e2e -w @pulsar/game`.
 4. Усі сценарії зелені на обох рівнях → документи по місцях, оригінали в `docs/archive/<дата>/` (скіл `inbox-processor`).
+
+## Знімок обличчя API (`ContractSnapshotTest`) і покриття (JaCoCo)
+
+Страховка для переміщень і рефакторингу, де поведінка не має змінитися (з 2026-12-09). `ContractSnapshotTest` записує у `api/src/test/resources/contract/`:
+
+- `routes.txt` — кожна адреса з методом і обробником (`Клас#метод`, без пакета);
+- `answers.txt` — що кожна адреса відповідає незнайомцю, батькам, дитині й власникові (статус + JSON; мінливе — токени, дати, ідентифікатори — замінено на `<v>`);
+- `texts.txt` — кожен текст кожною мовою так, як його віддає `MessageSource`.
+
+Він іде окремим запуском surefire (`<execution id="contract">`) у власній JVM і без лінивих бінів: інші тести змінюють `Env` для всієї JVM, а бін, що не створюється, має впасти тут, а не на першому запиті в проді. Якщо попередній запуск `mvn test` упав, цей не стартує — тоді його звіт у `target/` старий.
+
+Свідома зміна обличчя (нова адреса, новий текст): `mvn test-compile surefire:test@contract -Dsnapshot.update=true` у `api/`, переглянути diff файлів у git і закомітити разом із кодом. Diff, якого ти не чекав, — це помилка, а не привід оновити знімок.
+
+JaCoCo пише звіт після `mvn test`: `api/target/site/jacoco/index.html` (без порогу). На 2026-12-09: рядки 70 %, гілки 55 %; найслабше — `service/billing/subscription/` (17 %), листи `ProgrammeLetters`, `RhythmLetters`, `DiscoverLetters` (< 10 %). Великий рефакторинг такого класу — лише після тестів на нього.

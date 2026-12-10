@@ -21,7 +21,7 @@ C4Context
   System_Ext(auth0, "Auth0", "вхід батьків")
   System_Ext(stripe, "Stripe", "оплата")
   System_Ext(google, "Google TTS / Speech", "голос")
-  System_Ext(resend, "Resend", "листи")
+  System_Ext(brevo, "Brevo", "листи")
   Rel(child, pulsar, "грає")
   Rel(parent, pulsar, "керує")
   Rel(pulsar, auth0, "перевіряє вхід")

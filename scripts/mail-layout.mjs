@@ -1,11 +1,11 @@
 // The look of every letter of Pulsar Kids: the head with the mark, cards, buttons, the foot. Tables and inline styles only,
 // one column of 600 px; what a mail client may drop (gradients, <style>) has a plain colour under it.
-// Used by engagement-templates.mjs and service-templates.mjs, which write pulsar-kids-mail-templates/resend/.
+// Used by engagement-templates.mjs and service-templates.mjs, which write pulsar-kids-mail-templates/email-templates/.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PULSAR } from '../pulsar-kids-ui/src/colors.ts';
 
-export const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'pulsar-kids-mail-templates', 'resend');
+export const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'pulsar-kids-mail-templates', 'email-templates');
 export const PICTURES = 'https://pulsarkids.com/brand/mail/';
 export const C = { page: '#F4F2FB', paper: '#FFFFFF', box: '#F8F7FC', line: '#E9E5F5', title: '#1E1B4B', text: '#374151', soft: '#6B7280', accent: '#7C3AED', tint: '#F5F3FF', link: '#6D28D9', head: '#2E1065', sun: '#FACC15' };
 /** The plan card's colours: the brand's purple sky of the head and the site (`PULSAR.sky1 → sky2`, a solid `C.head` under it), and the paywall's gold button and pill (`game/src/components/paywall/{Paywall,PlanCards}.module.css`). */

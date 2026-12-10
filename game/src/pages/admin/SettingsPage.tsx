@@ -11,6 +11,9 @@ import { ShowcaseStyle } from './ShowcasePage';
 import { PageHead } from './PageHead';
 import { SaveBar } from './SaveBar';
 import { EngagementSwitch } from './EngagementSwitch';
+import { ProgrammesSwitch } from './ProgrammesSwitch';
+import { DiscoverSwitch } from './DiscoverSwitch';
+import { RhythmSwitch } from './RhythmSwitch';
 import { InactiveSwitch } from './InactiveSwitch';
 import { Spinner } from '@/components/ui/Spinner';
 import { TitleWithInfo } from '@/components/ui/InfoTip';
@@ -280,8 +283,6 @@ function MainSettings({ adminKey }: { adminKey: string }) {
       {settings && (
         <section className={styles.gamesSection}>
           <BillingSwitch adminKey={adminKey} settings={settings} onSaved={setSettings} />
-          <EngagementSwitch adminKey={adminKey} />
-          <InactiveSwitch adminKey={adminKey} />
           <ShowcaseStyle adminKey={adminKey} />
         </section>
       )}
@@ -355,11 +356,28 @@ function LanguageRules({ adminKey }: { adminKey: string }) {
  * each: the main settings (paying, the look, Stripe), the Google Speech keys, the plans, what is offered where and the showcase
  * (what each period of Family offers, and the campaigns that switch it by time).
  */
+/** «Розсилка»: every programme of letters, each switched on or off for all accounts at once. */
+function MailingSettings({ adminKey }: { adminKey: string }) {
+  return (
+    <div className={styles.page}>
+      <PageHead icon="mail" title="Розсилка" />
+      <section className={styles.gamesSection}>
+        <EngagementSwitch adminKey={adminKey} />
+        <ProgrammesSwitch adminKey={adminKey} />
+        <DiscoverSwitch adminKey={adminKey} />
+        <RhythmSwitch adminKey={adminKey} />
+        <InactiveSwitch adminKey={adminKey} />
+      </section>
+    </div>
+  );
+}
+
 export function SettingsPage({ adminKey }: { adminKey: string }) {
   return (
     <Routes>
       <Route index element={<MainSettings adminKey={adminKey} />} />
       <Route path="speech" element={<SpeechPage adminKey={adminKey} />} />
+      <Route path="mailing" element={<MailingSettings adminKey={adminKey} />} />
       <Route path="availability" element={<Navigate to="/admin/settings/plans?tab=games" replace />} />
       <Route path="plans" element={<PlansPage adminKey={adminKey} />} />
       <Route path="showcase" element={<Navigate to="/admin/settings/plans" replace />} />

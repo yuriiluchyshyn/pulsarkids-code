@@ -13,23 +13,6 @@
   color: var(--text-soft);
 }
 
-/* «Більше не показувати»: small, above the buttons. */
-.never {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font-size: 0.95rem;
-  color: var(--text-soft);
-  cursor: pointer;
-}
-
-.never input {
-  width: 22px;
-  height: 22px;
-  accent-color: var(--primary);
-}
-
 .actions {
   display: grid;
   gap: 10px;

@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 /**
  * Every refusal the API can answer with: `{ error: <code>, message: <text> }`
  * and the HTTP status. The code is what the clients branch on and never
- * changes; the text is for a person and comes from `messages_<lang>.properties`
+ * changes; the text is for a person and comes from `messages/errors_<lang>.properties`
  * under `error.<CONSTANT>`, in the language the client asked for (see `Messages`).
  * A new refusal is a new constant here and a line in each of those files —
  * `MessagesTest` fails when a language lacks one.
@@ -68,10 +68,7 @@ public enum ApiError {
   INVALID_SESSION(400, "invalid_session"),
   INVALID_SIGNATURE(400, "invalid_signature"),
   OFFER_INACTIVE(400, "offer_inactive"),
-  OFFER_NOT_FOUND(404, "offer_not_found"),
   STRIPE_MODE_NOT_READY(409, "stripe_mode_not_ready"),
-  INVALID_OFFER(400, "invalid_offer"),
-  INVALID_PROMO(400, "invalid_promo"),
   /** A personal code (the engagement letter): over, another family's, not with a campaign, the other period's. */
   PROMO_EXPIRED(400, "promo_expired"),
   PROMO_OTHER_ACCOUNT(400, "promo_other_account"),
@@ -79,10 +76,8 @@ public enum ApiError {
   PROMO_YEAR_ONLY(400, "promo_year_only"),
   PROMO_MONTH_ONLY(400, "promo_month_only"),
   /** The engagement programme cannot be begun for this account (`EngagementBlock`). */
-  ENGAGEMENT_BLOCKED(409, "engagement_blocked"),
   NOTICE_TOO_LATE(400, "notice_too_late"),
   NOTICE_NOBODY(409, "notice_nobody"),
-  PROMO_TAKEN(409, "promo_taken"),
   PROMO_NOT_FOUND(404, "promo_not_found"),
   INVALID_REFERRAL(400, "invalid_referral"),
   REFERRAL_LIMIT(429, "referral_limit"),
@@ -170,10 +165,13 @@ public enum ApiError {
   TOO_MANY_DEMOS(429, "too_many_demos"),
   INVALID_PART(400, "invalid_part"),
   INVALID_REPLY(400, "invalid_reply"),
-  NO_REPLY_ADDRESS(400, "no_reply_address"),
   MAIL_FAILED(502, "mail_failed"),
   TEMPLATES_NOT_CONFIGURED(503, "templates_not_configured"),
-  TEMPLATES_UNREACHABLE(502, "templates_unreachable");
+  TEMPLATES_UNREACHABLE(502, "templates_unreachable"),
+  /** The family's mail switches live in Brevo, and Brevo is off or out of reach (`mail/service/subscriptions/MailSwitches`). */
+  SUBSCRIPTIONS_UNAVAILABLE(503, "subscriptions_unavailable"),
+  /** An account's timeline of letters reads Brevo, and Brevo is off or out of reach (`mail/service/timeline/MailTimelineService`). */
+  MAIL_TIMELINE_UNAVAILABLE(503, "mail_timeline_unavailable");
 
   /** The HTTP status this refusal is answered with. */
   private final int status;

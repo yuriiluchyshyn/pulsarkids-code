@@ -4,7 +4,7 @@ import com.pulsarkids.api.mail.MailFields;
 import com.pulsarkids.api.mail.MailRoutes;
 import com.pulsarkids.api.mail.core.MailTokens;
 import com.pulsarkids.api.mail.model.MailKind;
-import com.pulsarkids.api.mail.service.MailSubscriptions;
+import com.pulsarkids.api.mail.service.subscriptions.MailSubscriptions;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Wire;
 import com.pulsarkids.api.http.ApiController;
@@ -42,5 +42,11 @@ public class MailUnsubscribeController extends ApiController {
     if (id == null) throw new HttpError(ApiError.INVALID_TOKEN);
     if (!subscriptions.unsubscribe(id, Wire.of(MailKind.class, kind))) throw new HttpError(ApiError.ACCOUNT_NOT_FOUND);
     return ok(MailFields.KIND, kind);
+  }
+
+  /** Brevo, which keeps the switches, is off or out of reach (logged by `MailSwitches`). */
+  @org.springframework.web.bind.annotation.ExceptionHandler(com.pulsarkids.api.mail.service.subscriptions.MailSwitches.Unavailable.class)
+  public ResponseEntity<Object> unavailable(com.pulsarkids.api.mail.service.subscriptions.MailSwitches.Unavailable err) {
+    return refuse(ApiError.SUBSCRIPTIONS_UNAVAILABLE);
   }
 }

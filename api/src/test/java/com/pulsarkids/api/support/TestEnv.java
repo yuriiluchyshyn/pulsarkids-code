@@ -1,7 +1,7 @@
 package com.pulsarkids.api.support;
 
-import com.pulsarkids.api.core.Env;
-import com.pulsarkids.api.core.GeoIp;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.common.geo.GeoIp;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -34,7 +34,7 @@ public final class TestEnv {
     Env.set("ADMIN_KEY", ADMIN_KEY);
     Env.set("VITE_AUTH0_DOMAIN", "");
     Env.set("VITE_AUTH0_CLIENT_ID", "");
-    Env.set("RESEND_API_KEY", "");
+    Env.set("BREVO_API_KEY", "");
     Env.set("FEEDBACK_FROM", "");
     Env.set("PARENTS_URL", "");
     GeoIp.fix(Map.of());

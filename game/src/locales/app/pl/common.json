@@ -111,7 +111,7 @@
   },
   "hub": {
     "title": "Wybierz planetę",
-    "hello": "Cześć, {name}! Dokąd dziś lecimy?",
+    "hello": "Cześć, {name}!",
     "galaxyTitle": "Planeta „{name}”",
     "galaxySoon": "Już niedługo pojawią się tu przygody! 🚀",
     "galaxyOpens": "Przygody otworzą się tutaj {date}! 🚀",

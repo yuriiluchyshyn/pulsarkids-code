@@ -105,7 +105,7 @@ export function MailAnswersPage({ adminKey }: { adminKey: string }) {
                   </TitleWithInfo>
                 </h2>
                 <p className={styles.meta}>
-                  Надіслано родинам: {one.sent} · відповіли: {one.answered} ({percent(one.answered, one.sent)})
+                  Відповіли родин: {one.answered}. Скільки листів дійшло — у Brevo, у звітах сценаріїв «Залучення · день N».
                 </p>
                 <div className={mail.box}>
                   <table className={styles.gamesTable}>

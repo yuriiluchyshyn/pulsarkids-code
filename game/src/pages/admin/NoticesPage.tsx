@@ -13,7 +13,7 @@ const KIND: Record<NoticeKind, { label: string; days: number }> = {
 const LANGS = ['uk', 'en', 'pl'] as const;
 type Texts = Record<(typeof LANGS)[number], string>;
 const EMPTY: Texts = { uk: '', en: '', pl: '' };
-/** What a letter's variable holds (Resend). */
+/** What a letter's variable holds (a Brevo template). */
 const MAX_TEXT = 2000;
 const LETTER: Record<string, string> = { pending: 'у черзі', sent: 'надіслано', failed: 'не надіслано', skipped: 'пропущено' };
 

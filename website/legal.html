@@ -78,7 +78,7 @@
         </nav>
         <div class="bar-actions">
           <!-- The sheets to print (PRD v4.1 §4.5): always in the bar, on a phone too; the sheets are made by the game, free for everyone. -->
-          <a class="btn btn-parent btn-small print-link" href="/{{@home}}worksheets/" aria-label="{{header.printables}}"><span class="emoji" aria-hidden="true">🖨</span> <span class="print-text">{{header.printablesShort}}</span></a>
+          <a class="print-link" href="/{{@home}}worksheets/" aria-label="{{header.printables}}"><span class="print-text">{{header.printablesShort}}</span></a>
           <!-- The two doors are one button: «Sign in» → the parent's account or the child's. -->
           <details class="signin">
             <summary class="btn btn-play btn-small">{{cta.signin}}</summary>
@@ -119,13 +119,15 @@
 
     <!-- The question about the Meta pixel (src/scripts/consent.ts): shown only where it must be asked first, and again from the footer. -->
     <section class="consent" id="consent" aria-labelledby="consent-title" hidden>
-      <p class="consent-title" id="consent-title">{{consent.title}}</p>
-      <p>{{consent.text}} <a href="/{{@home}}privacy/">{{consent.more}}</a></p>
-      <div class="consent-actions">
-        <button class="btn btn-parent btn-small" type="button" data-consent="granted">{{consent.accept}}</button>
-        <button class="btn btn-parent btn-small" type="button" data-consent="denied">{{consent.decline}}</button>
+      <div class="consent-bar">
+        <p id="consent-title"><span class="visually-hidden">{{consent.title}}. </span>{{consent.text}} <a href="/{{@home}}privacy/">{{consent.more}}</a></p>
+        <div class="consent-actions">
+          <button class="consent-btn consent-btn-outline" type="button" data-consent-manage aria-expanded="false" aria-controls="consent-prefs">{{consent.manage}}</button>
+          <button class="consent-btn" type="button" data-consent="denied" hidden>{{consent.decline}}</button>
+          <button class="consent-btn" type="button" data-consent="granted">{{consent.accept}}</button>
+        </div>
+        <button class="consent-close" type="button" data-consent-close aria-label="{{consent.close}}">&times;</button>
       </div>
-      <button class="consent-manage" type="button" data-consent-manage aria-expanded="false" aria-controls="consent-prefs">{{consent.manage}}</button>
       <div class="consent-prefs" id="consent-prefs" hidden>
         <label class="consent-pref">
           <input type="checkbox" checked disabled />

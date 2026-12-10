@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Writes the letters that are not of the engagement programme — the weekly report, locked games, a begun demo, an inactive account, a
-// change of the terms, a withdrawal — in three languages into pulsar-kids-mail-templates/resend/, in the look of
+// Writes the letters that are not of the engagement programme — the weekly report, locked games, a begun demo, a plan bought, an inactive account, a
+// change of the terms, a withdrawal, the owner's answer, a letter of the site's form — in three languages into pulsar-kids-mail-templates/email-templates/, in the look of
 // mail-layout.mjs. Run after changing this file or the layout: node scripts/service-templates.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,9 +23,9 @@ const WORDS = {
       after: ['З 8-го дня:', 'безкоштовно залишаються базові ігри без обмеження по днях.'],
       try: 'Спробуйте ці інтерактивні завдання вже сьогодні:',
       tasks: {
-        shop: ['Збери суму в магазині', 'Покласти на тацю купюри й монети рівно на ціну — без решти.'],
-        mixer: ['Сформуй колір', 'Змішати фарби на палітрі й отримати потрібний колір.'],
-        mystery: ['Винаходи та історія', 'Розгадати загадку за підказками й знайти, про що вона.'],
+        oceans: ['Водойми на глобусі', 'Знайти океан, море, річку чи озеро на справжньому глобусі.'],
+        maze: ['Числовий лабіринт', 'Пробігти лабіринтом лише по прикладах, у яких виходить потрібне число.'],
+        mul: ['Множення', 'Множити числа й крок за кроком підкорити таблицю множення.'],
       },
       taskAlt: 'Екран гри',
       points: [
@@ -39,6 +39,7 @@ const WORDS = {
       team: 'Команда Pulsar Kids',
       foot: 'Це були не ви? Просто проігноруйте лист — без підтвердження акаунт видалиться автоматично за 30 днів без активності.',
     },
+    planWelcome: { what: 'Що тепер відкрито вашій родині', receipts: 'Рахунки й квитанції про оплату надсилає Stripe окремими листами.', team: 'Команда Pulsar Kids' },
     manage: 'Керувати листами або відписатися',
     account: 'Це повідомлення про ваш акаунт; воно надходить незалежно від увімкнених розсилок.',
     open: 'Відкрити кабінет',
@@ -58,9 +59,9 @@ const WORDS = {
       after: ['From day 8:', 'the basic games stay free, with no limit on the number of days.'],
       try: 'Try these interactive tasks today:',
       tasks: {
-        shop: ['Pay the exact sum in the shop', 'Put notes and coins on the tray to match the price exactly — no change.'],
-        mixer: ['Mix the colour', 'Mix paints on the palette to get the colour asked for.'],
-        mystery: ['Inventions and history', 'Solve a riddle from its clues and find what it is about.'],
+        oceans: ['Waters on the globe', 'Find an ocean, a sea, a river or a lake on a real globe.'],
+        maze: ['Number maze', 'Run through the maze only on the problems that make the number asked for.'],
+        mul: ['Multiplication', 'Multiply numbers and conquer the times table step by step.'],
       },
       taskAlt: 'A screen of the game',
       points: [
@@ -74,6 +75,7 @@ const WORDS = {
       team: 'The Pulsar Kids team',
       foot: 'Wasn’t you? Just ignore this email — without confirmation the account is deleted automatically after 30 days of no activity.',
     },
+    planWelcome: { what: 'What your family has now', receipts: 'Invoices and payment receipts come from Stripe in separate emails.', team: 'The Pulsar Kids team' },
     manage: 'Manage emails or unsubscribe',
     account: 'This is a message about your account, sent whatever mailings are switched on.',
     open: 'Open the parents’ area',
@@ -93,9 +95,9 @@ const WORDS = {
       after: ['Od 8. dnia:', 'za darmo zostają gry podstawowe, bez limitu dni.'],
       try: 'Wypróbujcie te interaktywne zadania już dziś:',
       tasks: {
-        shop: ['Odlicz kwotę w sklepie', 'Położyć na tacy banknoty i monety dokładnie na cenę — bez reszty.'],
-        mixer: ['Wymieszaj kolor', 'Zmieszać farby na palecie, aby uzyskać potrzebny kolor.'],
-        mystery: ['Wynalazki i historia', 'Rozwiązać zagadkę z podpowiedzi i odkryć, o czym jest.'],
+        oceans: ['Wody na globusie', 'Odnaleźć ocean, morze, rzekę czy jezioro na prawdziwym globusie.'],
+        maze: ['Liczbowy labirynt', 'Przebiec labirynt tylko po przykładach, w których wychodzi podana liczba.'],
+        mul: ['Mnożenie', 'Mnożyć liczby i krok po kroku podbić tabliczkę mnożenia.'],
       },
       taskAlt: 'Ekran gry',
       points: [
@@ -109,6 +111,7 @@ const WORDS = {
       team: 'Zespół Pulsar Kids',
       foot: 'To nie Państwo? Wystarczy zignorować tę wiadomość — bez potwierdzenia konto zostanie usunięte automatycznie po 30 dniach bez aktywności.',
     },
+    planWelcome: { what: 'Co jest teraz otwarte dla Państwa rodziny', receipts: 'Faktury i potwierdzenia płatności Stripe wysyła w osobnych wiadomościach.', team: 'Zespół Pulsar Kids' },
     manage: 'Zarządzaj wiadomościami lub wypisz się',
     account: 'To wiadomość o Państwa koncie; wysyłamy ją niezależnie od włączonych powiadomień.',
     open: 'Otwórz panel rodzica',
@@ -118,14 +121,14 @@ const WORDS = {
 };
 
 const LETTERS = {
-  digest: (w) => ({
+  'WEEKLY_REPORT-digest': (w) => ({
     body: [h1(w.digest.title), lines('INTRO'), card('', inCard('{{{STORY}}}')), card('{{{FOCUS_TITLE}}}', inCard('{{{FOCUS}}}'), SUN), card(w.digest.talk, inCard('{{{TALK}}}'), SEA), button('CABINET_URL', w.cabinet), p('{{{NUMBERS}}}', ` margin:0; font-size:14px; line-height:1.7; white-space:pre-line; color:${C.soft};`)],
     foot: manage(w.digest.why, w.manage),
   }),
-  'locked-games': (w) => ({ body: [h1(w.locked.title), p(w.locked.intro), card('', inCard('{{{GAMES}}}')), p(w.locked.after), button('PLANS_URL', w.locked.button)], foot: manage(w.locked.why, w.manage) }),
+  'LOCKED_GAMES-evening': (w) => ({ body: [h1(w.locked.title), p(w.locked.intro), card('', inCard('{{{GAMES}}}')), p(w.locked.after), button('PLANS_URL', w.locked.button)], foot: manage(w.locked.why, w.manage) }),
   // The demo: the way in first, how the demo goes (every game for a week, then the free plan's), three tasks, Family with its own button.
   // Family's badge and button are variables: its free days come from Stripe (none — no word of a trial).
-  'demo-started': ({ demo: d }, lang) => ({
+  'DEMO-started': (w, lang, d = w.demo) => ({
     body: [
       h1(d.title),
       p(d.intro),
@@ -141,17 +144,27 @@ ${button('UPGRADE_URL', '{{{UPGRADE_BUTTON}}}&nbsp;→', '14px 0 0 0')}`),
       small(d.stays),
       p(d.team, ` margin:18px 0 0 0; font-weight:700; color:${C.title};`),
     ],
-    foot: d.foot,
+    foot: manage(d.foot, w.manage),
   }),
-  inactive: (w) => ({ body: [h1('{{{TITLE}}}'), lines('BODY'), card('', inCard('{{{KEEP}}}')), button('CABINET_URL', w.open)], foot: w.account }),
-  notice: (w) => ({ body: [h1('{{{TITLE}}}'), lines('TEXT'), lines('FROM'), card('', inCard('{{{RIGHT}}}')), button('PAGE_URL', w.read)], foot: w.account }),
-  withdrawal: ({ withdrawal: [title, received, notice, ended, ask] }) => ({ body: [h1(title), p(received), card('', inCard(notice)), p(ended), p('{{{REFUND}}}'), small(ask)], foot: '' }),
+  // A plan bought or changed: what it opens, as the plan's card of the prices page says it (Stripe's catalogue, FEATURES),
+  // its trial if it has one (TRIAL, else empty). Invoices and receipts are Stripe's own letters.
+  'PLAN_WELCOME-new-plan': (w) => ({
+    body: [h1('{{{TITLE}}}'), lines('INTRO'), card(w.planWelcome.what, inCard('{{{FEATURES}}}')), lines('TRIAL'), button('CABINET_URL', w.open), small(w.planWelcome.receipts), p(w.planWelcome.team, ` margin:18px 0 0 0; font-weight:700; color:${C.title};`)],
+    foot: manage(w.account, w.manage),
+  }),
+  'INACTIVE-account-deletion': (w) => ({ body: [h1('{{{TITLE}}}'), lines('BODY'), card('', inCard('{{{KEEP}}}')), button('CABINET_URL', w.open)], foot: manage(w.account, w.manage) }),
+  'NOTICE-terms-change': (w) => ({ body: [h1('{{{TITLE}}}'), lines('TEXT'), lines('FROM'), card('', inCard('{{{RIGHT}}}')), button('PAGE_URL', w.read)], foot: manage(w.account, w.manage) }),
+  // The owner's own answer from the admin's «Пошта»: their words (TEXT) in our look; a reply, not a mailing.
+  'OWNER_ANSWER-reply': (w) => ({ body: [lines('TEXT'), p(w.planWelcome.team, ` margin:18px 0 0 0; font-weight:700; color:${C.title};`)], foot: '' }),
+  // A letter of the site's form «Написати нам», to the owner's mailbox: the message, then who wrote and how (DETAILS).
+  'SITE_LETTER-to-owner': () => ({ body: [h1('{{{TITLE}}}'), card('', inCard('{{{TEXT}}}')), lines('DETAILS', ` font-size:13px; line-height:1.5; color:${C.soft};`)], foot: '' }),
+  'WITHDRAWAL-receipt': ({ withdrawal: [title, received, notice, ended, ask] }) => ({ body: [h1(title), p(received), card('', inCard(notice)), p(ended), p('{{{REFUND}}}'), small(ask)], foot: '' }),
 };
 
 for (const [name, letter] of Object.entries(LETTERS)) {
   for (const [lang, w] of Object.entries(WORDS)) {
     const { body, foot } = letter(w, lang);
-    fs.writeFileSync(path.join(OUT, `${name}.${lang}.html`), page(lang, body, foot));
+    fs.writeFileSync(path.join(OUT, lang, `${name}.html`), page(lang, body, foot));
   }
 }
-console.log(`${Object.keys(LETTERS).length * Object.keys(WORDS).length} templates → pulsar-kids-mail-templates/resend/`);
+console.log(`${Object.keys(LETTERS).length * Object.keys(WORDS).length} templates → pulsar-kids-mail-templates/email-templates/<lang>/`);

@@ -1,4 +1,3 @@
-import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -7,6 +6,7 @@ import { useSound } from '@/core/audio/useSound';
 import { useGameLang, useT, type T } from '@/core/translator';
 import { useTell } from './useTell';
 import { SpeakButton } from '@/components/templates/SpeakButton';
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { useVoiceStopsOnLeave, voice } from '@/core/audio/voice';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
@@ -384,11 +384,6 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
             }}
           >
             <PlanetArt id={p.id} turned={0} />
-            {!p.open && (
-              <span className={styles.systemLock} aria-hidden>
-                <FeatureIcon id="lock" />
-              </span>
-            )}
             {p.done && (
               <span className={styles.systemLock} aria-hidden>
                 ✅
@@ -624,13 +619,13 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
             <div className={styles.barActions} onClick={(e) => e.stopPropagation()}>
               {selected.status === 'affordable' && (
                 <motion.button type="button" className={styles.buy} whileTap={{ scale: 0.93 }} onClick={() => build(selected)}>
-                  🔨 {showText ? t('world.bar.build') : ''} {selected.item.cost} {theme.artifact.emoji}
+                  <FeatureIcon id="build" className={styles.buyIcon} /> {showText ? t('world.bar.build') : ''} {selected.item.cost} {theme.artifact.emoji}
                   {showText && <SpeakButton text={t('world.bar.build')} />}
                 </motion.button>
               )}
               {selected.status === 'saving' && (
                 <button type="button" className={styles.buy} onClick={() => navigate('/')}>
-                  🎮 {showText ? t('world.bar.play') : ''} {theme.artifact.emoji}
+                  <FeatureIcon id="gamepad" className={styles.buyIcon} /> {showText ? t('world.bar.play') : ''} {theme.artifact.emoji}
                   {showText && <SpeakButton text={t('world.bar.play')} />}
                 </button>
               )}
@@ -647,9 +642,14 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
                     </button>
                   </>
                 ) : (
-                  <button type="button" className={styles.sellAsk} onClick={() => askToSell(selected)}>
-                    💱 {showText ? t('world.bar.sellFor') : ''} {sellPrice(selected.item.id, world.planet)} {theme.artifact.emoji}
-                    {showText && <SpeakButton text={t('world.bar.sellFor')} />}
+                  <button
+                    type="button"
+                    className={styles.sellAsk}
+                    onClick={() => askToSell(selected)}
+                    aria-label={`${t('world.bar.sellFor')} ${sellPrice(selected.item.id, world.planet)}`}
+                  >
+                    <FeatureIcon id="sell" className={styles.sellIcon} /> {sellPrice(selected.item.id, world.planet)} {theme.artifact.emoji}
+                    <SpeakButton text={`${t('world.bar.sellFor')} ${sellPrice(selected.item.id, world.planet)}`} />
                   </button>
                 ))}
               <button
@@ -691,7 +691,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
                     <ThingArt shape={state.item.shape} planet={state.item.planet} className={styles.itemEmoji} />
                     {showText && <span className={styles.itemName}>{state.item.name}</span>}
                     <span className={styles.itemPrice}>
-                      {state.status === 'owned' ? '✓' : state.status === 'locked' || !world.open ? <FeatureIcon id="lock" /> : `${state.item.cost} ${theme.artifact.emoji}`}
+                      {state.status === 'owned' ? '✓' : state.status === 'locked' || !world.open ? null : `${state.item.cost} ${theme.artifact.emoji}`}
                     </span>
                   </button>
                 </li>

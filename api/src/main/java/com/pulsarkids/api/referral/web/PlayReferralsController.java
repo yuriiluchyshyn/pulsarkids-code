@@ -1,8 +1,8 @@
 package com.pulsarkids.api.referral.web;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Auth;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.security.Auth;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Wire;
@@ -10,7 +10,7 @@ import com.pulsarkids.api.referral.ReferralFields;
 import com.pulsarkids.api.referral.ReferralRoutes;
 import com.pulsarkids.api.referral.model.ReferralChannel;
 import com.pulsarkids.api.referral.service.ReferralService;
-import com.pulsarkids.api.service.AccountService;
+import com.pulsarkids.api.service.account.AccountService;
 import com.pulsarkids.api.http.ApiController;
 import com.pulsarkids.api.model.HttpError;
 import com.pulsarkids.api.http.Requests;

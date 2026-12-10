@@ -69,9 +69,9 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
   // there (a question of the screen's language alone, `task.own`): then in the one it is shown in.
   const taskLang = task?.voice ? session.langs.said : (task?.lang ?? session.langs.shown);
 
-  const { sub, introSpeech } = useTaskIntro(config, session);
-  // A level starts straight away: the ▶ on the path is the way in, there is no card before play.
-  const [phase] = useState<Phase>('play');
+  const { sub } = useTaskIntro(config, session);
+  // No intro screen: the game starts at once.
+  const phase: Phase = 'play';
   // An onboarding tip is on screen, or the board opened a lesson: the child is reading, not idling.
   const [coachingTip, setCoaching] = useState(false);
   const [lessonOpen, setLessonOpen] = useState(false);
@@ -95,7 +95,7 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
 
   const rest = useScreenRest({ phase, session, onPlayAgain, gameId: `${config.moduleId}:${config.subCategoryId}` });
   const { blocked } = rest;
-  const { sayTask, reading } = useTaskVoice({ phase, session, taskLang, introSpeech, blocked });
+  const { sayTask, reading } = useTaskVoice({ phase, session, taskLang, blocked });
   const attention = useHelpAttention();
   const help = useHelpFlow({ phase, session, taskLang, stage, bringIntoSight: attention.bringIntoSight, answersLeft: sub?.hintAnswersLeft });
   // While the task or a help is being read, nothing can be answered: the child hears the question first.

@@ -20,7 +20,9 @@ export type FeatureIconId =
   // The child's sound, its settings and the children themselves (2026-11-30).
   | 'voiceOff' | 'effects' | 'effectsOff' | 'speech' | 'speechOff' | 'tap' | 'numbers' | 'book' | 'letters' | 'lettersOff' | 'girl' | 'boy' | 'trash'
   // The child's drawer: another player, the look of the world.
-  | 'swap' | 'palette';
+  | 'swap' | 'palette'
+  // The child's world: selling a building back; the tap-to-hear speaker of every text.
+  | 'sell' | 'listen' | 'build' | 'gamepad';
 
 interface Drawing {
   /** The light and the deep colour of the thing; the glow behind it is the light one. */
@@ -525,6 +527,42 @@ const DRAWINGS: Record<FeatureIconId, Drawing> = {
     to: '#1d4ed8',
     art: `<path d="M24 92c0-13 11-20 26-20s26 7 26 20Z" fill="$"/><circle cx="29" cy="54" r="5" fill="${SKIN}"/><circle cx="71" cy="54" r="5" fill="${SKIN}"/><circle cx="50" cy="52" r="22" fill="${SKIN}"/><path d="M27 50c-4-22 6-36 24-36 8 0 12 3 14 6 8 2 12 12 8 30-2-7-5-11-9-13-8 4-20 4-28 0-5 2-8 6-9 13Z" fill="%"/><circle cx="42" cy="55" r="2.8" fill="${FACE}"/><circle cx="58" cy="55" r="2.8" fill="${FACE}"/><path d="M43 62c4 4 10 4 14 0" stroke="${FACE}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`,
     star: [88, 22],
+  },
+
+  // Sold back: a star coin falling into an open hand.
+  sell: {
+    from: '#86efac',
+    to: '#15803d',
+    art: `<path d="M6 60h14v30H6Z" fill="$"/><path d="M20 62c9-4 17-4 25 0l9 4h14a6 6 0 0 1 0 12H50l20-2 14-9c5-3 11 2 7 7L76 88c-4 3-8 4-13 4H20Z" fill="%"/><path d="M50 78h12" stroke="${W}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+    <circle cx="54" cy="30" r="19" fill="${SUN}" stroke="${SUN_EDGE}" stroke-width="3"/><path d="M54 19l3.4 7.2 7.8 1-5.7 5.5 1.4 7.8-6.9-3.8-6.9 3.8 1.4-7.8-5.7-5.5 7.8-1Z" fill="${W}"/>`,
+    star: [88, 12],
+  },
+
+  // Tap to hear: a round speaker and its waves (yellow; `--listen-wave` recolours them on a yellow ground).
+  listen: {
+    from: '#c4b5fd',
+    to: '#6d28d9',
+    art: `<path d="M12 42a8 8 0 0 1 8-8h11l17-14c5-4 11-1 11 5v54c0 6-6 9-11 5L31 70H20a8 8 0 0 1-8-8Z" fill="%"/><path d="M21 44v12" stroke="${W}" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+    <path d="M69 38a15 15 0 0 1 0 28M79 28a29 29 0 0 1 0 48" stroke="var(--listen-wave, ${SUN})" stroke-width="7" stroke-linecap="round" fill="none"/>`,
+    star: [88, 12],
+  },
+
+  // Built: a hammer over bricks.
+  build: {
+    from: '#fdba74',
+    to: '#c2410c',
+    art: `<path d="M14 72h34v18H14ZM52 72h34v18H52Z" fill="%"/><path d="M30 72v18M68 72v18" stroke="${W}" stroke-width="3" opacity="0.55"/>
+    <g transform="rotate(-35 50 40)"><rect x="44.5" y="30" width="12" height="48" rx="6" fill="#a16207"/><rect x="26" y="14" width="48" height="20" rx="6" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/><path d="M32 20h20" stroke="${W}" stroke-width="3" stroke-linecap="round"/></g>`,
+    star: [86, 12],
+  },
+
+  // Play and collect: a bright game pad.
+  gamepad: {
+    from: '#f0abfc',
+    to: '#a21caf',
+    art: `<path d="M30 30h40c13 0 22 13 22 30 0 13-7 22-15 22-9 0-11-11-19-11H42c-8 0-10 11-19 11-8 0-15-9-15-22 0-17 9-30 22-30Z" fill="%"/><path d="M30 30h40c6 0 11 3 15 8H15c4-5 9-8 15-8Z" fill="${W}" opacity="0.25"/>
+    <path d="M30 46v20M20 56h20" stroke="${W}" stroke-width="7" stroke-linecap="round"/><circle cx="66" cy="49" r="5.5" fill="${SUN}"/><circle cx="77" cy="59" r="5.5" fill="#67e8f9"/><circle cx="66" cy="66" r="5" fill="${W}" opacity="0.9"/>`,
+    star: [50, 18],
   },
 
   // Taken away: a bin.

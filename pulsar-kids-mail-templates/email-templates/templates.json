@@ -1,0 +1,1726 @@
+[
+  {
+    "name": "OWNER_ANSWER-reply",
+    "about": "The owner's answer from the admin's «Пошта» (mail/service/MailInbox.answer): their own words; the subject is given with each letter",
+    "subject": {
+      "uk": "Відповідь від Pulsar Kids",
+      "en": "An answer from Pulsar Kids",
+      "pl": "Odpowiedź od Pulsar Kids"
+    },
+    "variables": [
+      "TEXT"
+    ]
+  },
+  {
+    "name": "SITE_LETTER-to-owner",
+    "about": "A letter of the site's form «Написати нам», to the owner's mailbox in the owner's language (site/service/SiteLetterService.deliver); Reply-To is the sender; the subject is given with each letter",
+    "subject": {
+      "uk": "Pulsar Kids · лист із сайту",
+      "en": "Pulsar Kids · a letter from the site",
+      "pl": "Pulsar Kids · wiadomość ze strony"
+    },
+    "variables": [
+      "TITLE",
+      "TEXT",
+      "DETAILS"
+    ]
+  },
+  {
+    "name": "WITHDRAWAL-receipt",
+    "about": "EU 2011/83, art. 11a(3): the receipt of a withdrawal from the contract (mail/service/WithdrawalLetter)",
+    "subject": {
+      "uk": "Ми отримали вашу відмову від договору",
+      "en": "We have received your withdrawal from the contract",
+      "pl": "Otrzymaliśmy Twoje odstąpienie od umowy"
+    },
+    "variables": [
+      "USER_EMAIL",
+      "CONTRACT",
+      "RECEIVED_AT",
+      "REFUND"
+    ]
+  },
+  {
+    "name": "WEEKLY_REPORT-digest",
+    "about": "The weekly letter, on Friday (mail/service/DigestService); the subject is given with each letter",
+    "subject": {
+      "uk": "Тиждень у Pulsar Kids",
+      "en": "A week in Pulsar Kids",
+      "pl": "Tydzień w Pulsar Kids"
+    },
+    "variables": [
+      "INTRO",
+      "STORY",
+      "FOCUS_TITLE",
+      "FOCUS",
+      "TALK",
+      "NUMBERS",
+      "CABINET_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "ENGAGEMENT-day-zero",
+    "about": "The engagement programme, day 0: how to begin, nothing sold (mail/service/EngagementService); the subject is given with each letter",
+    "subject": {
+      "uk": "Перша гра за 10 хвилин",
+      "en": "Your first game in 10 minutes",
+      "pl": "Pierwsza gra w 10 minut"
+    },
+    "variables": [
+      "PLAN",
+      "BUTTON_URL",
+      "YEAR_URL",
+      "MONTH_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "ENGAGEMENT-day-one-played",
+    "about": "The engagement programme, day 1, the family plays: what happens after a mistake (mail/service/EngagementService); the subject is given with each letter",
+    "subject": {
+      "uk": "Що стається після помилки",
+      "en": "What happens after a mistake",
+      "pl": "Co się dzieje po błędzie"
+    },
+    "variables": [
+      "INTRO",
+      "BUTTON_URL",
+      "YEAR_URL",
+      "MONTH_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "ENGAGEMENT-day-one-new",
+    "about": "The engagement programme, day 1, not begun: three steps to the first level (mail/service/EngagementService); the subject is given with each letter",
+    "subject": {
+      "uk": "Один рівень сьогодні ввечері?",
+      "en": "One level this evening?",
+      "pl": "Jeden poziom dziś wieczorem?"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "YEAR_URL",
+      "MONTH_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "ENGAGEMENT-day-three-played",
+    "about": "The engagement programme, day 3, the family plays: what Family adds (mail/service/EngagementService); the subject is given with each letter",
+    "subject": {
+      "uk": "Сімейні цілі та початковий рівень",
+      "en": "Family goals and the starting level",
+      "pl": "Rodzinne cele i poziom początkowy"
+    },
+    "variables": [
+      "GAMES",
+      "CHILDREN",
+      "BUTTON_URL",
+      "YEAR_URL",
+      "MONTH_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "ENGAGEMENT-day-three-new",
+    "about": "The engagement programme, day 3, not begun: the question what got in the way, and the way to the game and the plans (mail/service/EngagementService); the subject is given with each letter",
+    "subject": {
+      "uk": "Що завадило почати?",
+      "en": "What got in the way?",
+      "pl": "Co przeszkodziło zacząć?"
+    },
+    "variables": [
+      "ASK",
+      "ANSWER_NO_TIME",
+      "ANSWER_NO_SIGN_IN",
+      "ANSWER_NO_GAME",
+      "ANSWER_NOT_NOW",
+      "ANSWER_OTHER",
+      "BUTTON_URL",
+      "YEAR_URL",
+      "MONTH_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "ENGAGEMENT-day-seven-played",
+    "about": "The engagement programme, day 7, the family plays: the year and the month of Family (mail/service/EngagementService); the subject is given with each letter",
+    "subject": {
+      "uk": "Дві пропозиції на план «Сімейний»",
+      "en": "Two offers on the Family plan",
+      "pl": "Plan Rodzinny: oferta dla Państwa"
+    },
+    "variables": [
+      "INTRO",
+      "PERSONAL",
+      "YEAR_TITLE",
+      "YEAR_PRICE",
+      "YEAR_WAS",
+      "YEAR_FOR",
+      "YEAR_LOWEST",
+      "YEAR_THEN",
+      "YEAR_CODE",
+      "YEAR_URL",
+      "MONTH_TITLE",
+      "MONTH_PRICE",
+      "MONTH_WAS",
+      "MONTH_FOR",
+      "MONTH_LOWEST",
+      "MONTH_THEN",
+      "MONTH_CODE",
+      "MONTH_URL",
+      "NOTE",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "ENGAGEMENT-day-seven-new",
+    "about": "The engagement programme, day 7, not begun: the free days, the year and the month (mail/service/EngagementService); the subject is given with each letter",
+    "subject": {
+      "uk": "План «Сімейний» для вашої родини",
+      "en": "The Family plan for your family",
+      "pl": "Plan Rodzinny dla Państwa rodziny"
+    },
+    "variables": [
+      "INTRO",
+      "PERSONAL",
+      "YEAR_TITLE",
+      "YEAR_PRICE",
+      "YEAR_WAS",
+      "YEAR_FOR",
+      "YEAR_LOWEST",
+      "YEAR_THEN",
+      "YEAR_CODE",
+      "YEAR_URL",
+      "MONTH_TITLE",
+      "MONTH_PRICE",
+      "MONTH_WAS",
+      "MONTH_FOR",
+      "MONTH_LOWEST",
+      "MONTH_THEN",
+      "MONTH_CODE",
+      "MONTH_URL",
+      "NOTE",
+      "PLAY_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "ENGAGEMENT-day-fourteen-played",
+    "about": "The engagement programme, day 14, the family plays: the reminder and the question, the last letter (mail/service/EngagementService); the subject is given with each letter",
+    "subject": {
+      "uk": "Що далі з Pulsar Kids",
+      "en": "What’s next with Pulsar Kids",
+      "pl": "Co dalej z Pulsar Kids"
+    },
+    "variables": [
+      "PERSONAL",
+      "YEAR_TITLE",
+      "YEAR_PRICE",
+      "YEAR_WAS",
+      "YEAR_FOR",
+      "YEAR_LOWEST",
+      "YEAR_THEN",
+      "YEAR_CODE",
+      "YEAR_URL",
+      "MONTH_TITLE",
+      "MONTH_PRICE",
+      "MONTH_WAS",
+      "MONTH_FOR",
+      "MONTH_LOWEST",
+      "MONTH_THEN",
+      "MONTH_CODE",
+      "MONTH_URL",
+      "NOTE",
+      "ASK",
+      "ANSWER_FREE_ENOUGH",
+      "ANSWER_TOO_EXPENSIVE",
+      "ANSWER_STILL_LOOKING",
+      "ANSWER_MISSING",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "ENGAGEMENT-day-fourteen-new",
+    "about": "The engagement programme, day 14, not begun: the account stays, the offer, the last letter (mail/service/EngagementService); the subject is given with each letter",
+    "subject": {
+      "uk": "Ваш акаунт чекає на вас",
+      "en": "Your account is waiting for you",
+      "pl": "Konto czeka na Państwa"
+    },
+    "variables": [
+      "PLAN",
+      "PERSONAL",
+      "YEAR_TITLE",
+      "YEAR_PRICE",
+      "YEAR_WAS",
+      "YEAR_FOR",
+      "YEAR_LOWEST",
+      "YEAR_THEN",
+      "YEAR_CODE",
+      "YEAR_URL",
+      "MONTH_TITLE",
+      "MONTH_PRICE",
+      "MONTH_WAS",
+      "MONTH_FOR",
+      "MONTH_LOWEST",
+      "MONTH_THEN",
+      "MONTH_CODE",
+      "MONTH_URL",
+      "NOTE",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "LOCKED_GAMES-evening",
+    "about": "The evening letter about closed games a child keeps touching (mail/service/LockedGamesLetter)",
+    "subject": {
+      "uk": "Ігри, які цікавлять вашу дитину",
+      "en": "Games your child is interested in",
+      "pl": "Gry, które interesują Twoje dziecko"
+    },
+    "variables": [
+      "GAMES",
+      "PLANS_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DEMO-started",
+    "about": "The one letter of a demo begun on the site with the address alone: the way in, the demo week with every game, Family's trial (mail/service/DemoLetter)",
+    "subject": {
+      "uk": "Демо Pulsar Kids відкрито — усі ігри на 7 днів",
+      "en": "Your Pulsar Kids demo is open — every game for 7 days",
+      "pl": "Demo Pulsar Kids otwarte — wszystkie gry przez 7 dni"
+    },
+    "variables": [
+      "USER_EMAIL",
+      "CABINET_URL",
+      "UPGRADE_URL",
+      "TRIAL_BADGE",
+      "UPGRADE_BUTTON",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_WELCOME-new-plan",
+    "about": "A plan bought or changed (Basic, Family, Max): what it opens, from the plan's lines in Stripe's catalogue, and its trial; sent by Brevo's automation «Новий план» (mail/service/PlanWelcomeLetter); the subject is given with each letter",
+    "subject": {
+      "uk": "Вітаємо з планом «Сімейний»",
+      "en": "Welcome to the Family plan",
+      "pl": "Witamy w planie „Rodzinny”"
+    },
+    "variables": [
+      "TITLE",
+      "INTRO",
+      "FEATURES",
+      "TRIAL",
+      "CABINET_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "INACTIVE-account-deletion",
+    "about": "An account nobody has opened for 23 months is to be deleted (mail/service/InactiveService); the subject is given with each letter",
+    "subject": {
+      "uk": "Ваш акаунт Pulsar Kids буде видалено",
+      "en": "Your Pulsar Kids account will be deleted",
+      "pl": "Państwa konto Pulsar Kids zostanie usunięte"
+    },
+    "variables": [
+      "TITLE",
+      "BODY",
+      "KEEP",
+      "CABINET_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "NOTICE-terms-change",
+    "about": "A change of the terms, a price or the privacy policy (mail/service/NoticeService); the subject is given with each letter",
+    "subject": {
+      "uk": "Зміни в Pulsar Kids",
+      "en": "Changes at Pulsar Kids",
+      "pl": "Zmiany w Pulsar Kids"
+    },
+    "variables": [
+      "TITLE",
+      "TEXT",
+      "FROM",
+      "RIGHT",
+      "PAGE_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "START_PROGRAM-first-game",
+    "about": "START_PROGRAM: the children have not started yet — why to begin: Shows the three steps from sign-up to the child's first game and what the child will see. (mail/service/ProgrammeLetters)",
+    "description": "Старт: три кроки до першої гри — профіль дитини, вхід (нікнейм/PIN або з кабінету), перша гра. Для тих, хто ще не почав.",
+    "subject": {
+      "uk": "Перша гра за 10 хвилин: три кроки",
+      "en": "Your child’s first game in 10 minutes",
+      "pl": "Pierwsza gra w 10 minut: trzy kroki"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "START_PROGRAM-which-game-first",
+    "about": "START_PROGRAM: the children have not started yet — why to begin: Suggests three starter games for ages 4–6 and three for ages 7–10. (mail/service/ProgrammeLetters)",
+    "description": "Старт: яку гру обрати першою — по три ігри для 4–6 і 7–10 років, складність у зірочках, налаштування в кабінеті.",
+    "subject": {
+      "uk": "Яку гру обрати першою: підказка за віком",
+      "en": "Which game to try first, by age",
+      "pl": "Od której gry zacząć? Podpowiedź według wieku"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "START_PROGRAM-child-sign-in",
+    "about": "START_PROGRAM: the children have not started yet — why to begin: Explains how the child signs in: nickname and PIN on any device, or opened from the parents' area. (mail/service/ProgrammeLetters)",
+    "description": "Старт: як дитина входить у гру — нікнейм і PIN, будь-який пристрій із браузером, або «Відкрити гру дитини» з кабінету.",
+    "subject": {
+      "uk": "Як дитина входить у гру: нікнейм і PIN",
+      "en": "How your child signs in: nickname and PIN",
+      "pl": "Jak dziecko wchodzi do gry: pseudonim i PIN"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "START_PROGRAM-mistake-is-a-hint",
+    "about": "START_PROGRAM: the children have not started yet — why to begin: Shows how mistakes work: the game names the child's pick, then gives a three-rung hint, no red crosses. (mail/service/ProgrammeLetters)",
+    "description": "Старт: помилка в грі відкриває підказку — без червоних хрестиків, гра називає вибір дитини, підказка в три сходинки.",
+    "subject": {
+      "uk": "Помилка в грі відкриває підказку",
+      "en": "In our games, a mistake opens a hint",
+      "pl": "W naszej grze pomyłka otwiera podpowiedź"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "START_PROGRAM-ending-without-tears",
+    "about": "START_PROGRAM: the children have not started yet — why to begin: A three-step ending ritual plus how the game itself ends gently (fuel bar, cartoon, rest, parents set the time). (mail/service/ProgrammeLetters)",
+    "description": "Старт: як закінчити гру без сліз — ритуал у три кроки, шкала пального, м'яке завершення, час задають батьки.",
+    "subject": {
+      "uk": "Як закінчити гру без сліз: три кроки",
+      "en": "Ending screen time without tears: 3 steps",
+      "pl": "Jak skończyć grę bez łez: trzy kroki"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "START_PROGRAM-screen-with-purpose",
+    "about": "START_PROGRAM: the children have not started yet — why to begin: A dinner-time scene showing the concrete skills a child practises while playing. (mail/service/ProgrammeLetters)",
+    "description": "Старт: екран, за який спокійно — поки ви готуєте вечерю, дитина шукає океани, рахує монети, сортує відходи.",
+    "subject": {
+      "uk": "Екран, за який спокійно",
+      "en": "Screen time you can feel good about",
+      "pl": "Ekran, przy którym można być spokojnym"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "START_PROGRAM-check-a-kids-game",
+    "about": "START_PROGRAM: the children have not started yet — why to begin: A two-minute checklist for any kids' game, with Pulsar Kids' honest answers. (mail/service/ProgrammeLetters)",
+    "description": "Старт: як перевірити дитячу гру за 2 хвилини — чек-лист (реклама, покупки, трекери, зупинка, мова) і чесні відповіді Pulsar Kids.",
+    "subject": {
+      "uk": "Як перевірити дитячу гру за 2 хвилини",
+      "en": "How to check a kids’ game in 2 minutes",
+      "pl": "Jak sprawdzić grę dla dziecka w 2 minuty"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "START_PROGRAM-no-ads-no-purchases",
+    "about": "START_PROGRAM: the children have not started yet — why to begin: Value letter: no ads and nothing sold to the child, so nothing pushes them. (mail/service/ProgrammeLetters)",
+    "description": "Старт: цінність — у грі немає реклами й покупок для дитини, нагороди лише за навчання, ніхто не підганяє.",
+    "subject": {
+      "uk": "У грі дитини немає реклами й покупок",
+      "en": "No ads and nothing to buy in your child’s game",
+      "pl": "W grze dziecka nie ma reklam ani zakupów"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "START_PROGRAM-data-stays-home",
+    "about": "START_PROGRAM: the children have not started yet — why to begin: Value letter on the child's data: no third-party trackers, nickname sign-in, download or delete family data. (mail/service/ProgrammeLetters)",
+    "description": "Старт: дані дитини — без сторонніх трекерів, дитина входить із нікнеймом, дані сім'ї можна завантажити чи видалити.",
+    "subject": {
+      "uk": "Дані дитини: без сторонніх трекерів",
+      "en": "Your child’s data: no third-party trackers",
+      "pl": "Dane dziecka: bez zewnętrznych trackerów"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "START_PROGRAM-native-language",
+    "about": "START_PROGRAM: the children have not started yet — why to begin: Own-language content per country, voice reading aloud, and a voice in another language for learning English. (mail/service/ProgrammeLetters)",
+    "description": "Старт: своя мова, а не переклад — власні тексти й факти для країни, голос читає вголос, голос іншою мовою для англійської.",
+    "subject": {
+      "uk": "Гра рідною мовою, а не перекладом",
+      "en": "A game written for your country",
+      "pl": "Gra po polsku, a nie tłumaczenie"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "START_PROGRAM-queue-and-road",
+    "about": "START_PROGRAM: the children have not started yet — why to begin: Three screen-free voice games for queues and trips, and a learning game if a screen is used. (mail/service/ProgrammeLetters)",
+    "description": "Старт: 40 хвилин у черзі чи в дорозі — три голосові ігри без екрана, а якщо екран, то навчальний; аркуші для друку.",
+    "subject": {
+      "uk": "40 хвилин у черзі: три ігри без екрана",
+      "en": "40 minutes in a line: 3 games with no screen",
+      "pl": "40 minut w kolejce: trzy gry bez ekranu"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "START_PROGRAM-kitchen-math",
+    "about": "START_PROGRAM: the children have not started yet — why to begin: Kitchen maths with three questions to ask, continued in The Shop with your country's real money. (mail/service/ProgrammeLetters)",
+    "description": "Старт: математика на кухні — ложки, фрукти, три запитання; продовження — гра «Магазин» зі справжніми грошима країни.",
+    "subject": {
+      "uk": "Математика на кухні: ложки, фрукти, монети",
+      "en": "Math in the kitchen: spoons, fruit, coins",
+      "pl": "Matematyka w kuchni: łyżki, owoce, monety"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "START_PROGRAM-five-minutes-together",
+    "about": "START_PROGRAM: the children have not started yet — why to begin: Playing side by side for five minutes: ask questions instead of giving answers. (mail/service/ProgrammeLetters)",
+    "description": "Старт: 5 хвилин гри поруч — питати замість підказувати, картка з трьома запитаннями, гра підкаже сама.",
+    "subject": {
+      "uk": "П'ять хвилин гри поруч з дитиною",
+      "en": "Five minutes of play, side by side",
+      "pl": "Pięć minut gry obok dziecka"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "START_PROGRAM-family-screen-plan",
+    "about": "START_PROGRAM: the children have not started yet — why to begin: A simple family screen plan: shared rules, screen-free times, one screen at a time, game limit set by parents. (mail/service/ProgrammeLetters)",
+    "description": "Старт: простий сімейний план екранів — спільні правила, час без екранів, один екран за раз; ліміт гри задаєте ви.",
+    "subject": {
+      "uk": "Простий сімейний план екранного часу",
+      "en": "A simple family screen plan",
+      "pl": "Prosty rodzinny plan czasu przed ekranem"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "START_PROGRAM-first-week-skills",
+    "about": "START_PROGRAM: the children have not started yet — why to begin: First-step skills a child can try in the first week, phrased as possibilities. (mail/service/ProgrammeLetters)",
+    "description": "Старт: чого дитина може навчитися за перший тиждень — рахунок, порівняння чисел, прапори, кольори, годинник (як можливості).",
+    "subject": {
+      "uk": "Чого дитина може навчитися за перший тиждень",
+      "en": "What your child can learn in the first week",
+      "pl": "Czego dziecko może nauczyć się w pierwszym tygodniu"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "START_PROGRAM-fifteen-minutes",
+    "about": "START_PROGRAM: the children have not started yet — why to begin: The free plan: up to 15 minutes a day is enough to start; short daily sessions, the game says goodbye itself. (mail/service/ProgrammeLetters)",
+    "description": "Старт: 15 хвилин на день досить для старту — безкоштовний план, короткі щоденні заняття, гра прощається сама.",
+    "subject": {
+      "uk": "15 хвилин на день — досить для старту",
+      "en": "15 minutes a day is enough to start",
+      "pl": "15 minut dziennie wystarczy na start"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "START_PROGRAM-reward-is-time-together",
+    "about": "START_PROGRAM: the children have not started yet — why to begin: Family goals as a reason to start: a real-life reward chosen by parents, shared time (Family plan, softly). (mail/service/ProgrammeLetters)",
+    "description": "Старт: сімейні цілі як привід почати — нагороду в реальному житті обираєте ви, це спільний час (план «Сімейний», м'яко).",
+    "subject": {
+      "uk": "Нагорода за гру — час разом",
+      "en": "The reward for playing: time together",
+      "pl": "Nagroda za grę? Wspólny czas"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-all-galaxies",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: a quick map of all galaxies and their games; invites the child to pick a new galaxy. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: коротка карта галактик (предметів) і що в кожній; запрошення обрати нову галактику.",
+    "subject": {
+      "uk": "Карта галактик Pulsar Kids за дві хвилини",
+      "en": "A two-minute map of the Pulsar Kids galaxies",
+      "pl": "Mapa galaktyk Pulsar Kids w dwie minuty"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-real-life-math",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: real-life math games — The Shop, Math Scales, Number Maze, Star Path, Tasty Fractions. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: математика з життя — Магазин, Ваги, Лабіринт, Зоряна Стежка, Смачні Дроби.",
+    "subject": {
+      "uk": "Математика, яка знадобиться в магазині",
+      "en": "Math your child can use at the store",
+      "pl": "Matematyka, która przyda się w sklepie"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-world-in-hand",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: geography games — flags, bodies of water on a globe, continents, capitals; own country first. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: географія — прапори, водойми на глобусі, карта материків, столиці; спершу місця своєї країни.",
+    "subject": {
+      "uk": "Прапори, океани і столиці — на долоні",
+      "en": "Flags, oceans and capitals in the palm of a hand",
+      "pl": "Flagi, oceany i stolice na wyciągnięcie ręki"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-reading-and-words",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: language games — own-language word games, Chytaiko in uk only, learning English via settings. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: галактика Мова — Читайко (uk, мікрофон), Абетка, рими; англійська через окрему мову голосу.",
+    "subject": {
+      "uk": "Читайко слухає, як дитина читає вголос",
+      "en": "Word games that grow with your child",
+      "pl": "Gry słowne: od liter do całych zdań"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-space",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: astronomy games — Parade of Planets, Space Navigator, and a light link to My World. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: галактика Астрономія — Парад Планет, Космічний Навігатор (сузір'я) і подорож «Мій світ».",
+    "subject": {
+      "uk": "Планети і сузір'я в галактиці Астрономія",
+      "en": "Planets and constellations in the Astronomy galaxy",
+      "pl": "Planety i gwiazdozbiory w galaktyce Astronomia"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-history",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: history games — Dinosaurs, Time Machine, great people and inventions of the world and own country. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: галактика Історія — Динозаври, Часова Машина, видатні люди і винаходи світу та своєї країни.",
+    "subject": {
+      "uk": "Від динозаврів до Ніла Армстронга",
+      "en": "From dinosaurs to Neil Armstrong",
+      "pl": "Od dinozaurów do Neila Armstronga"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-logic",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: logic games — clock reading, Shadow Lotto, The Mirror, Rhythm and Patterns, Logic Riddles. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: галактика Логіка — Котра година?, Тіньове Лото, Дзеркало, Ритм і Візерунки, Логічні Задачі.",
+    "subject": {
+      "uk": "Годинник, тіні й дзеркала: ігри на логіку",
+      "en": "Clocks, shadows and mirrors: logic games",
+      "pl": "Zegary, cienie i lustra: gry logiczne"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-art-and-nature",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: art and nature games — Color Mixer, Learning colors, Seasons and Months, Weather, Eco Patrol. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: творчість і природа — Змішувач Кольорів, Вивчаємо кольори, Пори року, Погода, Еко-патруль.",
+    "subject": {
+      "uk": "Кольори, пори року і погода в Pulsar Kids",
+      "en": "Colors, seasons and weather in Pulsar Kids",
+      "pl": "Kolory, pory roku i pogoda w Pulsar Kids"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-after-a-mistake",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: what happens after a mistake — the pick is named first, then a hint; there is no losing. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: що бачить дитина після помилки — гра спершу називає вибір, потім підказка; без поразок.",
+    "subject": {
+      "uk": "Що бачить дитина після помилки",
+      "en": "What your child sees after a mistake",
+      "pl": "Co widzi dziecko po pomyłce"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-hint-ladder",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: the three-rung hint ladder, what lights up, and missed tasks returning at the end of a level. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: три сходинки підказки, що підсвічується, пропущене завдання повертається в кінці рівня.",
+    "subject": {
+      "uk": "Три сходинки підказки в Pulsar Kids",
+      "en": "The three steps of a hint in Pulsar Kids",
+      "pl": "Trzy stopnie podpowiedzi w Pulsar Kids"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-the-path",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: every game is a path of steps; gradual difficulty, repetition, rewards on first pass, replay is training. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: кожна гра — шлях зі сходинок; складність росте поступово, повторення, нагороди за перше проходження.",
+    "subject": {
+      "uk": "Кожна гра — шлях зі сходинок",
+      "en": "Every game is a path of steps",
+      "pl": "Każda gra to ścieżka ze stopni"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-companion-rollback",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: how the companion roll-back works (max three extra tasks) and how to switch it on or off. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: супутник відкочується, коли дитина довго думає, додає завдання (до трьох); вмикається в кабінеті.",
+    "subject": {
+      "uk": "Супутник, який дає час подумати",
+      "en": "The companion that gives time to think",
+      "pl": "Towarzysz, który daje czas do namysłu"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-screen-time",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: screen-time controls — session, rest, daily limit (Family), fuel bar, gentle end, free 15 min. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: екранний час — сесія, відпочинок, денний ліміт (Сімейний), шкала пального, м'яке завершення.",
+    "subject": {
+      "uk": "Скільки грати — вирішуєте ви",
+      "en": "How long to play is your call",
+      "pl": "Ile grać — decydują Państwo"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-how-tasks-go",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: the How the tasks go view (Family) — 8 weeks of results and how to use it with the child. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: розділ «Як вдаються завдання» (Сімейний) — 8 тижнів, як ним користуватись.",
+    "subject": {
+      "uk": "Що вже вдається дитині і де допомогти",
+      "en": "What's going well, and where to help",
+      "pl": "Co już wychodzi i gdzie warto pomóc"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-friday-report",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: the Friday report (Family) — tasks, words, flags, family goal, and a talk idea for dinner. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: п'ятничний лист (Сімейний) — завдання, слова, прапори, сімейна ціль, ідея для розмови за вечерею.",
+    "subject": {
+      "uk": "П'ятничний лист: тиждень дитини і тема для розмови",
+      "en": "The Friday letter: your child's week and a talk idea",
+      "pl": "Piątkowy list: tydzień dziecka i temat do rozmowy"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-games-and-steps",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: the Games and steps section — show/hide games, move a step back, switch off a language, starting level (Family). (mail/service/ProgrammeLetters)",
+    "description": "Повернення: розділ «Ігри та сходинки» — сховати/показати гру, повернути сходинку, вимкнути мову, старт за віком (Сімейний).",
+    "subject": {
+      "uk": "Ігри та сходинки: що бачить дитина, вирішуєте ви",
+      "en": "Games and steps: you choose what your child sees",
+      "pl": "Gry i kroki: Państwo decydują, co widzi dziecko"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-separate-languages",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: game, voice and parents' area languages are set separately, e.g. English voice to learn English. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: мова гри, голосу й кабінету обираються окремо; напр. голос англійською, щоб вчити англійську.",
+    "subject": {
+      "uk": "Гра українською, голос англійською — так можна",
+      "en": "Game in one language, voice in another",
+      "pl": "Gra po polsku, głos po angielsku – da się"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-country-and-money",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: the child's country (own seas, rivers, places first) and the currency the child counts in games. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: країна дитини (свої моря, річки, місця спершу) і валюта в іграх (монети й купюри, які дитина рахує).",
+    "subject": {
+      "uk": "Свої річки, свої гроші: країна дитини в грі",
+      "en": "Your rivers, your money: your country in the game",
+      "pl": "Własne rzeki, własne pieniądze: kraj dziecka w grze"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-sound-and-voice",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: sound, voice and subtitles settings; the voice reads tasks, hints and facts aloud. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: налаштування звуку, голосу й субтитрів; голос читає завдання, підказки й факти.",
+    "subject": {
+      "uk": "Голос, звук і субтитри: як налаштувати гру",
+      "en": "Voice, sound and subtitles: set up the game",
+      "pl": "Głos, dźwięk i napisy: jak ustawić grę"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-several-children",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: several children, each with own profile, nickname, PIN and progress; sign out everywhere; any device (Family). (mail/service/ProgrammeLetters)",
+    "description": "Повернення: кілька дітей — свій профіль, нікнейм, PIN, прогрес; «Вийти на всіх пристроях»; будь-який пристрій (Сімейний).",
+    "subject": {
+      "uk": "У кожної дитини свій профіль і свій шлях",
+      "en": "Each child gets a profile and a path of their own",
+      "pl": "Każde dziecko ma własny profil i własną ścieżkę"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-worksheets",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: free printable worksheets on the site (maths by age, flags, answer page) for a trip or a screen-free evening. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: безкоштовні аркуші для друку на сайті — математика за віком, прапори, сторінка відповідей; для поїздки чи вечора без екрана.",
+    "subject": {
+      "uk": "Аркуші для друку: математика і прапори на папері",
+      "en": "Printable worksheets: math and flags on paper",
+      "pl": "Arkusze do druku: matematyka i flagi na papierze"
+    },
+    "variables": [
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-themes",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: themes of the child's world; the child picks the look, the learning stays the same; all themes in Family. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: теми світу дитини («Кубики», «Блоковий світ», «Крижана казка», «Підводний світ»…); усі теми в Сімейному.",
+    "subject": {
+      "uk": "Новий вигляд гри: теми світу дитини",
+      "en": "A new look for the game: world themes",
+      "pl": "Nowy wygląd gry: motywy świata dziecka"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-first-family-goal",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: set the first family goal in a minute: a real-life reward plus artifacts; shared basket from all children (Family). (mail/service/ProgrammeLetters)",
+    "description": "Повернення: поставити першу сімейну ціль за хвилину — нагорода в житті + кількість артефактів; спільний кошик (Сімейний).",
+    "subject": {
+      "uk": "Перша сімейна ціль: одна хвилина у кабінеті",
+      "en": "Your first family goal takes a minute",
+      "pl": "Pierwszy rodzinny cel ustawią Państwo w minutę"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-free-rewards",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: 10 rewards that cost nothing (shared-time ideas) and why shared time makes a good family-goal reward. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: 10 нагород, які нічого не коштують (картка ідей спільного часу), і чому спільний час — добра нагорода.",
+    "subject": {
+      "uk": "10 нагород, які нічого не коштують",
+      "en": "10 rewards that cost nothing",
+      "pl": "10 nagród, które nic nie kosztują"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-neptune-to-sun",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: My World, the journey from Neptune to the Sun with real-looking planets, buildings, spaceport and great structure. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: «Мій світ» — подорож від Нептуна до Сонця, справжні планети, будівлі, космопорт, велика споруда.",
+    "subject": {
+      "uk": "Від Нептуна до Сонця: подорож у «Моєму світі»",
+      "en": "From Neptune to the Sun: the My World journey",
+      "pl": "Od Neptuna do Słońca: podróż w „Moim świecie”"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-keys-and-residents",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: how artifacts, knowledge keys, residents, chests and gifts are collected; the path shows where rewards wait. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: як збирати артефакти, ключі знань, мешканців, скрині й подарунки; шлях показує, де нагороди; повтор — тренування.",
+    "subject": {
+      "uk": "Ключі, мешканці, скрині: що чекає на шляху",
+      "en": "Keys, residents, chests: what waits on the path",
+      "pl": "Klucze, mieszkańcy, skrzynie: co czeka na ścieżce"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-knowledge-stations",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Return: ten knowledge stations per planet opened with keys, in each planet's spirit; what is needed to fly on. (mail/service/ProgrammeLetters)",
+    "description": "Повернення: десять станцій знань на кожній планеті, відчиняються ключами, у дусі планети; що треба, щоб летіти далі.",
+    "subject": {
+      "uk": "Станції знань: що відчиняють ключі на планетах",
+      "en": "Knowledge stations: what the keys open",
+      "pl": "Stacje wiedzy: co otwierają klucze na planetach"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-safe-to-make-mistakes",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Value: why there is no losing, no countdown and no red cross; mistakes are part of learning. (mail/service/ProgrammeLetters)",
+    "description": "Повернення (цінність): чому в грі немає поразок, відліку часу й червоних хрестиків; помилка — частина навчання.",
+    "subject": {
+      "uk": "Чому в Pulsar Kids помилятися безпечно",
+      "en": "Why mistakes are safe in Pulsar Kids",
+      "pl": "Dlaczego w Pulsar Kids można się mylić"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-no-ads-no-trackers",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Value: no ads, nothing sold to the child, no third-party trackers; family data can be downloaded or deleted. (mail/service/ProgrammeLetters)",
+    "description": "Повернення (цінність): без реклами, без покупок для дитини, без сторонніх трекерів; дані родини можна завантажити чи видалити.",
+    "subject": {
+      "uk": "Гра, у якій дитині нічого не продають",
+      "en": "A game that sells nothing to your child",
+      "pl": "Gra, w której dziecku nic się nie sprzedaje"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "RETURN_PROGRAM-short-sessions",
+    "about": "RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do: Value: short sessions instead of marathons; the game ends gently by itself; parents decide how long. (mail/service/ProgrammeLetters)",
+    "description": "Повернення (цінність): короткі сесії замість марафонів; гра м'яко завершується сама; скільки грати — вирішують батьки.",
+    "subject": {
+      "uk": "Короткі сесії: гра м'яко завершується сама",
+      "en": "Short sessions: the game ends gently on its own",
+      "pl": "Krótkie sesje: gra sama łagodnie się kończy"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-family-goals",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Shows how to set a family goal: a real-life shared reward filled by artifacts from all children (mail/service/ProgrammeLetters)",
+    "description": "Discover: батькам дитини, що вже грає, без сімейної цілі — як поставити спільну нагороду з життя і ідеї спільного часу",
+    "subject": {
+      "uk": "Сімейна ціль: спільна нагорода за ігри дітей",
+      "en": "A family goal: one shared reward for everyone",
+      "pl": "Rodzinny cel: wspólna nagroda za naukę"
+    },
+    "variables": [
+      "PLAN_NOTE",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-second-child",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Explains that each child can have an own profile, nickname, PIN and progress, and how to add a child (mail/service/ProgrammeLetters)",
+    "description": "Discover: батькам, у кабінеті яких одна дитина — кожна дитина має свій профіль, нікнейм, PIN і прогрес; як додати дитину",
+    "subject": {
+      "uk": "У кожної дитини може бути свій шлях у грі",
+      "en": "Each child can have their own path in the game",
+      "pl": "Każde dziecko może mieć własną ścieżkę w grze"
+    },
+    "variables": [
+      "PLAN_NOTE",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-screen-limits",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Shows how parents set session length, rest between sessions and a daily limit, and how the game ends gently (mail/service/ProgrammeLetters)",
+    "description": "Discover: батькам, що ще не налаштовували час гри — сесія, перерва, денний ліміт, шкала пального і м'яке завершення",
+    "subject": {
+      "uk": "Час гри задаєте ви: сесія, перерва і день",
+      "en": "You set play time: session, rest and daily limit",
+      "pl": "Czas gry ustawiają Państwo: sesja, przerwa, dzień"
+    },
+    "variables": [
+      "PLAN_NOTE",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-weather-diary",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Introduces the Weather game in the Observation galaxy as a small daily habit of noticing the world (mail/service/ProgrammeLetters)",
+    "description": "Discover: батькам дитини, яка ще не грала в «Погоду» — щоранку відмічати погоду, маленька звичка спостерігати",
+    "subject": {
+      "uk": "Гра «Погода»: щоранку подивитися у вікно",
+      "en": "The Weather game: a morning look out the window",
+      "pl": "Gra „Pogoda”: poranne spojrzenie za okno"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-quick-access",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Shows how to add the game to the home screen of the child's device so it opens in one tap, already signed in (mail/service/ProgrammeLetters)",
+    "description": "Discover: батькам дитини, що грає з браузера — додати гру на головний екран телефону чи планшета, вхід одним дотиком",
+    "subject": {
+      "uk": "Гра на екрані телефону: вхід одним дотиком",
+      "en": "Put the game on the home screen: one tap to play",
+      "pl": "Gra na ekranie telefonu: wejście jednym dotknięciem"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-child-theme",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Tells parents the child can choose a world theme: the same games in a look the child likes (mail/service/ProgrammeLetters)",
+    "description": "Discover: батькам дитини, що грає в стандартній темі — дитина може обрати вигляд світу (Кубики, Крижана казка тощо)",
+    "subject": {
+      "uk": "Дитина може обрати вигляд свого світу",
+      "en": "Your child can choose how their world looks",
+      "pl": "Dziecko może wybrać wygląd swojego świata"
+    },
+    "variables": [
+      "PLAN_NOTE",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-weekly-report",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Introduces the Friday report: tasks done, new words, flags, family goal progress and a dinner conversation idea (mail/service/ProgrammeLetters)",
+    "description": "Discover: батькам, які ще не отримують п'ятничний звіт — що в ньому і як увімкнути в «Розсилці»",
+    "subject": {
+      "uk": "П'ятничний лист: тиждень дитини в одному місці",
+      "en": "The Friday letter: your child's week in one place",
+      "pl": "Piątkowy list: tydzień dziecka w jednym miejscu"
+    },
+    "variables": [
+      "PLAN_NOTE",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-companion-speed",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Explains the satellite roll-back that adds up to three tasks when a child thinks long, and how to switch it (mail/service/ProgrammeLetters)",
+    "description": "Discover: батькам дитини, що грає — як працює відкочування супутника, коли його вмикати чи вимикати",
+    "subject": {
+      "uk": "Що робить супутник, коли дитина довго думає",
+      "en": "What the satellite does when your child thinks long",
+      "pl": "Co robi satelita, gdy dziecko długo myśli"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-voice-choice",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Explains that game, voice and parents' area languages are set separately, e.g. an English voice to learn English words (mail/service/ProgrammeLetters)",
+    "description": "Discover: батькам дитини, що грає — мова гри, голосу й кабінету обираються окремо; голос англійською для англійських слів",
+    "subject": {
+      "uk": "Голос гри може говорити англійською",
+      "en": "The game's voice can speak another language",
+      "pl": "Głos w grze może mówić po angielsku"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-galaxy-math",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Invites the family to the Math galaxy: The Shop with real coins, fractions, Number Maze. (mail/service/ProgrammeLetters)",
+    "description": "Discover: запрошення в галактику Математика (Магазин зі справжніми монетами) — для сімей, де діти ще не грали в ігри цієї галактики",
+    "subject": {
+      "uk": "Галактика Математика: рахунок монетами вашої країни",
+      "en": "The Math galaxy: counting with real coins",
+      "pl": "Galaktyka Matematyka: liczenie prawdziwymi monetami"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-galaxy-geography",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Invites the family to the Geography galaxy: flags, map, oceans on a globe, capitals. (mail/service/ProgrammeLetters)",
+    "description": "Discover: запрошення в галактику Географія (прапори, карта, глобус, столиці; спершу своя країна) — для сімей без ігор цієї галактики",
+    "subject": {
+      "uk": "Галактика Географія: прапори, карта і глобус",
+      "en": "The Geography galaxy: flags, maps and a globe",
+      "pl": "Galaktyka Geografia: flagi, mapa i globus"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-galaxy-language",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Invites the family to the Language galaxy: own-language word games plus English word games. (mail/service/ProgrammeLetters)",
+    "description": "Discover: запрошення в галактику Мова (ігри зі словами, Читайко в uk, англійська) — для сімей без ігор цієї галактики",
+    "subject": {
+      "uk": "Галактика Мова: літери, рими і перше читання",
+      "en": "The Language galaxy: letters, rhymes, sentences",
+      "pl": "Galaktyka Język: litery, rymy i zdania"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-galaxy-logic",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Invites the family to the Logic galaxy: patterns, shadows, riddles and reading a clock. (mail/service/ProgrammeLetters)",
+    "description": "Discover: запрошення в галактику Логіка (візерунки, Тіньове Лото, Логічні Задачі, Котра година?) — для сімей без ігор цієї галактики",
+    "subject": {
+      "uk": "Галактика Логіка: візерунки, тіні й годинник",
+      "en": "The Logic galaxy: patterns, shadows and clocks",
+      "pl": "Galaktyka Logika: wzory, cienie i zegar"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-galaxy-astronomy",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Invites the family to the Astronomy galaxy: Parade of Planets, Space Navigator, tied to My World. (mail/service/ProgrammeLetters)",
+    "description": "Discover: запрошення в галактику Астрономія (Парад Планет, Космічний Навігатор; зв'язок з подорожжю до Сонця) — для сімей без ігор цієї галактики",
+    "subject": {
+      "uk": "Галактика Астрономія: планети й сузір'я",
+      "en": "The Astronomy galaxy: planets and stars",
+      "pl": "Galaktyka Astronomia: planety i gwiazdozbiory"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-galaxy-history",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Invites the family to the History galaxy: dinosaurs, time machine, great people and inventions. (mail/service/ProgrammeLetters)",
+    "description": "Discover: запрошення в галактику Історія (динозаври, часова машина, видатні постаті й винаходи світу і своєї країни) — для сімей без ігор цієї галактики",
+    "subject": {
+      "uk": "Галактика Історія: від динозаврів до винаходів",
+      "en": "The History galaxy: from dinosaurs to inventions",
+      "pl": "Galaktyka Historia: od dinozaurów do wynalazków"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-galaxy-ecology",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Invites the family to the Ecology galaxy: Eco Patrol waste sorting and Why Is That? (mail/service/ProgrammeLetters)",
+    "description": "Discover: запрошення в галактику Екологія (Еко-патруль — сортування сміття, Чому так?) — для сімей без ігор цієї галактики",
+    "subject": {
+      "uk": "Галактика Екологія: сортуємо і питаємо «чому?»",
+      "en": "The Ecology galaxy: sorting and asking why",
+      "pl": "Galaktyka Ekologia: segregujemy i pytamy „dlaczego?”"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-galaxy-nature",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Invites the family to the Nature galaxy: Seasons and Months, plus a walk to look at the season. (mail/service/ProgrammeLetters)",
+    "description": "Discover: запрошення в галактику Природа (Пори року і місяці + ідея прогулянки) — для сімей без ігор цієї галактики",
+    "subject": {
+      "uk": "Галактика Природа: пори року і місяці",
+      "en": "The Nature galaxy: seasons and months",
+      "pl": "Galaktyka Przyroda: pory roku i miesiące"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-galaxy-art",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Invites the family to the Art galaxy: Color Mixer and Learning colors. (mail/service/ProgrammeLetters)",
+    "description": "Discover: запрошення в галактику Творчість (Змішувач Кольорів, Вивчаємо кольори) — для сімей без ігор цієї галактики",
+    "subject": {
+      "uk": "Галактика Творчість: змішуємо кольори",
+      "en": "The Art galaxy: mixing colors",
+      "pl": "Galaktyka Sztuka: mieszamy kolory"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-talk-at-dinner",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Three dinner-table questions about what the child learned in the game today, about facts rather than scores. (mail/service/ProgrammeLetters)",
+    "description": "Discover: три питання за вечерею про те, що дитина дізналася в грі (про факт, а не бали). Для всіх родин, де дитина грає.",
+    "subject": {
+      "uk": "Три питання за вечерею про сьогоднішню гру",
+      "en": "Three dinner questions about today's game",
+      "pl": "Trzy pytania przy kolacji o dzisiejszą grę"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-praise-the-effort",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Praise effort and strategy instead of saying the child is smart, with example phrases. (mail/service/ProgrammeLetters)",
+    "description": "Discover: як хвалити зусилля й спосіб, а не «розумницю»; приклади фраз. Для всіх родин, де дитина грає.",
+    "subject": {
+      "uk": "Як хвалити дитину після складної сходинки",
+      "en": "How to praise your child after a hard step",
+      "pl": "Jak chwalić dziecko po trudnym stopniu"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-game-to-real-life",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Carry the game into real life: The Shop at a real store, What Time Is It? with the kitchen clock, flags on a trip. (mail/service/ProgrammeLetters)",
+    "description": "Discover: перенести гру в життя — Магазин у справжній крамниці, «Котра година?» з кухонним годинником, прапори в подорожі.",
+    "subject": {
+      "uk": "Як перенести гру з екрана в життя",
+      "en": "Take the game off the screen and into real life",
+      "pl": "Jak przenieść grę z ekranu do życia"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-replay-is-training",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Replaying a step is training: no new rewards, and why repetition helps learning. (mail/service/ProgrammeLetters)",
+    "description": "Discover: повтор сходинки — це тренування («Чудове тренування!»), без нових нагород, і чому повторювати корисно.",
+    "subject": {
+      "uk": "Чому дитина грає ту саму сходинку ще раз",
+      "en": "Why your child plays the same step again",
+      "pl": "Dlaczego dziecko gra ten sam stopień jeszcze raz"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-keys-and-stations",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): What knowledge keys and knowledge stations are in My World and how the child earns them. (mail/service/ProgrammeLetters)",
+    "description": "Discover: що таке ключі знань і станції знань у «Мій світ» і як дитина їх заробляє.",
+    "subject": {
+      "uk": "Ключі знань і станції знань у «Мій світ»",
+      "en": "Knowledge keys and stations in My World",
+      "pl": "Klucze wiedzy i stacje wiedzy w „Moim świecie”"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-residents-and-chests",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Residents and chests waiting on the game paths; the path shows where each reward waits. (mail/service/ProgrammeLetters)",
+    "description": "Discover: мешканці й скрині, що чекають на шляхах ігор; шлях показує, де чекає нагорода.",
+    "subject": {
+      "uk": "Хто чекає на шляху гри: мешканці й скрині",
+      "en": "Who waits on the game path: residents and chests",
+      "pl": "Kto czeka na ścieżce gry: mieszkańcy i skrzynie"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-a-time-for-play",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): A fixed anchor in the day for play and a small ending ritual so stopping is calm. (mail/service/ProgrammeLetters)",
+    "description": "Discover: постійне місце гри в розпорядку дня (після прогулянки, перед вечерею) і ритуал завершення, щоб зупинка була спокійною.",
+    "subject": {
+      "uk": "Свій час для гри в розпорядку дня",
+      "en": "A set time for play in your day",
+      "pl": "Stała pora na grę w ciągu dnia"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-screen-free-voice-games",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Three screen-free voice games for the car or a queue, inspired by the game's topics. (mail/service/ProgrammeLetters)",
+    "description": "Discover: три голосові ігри без екрана для машини чи черги за темами гри — рахунок, рими, «Я бачу щось…».",
+    "subject": {
+      "uk": "Три ігри без екрана для дороги й черги",
+      "en": "Three screen-free games for the car or a line",
+      "pl": "Trzy zabawy bez ekranu na drogę i do kolejki"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-worksheets-weekend",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Free printable worksheets (math and flags) for the weekend or a trip; button opens the worksheets page. (mail/service/ProgrammeLetters)",
+    "description": "Discover: безкоштовні аркуші для друку (математика й прапори) на вихідні чи в дорогу; кнопка веде на сторінку аркушів.",
+    "subject": {
+      "uk": "Аркуші для друку на вихідні та в дорогу",
+      "en": "Printable worksheets for the weekend or a trip",
+      "pl": "Arkusze do druku na weekend i w podróż"
+    },
+    "variables": [
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-mistake-at-home",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): At home too: name what the child chose, then a hint; the same three-rung hint ladder for homework. (mail/service/ProgrammeLetters)",
+    "description": "Discover: удома теж — спершу назвати, що дитина обрала, потім підказка; та сама драбина з трьох щаблів у домашніх завданнях.",
+    "subject": {
+      "uk": "Підказки вдома: як це робить гра",
+      "en": "Hints at home, the way the game does it",
+      "pl": "Podpowiedzi w domu, tak jak w grze"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-learning-together",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Play alongside your child for ten minutes: ask instead of telling, let the game give the hints. (mail/service/ProgrammeLetters)",
+    "description": "Discover: десять хвилин гри поруч із дитиною — питати замість пояснювати, давати грі підказувати.",
+    "subject": {
+      "uk": "Десять хвилин гри поруч із дитиною",
+      "en": "Ten minutes of play side by side",
+      "pl": "Dziesięć minut gry razem z dzieckiem"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "DISCOVER-ten-minutes-a-day",
+    "about": "DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters): Short regular sessions: small daily steps add up; the fuel bar instead of numbers. (mail/service/ProgrammeLetters)",
+    "description": "Discover: короткі регулярні сесії — маленькі кроки щодня складаються; шкала пального замість цифр.",
+    "subject": {
+      "uk": "Десять хвилин щодня: маленькі кроки складаються",
+      "en": "Ten minutes a day: small steps add up",
+      "pl": "Dziesięć minut dziennie: małe kroki się sumują"
+    },
+    "variables": [
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-math-shop",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces The Shop: paying with real coins and bills of your country, then counting change (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Магазин» — покупки й здача справжніми монетами й купюрами вашої країни",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Магазин»: рахуємо справжні гроші",
+      "en": "{{ params.SUBJECT_HOOK }} · “The Shop”: counting real money",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Sklep”: liczymy prawdziwe pieniądze"
+    },
+    "variables": [
+      "HOOK",
+      "SUBJECT_HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-math-fractions",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Tasty Fractions: from pizza slices and pies to real fraction sums (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Смачні Дроби» — від шматочка піци до прикладів зі справжніми дробами",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Смачні Дроби»: від піци до прикладів",
+      "en": "{{ params.SUBJECT_HOOK }} · “Tasty Fractions”: from pizza to sums",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Smaczne ułamki”: od pizzy do działań"
+    },
+    "variables": [
+      "HOOK",
+      "SUBJECT_HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-math-balance",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Math Scales: balancing a scale with mental counting and predicting which way it tips (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Математичні Ваги» — урівноважити терези рахунком у голові й передбачити, куди вони нахиляться",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Математичні Ваги»: рахунок у голові",
+      "en": "{{ params.SUBJECT_HOOK }} · “Math Scales”: counting in your head",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Matematyczna waga”: liczenie w pamięci"
+    },
+    "variables": [
+      "HOOK",
+      "SUBJECT_HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-math-geometry",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Shape Builder: flat and solid shapes, counting cells, fences and cubes (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Геометричний Конструктор» — пласкі й об'ємні фігури, клітинки, огорожі й кубики",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Геометричний Конструктор»: будуємо фігури",
+      "en": "{{ params.SUBJECT_HOOK }} · “Shape Builder”: geometry by hand",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Geometryczny konstruktor”: budujemy figury"
+    },
+    "variables": [
+      "HOOK",
+      "SUBJECT_HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-math-word-problems",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Story Problems: short real-life stories with pictures, read aloud by the voice (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Задачі» — короткі історії з життя з картинками, голос читає задачу",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Задачі»: математика з маленьких історій",
+      "en": "{{ params.SUBJECT_HOOK }} · “Story Problems”: math in little stories",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Zadania z treścią”: matematyka w historyjkach"
+    },
+    "variables": [
+      "HOOK",
+      "SUBJECT_HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-math-maze",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Number Maze: one path through cells that fit a rule, from sums to fractions (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Числовий Лабіринт» — стежка з клітинок, що підходять під правило (приклади, дроби)",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Числовий Лабіринт»: стежка з прикладів",
+      "en": "{{ params.SUBJECT_HOOK }} · “Number Maze”: a path made of sums",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Liczbowy labirynt”: ścieżka z działań"
+    },
+    "variables": [
+      "HOOK",
+      "SUBJECT_HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-geography-flags",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Guess the Flag: find a flag by the country name, later name the country by its flag (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Вгадай Прапор» — прапори країн світу: знайти прапор за назвою, згодом країну за прапором",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Вгадай Прапор»: країни світу",
+      "en": "{{ params.SUBJECT_HOOK }} · “Guess the Flag”: countries of the world",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Zgadnij flagę”: kraje świata"
+    },
+    "variables": [
+      "HOOK",
+      "SUBJECT_HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-geography-continents",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Put the Map Together: dragging coloured pieces onto an outline map, with names read aloud (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Склади Карту» — контурна карта з кольорових деталей, назви озвучуються",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Склади Карту»: світ із кольорових деталей",
+      "en": "{{ params.SUBJECT_HOOK }} · “Put the Map Together”: a world in pieces",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Ułóż mapę”: świat z kolorowych elementów"
+    },
+    "variables": [
+      "HOOK",
+      "SUBJECT_HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-geography-biomes",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Animals and Natural Zones: sending animals to their home zone, plus who-is-it and odd-one-out puzzles (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Тварини і Природні Зони» — допомогти тваринам дістатися додому, загадки «Хто це?» і «Хто тут зайвий?»",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Тварини і Природні Зони»: хто де живе",
+      "en": "{{ params.SUBJECT_HOOK }} · “Animals and Natural Zones”: who lives where",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Zwierzęta i strefy przyrodnicze”: kto gdzie?"
+    },
+    "variables": [
+      "HOOK",
+      "SUBJECT_HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-geography-capitals",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Capitals: world capitals by country name and famous building, with known ones coming back for review (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Столиці» — столиці світу за назвою країни й найвідомішою спорудою, знайомі повертаються для повторення",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Столиці»: міста й споруди світу",
+      "en": "{{ params.SUBJECT_HOOK }} · “Capitals”: cities and landmarks of the world",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Stolice”: miasta i budowle świata"
+    },
+    "variables": [
+      "HOOK",
+      "SUBJECT_HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-history-dinosaurs",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Dinosaurs: feeding each dinosaur meat or plants and recognising it by a special feature (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Динозаври» — нагодувати динозавра м'ясом чи рослинами й упізнати за прикметою",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Динозаври»: хто що їв",
+      "en": "{{ params.SUBJECT_HOOK }} · “Dinosaurs”: who ate what",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Dinozaury”: kto co jadł"
+    },
+    "variables": [
+      "HOOK",
+      "SUBJECT_HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-history-inventions",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Great Inventions of the World: inventors, jigsaw inventions and the explorer's case mysteries (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Видатні Винаходи Світу» — винахідники, пазли з винаходів і загадки валізи дослідника",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Видатні Винаходи Світу»: хто що придумав",
+      "en": "{{ params.SUBJECT_HOOK }} · “Great Inventions”: who thought of what",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Wielkie wynalazki świata”: kto co wymyślił"
+    },
+    "variables": [
+      "HOOK",
+      "SUBJECT_HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-logic-riddles",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Logic Riddles: short detective-style stories to reason through, read aloud by the voice (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Логічні Задачі» — короткі історії, які треба розгадати, як детектив; голос читає задачу",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Логічні Задачі»: міркуємо, як детектив",
+      "en": "{{ params.SUBJECT_HOOK }} · “Logic Riddles”: think like a detective",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Zagadki logiczne”: myślimy jak detektyw"
+    },
+    "variables": [
+      "HOOK",
+      "SUBJECT_HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-logic-clock",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces What Time Is It?: reading analogue clocks, phrases like half past five, and 24-hour time (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Котра година?» — час на стрілковому годиннику, «пів на шосту», ранок/вечір і 24-годинний час",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Котра година?»: вчимося читати час",
+      "en": "{{ params.SUBJECT_HOOK }} · “What Time Is It?”: learning to tell time",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Która godzina?”: uczymy się zegara"
+    },
+    "variables": [
+      "HOOK",
+      "SUBJECT_HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-logic-patterns",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Rhythm and Patterns: working out the rule of a picture row and continuing the pattern (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Ритм і Візерунки» — розгадати правило ряду малюнків і продовжити візерунок",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Ритм і Візерунки»: що буде далі?",
+      "en": "{{ params.SUBJECT_HOOK }} · “Rhythm and Patterns”: what comes next?",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Rytm i wzory”: co będzie dalej?"
+    },
+    "variables": [
+      "HOOK",
+      "SUBJECT_HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-astronomy-planets",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Parade of Planets: the eight planets in order from the Sun and facts about each one (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Парад Планет» — вісім планет по порядку від Сонця й цікаві факти про кожну",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Парад Планет»: подорож Сонячною системою",
+      "en": "{{ params.SUBJECT_HOOK }} · “Parade of Planets”: a Solar System tour",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Parada planet”: podróż po Układzie Słonecznym"
+    },
+    "variables": [
+      "HOOK",
+      "SUBJECT_HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-astronomy-constellations",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Space Navigator: joining stars in number order and finding constellations in the night sky (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Космічний Навігатор» — з'єднати зорі по порядку й знайти сузір'я на нічному небі",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Космічний Навігатор»: шукаємо сузір'я",
+      "en": "{{ params.SUBJECT_HOOK }} · “Space Navigator”: finding constellations",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Kosmiczny nawigator”: szukamy gwiazdozbiorów"
+    },
+    "variables": [
+      "HOOK",
+      "SUBJECT_HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  },
+  {
+    "name": "PLAN_RHYTHM-art-mixer",
+    "about": "PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters): Introduces Color Mixer: mixing paints to match a sample, with the bowl showing lighter, darker or just right (mail/service/ProgrammeLetters)",
+    "description": "PLAN_RHYTHM: гра «Змішувач Кольорів» — змішати фарби за зразком; чаша показує, світліше, темніше чи саме те",
+    "subject": {
+      "uk": "{{ params.SUBJECT_HOOK }} · «Змішувач Кольорів»: як народжується колір",
+      "en": "{{ params.SUBJECT_HOOK }} · “Color Mixer”: how colours are born",
+      "pl": "{{ params.SUBJECT_HOOK }} · „Mieszalnik Kolorów”: jak rodzi się kolor"
+    },
+    "variables": [
+      "HOOK",
+      "SUBJECT_HOOK",
+      "BUTTON_URL",
+      "MANAGE_URL"
+    ]
+  }
+]

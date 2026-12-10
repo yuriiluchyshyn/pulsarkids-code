@@ -149,6 +149,7 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
       `<label class="sheet-gate-label" for="sheet-gate-email">${esc(g('email'))}</label>`,
       `<input id="sheet-gate-email" class="sheet-gate-input" type="email" name="email" autocomplete="email" inputmode="email" required placeholder="${esc(g('placeholder'))}" />`,
       `<input class="sheet-gate-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />`,
+      `<label class="sheet-gate-news"><input type="checkbox" name="noNews" data-gate-no-news /> <span>${esc(g('noNews'))}</span></label>`,
       `<p class="sheet-gate-error" data-gate-error role="alert" hidden></p>`,
       `<button class="btn btn-try" type="submit" data-gate-submit>${esc(g('submit'))}</button>`,
       `<p class="sheet-gate-note">${esc(g('note'))}</p>`,

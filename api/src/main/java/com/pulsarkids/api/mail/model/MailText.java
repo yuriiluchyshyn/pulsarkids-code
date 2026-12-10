@@ -1,12 +1,14 @@
 package com.pulsarkids.api.mail.model;
 
-import com.pulsarkids.api.core.Plural;
+import com.pulsarkids.api.common.i18n.Plural;
 import java.util.Arrays;
 import java.util.List;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-/** The words of the mail module's letters, kept in `messages_<lang>.properties` under `key` (read through `Messages`). */
+/** The words of the mail module's letters, kept in `messages/mail*_<lang>.properties` under `key` (read through `Messages`). */
 @Getter
+@AllArgsConstructor
 public enum MailText {
   DIGEST_SUBJECT("mail.digest.subject"),
   DIGEST_SUBJECT_QUIET("mail.digest.subjectQuiet"),
@@ -41,6 +43,15 @@ public enum MailText {
   DIGEST_NAMED("mail.digest.named"),
   LOCKED_SUBJECT("mail.locked.subject"),
   LOCKED_LINE("mail.locked.line"),
+  /** The greeting of a plan bought or changed (`PlanWelcomeLetter`): the plan's name in each; the trial's last day. */
+  PLAN_WELCOME_SUBJECT("mail.plan_welcome.subject"),
+  PLAN_WELCOME_TITLE("mail.plan_welcome.title"),
+  PLAN_WELCOME_INTRO("mail.plan_welcome.intro"),
+  PLAN_WELCOME_TRIAL("mail.plan_welcome.trial"),
+  /** The note of a DISCOVER letter about what the family's plan lacks: the plan that has it. */
+  DISCOVER_PLAN_BASIC("mail.discover.plan.basic"),
+  DISCOVER_PLAN_FAMILY("mail.discover.plan.family"),
+  DISCOVER_PLAN_MAX("mail.discover.plan.max"),
   /** The one letter a demo account gets (`DemoLetter`). */
   DEMO_SUBJECT("mail.demo.subject"),
   DEMO_TEXT("mail.demo.text"),
@@ -49,7 +60,7 @@ public enum MailText {
   DEMO_BADGE_TRIAL("mail.demo.badge.trial", true),
   DEMO_UPGRADE("mail.demo.upgrade"),
   DEMO_UPGRADE_TRIAL("mail.demo.upgrade.trial", true),
-  /** Texts with a number keep a key per form (`core/Plural`): `<key>.one|few|many`. */
+  /** Texts with a number keep a key per form (`common/i18n/Plural`): `<key>.one|few|many`. */
   ENGAGEMENT_PROGRESS("mail.engagement.progress", true),
   ENGAGEMENT_PROGRESS_WEEK("mail.engagement.progressWeek", true),
   ENGAGEMENT_FREE_GAMES("mail.engagement.freeGames", true),
@@ -108,16 +119,11 @@ public enum MailText {
   NOTICE_FROM("mail.notice.from");
 
   private final String key;
-  /** A text with a number: its words are kept under `key.one`, `key.few` and `key.many` (`core/Plural`). */
+  /** A text with a number: its words are kept under `key.one`, `key.few` and `key.many` (`common/i18n/Plural`). */
   private final boolean plural;
 
   MailText(String key) {
     this(key, false);
-  }
-
-  MailText(String key, boolean plural) {
-    this.key = key;
-    this.plural = plural;
   }
 
   /** Every key the text is kept under. */

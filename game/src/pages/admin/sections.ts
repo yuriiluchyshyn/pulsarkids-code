@@ -20,7 +20,6 @@ export interface Section {
  */
 export const SECTIONS: Section[] = [
   { path: '/admin', icon: 'users', label: 'Акаунти' },
-  { path: '/admin/feedback', icon: 'letter', label: 'Звернення' },
   {
     path: '/admin/mail',
     icon: 'mail',
@@ -31,10 +30,10 @@ export const SECTIONS: Section[] = [
       { to: '/admin/mail/answers', icon: 'chart', label: 'Відповіді' },
       { to: '/admin/mail/notices', icon: 'sheet', label: 'Зміни умов' },
       { to: '/admin/mail/outbox', icon: 'queue', label: 'Черга' },
+      { to: '/admin/mail/scenarios', icon: 'tools', label: 'Сценарії' },
       { to: '/admin/mail/templates', icon: 'sheet', label: 'Шаблони' },
     ],
   },
-  { path: '/admin/leads', icon: 'sheet', label: 'Аркуші: пошта' },
   { path: '/admin/links', icon: 'link', label: 'Посилання' },
   { path: '/admin/referrals', icon: 'gift', label: 'Запрошення' },
   {
@@ -52,6 +51,7 @@ export const SECTIONS: Section[] = [
     label: 'Налаштування',
     pages: [
       { to: '/admin/settings', icon: 'gear', label: 'Основне' },
+      { to: '/admin/settings/mailing', icon: 'mail', label: 'Розсилка' },
       { to: '/admin/settings/speech', icon: 'speech', label: 'Google Speech' },
       { to: '/admin/settings/plans', icon: 'plans', label: 'Плани та вітрина' },
     ],

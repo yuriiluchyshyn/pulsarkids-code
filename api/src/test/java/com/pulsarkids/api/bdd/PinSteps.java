@@ -1,5 +1,6 @@
 package com.pulsarkids.api.bdd;
 
+import com.pulsarkids.api.model.account.AccountFields;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -7,11 +8,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.pulsarkids.api.core.Json;
+import com.pulsarkids.api.common.json.Json;
 import com.pulsarkids.api.model.Fields;
-import com.pulsarkids.api.service.ChildLoginService;
-import com.pulsarkids.api.service.SchemaService;
-import com.pulsarkids.api.web.Routes;
+import com.pulsarkids.api.service.child.ChildLoginService;
+import com.pulsarkids.api.service.schema.SchemaService;
+import com.pulsarkids.api.http.Routes;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -117,7 +118,7 @@ public class PinSteps {
 
   @Given("в родині є Марко з кодом {string}, Оля з кодом {string} і Ліна без коду")
   public void family(String marko, String olia) throws Exception {
-    parent = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, "pin-" + tag + "@example.com", Fields.CREATE, true), null).body().get("token").asText();
+    parent = send("POST", Routes.AUTH_LOGIN, Map.of(Fields.EMAIL, "pin-" + tag + "@example.com", AccountFields.CREATE, true), null).body().get("token").asText();
     for (String[] k : new String[][] {{"Марко", "m"}, {"Оля", "o"}, {"Ліна", "l"}}) ids.put(k[0], k[1] + "_" + tag);
     Answer saved = send("PUT", Routes.STATE, Map.of("state", Map.of("activeChildId", idOf("Марко"), "children",
         List.of(kid(idOf("Марко"), "Марко", marko), kid(idOf("Оля"), "Оля", olia), kid(idOf("Ліна"), "Ліна", null)))), parent);

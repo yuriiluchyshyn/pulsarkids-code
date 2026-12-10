@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes the engagement programme's letters (days 0, 1, 3, 7, 14; from day 1 on in two wordings: `played` — the family
-// plays, `new` — it has not begun) in three languages into pulsar-kids-mail-templates/resend/, in the look of
+// plays, `new` — it has not begun) in three languages into pulsar-kids-mail-templates/email-templates/, in the look of
 // mail-layout.mjs: one thought, its points as cards, one button; days 7 and 14 carry the two periods of Family, day 1
 // three tasks of the real game (scripts/mail-tasks.mjs).
 // The fixed words are here; what changes from family to family comes from the API as {{{VARIABLES}}}
@@ -158,12 +158,12 @@ const LETTERS = {
   'fourteen-new': (w) => [p('{{{PLAN}}}'), p(w.all), offer(w), sign(w)],
 };
 
-for (const file of fs.readdirSync(OUT)) if (/^engagement-day-.*\.html$/.test(file)) fs.unlinkSync(path.join(OUT, file));
+for (const lang of ['uk', 'en', 'pl']) for (const file of fs.readdirSync(path.join(OUT, lang))) if (/^ENGAGEMENT-day-.*\.html$/.test(file)) fs.unlinkSync(path.join(OUT, lang, file));
 let written = 0;
 for (const [name, body] of Object.entries(LETTERS)) {
   for (const [lang, w] of Object.entries(WORDS)) {
-    fs.writeFileSync(path.join(OUT, `engagement-day-${name}.${lang}.html`), page(lang, body(w, lang), manage(w.why, w.manage)));
+    fs.writeFileSync(path.join(OUT, lang, `ENGAGEMENT-day-${name}.html`), page(lang, body(w, lang), manage(w.why, w.manage)));
     written++;
   }
 }
-console.log(`${written} templates → pulsar-kids-mail-templates/resend/engagement-day-*.html`);
+console.log(`${written} templates → pulsar-kids-mail-templates/email-templates/<lang>/ENGAGEMENT-day-*.html`);

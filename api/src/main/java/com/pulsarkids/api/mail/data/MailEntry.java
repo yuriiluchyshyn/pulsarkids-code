@@ -36,10 +36,11 @@ public class MailEntry {
   private String bodyText;
   private String bodyHtml;
 
-  /** `[{ filename, contentType, size }]` — names only: the files stay with Resend (30 days) and in the owner's Gmail. */
+  /** `[{ filename, contentType, size }]` — names only: the files stay in the owner's Gmail. */
   @JdbcTypeCode(SqlTypes.JSON)
   private JsonNode attachments;
 
+  /** The mail service's id of the letter (Brevo's `messageId`; the column keeps the name from Resend's time). */
   private String resendId;
   /** `MailStatus`: sent, failed, received. */
   private String status;

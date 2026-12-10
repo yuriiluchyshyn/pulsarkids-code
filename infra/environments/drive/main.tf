@@ -90,13 +90,13 @@ locals {
 resource "github_actions_secret" "google_oauth_client" {
   repository      = var.github_repository
   secret_name     = "GOOGLE_OAUTH_CLIENT"
-  plaintext_value = local.oauth_client
+  value           = local.oauth_client
 }
 
 resource "github_actions_secret" "google_drive_refresh_token" {
   repository      = var.github_repository
   secret_name     = "GOOGLE_DRIVE_REFRESH_TOKEN"
-  plaintext_value = local.refresh_token
+  value           = local.refresh_token
 }
 
 # --- GitHub: the passphrase the nightly database backup is encrypted with (db-backup.yml, docs/architecture/backups.md)
@@ -104,5 +104,5 @@ resource "github_actions_secret" "google_drive_refresh_token" {
 resource "github_actions_secret" "backup_passphrase" {
   repository      = var.github_repository
   secret_name     = "BACKUP_PASSPHRASE"
-  plaintext_value = trimspace(file(var.passphrase_file))
+  value           = trimspace(file(var.passphrase_file))
 }

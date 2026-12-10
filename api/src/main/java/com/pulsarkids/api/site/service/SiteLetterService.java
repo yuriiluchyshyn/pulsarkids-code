@@ -1,25 +1,25 @@
 package com.pulsarkids.api.site.service;
 
+import com.pulsarkids.api.mail.core.MailHtml;
 import com.pulsarkids.api.mail.model.MailKind;
-import com.pulsarkids.api.mail.service.MailSender;
-import com.pulsarkids.api.core.Env;
-import com.pulsarkids.api.core.FeedbackRules;
-import com.pulsarkids.api.core.Mail;
-import com.pulsarkids.api.core.Secrets;
-import com.pulsarkids.api.core.Vars;
-import com.pulsarkids.api.data.entity.Feedback;
-import com.pulsarkids.api.model.FeedbackKind;
+import com.pulsarkids.api.mail.model.MailTemplate;
+import com.pulsarkids.api.mail.service.delivery.MailSender;
+import com.pulsarkids.api.common.env.Env;
+import com.pulsarkids.api.core.feedback.FeedbackRules;
+import com.pulsarkids.api.core.brevo.Mail;
+import com.pulsarkids.api.common.security.Secrets;
+import com.pulsarkids.api.common.env.Vars;
+import com.pulsarkids.api.data.feedback.Feedback;
+import com.pulsarkids.api.model.feedback.FeedbackKind;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Text;
 import com.pulsarkids.api.model.Wire;
-import com.pulsarkids.api.service.FeedbackService;
-import com.pulsarkids.api.service.Messages;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
+import com.pulsarkids.api.service.feedback.FeedbackService;
+import com.pulsarkids.api.service.i18n.Messages;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Pattern;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -36,18 +36,12 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class SiteLetterService {
-  /** Where the owner's side of the letters is, on the parents' portal. */
-  private static final String ADMIN_PAGE = "/admin/feedback";
   /** What a letter's upload ticket is made from. */
   private static final String TICKET = "feedback:";
 
   /** How a letter is laid out, whatever its language. */
   private static final String RULE = "—";
   private static final String LIST = ", ";
-  private static final String QUOTE = "> ";
-  private static final String SIGNATURE = "— Pulsar Kids";
-  private static final Pattern LOCAL = Pattern.compile("^(localhost|127\\.|10\\.|192\\.168\\.)|\\.vercel\\.app$");
-  private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd.MM.yyyy").withZone(ZoneId.of("Europe/Kyiv"));
 
   private final FeedbackService feedback;
   private final Messages messages;
@@ -61,15 +55,6 @@ public class SiteLetterService {
   /** The sender's address is kept only as a hash, to count letters per sender. */
   public static String senderOf(String clientIp) {
     return Secrets.sha256Hex(Env.jwtSecret() + ":" + clientIp).substring(0, 32);
-  }
-
-  /** Where the owner answers: the admin page lives on the parents' portal. */
-  public static String adminUrl(String host) {
-    String own = Env.get(Vars.PARENTS_URL, "").strip().replaceFirst("/+$", "");
-    if (!own.isEmpty()) return own + ADMIN_PAGE;
-    // A developer's machine: the game's dev server holds both portals.
-    if (host.isEmpty() || LOCAL.matcher(host).find()) return "http://" + (host.isEmpty() ? "localhost" : host.replaceFirst(":\\d+$", "")) + ":4321/admin/feedback";
-    return com.pulsarkids.api.core.Portals.parentsOf("https://" + host) + ADMIN_PAGE;
   }
 
   /** The language the owner reads their mail in (`OWNER_LANG`; Ukrainian unless said otherwise). */
@@ -94,7 +79,7 @@ public class SiteLetterService {
    * (`mailedAt` / `mailError`), and the files stay in the database until the
    * letter has really left.
    */
-  public boolean deliver(Feedback letter, String host) {
+  public boolean deliver(Feedback letter) {
     try {
       Lang lang = ownerLang();
       List<FeedbackRules.FileInfo> files = FeedbackService.filesOf(letter);
@@ -110,8 +95,6 @@ public class SiteLetterService {
       String kindName = kind == null ? letter.getKind() : messages.of(kind, lang);
       boolean noAddress = letter.getEmail() == null || letter.getEmail().isEmpty();
       List<String> lines = new ArrayList<>(List.of(
-          letter.getMessage(),
-          "",
           RULE,
           messages.of(Text.MAIL_LETTER_KIND, lang, kindName),
           messages.of(Text.MAIL_LETTER_FROM, lang, noAddress ? messages.of(Text.MAIL_LETTER_NO_ADDRESS, lang) : letter.getEmail())));
@@ -120,12 +103,15 @@ public class SiteLetterService {
       }
       if (!lost.isEmpty()) lines.add(messages.of(Text.MAIL_LETTER_LOST, lang, String.join(LIST, lost)));
       lines.add(messages.of(Text.MAIL_LETTER_BROWSER, lang, letter.getUserAgent() == null || letter.getUserAgent().isEmpty() ? RULE : letter.getUserAgent()));
-      lines.add(messages.of(Text.MAIL_LETTER_ANSWER_AT, lang, adminUrl(host)));
+      if (!noAddress) lines.add(messages.of(Text.MAIL_LETTER_REPLY_HERE, lang));
 
-      // Recorded in the conversation of the person who wrote (the admin's «Пошта»), files by name only.
-      mailer.send(new MailSender.Outgoing(MailKind.FEEDBACK, Mail.ownerFrom(), Mail.ownerMailbox(), noAddress ? Mail.ownerMailbox() : letter.getEmail(),
-          messages.of(Text.MAIL_LETTER_SUBJECT, lang, kindName, String.valueOf(letter.getId())),
-          String.join("\n", lines), null, noAddress ? null : letter.getEmail(), attachments, java.util.Map.of()));
+      String subject = messages.of(Text.MAIL_LETTER_SUBJECT, lang, kindName, String.valueOf(letter.getId()));
+      String details = String.join("\n", lines);
+      // Brevo's template `site-letter`; recorded in the conversation of the person who wrote (the admin's «Пошта»), files by name only.
+      mailer.sendTemplate(new MailSender.Outgoing(MailKind.FEEDBACK, Mail.ownerFrom(), Mail.ownerMailbox(), noAddress ? Mail.ownerMailbox() : letter.getEmail(),
+          subject, letter.getMessage() + "\n\n" + details, null, noAddress ? null : letter.getEmail(), attachments, Map.of()),
+          MailTemplate.SITE_LETTER, Map.of("TITLE", MailHtml.escape(subject), "TEXT", MailHtml.escape(letter.getMessage()), "DETAILS", MailHtml.escape(details),
+              MailTemplate.LANG, lang.wire()));
       feedback.markMailed(letter.getId(), null);
       return true;
     } catch (Exception err) {
@@ -137,15 +123,5 @@ public class SiteLetterService {
       }
       return false;
     }
-  }
-
-  /** The owner's answer, sent to the address the letter came with — in the language the letter was written in. */
-  public void mailReply(Feedback letter, String reply) {
-    Lang lang = langOf(letter);
-    StringBuilder quoted = new StringBuilder();
-    for (String line : letter.getMessage().split("\n", -1)) quoted.append(quoted.isEmpty() ? "" : "\n").append(QUOTE).append(line);
-    mailer.send(MailSender.Outgoing.toFamily(MailKind.REPLY, letter.getEmail(),
-        messages.of(Text.MAIL_REPLY_SUBJECT, lang),
-        reply + "\n\n" + SIGNATURE + "\n\n" + messages.of(Text.MAIL_REPLY_YOU_WROTE, lang, DAY.format(letter.getCreatedAt())) + "\n" + quoted));
   }
 }

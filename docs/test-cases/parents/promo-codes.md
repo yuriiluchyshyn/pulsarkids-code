@@ -1,7 +1,7 @@
 # Промокоди й партнерські посилання
 
 Область: parents
-Код: `api/…/promo/web/PromoController.java`, `api/…/service/SubscriptionService.java` (`signedIn`, `takeCode`, `codeView`, `freeSubscription`), `game/src/core/app/promo.ts`, `game/src/pages/auth/PromoBanner.tsx`, `game/src/components/parent/AccountSettingsModal.tsx`
+Код: `api/…/promo/web/PromoController.java`, `api/…/service/billing/subscription/` (`signedIn`, `takeCode`, `codeView`, `freeSubscription`), `game/src/core/app/promo.ts`, `game/src/pages/auth/PromoBanner.tsx`, `game/src/components/parent/AccountSettingsModal.tsx`
 Опис: `docs/architecture/promo-codes.md`, `docs/architecture/api-code-implementation/billing.md`
 
 Промокод партнера — промокод Stripe. Кейси проходять на пісочниці Stripe (🧪 тестовий режим).

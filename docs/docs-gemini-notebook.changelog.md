@@ -6,11 +6,35 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
-| 2026-12-09 20:16 | `098e9c681816` | +2: `architecture/star-path.md`, `test-cases/platform/star-path.md`; змінено 10: `architecture/README.md`, `architecture/checkpoint-review-levels.md`, `architecture/hub-scene.md`, `architecture/path-length.md`, `architecture/game-code-implementation/browser-support.md` та ще 5 | ✓ 2026-12-09 20:19 |
-| 2026-12-07 16:10 | `39b18370041b` | змінено 3: `architecture/hub-scene.md`, `specs/features/hub-orbit.feature`, `test-cases/platform/hub.md` | ✓ 2026-12-09 18:55 |
-| 2026-12-07 13:17 | `19f93f9cd1fc` | змінено 7: `architecture/hub-scene.md`, `architecture/game-code-implementation/browser-support.md`, `architecture/code-guide/micro-kernel-plugins.md`, `architecture/code-guide/screen-time.md`, `architecture/code-guide/workspace-commands-hosting.md` та ще 2 | ✓ 2026-12-07 13:19 |
-| 2026-12-07 12:08 | `b2a8aa8bb965` | +2: `architecture/hub-scene.md`, `specs/features/hub-orbit.feature`; змінено 2: `architecture/README.md`, `architecture/code-guide/micro-kernel-plugins.md` | ✓ 2026-12-07 12:11 |
-| 2026-12-07 11:00 | `13da312683a8` | змінено 5: `architecture/code-guide/admin-area.md`, `architecture/code-guide/engine-and-presentation.md`, `test-cases/platform/hub.md`, `test-cases/platform/tap-to-read.md`, `test-cases/site/email-demo.md` | ✓ 2026-12-07 11:02 |
+| 2026-12-09 18:45 | `f77f6e9b8e19` | змінено 1: `architecture/testing.md` | ✓ 2026-12-09 18:48 |
+| 2026-12-09 17:59 | `7a0a93a04896` | змінено 3: `architecture/emails.md`, `architecture/code-guide/admin-area.md`, `legal/data-retention-policy.md` | ✓ 2026-12-09 18:00 |
+| 2026-12-09 17:51 | `81b682e4d8fd` | змінено 1: `specs/features/plan-welcome-letter.feature` | ✓ 2026-12-09 17:53 |
+| 2026-12-09 16:51 | `8888893bbbd8` | змінено 2: `architecture/testing.md`, `specs/features/first-child-wizard.feature` | ✓ 2026-12-09 16:52 |
+| 2026-12-09 15:38 | `5fd1de299970` | змінено 1: `architecture/code-guide/api.md` | ✓ 2026-12-09 15:40 |
+| 2026-12-09 14:43 | `c54910aa1372` | змінено 25: `architecture/child-country.md`, `architecture/demo-access.md`, `architecture/emails.md`, `architecture/mail-templates.md`, `architecture/plans.md` та ще 20 | ✓ 2026-12-09 14:45 |
+| 2026-12-09 12:04 | `992f882a82e1` | змінено 27: `architecture/account-erasure.md`, `architecture/child-country.md`, `architecture/demo-access.md`, `architecture/emails.md`, `architecture/environment.md` та ще 22 | ✓ 2026-12-09 12:06 |
+| 2026-12-09 11:09 | `8e853dc06ff6` | +1: `test-cases/parents/plan-rhythm-programme.md`; змінено 4: `architecture/emails.md`, `specs/features/info-programmes.feature`, `test-cases/parents/discover-programme.md`, `test-cases/parents/info-programmes.md` | ✓ 2026-12-09 11:10 |
+| 2026-12-09 10:26 | `8cc9760e553b` | +1: `specs/features/plan-rhythm-programme.feature`; змінено 1: `specs/features/discover-programme.feature` | ✓ 2026-12-09 10:27 |
+| 2026-12-09 09:58 | `fb3217a0bfc5` | змінено 5: `architecture/emails.md`, `specs/features/discover-programme.feature`, `specs/features/info-programmes.feature`, `test-cases/parents/discover-programme.md`, `test-cases/parents/info-programmes.md` | ✓ 2026-12-09 10:00 |
+| 2026-12-08 17:16 | `433342bfe9b6` | +2: `specs/features/discover-programme.feature`, `test-cases/parents/discover-programme.md`; змінено 3: `architecture/emails.md`, `architecture/code-guide/admin-area.md`, `specs/README.md` | ✓ 2026-12-08 17:18 |
+| 2026-12-08 15:38 | `e6e79a19fd84` | змінено 3: `architecture/api-code-implementation/billing.md`, `architecture/code-guide/pricing-and-stripe.md`, `architecture/code-guide/workspace-commands-hosting.md` | ✓ 2026-12-08 15:40 |
+| 2026-12-08 15:18 | `60d8b9495e2f` | +1: `specs/features/admin-mail-timeline.feature`; змінено 2: `architecture/emails.md`, `architecture/code-guide/admin-area.md` | ✓ 2026-12-08 15:20 |
+| 2026-12-08 13:50 | `53cc80eee9aa` | змінено 5: `specs/features/admin-mail-templates.feature`, `specs/features/brevo-letters.feature`, `specs/features/email-demo-access.feature`, `specs/features/engagement-letters.feature`, `specs/features/plan-welcome-letter.feature` | ✓ 2026-12-08 13:51 |
+| 2026-12-08 13:41 | `cf820b9753b7` | +3: `architecture/versions.md`, `specs/features/info-programmes.feature`, `test-cases/parents/info-programmes.md`; змінено 3: `architecture/README.md`, `architecture/emails.md`, `specs/README.md` | ✓ 2026-12-08 13:42 |
+| 2026-12-08 11:29 | `8ecdcf2fbd08` | змінено 1: `architecture/docs-sync.md` | ✓ 2026-12-08 11:30 |
+| 2026-12-08 11:15 | `5e3269c91274` | змінено 1: `architecture/docs-sync.md` | ✓ 2026-12-08 11:16 |
+| 2026-12-08 11:03 | `491828c83487` | змінено 1: `architecture/emails.md` | ✓ 2026-12-08 11:05 |
+| 2026-12-08 10:58 | `031f5fec5fac` | змінено 4: `architecture/emails.md`, `specs/features/brevo-letters.feature`, `specs/features/engagement-letters.feature`, `test-cases/parents/engagement-letters.md` | ✓ 2026-12-08 11:01 |
+| 2026-12-08 10:29 | `6476ffe35bc1` | змінено 10: `architecture/README.md`, `architecture/emails.md`, `architecture/mail-templates.md`, `architecture/api-code-implementation/billing.md`, `architecture/code-guide/admin-area.md` та ще 5 | ✓ 2026-12-08 10:31 |
+| 2026-12-08 09:08 | `3c5de81f0d83` | змінено 15: `architecture/account-erasure.md`, `architecture/emails.md`, `architecture/environment.md`, `architecture/mail-templates.md`, `architecture/modules.md` та ще 10 | ✓ 2026-12-08 09:11 |
+| 2026-12-08 02:35 | `765f27bcf2d8` | змінено 10: `architecture/account-erasure.md`, `architecture/emails.md`, `architecture/portals.md`, `architecture/api-code-implementation/external-services.md`, `architecture/game-code-implementation/game-architecture.md` та ще 5 | ✓ 2026-12-08 02:37 |
+| 2026-12-08 01:04 | `a9b14e1b4584` | +1: `specs/features/plan-welcome-letter.feature`; змінено 6: `architecture/emails.md`, `architecture/mail-templates.md`, `specs/features/admin-mail-templates.feature`, `specs/features/brevo-letters.feature`, `specs/features/email-demo-access.feature` та ще 1 | ✓ 2026-12-08 01:06 |
+| 2026-12-07 22:20 | `4cf15bf52807` | +1: `specs/features/mail-subscriptions-brevo.feature`; змінено 3: `architecture/emails.md`, `specs/features/admin-mail-templates.feature`, `specs/features/brevo-letters.feature` | ✓ 2026-12-07 22:23 |
+| 2026-12-07 21:19 | `40697ba18dcc` | змінено 2: `architecture/emails.md`, `specs/features/brevo-letters.feature` | ✓ 2026-12-07 21:21 |
+| 2026-12-07 20:58 | `e9cf06b8c2ee` | змінено 3: `architecture/api-code-implementation/external-services.md`, `specs/features/admin-mail-templates.feature`, `specs/features/brevo-letters.feature` | ✓ 2026-12-07 21:01 |
+| 2026-12-07 19:16 | `7de7ad9757a4` | змінено 3: `architecture/website-code-implementation/site-structure.md`, `test-cases/site/consent.md`, `test-cases/site/landing-simplification.md` | ✓ 2026-12-07 19:19 |
+| 2026-12-07 19:11 | `cc69dacefe6b` | змінено 3: `architecture/website-code-implementation/site-structure.md`, `test-cases/site/consent.md`, `test-cases/site/landing-simplification.md` | — |
+| 2026-12-07 18:54 | `15e54c67d85c` | +1: `specs/features/brevo-letters.feature`; змінено 12: `architecture/demo-access.md`, `architecture/emails.md`, `architecture/infrastructure.md`, `architecture/showcase-themes-and-offers.md`, `architecture/code-guide/accounts.md` та ще 7 | ✓ 2026-12-07 18:58 |
 | 2026-12-07 10:49 | `40a6b077ec3c` | змінено 2: `architecture/website-code-implementation/site-structure.md`, `test-cases/site/landing-simplification.md` | ✓ 2026-12-07 10:51 |
 | 2026-12-07 10:36 | `1a5f97587664` | змінено 2: `architecture/website-code-implementation/site-structure.md`, `test-cases/site/landing-simplification.md` | ✓ 2026-12-07 10:38 |
 | 2026-12-07 10:11 | `90522bbcf35a` | змінено 1: `architecture/emails.md` | ✓ 2026-12-07 10:13 |

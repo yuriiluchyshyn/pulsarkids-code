@@ -5,10 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.pulsarkids.api.core.Weeks;
-import com.pulsarkids.api.mail.service.DigestService;
-import com.pulsarkids.api.model.PlanTier;
-import com.pulsarkids.api.web.Routes;
+import com.pulsarkids.api.common.time.Weeks;
+import com.pulsarkids.api.mail.service.digest.DigestService;
+import com.pulsarkids.api.model.plans.PlanTier;
+import com.pulsarkids.api.http.Routes;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -38,6 +38,12 @@ public class DigestSteps {
   int port;
 
   @Autowired
+  private com.pulsarkids.api.mail.service.subscriptions.MailSwitches switches;
+
+  @Autowired
+  private com.pulsarkids.api.data.account.ParentRepository switchParents;
+
+  @Autowired
   JdbcTemplate db;
 
   @Autowired
@@ -47,7 +53,7 @@ public class DigestSteps {
   private int family;
   private String child;
   private JsonNode told;
-  private final Instant friday = ZonedDateTime.now(ZONE).with(TemporalAdjusters.nextOrSame(DayOfWeek.FRIDAY)).with(LocalTime.of(17, 45)).toInstant();
+  private final Instant friday = ZonedDateTime.now(ZONE).with(TemporalAdjusters.nextOrSame(DayOfWeek.FRIDAY)).with(LocalTime.of(18, 45)).toInstant();
 
   @After("@api")
   public void end() {
@@ -73,7 +79,7 @@ public class DigestSteps {
 
   @Given("родина вимкнула щотижневий звіт")
   public void off() {
-    db.update("UPDATE wk_parents SET digest_emails = false WHERE id = ?", family);
+    com.pulsarkids.api.support.StubSwitches.set(switches, switchParents, family, Map.of(com.pulsarkids.api.mail.model.MailSwitch.DIGEST, false));
   }
 
   private void tell(String childId, String fact) throws Exception {
@@ -82,7 +88,7 @@ public class DigestSteps {
 
   /** The id of a fact by its Ukrainian text, as the game would name it. */
   private static String idOf(String text) throws Exception {
-    try (var lines = new BufferedReader(new InputStreamReader(DigestSteps.class.getResourceAsStream("/facts.tsv"), StandardCharsets.UTF_8))) {
+    try (var lines = new BufferedReader(new InputStreamReader(DigestSteps.class.getResourceAsStream("/content/facts.tsv"), StandardCharsets.UTF_8))) {
       return lines.lines().map((line) -> line.split("\t")).filter((row) -> row[3].equals(text)).findFirst().orElseThrow()[0];
     }
   }
@@ -111,10 +117,12 @@ public class DigestSteps {
 
   @When("надходить п'ятничний звіт")
   public void letter() {
+    com.pulsarkids.api.support.StubLetters.clear();
     digests.pass(friday);
-    List<JsonNode> letters = world.to(family);
+    // Brevo's automation «Звіт тижня» sends it: what the contact is given (`StubLetters`).
+    List<com.pulsarkids.api.mail.service.brevo.BrevoLetters.Letter> letters = com.pulsarkids.api.support.StubLetters.to(world.emailOf(family));
     assertEquals(1, letters.size());
-    told = letters.get(0).at("/template/variables");
+    told = com.pulsarkids.api.common.json.Json.MAPPER.valueToTree(letters.get(0).variables());
   }
 
   @Then("у звіті частина {string} містить {string}")

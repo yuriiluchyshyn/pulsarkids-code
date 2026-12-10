@@ -1,10 +1,10 @@
 package com.pulsarkids.api.support;
 
-import com.pulsarkids.api.core.EngagementPerks;
-import com.pulsarkids.api.model.BillingPeriod;
+import com.pulsarkids.api.core.perks.EngagementPerks;
+import com.pulsarkids.api.model.billing.BillingPeriod;
 import com.pulsarkids.api.model.Lang;
-import com.pulsarkids.api.model.PlanTier;
-import com.pulsarkids.api.service.EngagementPerksService;
+import com.pulsarkids.api.model.plans.PlanTier;
+import com.pulsarkids.api.service.billing.perks.EngagementPerksService;
 import java.time.Instant;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -18,6 +18,8 @@ import org.springframework.context.annotation.Primary;
 public class StubPerks {
   public static boolean on;
   public static boolean campaign;
+  /** Stripe gives no personal codes (it is out of reach). */
+  public static boolean noCodes;
   /** Family's free days the stand-in's plans have. */
   public static int trialDays = 7;
   public static final Map<BillingPeriod, EngagementPerks.Code> CODES = new EnumMap<>(BillingPeriod.class);
@@ -38,6 +40,11 @@ public class StubPerks {
       }
 
       @Override
+      public Map<Integer, java.time.Instant> renewals() {
+        return on ? Map.of() : real.renewals();
+      }
+
+      @Override
       public boolean report(PlanTier tier) {
         return real.report(tier);
       }
@@ -50,6 +57,7 @@ public class StubPerks {
       @Override
       public EngagementPerks.Code code(int parentId, Lang lang, BillingPeriod period, Instant until) {
         if (!on) return real.code(parentId, lang, period, until);
+        if (noCodes) return null;
         return CODES.computeIfAbsent(period, (p) -> new EngagementPerks.Code(p == BillingPeriod.YEAR ? "PK-YEAR22" : "PK-MONTH2", until, true));
       }
 

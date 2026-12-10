@@ -32,9 +32,9 @@
 |---|---|---|
 | `site` — «🌐 Головна сторінка» | відвідувач сайту | сайт, сторінка цін (`/api/site/plans`, `/api/site/visitor`, `/api/health`), статичний сайт (`ShowcaseBuilds`) |
 | `newcomers` — «🌱 Без плану або «Базовий»» | акаунт без плану або на безплатному «Базовому» | вікно планів у кабінеті (`/api/billing/plans` і `/api/state` з сесією), оплата нової підписки (Checkout) |
-| `members` — «⭐ З платним планом» | акаунт з будь-яким платним планом, і подарунок теж | вікно «Змінити план»; офер діє, **коли клієнт переходить на інший період** (`SubscriptionService.change` додає купон періоду до наявних знижок; «вимкнено» — перейти на цей період не можна) |
+| `members` — «⭐ З платним планом» | акаунт з будь-яким платним планом, і подарунок теж | вікно «Змінити план»; офер діє, **коли клієнт переходить на інший період** (`PlanChangeService.change` додає купон періоду до наявних знижок; «вимкнено» — перейти на цей період не можна) |
 
-- **Аудиторію визначає сервер** із сесії (`SubscriptionService.audienceOf` → `ShowcaseAudience.of(access)`): `none` / `free` — нові, будь-що інше — з платним планом. Клієнт аудиторію не передає; відповідь з сесією — `Cache-Control: no-store`.
+- **Аудиторію визначає сервер** із сесії (`CurrentPlanService.audienceOf` → `ShowcaseAudience.of(access)`): `none` / `free` — нові, будь-що інше — з платним планом. Клієнт аудиторію не передає; відповідь з сесією — `Cache-Control: no-store`.
 - **Гра нічого не вирішує сама**: показує тему, стрічку й знижки з відповіді API (`catalog.showcase`, `intro`). Лише на поточному періоді платного плану знижок не показано.
 - **Офер періоду** — `off` (вимкнено), `plain` (без знижки, повна ціна), `standard` (звичайна, `intro_coupon_<period>`), `promo` (акційна, `promo_coupon_<period>`; немає в Stripe — діє звичайна).
 - **За замовчуванням**: сайт і нові — Classic, без стрічки, обидва періоди «звичайна»; з платним планом — Classic, без стрічки, обидва «без знижки». Нова акція в адмінці починає зі звичайної вітрини — власник налаштовує кожну аудиторію.
@@ -51,7 +51,7 @@ sequenceDiagram
     participant UI as Сайт / вікно планів
 
     O->>API: PUT /api/admin/showcase { base?, campaigns? }
-    API->>DB: зберігає вибір (core/Showcase)
+    API->>DB: зберігає вибір (core/marketing/Showcase)
     UI->>API: GET /api/billing/plans · /api/site/plans · /api/site/visitor · /api/health
     API->>DB: що діє зараз (база або акція — за годинником)
     API->>ST: каталог і купони (кеш 5 хв)
@@ -59,7 +59,7 @@ sequenceDiagram
     Note over API: ShowcaseBuilds раз на хвилину: що діє змінилось → перебудова статичного сайту
 ```
 
-### Дані (`core/Showcase`)
+### Дані (`core/marketing/Showcase`)
 
 ```
 { base: Storefronts, campaigns: [ { id, name, startsAt, endsAt, ...Storefronts } ] }
@@ -128,7 +128,7 @@ Stripe приймає одну знижку на сесію, тому промо
 
 ### Статичний сайт
 
-Ціни на сторінці цін вписуються під час збірки (для пошукових роботів). `site/service/ShowcaseBuilds` раз на хвилину порівнює, що діє, з тим, що діяло минулого разу. Якщо щось змінилось (власник зберіг або акція почалась чи закінчилась), він замовляє перебудову сайту (`SiteBuild`, потрібні `SITE_BUILD_*`). Браузер відвідувача щоразу питає API, тож людина бачить зміну одразу.
+Ціни на сторінці цін вписуються під час збірки (для пошукових роботів). `site/service/ShowcaseBuilds` раз на хвилину (`asyncjobs/ShowcaseBuildsJob`) порівнює, що діє, з тим, що діяло минулого разу. Якщо щось змінилось (власник зберіг або акція почалась чи закінчилась), він замовляє перебудову сайту (`SiteBuild`, потрібні `SITE_BUILD_*`). Браузер відвідувача щоразу питає API, тож людина бачить зміну одразу.
 
 ### Адмінка
 
@@ -149,7 +149,7 @@ Stripe приймає одну знижку на сесію, тому промо
 | Плани й стрічка для клієнтів | `api/…/service/BillingService.java` (`plansFor`, `showcase`, `showcaseOf`) |
 | Адмінка API | `api/…/web/AdminShowcaseController.java` |
 | Перебудова сайту | `api/…/site/service/ShowcaseBuilds.java` |
-| Енуми | `model/SiteTheme`, `model/OfferChoice` |
+| Енуми | `model/marketing/SiteTheme`, `model/billing/OfferChoice` |
 | Розрахунки клієнтів | `packages/plans/src/index.ts` (`periodsOf`, `offeredView`, `yearBadge`, `maxPromoDiscountPercent`, `offeredCatalog`, `tickerPercent`) |
 | Сайт | `website/src/scripts/ticker.ts`, `website/src/styles/ticker.css`, `website/src/plans.ts` |
 | Гра | `game/src/components/paywall/{PromoTicker,PlanCards,Paywall}.tsx`, `PromoTicker.module.css`, `PlanCards.module.css` (`[data-site-theme=…] .cardPro`), `pages/admin/ShowcasePage.tsx` |

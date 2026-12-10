@@ -23,7 +23,7 @@ A parent deletes a profile or the account in the cabinet, or writes to hello@pul
 
 ## Open — to be decided before adoption
 
-1. **Inactive accounts.** Deleted after a fixed period: 24 months without opening, a letter at least 30 days before (`inactive-accounts.feature`) — built; switch it on in the admin area («Налаштування» → «Неактивні акаунти»). Until it is on, this policy does not meet the ban on indefinite retention.
+1. **Inactive accounts.** Deleted after a fixed period: 24 months without opening, a letter at least 30 days before (`inactive-accounts.feature`) — built; switch it on in the admin area («Налаштування» → «Розсилка» → «Неактивні акаунти»). Until it is on, this policy does not meet the ban on indefinite retention.
 2. **The development database** (`pulsar_dev`) began as a copy of production: a deletion there does not follow. Empty it or fill it with invented data.
 3. **The old database at Neon (USA)**, left after the move of 2026-10-26: confirm it is deleted.
 4. **A dump on the server**, `/var/backups/pulsar/before-old-billing-drop-2026-11-26*`: delete.

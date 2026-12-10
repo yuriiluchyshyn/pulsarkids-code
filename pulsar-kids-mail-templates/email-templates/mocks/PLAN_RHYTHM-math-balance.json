@@ -1,0 +1,33 @@
+{
+  "about": "PLAN_RHYTHM: гра «Математичні Ваги» — урівноважити терези рахунком у голові й передбачити, куди вони нахиляться",
+  "hints": {
+    "HOOK": "Перший рядок за станом родини (затихли, рідко, регулярно, перед продовженням); тема листа починається з SUBJECT_HOOK",
+    "SUBJECT_HOOK": "Початок теми листа за тим самим станом родини",
+    "BUTTON_URL": "Кабінет батьків із міткою листа (utm)",
+    "MANAGE_URL": "Сторінка «Розсилка» за токеном листа"
+  },
+  "examples": [
+    {
+      "id": "quiet",
+      "name": "Затихли",
+      "values": {
+        "all": {
+          "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=start_program&utm_campaign=example",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": {
+          "HOOK": "Давно вас не бачили в Pulsar Kids! Ось гра, у яку ваші діти ще не заглядали.",
+          "SUBJECT_HOOK": "Давно вас не бачили"
+        },
+        "en": {
+          "HOOK": "We haven’t seen you at Pulsar Kids for a few days! Here is a game your children haven’t opened yet.",
+          "SUBJECT_HOOK": "We haven’t seen you in a while"
+        },
+        "pl": {
+          "HOOK": "Dawno nie widzieliśmy Państwa w Pulsar Kids! Oto gra, do której dzieci jeszcze nie zajrzały.",
+          "SUBJECT_HOOK": "Dawno się nie widzieliśmy"
+        }
+      }
+    }
+  ]
+}

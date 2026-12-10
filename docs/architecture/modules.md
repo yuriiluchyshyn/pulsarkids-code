@@ -28,7 +28,7 @@ WonderKids/                         (не git — робоча папка: се�
 | **API** `api/` | Вхід (Auth0 для батьків, свій JWT для дитини), збереження стану, ігровий час, голос (Google TTS), оплата Stripe, листи, адмінка, аналітика | `cd api && mvn test`; запуск — `scripts/dev.sh` (порт 4323) | «API (`api/`)», `docs/architecture/api-code-implementation/billing.md` |
 | **Спільні пакети** `packages/` | `@pulsar/i18n` (переклад), `@pulsar/platform` (хости, мова, легальні сторінки), `@pulsar/catalog` (каталог ігор для сайту — генерується), `@pulsar/plans`, `@pulsar/analytics` | імпортуються з вихідного коду, без збірки | «Workspace layout» |
 | **UI** `pulsar-kids-ui/` (`@pulsar/ui`) | Іконки, шрифти, кольори (`--pulsar-*`, `PULSAR`), нічне небо, лоадер, favicon | залежність сайту й гри; `npm install` кладе в `node_modules/@pulsar/ui` | «Workspace layout» |
-| **Шаблони листів** `pulsar-kids-mail-templates/` (`@pulsar/mail-templates`) | HTML листів трьома мовами, `templates.json`, моки для адмінки | `node scripts/resend-templates.mjs`, `deploy.sh prod templates` | `docs/architecture/emails.md` |
+| **Шаблони листів** `pulsar-kids-mail-templates/` (`@pulsar/mail-templates`) | HTML листів трьома мовами, `templates.json`, моки для адмінки | `node scripts/brevo-templates.mjs`, `deploy.sh prod templates` | `docs/architecture/emails.md` |
 
 ### Усередині гри (`game/src/`)
 

@@ -133,10 +133,10 @@
              the game's bare address would send a visitor without a session to the parents' login. -->
         <div class="bar-actions">
           <!-- The sheets to print (PRD v4.1 §4.5): always in the bar, on a phone too; the sheets are made by the game, free for everyone. -->
-          <a class="btn btn-parent btn-small print-link" href="/{{@home}}worksheets/" aria-label="{{header.printables}}"><span class="emoji" aria-hidden="true">🖨</span> <span class="print-text">{{header.printablesShort}}</span></a>
+          <a class="print-link" href="/{{@home}}worksheets/" aria-label="{{header.printables}}"><span class="print-text">{{header.printablesShort}}</span></a>
           <!-- The two doors are one button: «Sign in» → the parent's account or the child's. -->
           <details class="signin">
-            <summary class="btn btn-ghost btn-small">{{cta.signin}}</summary>
+            <summary class="btn btn-play btn-small">{{cta.signin}}</summary>
             <ul>
               <li><a data-portal="parents" href="__PARENTS_URL__/">{{@parentsIcon}} {{cta.signinParent}}</a></li>
               <li><a data-portal="play" href="__PLAY_URL__/login">{{@childIcon}} {{cta.signinChild}}</a></li>
@@ -231,18 +231,22 @@
                 <a class="play-cap on" data-game href="/{{@home}}games/{{showcase.balance.page}}/">
                   <span class="play-icon" aria-hidden="true">{{@iconMath}}</span>
                   <span><small>{{games.math.title}}</small>{{showcase.balance.title}}</span>
+                  <span class="play-desc">{{showcase.balance.desc}}</span>
                 </a>
                 <a class="play-cap" data-game href="/{{@home}}games/{{showcase.shop.page}}/" tabindex="-1" aria-hidden="true">
                   <span class="play-icon" aria-hidden="true">{{@iconMath}}</span>
                   <span><small>{{games.math.title}}</small>{{showcase.shop.title}}</span>
+                  <span class="play-desc">{{showcase.shop.desc}}</span>
                 </a>
                 <a class="play-cap" data-game href="/{{@home}}games/{{showcase.bubbles.page}}/" tabindex="-1" aria-hidden="true">
                   <span class="play-icon" aria-hidden="true">{{@iconLanguage}}</span>
                   <span><small>{{games.language.title}}</small>{{showcase.bubbles.title}}</span>
+                  <span class="play-desc">{{showcase.bubbles.desc}}</span>
                 </a>
                 <a class="play-cap" data-game href="/{{@home}}games/{{showcase.oceans.page}}/" tabindex="-1" aria-hidden="true">
                   <span class="play-icon" aria-hidden="true">{{@iconGeography}}</span>
                   <span><small>{{games.geography.title}}</small>{{showcase.oceans.title}}</span>
+                  <span class="play-desc">{{showcase.oceans.desc}}</span>
                 </a>
             </div>
             <div class="play-dots">
@@ -395,13 +399,15 @@
 
     <!-- The question about the Meta pixel (src/scripts/consent.ts): shown only where it must be asked first, and again from the footer. -->
     <section class="consent" id="consent" aria-labelledby="consent-title" hidden>
-      <p class="consent-title" id="consent-title">{{consent.title}}</p>
-      <p>{{consent.text}} <a href="/{{@home}}privacy/">{{consent.more}}</a></p>
-      <div class="consent-actions">
-        <button class="btn btn-parent btn-small" type="button" data-consent="granted">{{consent.accept}}</button>
-        <button class="btn btn-parent btn-small" type="button" data-consent="denied">{{consent.decline}}</button>
+      <div class="consent-bar">
+        <p id="consent-title"><span class="visually-hidden">{{consent.title}}. </span>{{consent.text}} <a href="/{{@home}}privacy/">{{consent.more}}</a></p>
+        <div class="consent-actions">
+          <button class="consent-btn consent-btn-outline" type="button" data-consent-manage aria-expanded="false" aria-controls="consent-prefs">{{consent.manage}}</button>
+          <button class="consent-btn" type="button" data-consent="denied" hidden>{{consent.decline}}</button>
+          <button class="consent-btn" type="button" data-consent="granted">{{consent.accept}}</button>
+        </div>
+        <button class="consent-close" type="button" data-consent-close aria-label="{{consent.close}}">&times;</button>
       </div>
-      <button class="consent-manage" type="button" data-consent-manage aria-expanded="false" aria-controls="consent-prefs">{{consent.manage}}</button>
       <div class="consent-prefs" id="consent-prefs" hidden>
         <label class="consent-pref">
           <input type="checkbox" checked disabled />
@@ -439,6 +445,8 @@
         <h2 id="demo-title">{{demo.title}}</h2>
         <label class="visually-hidden" for="demo-email">{{demo.email}}</label>
         <input id="demo-email" class="sheet-gate-input" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="{{demo.email}}" />
+        <!-- «Don't want letters», unticked by default: unticked is the consent to tips and offers (a soft opt-in); it goes for the Google button too. -->
+        <label class="demo-letters"><input type="checkbox" name="noLetters" data-demo-no-letters /> <span>{{demo.noLetters}}</span></label>
         <p class="sheet-gate-error" data-demo-error role="alert" hidden></p>
         <a class="btn btn-ghost" data-demo-next hidden href="#"></a>
         <button class="btn btn-try" type="submit" data-demo-submit>{{demo.start}}</button>

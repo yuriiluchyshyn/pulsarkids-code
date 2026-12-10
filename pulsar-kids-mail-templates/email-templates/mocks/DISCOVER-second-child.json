@@ -1,0 +1,48 @@
+{
+  "about": "Discover: батькам, у кабінеті яких одна дитина — кожна дитина має свій профіль, нікнейм, PIN і прогрес; як додати дитину",
+  "hints": {
+    "PLAN_NOTE": "Примітка про план, у якому є ця можливість; порожня, коли план родини її має",
+    "BUTTON_URL": "Кабінет батьків із міткою листа (utm)",
+    "MANAGE_URL": "Сторінка «Розсилка» за токеном листа"
+  },
+  "examples": [
+    {
+      "id": "note",
+      "name": "Плану бракує",
+      "values": {
+        "all": {
+          "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=start_program&utm_campaign=example",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": {
+          "PLAN_NOTE": "Є в плані «Сімейний»"
+        },
+        "en": {
+          "PLAN_NOTE": "Included in the Family plan"
+        },
+        "pl": {
+          "PLAN_NOTE": "Dostępne w planie „Rodzinny”"
+        }
+      }
+    },
+    {
+      "id": "in-plan",
+      "name": "План уже має",
+      "values": {
+        "all": {
+          "BUTTON_URL": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=start_program&utm_campaign=example",
+          "MANAGE_URL": "https://pulsarkids.com/parents/parent/mail?t=example"
+        },
+        "uk": {
+          "PLAN_NOTE": ""
+        },
+        "en": {
+          "PLAN_NOTE": ""
+        },
+        "pl": {
+          "PLAN_NOTE": ""
+        }
+      }
+    }
+  ]
+}

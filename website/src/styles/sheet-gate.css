@@ -126,6 +126,28 @@
   opacity: 0.75;
   text-align: center;
 }
+/* «Don't want letters»: a small tick on the left, its words beside it, as quiet as the consent line. */
+.demo-letters,
+.sheet-gate-news {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  text-align: start;
+  opacity: 0.85;
+  cursor: pointer;
+}
+.demo-letters input,
+.sheet-gate-news input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: currentColor;
+  cursor: pointer;
+}
 .demo-consent a {
   color: inherit;
   text-decoration: underline;

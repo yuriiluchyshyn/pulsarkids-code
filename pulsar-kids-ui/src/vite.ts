@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Plugin } from 'vite';
 
 /** The brand's files and the type each is served with. */
@@ -40,6 +41,25 @@ export function brandAssets(): Plugin {
 
     generateBundle() {
       for (const name of Object.keys(ASSETS)) this.emitFile({ type: 'asset', fileName: name, source: read(name) });
+    },
+  };
+}
+
+/**
+ * The version of the front end being built (its package.json, raised by scripts/version.mjs on a release —
+ * docs/architecture/versions.md) and when it was built, which is in the deploy itself: `__PULSAR_VERSION__` and
+ * `__PULSAR_BUILT__` in the code, `<html data-version data-built>` on every page and `version.json` beside them, so a
+ * deploy can read what is live. The API's own (`data-api-*`) are written at run time (`@pulsar/platform/browser`).
+ */
+export function versionStamp(root: string): Plugin {
+  const { name, version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { name: string; version: string };
+  const builtAt = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+  return {
+    name: 'pulsar-version',
+    config: () => ({ define: { __PULSAR_VERSION__: JSON.stringify(version), __PULSAR_BUILT__: JSON.stringify(builtAt) } }),
+    transformIndexHtml: (html) => html.replace(/<html\b/, `<html data-version="${version}" data-built="${builtAt}"`),
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: `${JSON.stringify({ name, version, builtAt })}\n` });
     },
   };
 }

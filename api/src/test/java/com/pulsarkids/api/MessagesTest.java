@@ -2,21 +2,19 @@ package com.pulsarkids.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.pulsarkids.api.model.ApiError;
 import com.pulsarkids.api.model.Currency;
-import com.pulsarkids.api.model.FeedbackKind;
-import com.pulsarkids.api.core.GameIndex;
+import com.pulsarkids.api.model.feedback.FeedbackKind;
+import com.pulsarkids.api.core.content.GameIndex;
 import com.pulsarkids.api.mail.core.DigestNarrativeEngine;
-import com.pulsarkids.api.mail.model.DigestSubject;
+import com.pulsarkids.api.mail.model.digest.DigestSubject;
 import com.pulsarkids.api.mail.model.MailText;
 import com.pulsarkids.api.model.Lang;
 import com.pulsarkids.api.model.Text;
 import com.pulsarkids.api.model.Wire;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
+import com.pulsarkids.api.support.MessageFiles;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -30,22 +28,15 @@ import org.junit.jupiter.api.Test;
 /**
  * The message files: every language has every text the code can ask for, none
  * has a text nobody asks for, and a text has the same holes in every language.
+ * The texts are split into bundles by subject (`messages/*.properties`): every
+ * bundle exists in every language, with the same keys, and a key lives in one
+ * bundle only.
  */
 class MessagesTest {
   private static final Pattern HOLE = Pattern.compile("\\{(\\d+)}");
 
-  private static String fileOf(Lang lang) {
-    return lang == Lang.FALLBACK ? "/messages.properties" : "/messages_" + lang.getCode() + ".properties";
-  }
-
-  private static Properties read(Lang lang) throws Exception {
-    Properties texts = new Properties();
-    var in = MessagesTest.class.getResourceAsStream(fileOf(lang));
-    assertNotNull(in, "a language of ours has no message file: " + fileOf(lang));
-    try (var reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
-      texts.load(reader);
-    }
-    return texts;
+  private static Properties read(Lang lang) {
+    return MessageFiles.all(lang);
   }
 
   private static Set<String> wanted() {
@@ -54,6 +45,12 @@ class MessagesTest {
     for (Text text : Text.values()) keys.add(text.getKey());
     for (FeedbackKind kind : FeedbackKind.values()) keys.add(Text.keyOf(kind));
     for (MailText text : MailText.values()) keys.addAll(text.keys());
+    for (com.pulsarkids.api.mail.model.programmes.RhythmStage stage : com.pulsarkids.api.mail.model.programmes.RhythmStage.values()) {
+      for (int variant = 1; variant <= com.pulsarkids.api.mail.model.programmes.RhythmStage.VARIANTS; variant++) {
+        keys.add(stage.subjectKey(variant));
+        keys.add(stage.hookKey(variant));
+      }
+    }
     for (DigestSubject subject : DigestSubject.values()) {
       keys.add(subject.textKey());
       keys.add(DigestNarrativeEngine.talkKey(subject));
@@ -82,6 +79,23 @@ class MessagesTest {
       }
       for (String key : texts.stringPropertyNames()) {
         if (!wanted().contains(key)) problems.add(lang + ": nobody asks for " + key);
+      }
+    }
+    assertTrue(problems.isEmpty(), String.join("\n", problems));
+  }
+
+  @Test
+  void everyBundleHasTheSameKeysInEveryLanguageAndAKeyLivesInOneBundle() {
+    List<String> problems = new ArrayList<>();
+    java.util.Map<String, String> home = new java.util.HashMap<>();
+    for (String bundle : MessageFiles.bundles()) {
+      Set<String> keys = MessageFiles.read(bundle, Lang.FALLBACK).stringPropertyNames();
+      for (String key : keys) {
+        String other = home.put(key, bundle);
+        if (other != null) problems.add(key + " is in " + other + " and in " + bundle);
+      }
+      for (Lang lang : Lang.values()) {
+        if (!MessageFiles.read(bundle, lang).stringPropertyNames().equals(keys)) problems.add(MessageFiles.fileOf(bundle, lang) + " has other keys than " + MessageFiles.fileOf(bundle, Lang.FALLBACK));
       }
     }
     assertTrue(problems.isEmpty(), String.join("\n", problems));

@@ -1,2 +1,0 @@
-Method <com.pulsarkids.api.core.Env.loadLocalFiles()> gets field <java.lang.System.err> in (Env.java:49)
-Method <com.pulsarkids.api.core.GeoIp.reader()> gets field <java.lang.System.err> in (GeoIp.java:61)
