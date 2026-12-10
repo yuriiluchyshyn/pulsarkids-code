@@ -12,12 +12,19 @@
 #
 #   dev       the working tree built here and copied to dev → commit, push («Deploy: dev»: GitHub only checks;
 #             the script does not wait for it — the link to the run is printed)
-#   both      the same, then GitHub Actions deploys this branch to PRODUCTION once its own checks are green
-#   prod      commit, push → GitHub Actions deploys to PRODUCTION once its checks are green
+#   both      the same, then GitHub Actions deploys main to PRODUCTION once its own checks are green
+#   prod      commit, push → GitHub Actions deploys main to PRODUCTION once its checks are green
 # No tests run here: every check is GitHub's (deploy.yml), from any branch. The site, the game and the API reach
-# production only through GitHub; the variables, the Caddyfile, logs and ssh are done from here. Only without a push
-# (--no-commit) is production deployed from here, the old way, and then its tests run here first.
+# production only through GitHub, and only from main; the variables, the Caddyfile, logs and ssh are done from here.
+# Only without a push (--no-commit, on main) is production deployed from here, and then its tests run here first.
 # The script follows GitHub's production run to its end (Ctrl+C stops following only).
+# Off the environment's branch (dev ← development, prod and dev + prod ← main) it first asks «Зробити PR?»:
+#   prod      «Так» — this branch committed and pushed, a PR into main opened; the owner merges it by hand on GitHub,
+#             the script only waits for the merge, then checks main out and deploys from it. «Ні» — nothing deployed.
+#             With -y or --no-commit off main production is refused.
+#   dev       «Так» — the same into development, but merged by the script once the owner approves the PR (Approve,
+#             a comment «ок» / «так» / «approve», or 👍 — GitHub never lets the author approve). «Ні» — dev from
+#             the current branch, as before.
 #
 #   deploy-prod.sh setup   # once (and safe again): Java, Caddy, swap, services, the Caddyfile, the variables
 #   deploy-prod.sh api     # mvn package → the jar → restart the API → its /api/health
@@ -397,6 +404,30 @@ has_step() { case "$STEPS_CHOSEN" in *" $1 "*) return 0 ;; esac; return 1; }
 # Terraform's state travels in git (encrypted, infra/state/): an infrastructure run is committed like code.
 COMMIT=0; { [ -n "$CODE" ] || has_step infra; } && [ "$NO_COMMIT" != 1 ] && COMMIT=1
 
+# dev is deployed from development, production only from main. From another branch: a pull request first
+# (pull_request_flow) — into main merged by the owner by hand, into development by the script after the owner's
+# approval; then that branch is checked out and the deploy goes on from it. See the header.
+case "$WHERE" in dev) TARGET_BRANCH=development ;; *) TARGET_BRANCH=main ;; esac
+PR_FROM=""
+if { [ "$COMMIT" = 1 ] || [ -n "$CODE" ]; } && [ "$BRANCH" != "$TARGET_BRANCH" ]; then
+  if [ "$COMMIT" = 1 ] && [ "$ASSUME_YES" != 1 ] && command -v gh >/dev/null 2>&1 && { : </dev/tty; } 2>/dev/null; then
+    if [ "$TARGET_BRANCH" = main ]; then
+      radio_menu "Ти на гілці $BRANCH, а продакшн деплоїться лише з main. Зробити PR у main?" \
+        "pr|Так — PR $BRANCH → main: мерджиш його сам на GitHub, після мерджу деплою з main" \
+        "no|Ні  — скасувати деплой"
+      [ "$PICKED" = pr ] || { echo "Гаразд, продакшн лише з main — нічого не чіпаю." >/dev/tty; exit 0; }
+    else
+      radio_menu "Ти на гілці $BRANCH, а dev деплоїться з development. Зробити PR у development?" \
+        "pr|Так — PR $BRANCH → development: чекаю на твій апрув на GitHub, мерджу й тоді деплою з development" \
+        "here|Ні  — деплоїти з $BRANCH, як є"
+    fi
+    if [ "$PICKED" = pr ]; then PR_FROM="$BRANCH"; BRANCH="$TARGET_BRANCH"; fi
+  elif [ "$TARGET_BRANCH" = main ]; then
+    fail "Продакшн деплоїться лише з main, а ти на гілці $BRANCH. Запусти без -y/--no-commit (запропоную PR) або перейди на main"
+    exit 1
+  fi
+fi
+
 # Production gets the code from GitHub, which deploys the pushed branch (deploy.yml: main always; another branch
 # when its head commit's «Deploy:» line names prod). Only without a push is it deployed from here.
 PROD_BY_GITHUB=0
@@ -460,6 +491,8 @@ fi
 if [ "$COMMIT" != 0 ] || has_step drive; then plan_add "Gemini-блокноти: перезібрати з docs/ і .claude/"; plan_key notebooks; fi
 ! has_step drive || { plan_add "Документи → Google Диск: блокноти, docs/, .claude/ (лише змінене)"; plan_key drive; }
 ! has_step infra || { plan_add "Інфраструктура: terraform plan (prod, drive), apply — лише якщо є зміни"; plan_key infra.prod infra.drive; }
+if [ -n "$PR_FROM" ] && [ "$BRANCH" = main ]; then plan_add "PR $PR_FROM → main: коміт і пуш $PR_FROM, чекаю, поки ти змерджиш PR на GitHub, перехід на main"; plan_key pr
+elif [ -n "$PR_FROM" ]; then plan_add "PR $PR_FROM → $BRANCH: коміт і пуш $PR_FROM, чекаю на твій апрув на GitHub, мердж, перехід на $BRANCH"; plan_key pr; fi
 for e in $ENVS_HERE; do
   s="$(steps_for "$e")"
   [ -n "${s// /}" ] || continue
@@ -471,7 +504,8 @@ for e in $ENVS_HERE; do
   case "$s" in *" env "*) plan_key env ;; esac
   case "$s" in *" caddy "*) plan_key caddy ;; esac
 done
-[ "$COMMIT" = 0 ] || { plan_add "Коміт усього в pulsar-kids/ і пуш у $BRANCH"; plan_key commit; }
+if [ "$COMMIT" = 1 ] && [ -n "$PR_FROM" ]; then plan_add "Пуш у $BRANCH: перевірка, що все вже там (після мерджу PR)"; plan_key commit
+elif [ "$COMMIT" = 1 ]; then plan_add "Коміт усього в pulsar-kids/ і пуш у $BRANCH"; plan_key commit; fi
 [ "$PROD_BY_GITHUB" = 0 ] || { plan_add "ПРОДАКШН через GitHub Actions: $CODE — після пушу, коли чеки зелені"; plan_key github; }
 if has_step stripe; then
   if [ "$WHERE" = dev ]; then warn "Stripe → продакшн лише з prod (dev працює з пісочницею) — пропускаю"
@@ -486,7 +520,6 @@ banner "$C_CYN" "План: $WHERE · разом ~$(took "$(plan_left)")" ${plan_
 if [ "$WHERE" != dev ] && [ -n "$CODE" ] && [ "$PROD_BY_GITHUB" = 0 ]; then
   warn "ПРОДАКШН звідси, з робочої теки (--no-commit)"
 fi
-[ "$PROD_BY_GITHUB" = 0 ] || [ "$BRANCH" = main ] || warn "ПРОДАКШН з гілки $BRANCH, не з main (GitHub деплоїть цю гілку)"
 # The owner's one yes: Enter under the plan. After it nothing more is asked — every step below runs on its own.
 if [ "$ASSUME_YES" != 1 ] && { : </dev/tty; } 2>/dev/null; then
   printf '\n  %sEnter — почати деплой за цим планом (далі нічого не питаю), q — вийти%s\n' "$C_B" "$C_OFF" >/dev/tty
@@ -734,6 +767,8 @@ follow_github() {
   GH_TOKEN="$(gh auth token --user yuriiluchyshyn 2>/dev/null || true)"; export GH_TOKEN
   sha="$(git -C "$APP" rev-parse HEAD)"
   start="$(date -u -v-2M +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d '-2 min' +%Y-%m-%dT%H:%M:%SZ)"
+  # After a PR the push run started at the merge, maybe long before (dev was deployed from here meanwhile).
+  [ -z "${PR_MERGED_AT:-}" ] || start="$PR_MERGED_AT"
   if [ -s "$STATE/pushed" ]; then
     event=push
   else
@@ -765,6 +800,83 @@ follow_github() {
     1) fail "GitHub: чеки або деплой не пройшли — https://github.com/$REPO/actions/runs/$id"; return 1 ;;
     *) warn "GitHub API не відповідає — не знаю, чим скінчилось; гляньте самі: https://github.com/$REPO/actions/runs/$id"; return 1 ;;
   esac
+}
+
+# ---- the pull request: this branch → the environment's branch ----------------------------------------------------
+# Into main (production) the owner merges it by hand on GitHub; the script never merges into main, it waits for that.
+# Into development it merges after the owner's approval. GitHub never lets a PR's author approve it, and the PR is
+# opened by the same account the owner uses — so a «yes» is any of: an approving review, a comment «ок» / «так» /
+# «approve» / «lgtm» / «👍», a 👍 under the PR, or the PR merged by hand. Closed without a merge — the deploy stops.
+pr_state() { # PR number → approved | merged | closed | waiting
+  local s
+  s="$(gh pr view "$1" -R "$REPO" --json state,reviewDecision,reviews,comments --jq '
+        if .state == "MERGED" then "merged" elif .state == "CLOSED" then "closed"
+        elif .reviewDecision == "APPROVED" or any(.reviews[]; .state == "APPROVED")
+          or any(.comments[]; .body | test("(?i)^\\s*(/?approved?|lgtm|ok|ок|окей|так|апрув|👍|\\+1)\\s*[.!]*\\s*$")) then "approved"
+        else "waiting" end' 2>/dev/null)" || s=waiting
+  if [ "$s" = waiting ] && [ "$(gh api "repos/$REPO/issues/$1/reactions" --jq '[.[] | select(.content == "+1")] | length' 2>/dev/null || echo 0)" != 0 ]; then
+    s=approved
+  fi
+  echo "$s"
+}
+pull_request_flow() {
+  local n url state sha by_hand=0 how
+  [ "$BRANCH" != main ] || by_hand=1
+  if [ "$by_hand" = 1 ]; then how="змерджиш PR сам на GitHub, після мерджу скрипт задеплоїть $WHERE з main"
+  else how="апрув — Approve (якщо GitHub дозволяє), коментар «ок» / «так» / «approve» чи 👍 під PR; далі скрипт сам змерджить і задеплоїть $WHERE"; fi
+  section "PR $PR_FROM → $BRANCH" "коміт і пуш $PR_FROM, $([ "$by_hand" = 1 ] && echo "твій мердж" || echo "апрув і мердж") на GitHub"
+  begin_key pr
+  GH_TOKEN="$(gh auth token --user yuriiluchyshyn 2>/dev/null || true)"; export GH_TOKEN
+  # On the branch still checked out (PR_FROM): GitHub only checks it, it deploys nothing.
+  DEPLOY_LINE="Deploy: checks only" commit_and_push
+  git -C "$ROOT" fetch -q origin "$BRANCH"
+  if [ "$(git -C "$ROOT" rev-list --count "origin/$BRANCH..HEAD")" = 0 ]; then
+    fail "У $PR_FROM немає нічого, чого б не було в $BRANCH — PR не потрібен. Деплой зупинено; перейди на $BRANCH і запусти ще раз"
+    exit 1
+  fi
+  n="$(gh pr list -R "$REPO" --head "$PR_FROM" --base "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+  if [ -n "$n" ]; then
+    url="$(gh pr view "$n" -R "$REPO" --json url --jq .url)"
+    ok "PR уже відкритий: #$n"
+  else
+    url="$(gh pr create -R "$REPO" --head "$PR_FROM" --base "$BRANCH" --title "Деплой у $WHERE: $PR_FROM → $BRANCH" \
+      --body "$(printf 'Відкрито scripts/deploy.sh: %s.\n\nКоміти:\n%s\n' \
+                "$how" "$(git -C "$ROOT" log --format='- %h %s' "origin/$BRANCH..HEAD" | head -50)")")" \
+      || { fail "PR не створено (вивід вище) — нічого не задеплоєно"; exit 1; }
+    n="${url##*/}"
+    ok "PR #$n створено"
+  fi
+  info "$url"
+  command -v open >/dev/null 2>&1 && open "$url" >/dev/null 2>&1 || true
+  if [ "$by_hand" = 1 ]; then info "Чекаю, поки ти змерджиш PR у main на GitHub"
+  else info "Чекаю на твій апрув: Approve, коментар «ок» / «так» / «approve» чи 👍 під PR"; fi
+  note "Ctrl+C — перестати чекати (PR лишиться відкритим, нічого не задеплоєно)"
+  while :; do
+    state="$(pr_state "$n")"
+    case "$state" in
+      merged) break ;;
+      approved) [ "$by_hand" = 1 ] || break ;;
+      closed) fail "PR #$n закрито без мерджу — нічого не задеплоєно"; exit 1 ;;
+    esac
+    sleep 10
+  done
+  if [ "$state" = approved ]; then
+    ok "PR #$n апрувнуто — мерджу"
+    # The merge commit's last line tells GitHub's deploy.yml where this push goes (as a deploy commit does).
+    gh pr merge "$n" -R "$REPO" --merge --subject "Merge #$n: $PR_FROM → $BRANCH" --body "$DEPLOY_LINE" \
+      || { fail "Мердж PR #$n не вдався (конфлікт? вивід вище) — $url. Нічого не задеплоєно"; exit 1; }
+  else
+    ok "PR #$n змерджено на GitHub"
+  fi
+  PR_MERGED_AT="$(date -u -v-1M +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d '-1 min' +%Y-%m-%dT%H:%M:%SZ)"
+  sha="$(gh pr view "$n" -R "$REPO" --json mergeCommit --jq '.mergeCommit.oid')"
+  git -C "$ROOT" fetch -q origin "$BRANCH"
+  git -C "$ROOT" checkout -q "$BRANCH" || { fail "Не вдалося перейти на $BRANCH (вивід вище) — PR змерджено, нічого не задеплоєно"; exit 1; }
+  git -C "$ROOT" merge -q --ff-only "origin/$BRANCH" \
+    || { fail "Локальна $BRANCH розійшлася з origin/$BRANCH — PR змерджено, нічого не задеплоєно. Розв’яжи: cd pulsar-kids && git pull --rebase"; exit 1; }
+  # The merge is the push GitHub deploys from: follow_github follows its run and starts no other.
+  echo "${sha:-$(git -C "$ROOT" rev-parse HEAD)}" > "$STATE/pushed"
+  ok "змерджено ($(git -C "$ROOT" log -1 --format='%h')) — тепер на гілці $BRANCH, деплою звідси"
 }
 
 # ---- Stripe: the sandbox carried over to production -----------------------------------------
@@ -876,7 +988,9 @@ build_for() { # « steps » → the build: «key|label|function», or nothing
     *" game "*) echo "збірка гри|build_game" ;;
   esac
 }
+# With a PR the branch changes before the deploy: the build waits for it.
 for e in $ENVS_HERE; do
+  [ -z "$PR_FROM" ] || break
   here=" $(steps_for "$e") "
   [ -n "${here// /}" ] || continue
   b="$(build_for "$here")"
@@ -920,6 +1034,10 @@ if has_step infra; then
     rm -f "$plan"; remember "infra.$tf" $((SECONDS - tf_t0))
   done
 fi
+
+# Off the environment's branch and «Так» to the PR: merged (by the owner into main, by the script into development),
+# then deployed from that branch. After the versions, the notebooks, Drive and Terraform — what they change goes into it.
+[ -z "$PR_FROM" ] || pull_request_flow
 
 # In the order that makes sense, whatever order they were named in: the API first, so the
 # front ends never call an endpoint that is not there yet.

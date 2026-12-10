@@ -21,6 +21,7 @@ import { LoginPage } from '@/pages/auth/LoginPage';
 import { ChildLoginPage } from '@/pages/auth/ChildLoginPage';
 import { HubPage } from '@/pages/child/HubPage';
 import { GamePage } from '@/pages/child/GamePage';
+import { PathPage } from '@/pages/child/PathPage';
 import { VaultPage } from '@/pages/child/VaultPage';
 import { WorldPage } from '@/pages/child/WorldPage';
 import { ParentPage } from '@/pages/parent/ParentPage';
@@ -194,6 +195,7 @@ function SyncedRoutes() {
         path="/play/:moduleId/:subId"
         element={activeOk ? <GamePage /> : <Navigate to={noActiveFallback} replace />}
       />
+      <Route path="/path/:moduleId/:subId" element={activeOk ? <PathPage /> : <Navigate to={noActiveFallback} replace />} />
       <Route path="/world" element={activeOk ? <WorldPage /> : <Navigate to={noActiveFallback} replace />} />
       <Route path="/vault" element={activeOk ? <VaultPage /> : <Navigate to={noActiveFallback} replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
@@ -231,6 +233,7 @@ function DemoRoutes() {
       <Routes>
         <Route path="/" element={<HubPage />} />
         <Route path="/play/:moduleId/:subId" element={<GamePage />} />
+        <Route path="/path/:moduleId/:subId" element={<PathPage />} />
         <Route path="/world" element={<WorldPage />} />
         <Route path="/vault" element={<VaultPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

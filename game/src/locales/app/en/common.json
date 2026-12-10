@@ -112,9 +112,9 @@
   "hub": {
     "title": "Pick a planet",
     "hello": "Hi, {name}!",
-    "galaxyTitle": "The {name} galaxy",
-    "galaxySoon": "Planets are coming here soon! 🚀",
-    "galaxyOpens": "Planets will open here on {date}! 🚀",
+    "galaxyTitle": "Planet {name}",
+    "galaxySoon": "Adventures are coming here soon! 🚀",
+    "galaxyOpens": "Adventures will open here on {date}! 🚀",
     "card": {
       "comingSoon": "{name}. This game is coming soon",
       "newLabel": "New game",
@@ -126,14 +126,13 @@
         "other": "{count} tasks · play as much as you like"
       },
       "free": "Play as much as you like",
-      "step": "Step {step} / {total}",
       "soonLabel": "{name}: coming soon",
       "opens": "Opens {date}",
       "opensLabel": "{name}: opens {date}",
       "comingOn": "{name}. This game opens {date}",
       "playLabel": "Play: {name}",
-      "pathLabel": "Open the path: {name}",
-      "myPath": "My path",
+      "pathLabel": "Start the adventure: {name}",
+      "myPath": "Start the adventure",
       "journal": "Note it every morning",
       "journalDays": {
         "one": "{count} day observed",
@@ -141,11 +140,6 @@
       },
       "observe": "Observe",
       "observeLabel": "Observe: {name}",
-      "stepSaid": {
-        "one": "{count} step of {total} done",
-        "other": "{count} steps of {total} done"
-      },
-      "stepSaidStart": "Your path is just beginning. It has {total} steps.",
       "freeCountSaid": {
         "one": "There is {count} task here. Play as much as you like!",
         "other": "There are {count} tasks here. Play as much as you like!"
@@ -154,7 +148,8 @@
     "profile": {
       "open": "Open your profile and goals",
       "purse": "{name}: {count}. Open the shop of your world",
-      "keys": "Keys of knowledge: {count}. Open the stations of knowledge"
+      "keys": "Keys of knowledge: {count}. Open the stations of knowledge",
+      "residents": "Residents of your world: {count}. Open «My world»"
     },
     "subjects": {
       "head": "📚 Subjects",
@@ -171,15 +166,6 @@
       },
       "starsLabel": "{stars} of 3 stars, {ages}"
     },
-    "empty": "There are no planets in this galaxy yet. Pick another one!",
-    "galaxy": {
-      "say": "The {name} galaxy",
-      "label": "Galaxy: {name}. Pick another",
-      "kicker": "Galaxy",
-      "pick": "Pick a galaxy",
-      "soon": "soon",
-      "opens": "from {date}"
-    },
     "groups": {
       "title": "Which games to show?",
       "label": "Choose which games to show"
@@ -192,7 +178,14 @@
       "ok": "OK",
       "short": "Closed for now",
       "label": "{name}: closed for now"
-    }
+    },
+    "greet": "Hi, {name}!",
+    "sheet": {
+      "open": "All adventures",
+      "openLabel": "Show all the planet’s adventures: {count}",
+      "closeLabel": "Fold the adventures"
+    },
+    "soonCard": "Coming soon"
   },
   "ages": {
     "range": "ages {from}–{to}",
@@ -247,15 +240,15 @@
     "minuteMore": "Minutes forward"
   },
   "path": {
-    "caption": "This is your path — tap a step you have passed to play it again. The {chests} hide treasures, and a step with {key} holds a key of knowledge!",
     "step": "Step {n}",
     "current": " (current)",
     "chest": " (hidden treasure)",
     "locked": " (locked)",
     "key": " (a key of knowledge)",
     "resident": " (a resident waits here: {name})",
-    "residentCaption": "Where a resident stands on a step, it moves to your planet when you pass that step for the first time.",
-    "checkpoint": " (review level)"
+    "checkpoint": " (review level)",
+    "play": "Play step {n}",
+    "toMe": "Back to me (step {n})"
   },
   "drawer": {
     "label": "Profile and treasure box",
@@ -303,8 +296,7 @@
   "tip": {
     "hub": {
       "card": "This is a game. Tap it to start playing!",
-      "galaxy": "Here you can pick another subject: math, language, logic, geography or astronomy.",
-      "stars": "The stars show how hard a game is. One star means the easiest games, three stars the hardest.",
+      "galaxy": "These are your planets. Spin them with your finger or tap one — its adventures appear below.",
       "artifacts": "This is your treasure box: everything you have earned in the games is here. Tap it to visit your world — there you can buy buildings and decorations with it.",
       "profile": "This is you! Tap to see your goals and change the theme.",
       "time": "This is your time to play. When it runs out, it will be time for a rest.",
@@ -474,10 +466,6 @@
     "moduleNotFound": "Module not found 🙈",
     "back": "Back to the adventures",
     "progress": "Task {n} of {total}",
-    "intro": {
-      "close": "Close and start",
-      "start": "Let’s start!"
-    },
     "endless": {
       "intro": "You have walked the whole path — now you are a Master! The game goes on: tasks from every level come mixed together. Play as long as you like!"
     },

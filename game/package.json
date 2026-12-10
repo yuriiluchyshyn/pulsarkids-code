@@ -28,6 +28,7 @@
     "@pulsar/catalog": "*",
     "@pulsar/i18n": "*",
     "@pulsar/mail-templates": "*",
+    "@pulsar/orbit": "*",
     "@pulsar/plans": "*",
     "@pulsar/platform": "*",
     "@pulsar/ui": "*",

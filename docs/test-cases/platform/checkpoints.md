@@ -1,7 +1,7 @@
 # Контрольні рівні в усіх іграх-шляхах
 
 Область: platform
-Код: `game/src/core/game/engine/recall.ts`, `game/src/components/game/useGameSession.ts`, `game/src/components/hub/PathModal.tsx`, `game/src/core/child/progress/path.ts`, `game/src/core/child/store/useGameStore.ts` (`withCheckpoints`)
+Код: `game/src/core/game/engine/recall.ts`, `game/src/components/game/useGameSession.ts`, `game/src/components/hub/PathNode.tsx`, `game/src/core/child/progress/path.ts`, `game/src/core/child/store/useGameStore.ts` (`withCheckpoints`)
 Опис: `docs/architecture/checkpoint-review-levels.md`, `docs/games/implemented/ПРАВИЛА_ІГОР.md` §1а
 
 ## TC-CHECK-001 — Кожен 5-й рівень — контрольний, в будь-якій грі-шляху

@@ -112,9 +112,9 @@
   "hub": {
     "title": "Wybierz planetę",
     "hello": "Cześć, {name}!",
-    "galaxyTitle": "Galaktyka „{name}”",
-    "galaxySoon": "Już niedługo pojawią się tu planety! 🚀",
-    "galaxyOpens": "Planety otworzą się tutaj {date}! 🚀",
+    "galaxyTitle": "Planeta „{name}”",
+    "galaxySoon": "Już niedługo pojawią się tu przygody! 🚀",
+    "galaxyOpens": "Przygody otworzą się tutaj {date}! 🚀",
     "card": {
       "comingSoon": "{name}. Ta gra pojawi się już niedługo",
       "newLabel": "Nowa gra",
@@ -128,14 +128,13 @@
         "other": "{count} zadania · graj, ile chcesz"
       },
       "free": "Graj, ile chcesz",
-      "step": "Krok {step} / {total}",
       "soonLabel": "{name}: wkrótce",
       "opens": "Otwarcie {date}",
       "opensLabel": "{name}: otwarcie {date}",
       "comingOn": "{name}. Ta gra otworzy się {date}",
       "playLabel": "Graj: {name}",
-      "pathLabel": "Otwórz ścieżkę: {name}",
-      "myPath": "Moja ścieżka",
+      "pathLabel": "Rozpocznij przygodę: {name}",
+      "myPath": "Rozpocznij przygodę",
       "journal": "Zapisuj co rano",
       "journalDays": {
         "one": "{count} dzień obserwacji",
@@ -145,13 +144,6 @@
       },
       "observe": "Obserwuj",
       "observeLabel": "Obserwuj: {name}",
-      "stepSaid": {
-        "one": "Za tobą {count} stopień z {total}",
-        "few": "Za tobą {count} stopnie z {total}",
-        "many": "Za tobą {count} stopni z {total}",
-        "other": "Za tobą {count} stopnia z {total}"
-      },
-      "stepSaidStart": "Ścieżka dopiero się zaczyna. Stopni na niej: {total}.",
       "freeCountSaid": {
         "one": "Tu jest {count} zadanie. Graj, ile chcesz!",
         "few": "Tu są {count} zadania. Graj, ile chcesz!",
@@ -162,7 +154,8 @@
     "profile": {
       "open": "Otwórz profil i cele",
       "purse": "{name}: {count}. Otwórz sklep swojego świata",
-      "keys": "Klucze wiedzy: {count}. Otwórz stacje wiedzy"
+      "keys": "Klucze wiedzy: {count}. Otwórz stacje wiedzy",
+      "residents": "Mieszkańcy twojego świata: {count}. Otwórz «Mój świat»"
     },
     "subjects": {
       "head": "📚 Przedmioty",
@@ -181,15 +174,6 @@
       },
       "starsLabel": "{stars} z 3 gwiazdek, {ages}"
     },
-    "empty": "W tej galaktyce nie ma jeszcze planet. Wybierz inną!",
-    "galaxy": {
-      "say": "Galaktyka {name}",
-      "label": "Galaktyka: {name}. Wybierz inną",
-      "kicker": "Galaktyka",
-      "pick": "Wybierz galaktykę",
-      "soon": "wkrótce",
-      "opens": "od {date}"
-    },
     "groups": {
       "title": "Które gry pokazać?",
       "label": "Wybierz, które gry pokazać"
@@ -202,7 +186,14 @@
       "ok": "Dobrze",
       "short": "Na razie zamknięte",
       "label": "{name}: na razie zamknięte"
-    }
+    },
+    "greet": "Cześć, {name}!",
+    "sheet": {
+      "open": "Wszystkie przygody",
+      "openLabel": "Pokaż wszystkie przygody planety: {count}",
+      "closeLabel": "Zwiń przygody"
+    },
+    "soonCard": "Wkrótce"
   },
   "ages": {
     "range": "{from}–{to} lat",
@@ -257,15 +248,15 @@
     "minuteMore": "Minuty naprzód"
   },
   "path": {
-    "caption": "To twoja ścieżka — dotknij kroku, który masz już za sobą, żeby go powtórzyć. {chests} kryją skarby, a na krokach z {key} czeka klucz wiedzy!",
     "step": "Krok {n}",
     "current": " (obecny)",
     "chest": " (ukryty skarb)",
     "locked": " (zamknięty)",
     "key": " (klucz wiedzy)",
     "resident": " (tu czeka mieszkaniec: {name})",
-    "residentCaption": "Gdzie na stopniu stoi mieszkaniec, przeprowadzi się na twoją planetę, gdy przejdziesz ten stopień pierwszy raz.",
-    "checkpoint": " (poziom utrwalenia)"
+    "checkpoint": " (poziom utrwalenia)",
+    "play": "Graj krok {n}",
+    "toMe": "Do mnie (krok {n})"
   },
   "drawer": {
     "label": "Profil i skarbonka",
@@ -313,8 +304,7 @@
   "tip": {
     "hub": {
       "card": "To jest gra. Dotknij jej, żeby zacząć zabawę!",
-      "galaxy": "Tutaj możesz wybrać inny przedmiot: matematykę, język, logikę, geografię albo astronomię.",
-      "stars": "Gwiazdki pokazują, jak trudna jest gra. Jedna gwiazdka to najłatwiejsze gry, trzy — najtrudniejsze.",
+      "galaxy": "To twoje planety. Kręć nimi palcem albo dotknij jednej — poniżej pojawią się jej przygody.",
       "artifacts": "To twoja skarbonka: jest tu wszystko, co udało ci się zdobyć w grach. Dotknij jej, a trafisz do swojego świata — tam kupisz za to budynki i ozdoby.",
       "profile": "To ty! Dotknij, żeby zobaczyć swoje cele i zmienić motyw.",
       "time": "To twój czas na zabawę. Kiedy się skończy, przyjdzie pora na odpoczynek.",
@@ -496,10 +486,6 @@
     "moduleNotFound": "Nie znaleziono modułu 🙈",
     "back": "Wróć do przygód",
     "progress": "Zadanie {n} z {total}",
-    "intro": {
-      "close": "Zamknij i zacznij",
-      "start": "Zaczynamy!"
-    },
     "endless": {
       "intro": "Cała ścieżka za tobą — teraz jesteś Mistrzem! Gra trwa dalej: zadania ze wszystkich poziomów pojawiają się na zmianę. Graj, ile chcesz!"
     },

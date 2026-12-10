@@ -7,19 +7,20 @@
   /* Nothing in here reaches the page, and nothing of the page reaches in. */
   contain: strict;
   /* Star colour that works on any theme: follows the text colour (light on
-     dark worlds, deep on pastel ones), warmed by the accent. */
-  --star: color-mix(in srgb, var(--text) 62%, var(--accent));
+     dark worlds, deep on pastel ones), tinted with the theme's lilac. */
+  --star: color-mix(in srgb, var(--text) 85%, var(--primary));
+  --gold: var(--pulsar-sun, #fde047);
 }
 
-/* Nebula clouds built from the ACTIVE THEME colours. */
+/* A soft lilac glow over the night, from the ACTIVE THEME's main colour:
+   brightest low in the middle, fading to the deep sky at the edges. */
 .nebula {
   position: absolute;
   inset: -10%;
   background:
-    radial-gradient(42% 36% at 82% 16%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 70%),
-    radial-gradient(46% 40% at 10% 78%, color-mix(in srgb, var(--primary) 34%, transparent), transparent 72%),
-    radial-gradient(30% 26% at 24% 22%, color-mix(in srgb, var(--ring) 26%, transparent), transparent 75%),
-    radial-gradient(34% 30% at 76% 70%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 75%);
+    radial-gradient(70% 45% at 50% 62%, color-mix(in srgb, var(--primary) 30%, transparent), transparent 75%),
+    radial-gradient(45% 30% at 22% 28%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 75%),
+    radial-gradient(45% 32% at 82% 40%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 75%);
   filter: blur(12px);
   /* Only the opacity breathes. (It used to swell too: a blurred layer bigger
      than the screen, drawn again at every new size.) */
@@ -39,7 +40,8 @@
    are the stars (cheap to paint, no DOM per star). */
 .starsFar,
 .starsMid,
-.starsNear {
+.starsNear,
+.starsGold {
   position: absolute;
   top: 0;
   left: 0;
@@ -69,6 +71,14 @@
   animation: twinkle 2.8s ease-in-out infinite alternate;
 }
 
+.starsGold {
+  width: 3px;
+  height: 3px;
+  color: var(--gold);
+  opacity: 0.9;
+  animation: twinkle 4.2s ease-in-out infinite alternate-reverse;
+}
+
 @keyframes twinkle {
   from {
     opacity: 0.35;
@@ -78,57 +88,32 @@
   }
 }
 
-/* The spiral galaxy: an ellipse because we look at the disk at an angle. */
-.galaxyTilt {
-  position: absolute;
-  top: 46%;
-  left: 50%;
-  width: min(150vmin, 1100px);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%) rotate(-18deg) scaleY(0.46);
-}
-
-.galaxy {
-  width: 100%;
-  height: 100%;
-  animation: wkspin 140s linear infinite;
-}
-
-.haze {
-  stroke: color-mix(in srgb, var(--primary) 55%, transparent);
-}
-
-.hazeAlt {
-  stroke: color-mix(in srgb, var(--accent) 40%, transparent);
-}
-
-.arm {
-  fill: var(--star);
-}
-
-.armAlt {
-  fill: var(--accent);
-}
-
-/* Wide screens: the page content sits in a centred column, so a galaxy
-   stretched across the whole window just reads as smudges behind the cards.
-   Instead it becomes a compact, rounder disk tucked into the free margin. */
 @media (min-width: 900px) {
-  .galaxyTilt {
-    top: 30%;
-    left: 86%;
-    width: min(62vmin, 560px);
-    transform: translate(-50%, -50%) rotate(-22deg) scaleY(0.62);
-  }
-
   .nebula {
     filter: blur(22px);
   }
 }
 
-@keyframes wkspin {
+/* Four-pointed sparkles among the stars. */
+.sparkle {
+  position: absolute;
+  fill: var(--star);
+  opacity: 0.8;
+  animation: sparkle 3.2s ease-in-out infinite alternate;
+}
+
+.gold {
+  fill: var(--gold);
+}
+
+@keyframes sparkle {
+  from {
+    opacity: 0.35;
+    transform: scale(0.75);
+  }
   to {
-    transform: rotate(360deg);
+    opacity: 0.95;
+    transform: scale(1);
   }
 }
 
@@ -171,19 +156,11 @@
   }
 }
 
-.motif {
-  position: absolute;
-  line-height: 1;
-  opacity: 0.5;
-  text-shadow: 0 6px 10px rgba(20, 10, 50, 0.18);
-}
-
 /* A weaker device (every Android phone — ../docs/architecture/game-code-implementation/browser-support.md): the sky
    stands still. Each of these layers is as big as the screen; twinkling, each
    is a texture of its own in video memory, and the whole page above them has
    to become layers too — that is what flickered. Still, they are painted once
-   into one picture. The galaxy keeps turning and the planets keep drifting:
-   those are small. */
+   into one picture; the small sparkles keep twinkling. */
 :global(:root[data-perf='lite']) .nebula {
   opacity: 0.75;
   filter: none;
@@ -192,7 +169,8 @@
 
 :global(:root[data-perf='lite']) .starsFar,
 :global(:root[data-perf='lite']) .starsMid,
-:global(:root[data-perf='lite']) .starsNear {
+:global(:root[data-perf='lite']) .starsNear,
+:global(:root[data-perf='lite']) .starsGold {
   animation: none;
 }
 
@@ -201,8 +179,24 @@
   .starsFar,
   .starsMid,
   .starsNear,
-  .galaxy,
+  .starsGold,
+  .sparkle,
   .shooting {
     animation: none;
   }
+}
+
+/* Parallax (`drift`): a depth of the sky that slides with the page, with its copy one screen lower for the wrap. */
+.drift {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.below {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: 100%;
 }

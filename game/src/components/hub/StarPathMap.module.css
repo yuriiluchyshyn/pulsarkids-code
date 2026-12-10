@@ -1,0 +1,423 @@
+/* The star path (`StarPathMap.tsx`, `docs/architecture/star-path.md`). Everything on it stands at its point by
+   `transform: translate(x, y)` and is centred on it by `translate`, which keeps `transform` free for taps and loops.
+   No `filter` and no shadows on the stars, the things or the avatar (`browser-support.md`): glow is painted. */
+
+.map {
+  position: relative;
+  width: 100%;
+  /* Only room to scroll: the path is drawn on `.layer`. */
+  pointer-events: none;
+}
+
+/* The path, fixed to the screen over the sky and under the page's header; only its stars take taps. */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.layer button {
+  pointer-events: auto;
+}
+
+.defs {
+  position: absolute;
+}
+
+.road {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* The road of light: soft hazes, a glassy tube, its core and a sheen — filled bands drawn by `ribbonPath`, each
+   with its own uneven edge, so together they read as a cloud of light. Dots run along its middle. */
+.road path {
+  stroke: none;
+}
+
+.haze3 {
+  fill: color-mix(in srgb, var(--pulsar-brand-light) 9%, transparent);
+}
+
+.haze2 {
+  fill: color-mix(in srgb, var(--pulsar-brand-light) 13%, transparent);
+}
+
+.haze1 {
+  fill: color-mix(in srgb, #b79cff 18%, transparent);
+}
+
+.tube {
+  fill: color-mix(in srgb, #6a45d8 38%, transparent);
+}
+
+.core {
+  fill: color-mix(in srgb, #8d6bf5 30%, transparent);
+}
+
+.sheen {
+  fill: color-mix(in srgb, #d6c8ff 16%, transparent);
+}
+
+.road .dots {
+  fill: none;
+  stroke: color-mix(in srgb, #efe6ff 70%, transparent);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 12;
+}
+
+/* The part already walked: its dots warm gold. */
+.road .walked {
+  fill: none;
+  stroke: #ffe28a;
+  stroke-width: 4.4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 12;
+}
+
+.sparkle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
+  fill: #fff4c8;
+  pointer-events: none;
+  animation: twinkle 2.8s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.at {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  /* Far things paler (`--near`, set on every frame by the map); near ones full. */
+  opacity: var(--near, 1);
+}
+
+/* The light haze over the far part of the path (`PATH_VIEW.distance.mist`): over the path, under the page's header. */
+.mist {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+.at > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+}
+
+/* ── The star of a step ───────────────────────────────────────────── */
+
+.star {
+  width: calc(58px * var(--star-k, 1));
+  height: calc(58px * var(--star-k, 1));
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  /* The touch target is the star's box: ≥ 56 px. */
+}
+
+.starImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  overflow: visible;
+}
+
+.number {
+  position: relative;
+  margin-top: 8%;
+  font-size: calc(1.15rem * var(--star-k, 1));
+  font-weight: 800;
+  line-height: 1;
+  color: #1e1045;
+}
+
+.done .number,
+.current .number {
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.55);
+}
+
+.special {
+  width: calc(64px * var(--star-k, 1));
+  height: calc(64px * var(--star-k, 1));
+}
+
+.special.done .number,
+.special.current .number {
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(76 29 149 / 0.9);
+}
+
+.ring {
+  position: absolute;
+  inset: -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 20px);
+  color: #ffd9f2;
+  pointer-events: none;
+  /* The arrows go round the star (`art.ringSeconds` a turn). */
+  animation: ring-turn var(--ring-turn, 8s) linear infinite;
+}
+
+@keyframes ring-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.future {
+  width: calc(44px * var(--star-k, 1));
+  height: calc(44px * var(--star-k, 1));
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.future.special {
+  width: calc(50px * var(--star-k, 1));
+  height: calc(50px * var(--star-k, 1));
+}
+
+.future .number {
+  font-size: calc(0.9rem * var(--star-k, 1));
+  color: #fff;
+}
+
+/* The star the child is on: bigger, in a halo that breathes. */
+.current {
+  width: calc(74px * var(--star-k, 1));
+  height: calc(74px * var(--star-k, 1));
+}
+
+.current.special {
+  width: calc(80px * var(--star-k, 1));
+  height: calc(80px * var(--star-k, 1));
+}
+
+.current .number {
+  font-size: calc(1.7rem * var(--star-k, 1));
+}
+
+.halo {
+  position: absolute;
+  inset: -30px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 222 120 / 0.55) 0%, rgb(255 200 80 / 0.18) 45%, transparent 70%);
+  animation: halo 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes halo {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+/* A passed step picked to play again. */
+.selected::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* The drawn pictures breathe (`PATH_VIEW.art.pulse`), each in its own beat by its step (`--beat`). */
+.starImg,
+.thingArt,
+.thingBigArt,
+.capsule {
+  animation: art-pulse var(--art-beat, 2.4s) ease-in-out infinite;
+  animation-delay: calc(var(--beat, 0) * -0.37s);
+}
+
+@keyframes art-pulse {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: var(--art-pulse, 1.06);
+  }
+}
+
+/* ── What waits beside a star ─────────────────────────────────────── */
+
+.thing {
+  pointer-events: none;
+  /* Solid even far away (the mist over them pales them): a see-through reward let its star shine through it. */
+  opacity: 1;
+}
+
+.thingBox {
+  display: grid;
+  place-items: center;
+}
+
+.thingArt,
+.thingBigArt {
+  display: block;
+  object-fit: contain;
+  text-align: center;
+}
+
+.thingArt {
+  width: calc(46px * var(--thing-k, 1));
+  height: calc(46px * var(--thing-k, 1));
+  font-size: calc(2rem * var(--thing-k, 1));
+  line-height: calc(46px * var(--thing-k, 1));
+}
+
+.thingBigArt {
+  width: calc(58px * var(--thing-k, 1));
+  height: calc(58px * var(--thing-k, 1));
+  font-size: calc(2.6rem * var(--thing-k, 1));
+  line-height: calc(58px * var(--thing-k, 1));
+}
+
+/* Picked up already: it stays to show where it was, quieter. */
+.collected {
+  opacity: calc(0.38 * var(--near, 1));
+}
+
+
+/* A resident in a clear space-helmet capsule. */
+.capsule {
+  width: calc(54px * var(--thing-k, 1));
+  height: calc(54px * var(--thing-k, 1));
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.75) 0 7%, transparent 9%),
+    radial-gradient(circle at 50% 50%, rgb(173 216 255 / 0.12) 55%, rgb(196 181 253 / 0.55) 100%);
+  outline: 2px solid rgb(226 232 255 / 0.55);
+  outline-offset: -2px;
+}
+
+.capsule svg {
+  width: 42px;
+  height: 42px;
+}
+
+/* ── The child on the path ────────────────────────────────────────── */
+
+.avatar {
+  --loop: 2.6s;
+  display: block;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #fff3b0, #facc15 45%, #d97706);
+  padding: 3px;
+}
+
+.avatarImg {
+  display: block;
+}
+
+/* A little tail pointing at the star the child is on. */
+.pointer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pointer::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -9px;
+  width: 0;
+  height: 0;
+  translate: 0 -50%;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 11px solid #facc15;
+}
+
+/* Back to the child's own star, after scrolling far from it. */
+.backToMe {
+  position: fixed;
+  /* `left` comes from the map: the corner of the page's column. */
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px 4px 4px;
+  min-height: 56px;
+  border: 0;
+  border-radius: 999px;
+  color: #1e1045;
+  background: linear-gradient(160deg, #fff3b0, #facc15);
+}
+
+.down {
+  rotate: 180deg;
+}
+
+:global(:root[data-perf='lite']) .sparkle,
+:global(:root[data-perf='lite']) .halo,
+:global(:root[data-perf='lite']) .ring,
+:global(:root[data-perf='lite']) .starImg,
+:global(:root[data-perf='lite']) .thingArt,
+:global(:root[data-perf='lite']) .thingBigArt,
+:global(:root[data-perf='lite']) .capsule {
+  animation: none;
+}
+
+:global(:root[data-perf='lite']) .haze3 {
+  display: none;
+}
+
+/* A weak device: no blur — the edges stay soft from the layers alone. */
+:global(:root[data-perf='lite']) .soft {
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sparkle,
+  .halo,
+  .ring,
+  .starImg,
+  .thingArt,
+  .thingBigArt,
+  .capsule {
+    animation: none;
+  }
+}

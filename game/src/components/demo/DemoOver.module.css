@@ -54,8 +54,10 @@
 }
 
 .listenIcon {
-  display: inline-flex;
-  font-size: 1.7rem;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
 }
 
 /* What the parent reads when the child brings them. */

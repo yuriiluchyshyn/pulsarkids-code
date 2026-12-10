@@ -5,7 +5,8 @@ import { useSound } from '@/core/audio/useSound';
 import type { SpeechLang } from '@/core/audio/SpeechEngine';
 import { voice } from '@/core/audio/voice';
 import { cn } from '@/core/utils/cn';
-import { FeatureIcon } from '@/components/ui/FeatureIcon';
+import { SpeakerIcon } from '@/components/ui/SpeakerIcon';
+import speaker from '@/styles/speaker.module.css';
 import styles from './Templates.module.css';
 
 interface SpeakButtonProps {
@@ -45,7 +46,7 @@ export function SpeakButton({ text, size = 'sm', className, lang }: SpeakButtonP
       role="button"
       tabIndex={0}
       data-tts-button
-      className={cn(styles.speak, size === 'md' && styles.speakMd, speaking && styles.speaking, className)}
+      className={cn(speaker.speakerDisc, styles.speak, size === 'md' && styles.speakMd, speaking && styles.speaking, className)}
       aria-label={t('tpl.readAloud', { text })}
       onClick={speak}
       onPointerDown={(e) => e.stopPropagation()}
@@ -53,7 +54,7 @@ export function SpeakButton({ text, size = 'sm', className, lang }: SpeakButtonP
         if (e.key === 'Enter' || e.key === ' ') speak(e as unknown as MouseEvent);
       }}
     >
-      <FeatureIcon id="listen" className={styles.speakIcon} />
+      <SpeakerIcon size="58%" />
     </span>
   );
 }

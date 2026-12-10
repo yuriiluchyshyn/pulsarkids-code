@@ -1,0 +1,10 @@
+{
+  "galaxy": "astronomy",
+  "order": 7,
+  "name": { "uk": "Астрономія", "en": "Astronomy", "pl": "Astronomia" },
+  "say": { "uk": "Планета Астрономія", "en": "Planet Astronomy", "pl": "Planeta Astronomia" },
+  "onSelect": "adventures",
+  "images": { "galaxy": "scenes/galaxy/planets/astronomy.webp" },
+  "scale": 1,
+  "visible": true
+}

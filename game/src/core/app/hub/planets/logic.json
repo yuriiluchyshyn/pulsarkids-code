@@ -1,0 +1,10 @@
+{
+  "galaxy": "logic",
+  "order": 6,
+  "name": { "uk": "Логіка", "en": "Logic", "pl": "Logika" },
+  "say": { "uk": "Планета Логіка", "en": "Planet Logic", "pl": "Planeta Logika" },
+  "onSelect": "adventures",
+  "images": { "galaxy": "scenes/galaxy/planets/logic.webp" },
+  "scale": 1,
+  "visible": true
+}

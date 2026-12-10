@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useT } from '@/core/translator';
 import { useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
@@ -6,17 +6,16 @@ import { useGameStore } from '@/core/child/store/useGameStore';
 import { getPortal } from '@/core/app/portal';
 import { useTimeBudget } from '@/core/child/time/screenTime';
 import { useDemo } from '@/core/app/demo';
-import { TimeBudget } from './TimeBudget';
+import { TimeBar } from './TimeBar';
 import styles from './TimeHeader.module.css';
 
 /** Routes where the child time clock should never show (auth / parent cabinet). */
 const HIDDEN_PREFIXES = ['/login', '/parent-login', '/parent', '/who', '/admin'];
 
 /**
- * The master header above all headers (improvement set #3): an always-visible,
- * wordless strip at the very top of every child screen showing how much play
- * time is left as a draining row of the theme's token. Not in a modal, not in a
- * side panel — everywhere, all the time, so the child always sees it melting.
+ * The master header above all headers: an always-visible, wordless strip at the very top of every child screen
+ * showing how much play time is left as one thin glowing bar that shortens. Not in a modal, not in a side panel —
+ * everywhere, all the time, so the child always sees it melting.
  */
 export function TimeHeader() {
   const t = useT();
@@ -42,11 +41,27 @@ export function TimeHeader() {
     };
   }, [shown]);
 
+  // Its height, for what stands right under it (`--time-bar-h`: the path screen's header, sticky below it).
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = bar.current;
+    if (!shown || !el) return;
+    const root = document.documentElement;
+    const put = () => root.style.setProperty('--time-bar-h', `${el.offsetHeight}px`);
+    put();
+    const seen = new ResizeObserver(put);
+    seen.observe(el);
+    return () => {
+      seen.disconnect();
+      root.style.removeProperty('--time-bar-h');
+    };
+  }, [shown]);
+
   if (!shown) return null;
 
   return (
-    <div className={styles.bar} aria-label={t('time.label')} data-tip="time">
-      <TimeBudget pct={fuelPct} resting={inCooldown} slots={10} />
+    <div ref={bar} className={styles.bar} aria-label={t('time.label')} data-tip="time">
+      <TimeBar pct={fuelPct} resting={inCooldown} />
     </div>
   );
 }

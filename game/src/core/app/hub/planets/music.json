@@ -1,0 +1,10 @@
+{
+  "galaxy": "music",
+  "order": 11,
+  "name": { "uk": "Музика", "en": "Music", "pl": "Muzyka" },
+  "say": { "uk": "Планета Музика", "en": "Planet Music", "pl": "Planeta Muzyka" },
+  "onSelect": "adventures",
+  "images": {},
+  "scale": 1,
+  "visible": true
+}

@@ -1,0 +1,10 @@
+{
+  "galaxy": "history",
+  "order": 4,
+  "name": { "uk": "Історія", "en": "History", "pl": "Historia" },
+  "say": { "uk": "Планета Історія", "en": "Planet History", "pl": "Planeta Historia" },
+  "onSelect": "adventures",
+  "images": { "galaxy": "scenes/galaxy/planets/history.webp" },
+  "scale": 1,
+  "visible": true
+}

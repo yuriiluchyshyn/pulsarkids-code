@@ -6,10 +6,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: calc(6px + env(safe-area-inset-top)) 12px 6px;
+  padding: calc(10px + env(safe-area-inset-top)) 18px 8px;
   /* Solid, and no `backdrop-filter`: a sticky blur over a page that moves is
      re-blurred on every frame and flickers on Android (../docs/architecture/game-code-implementation/browser-support.md). */
-  background: color-mix(in srgb, var(--bg-2) 72%, var(--surface));
-  box-shadow: 0 2px 10px rgb(0 0 0 / 8%);
-  border-bottom: 1px solid color-mix(in srgb, var(--ring) 30%, transparent);
+  background: var(--bg-1);
+}
+
+/* Over the path screen the bar lets the sky through: the galaxy runs on under it (`PathPage`). */
+:global(:root[data-path-screen='on']) .bar {
+  background: transparent;
 }

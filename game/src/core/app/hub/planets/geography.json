@@ -1,0 +1,10 @@
+{
+  "galaxy": "geography",
+  "order": 2,
+  "name": { "uk": "Географія", "en": "Geography", "pl": "Geografia" },
+  "say": { "uk": "Планета Географія", "en": "Planet Geography", "pl": "Planeta Geografia" },
+  "onSelect": "adventures",
+  "images": { "galaxy": "scenes/galaxy/planets/geography.webp" },
+  "scale": 1,
+  "visible": true
+}
