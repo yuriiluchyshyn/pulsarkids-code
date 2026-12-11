@@ -67,6 +67,7 @@ infra/**/imports.tf
 # How long each step of scripts/deploy.sh took last time (its «ще ~…»).
 .deploy-times
 .deploy-times.new
+.deploy-from
 # scripts/test.sh: how long the checks take, and the logs of the last run
 .test-times
 .test-times.new
