@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-11 15:25 | `c872a37c3e02` | змінено 2: `architecture/docs-sync.md`, `testing/README.md` | — |
 | 2026-12-11 12:07 | `31f3b14a9c1d` | змінено 1: `architecture/code-guide/workspace-commands-hosting.md` | ✓ 2026-12-11 12:09 |
 | 2026-12-11 11:59 | `f689730742df` | змінено 1: `architecture/docs-sync.md` | ✓ 2026-12-11 12:03 |
 | 2026-12-11 11:53 | `21fb1e45bcd2` | змінено 5: `architecture/code-guide/workspace-commands-hosting.md`, `specs/features/hub-orbit.feature`, `testing/README.md`, `testing/business-specs-and-code.md`, `testing/ui-layout.md` | ✓ 2026-12-11 11:54 |

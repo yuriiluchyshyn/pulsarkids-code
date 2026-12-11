@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `31f3b14a9c1d` · Оновлено: 2026-12-11 12:07 UTC.
+- Версія вмісту: `c872a37c3e02` · Оновлено: 2026-12-11 15:25 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -9562,7 +9562,7 @@ Before a provider receives children's data: its written assurance of confidentia
 | Workflow | Коли | Що |
 |---|---|---|
 | `tests.yml` | кличуть інші; або «Run workflow» / `scripts/test.sh github` | Усі набори, кожен на своїй машині: `types`, `unit`, `content`, `api-quick`, `api-tests` ×4 (ApiTest і три групи сценаріїв оплати), `pitest`, `e2e` ×2 (`--shard`), `layout` ×4 (групи пристроїв за рушієм) + `layout-summary` (зведення в Summary запуску) |
-| `deploy.yml` | кожен пуш | `plan` → поруч: `web` (збірка), `api` (швидкі тести + jar), `checks` (= `tests.yml`: `unit` для сайту й гри, `api` для API, плюс `Checks:`) → `deploy`, лише коли все зелене |
+| `deploy.yml` | лише пуш (мердж) у `main` чи `development`; інші гілки нічого не запускають | `plan` → поруч: `web` (збірка), `api` (швидкі тести + jar), `checks` (= `tests.yml`: `unit` для сайту й гри, `api` для API, плюс `Checks:`) → `deploy`, лише коли все зелене → `smoke (api)` і `smoke (web)` паралельно |
 | `quality.yml` | пуш у `main`/`development`, PR | `tests.yml` з `e2e pitest`; лише звітує, деплой не тримає |
 
 Як зроблено, щоб не чекати:
@@ -9570,6 +9570,16 @@ Before a provider receives children's data: its written assurance of confidentia
 - **Кеші.** npm і Maven (`setup-node`, `setup-java`); браузери Playwright (`actions/cache`, `~/.cache/ms-playwright`).
 - **Без повторів.** До 2026-12-11 сценарії оплати в CI йшли 2–4 рази поспіль (два рушії JUnit плюс зайвий запуск surefire `contract`). Через це деплой у прод тривав ~23 хв, з них одна задача ~21 хв. Виправлено в `api/pom.xml` (`business-specs-and-code.md`, «CI паралельно»), групи сценаріїв перерозподілено. Очікувано ~8 хв; поміряти на першому деплої.
 - **Хвилини GitHub.** Кожна машина рахується окремо. Деплой зі змінами в API займає ~7 машин × ~5 хв. «Тести+» додають ще ~6 машин × ~4 хв. Розкладку тому немає в `quality.yml` на кожен пуш.
+
+#### Живі перевірки після деплою: `tests/smoke/`
+
+Після кожного деплою `deploy.yml` перевіряє те, що щойно вийшло, на справжньому dev чи проді. Дві групи йдуть паралельно:
+- **`api.smoke.mjs`** — API як незнайомець, тестова мама і тестова дитина. Для кожного є що має працювати (200) і що має бути відмовлено: 401 без сеансу чи з підробленим токеном, 401 до адмінки, 403 `parent_only` для дитини, 400 на хибний запит, ніколи 500.
+- **`web.smoke.mjs`** — сторінки сайту й гри, 404 на невідому сторінку, `.env`/`.git` ніколи не віддаються, http → https, заголовки безпеки, `noindex` лише на dev.
+
+Тестова родина: `smoke@pulsarkids.com` і дитина `smoke-kid` (нікнейм `smoke_kid`), звичайний безкоштовний акаунт у кожному середовищі. Створює її власник один раз: `scripts/aws/smoke-account.sh create dev|prod`. GitHub щоразу бере токени на 30 хв (`… token dev|prod`): їх підписує сервер своїм `JWT_SECRET`, ключ сервер не покидає, у базу нічого не пишеться.
+
+Вимкнути: прибрати галочку «Живі перевірки» в меню `scripts/deploy.sh` (коміт отримує рядок `Skip: smoke`) або зняти `smoke` у «Run workflow». Локально: `SMOKE_ENV=dev npm run smoke`. Без `SMOKE_PARENT_TOKEN`/`SMOKE_CHILD_TOKEN` тести з входом пропускаються, а на GitHub без токенів вони падають.
 
 #### Скіли QA
 
