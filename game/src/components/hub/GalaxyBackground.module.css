@@ -190,7 +190,6 @@
 .drift {
   position: absolute;
   inset: 0;
-  will-change: transform;
 }
 
 .below {
