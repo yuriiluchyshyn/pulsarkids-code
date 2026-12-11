@@ -1,6 +1,7 @@
-# The documents to the owner's Google Drive on every push to main that touches them (docs/architecture/docs-sync.md):
-# the Gemini notebooks (docs/docs-gemini-notebook*.md, .claude/skills-gemini-notebook*.md) as Google Docs, and the
-# mirror of docs/. The notebooks are sent as committed (scripts/deploy.sh rebuilds them before every commit).
+# The Gemini notebooks to the owner's Google Drive on every push to main that touches the documents
+# (docs/architecture/docs-sync.md): docs/docs-gemini-notebook*.md, .claude/skills-gemini-notebook*.md and
+# docs/skill-gemini-notebook.md as Google Docs — nothing else goes to Drive. They are sent as committed
+# (scripts/deploy.sh rebuilds them before every commit).
 #
 # Secrets (once: scripts/docs-drive-ci-setup.sh, after `node scripts/docs-sync.mjs login` on the owner's Mac):
 #   GOOGLE_OAUTH_CLIENT          the OAuth client (WonderKids/.secrets/google/oauth-client.json)

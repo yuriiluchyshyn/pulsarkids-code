@@ -6,11 +6,11 @@
 // On Drive everything lives in ONE folder (DRIVE_ROOT, the owner's «Pulsar Kids» folder):
 //   Docs Gemini Notebook   Google Docs built from docs/docs-gemini-notebook.md (+ _2, _3… when it outgrows one
 //   Skills Gemini Notebook   Google Doc) and .claude/skills-gemini-notebook.md — the sources of the Gemini notebook
+//                          Nothing else of the repository goes to Drive: the documents live on GitHub.
 //   inbox/                   Gemini → docs/inbox/; what was taken is moved into inbox/synced/
 //
 //   pull   Drive inbox/ → docs/inbox/  (a Google Doc is exported as .md, a Sheet as .csv)
-//   push   the notebooks are rebuilt (scripts/docs-notebook.mjs) and sent, one Google Doc per changed part.
-//          Nothing else: docs/ and .claude/ are not mirrored to Drive (2026-12-11).
+//   push   the notebooks are rebuilt (scripts/docs-notebook.mjs) and sent, one Google Doc per file.
 //   login  once: sign in with the owner's Google account (the browser opens)
 //   share <email>   another Google account (Gemini's): reads the folder, writes into inbox/
 //   status          signed in?, the folder's link
@@ -51,6 +51,8 @@ const LOG_FILE = path.join(ROOT, 'scripts', 'docs-sync.log');
 
 // The owner's folder for every document of the project.
 const DRIVE_ROOT = process.env.GDRIVE_ROOT_FOLDER_ID || '1J5ntE2C1pUOdKjh9zO65WhTQ7asHkIgM';
+// Drive gets only the Gemini notebooks (and the inbox flow back): the documents themselves live on GitHub —
+// docs/ and .claude/skills/ of this repository; the team reads them in pulsar-team/projects/.
 const NOTEBOOK_FILE = /gemini-notebook(_\d+)?\.md$/;
 const NEW_NAME = 'inbox';
 const SYNCED_NAME = 'synced';
@@ -59,6 +61,9 @@ const SYNCED_NAME = 'synced';
 // account cannot see it, let alone delete it — and the original goes into inbox_NotebookLM/taken/.
 const SHARED_INBOX_NAME = 'inbox_NotebookLM';
 const TAKEN_NAME = 'taken';
+// Drive keeps an app property only while its key and value are at most 124 bytes of UTF-8.
+const PROP_MAX = 124;
+
 const SCOPE = 'https://www.googleapis.com/auth/drive';
 const API = 'https://www.googleapis.com/drive/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
@@ -405,19 +410,8 @@ const clock = (ms) => {
   return s < 60 ? `${s} с` : `${Math.floor(s / 60)} хв ${String(s % 60).padStart(2, '0')} с`;
 };
 
-function multipart(meta, buf, type) {
-  const b = `pulsar${Date.now().toString(36)}`;
-  const body = Buffer.concat([
-    Buffer.from(`--${b}\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\ncontent-type: ${type}\r\n\r\n`),
-    buf,
-    Buffer.from(`\r\n--${b}--`),
-  ]);
-  return { body, headers: { 'content-type': `multipart/related; boundary=${b}` } };
-}
-
 async function push() {
   const { root } = await folders();
-  // Only the Gemini notebooks: docs/ and .claude/ are not mirrored to Drive any more (2026-12-11).
   try {
     await pushNotebooks(root);
   } catch (e) {
@@ -630,7 +624,7 @@ async function share(email) {
       json: { type: 'user', role, emailAddress: email },
     });
   }
-  console.log(`${email}: reads the Pulsar Kids folder (notebooks and docs/), writes into «${SHARED_INBOX_NAME}» only.`);
+  console.log(`${email}: reads the Pulsar Kids folder (the notebooks), writes into «${SHARED_INBOX_NAME}» only.`);
 }
 
 async function status() {
