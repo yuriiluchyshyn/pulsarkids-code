@@ -77,6 +77,11 @@
 #       --no-commit        deploy only, commit and push nothing
 #       --local-checks     all the tests here too, before anything goes out
 #       --skip-checks      no tests here even with --no-commit to production
+#       --from local|github  where the checks and the production deploy run (asked in a menu without it; the last
+#                          choice is remembered in .deploy-from). local — everything on this Mac: the tests here, prod
+#                          and dev deployed from here, the live checks (tests/smoke/) here, and the commit carries
+#                          «[skip ci]» so GitHub starts nothing and spends no minutes. github — as before: the checks
+#                          and production on GitHub Actions. --local / --github — the same, shorter
 #   -y, --yes              no question after the plan: go at once (otherwise Enter under the plan starts the deploy)
 #
 set -euo pipefail
@@ -183,7 +188,7 @@ KEY="$WS/.aws/lightsail_ed25519"
 
 # ---- where, and what -----------------------------------------------------------------
 # The options may stand anywhere; what is left is the environment and the steps.
-MSG="" NO_AI="${NO_AI:-0}" NO_COMMIT="${NO_COMMIT:-0}" SKIP_CHECKS="${SKIP_CHECKS:-0}" LOCAL_CHECKS="${LOCAL_CHECKS:-0}" ASSUME_YES=0 ARGS=()
+FROM="${DEPLOY_FROM:-}" MSG="" NO_AI="${NO_AI:-0}" NO_COMMIT="${NO_COMMIT:-0}" SKIP_CHECKS="${SKIP_CHECKS:-0}" LOCAL_CHECKS="${LOCAL_CHECKS:-0}" ASSUME_YES=0 ARGS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     -m|--message) [ $# -ge 2 ] || { printf "✗  Після %s потрібен текст повідомлення.\n" "$1" >&2; exit 1; }; MSG="$2"; shift ;;
@@ -191,6 +196,9 @@ while [ $# -gt 0 ]; do
     --no-commit)  NO_COMMIT=1 ;;
     --skip-checks) SKIP_CHECKS=1 ;;
     --local-checks) LOCAL_CHECKS=1 ;;
+    --from)       [ $# -ge 2 ] || { printf "✗  Після --from потрібно local або github.\n" >&2; exit 1; }; FROM="$2"; shift ;;
+    --local)      FROM=local ;;
+    --github)     FROM=github ;;
     -y|--yes)     ASSUME_YES=1 ;;
     *)            ARGS+=("$1") ;;
   esac
@@ -206,11 +214,22 @@ case "$WHERE" in
   both|dev+prod|prod+dev) WHERE=both; shift ;;
   ""|-*) radio_menu "Куди деплоїмо?" \
            "dev|dev          — dev.pulsarkids.com, звідси" \
-           "both|dev + prod   — dev звідси, потім ПРОДАКШН через GitHub, коли чеки зелені" \
-           "prod|prod         — ПРОДАКШН (pulsarkids.com) через GitHub, коли чеки зелені"
+           "both|dev + prod   — dev, потім ПРОДАКШН, коли чеки зелені" \
+           "prod|prod         — ПРОДАКШН (pulsarkids.com), коли чеки зелені"
          WHERE="$PICKED" ;;
   *) usage; exit 1 ;;
 esac
+# Where the checks and production run: this Mac or GitHub Actions (minutes of the GitHub plan). Remembered.
+FROM_FILE="$ROOT/.deploy-from"
+if [ -z "$FROM" ]; then
+  last="$(cat "$FROM_FILE" 2>/dev/null || echo local)"
+  local_item="local|Звідси       — тести тут, деплой звідси, GitHub нічого не запускає (хвилини GitHub не витрачаються)"
+  github_item="github|Через GitHub — тести й продакшн на GitHub Actions (витрачає хвилини GitHub)"
+  if [ "$ASSUME_YES" = 1 ] || ! { : </dev/tty; } 2>/dev/null; then FROM="$last"
+  elif [ "$last" = github ]; then radio_menu "Звідки деплоїмо?" "$github_item" "$local_item"; FROM="$PICKED"
+  else radio_menu "Звідки деплоїмо?" "$local_item" "$github_item"; FROM="$PICKED"; fi
+fi
+case "$FROM" in local|github) echo "$FROM" > "$FROM_FILE" ;; *) printf "✗  --from: local або github, а не «%s»\n" "$FROM" >&2; exit 1 ;; esac
 STEPS_CHOSEN="$*"
 BRANCH="$(git -C "$APP" rev-parse --abbrev-ref HEAD)"
 
@@ -329,6 +348,10 @@ CODE=""; for p in api site game; do case "$STEPS_CHOSEN" in *" $p "*) CODE="$COD
 has_step() { case "$STEPS_CHOSEN" in *" $1 "*) return 0 ;; esac; return 1; }
 # The live checks after GitHub's deploy (deploy.yml «smoke») go unless unticked in the menu: then «Skip: smoke».
 SKIP_LINE=""; [ "$MENU_SHOWN" = 1 ] && ! has_step smoke && SKIP_LINE="Skip: smoke"
+# Deployed from here: the push must start nothing on GitHub (GitHub skips a push whose head commit says so).
+[ "$FROM" != local ] || SKIP_LINE="${SKIP_LINE:+$SKIP_LINE
+}[skip ci]"
+SMOKE_HERE=0; [ "$FROM" = local ] && [ -n "$CODE" ] && { [ "$MENU_SHOWN" = 0 ] || has_step smoke; } && SMOKE_HERE=1
 # Terraform's state travels in git (encrypted, infra/state/): an infrastructure run is committed like code.
 COMMIT=0; { [ -n "$CODE" ] || has_step infra; } && [ "$NO_COMMIT" != 1 ] && COMMIT=1
 
@@ -359,13 +382,13 @@ fi
 # Production gets the code from GitHub, which deploys the pushed branch (deploy.yml: main always; another branch
 # when its head commit's «Deploy:» line names prod). Only without a push is it deployed from here.
 PROD_BY_GITHUB=0
-[ "$WHERE" != dev ] && [ -n "$CODE" ] && [ "$COMMIT" = 1 ] && PROD_BY_GITHUB=1
+[ "$FROM" = github ] && [ "$WHERE" != dev ] && [ -n "$CODE" ] && [ "$COMMIT" = 1 ] && PROD_BY_GITHUB=1
 # The tests are GitHub's: a push to main or development runs them (deploy.yml). Here only when GitHub cannot — no push
 # while production is deployed from here — or when --local-checks asks; --skip-checks drops even those.
-TESTS_ON_GITHUB=0; [ -n "$CODE" ] && [ "$COMMIT" = 1 ] && TESTS_ON_GITHUB=1
+TESTS_ON_GITHUB=0; [ "$FROM" = github ] && [ -n "$CODE" ] && [ "$COMMIT" = 1 ] && TESTS_ON_GITHUB=1
 TESTS_HERE=0
 if [ -n "$CODE" ] && [ "$SKIP_CHECKS" != 1 ]; then
-  if [ "$LOCAL_CHECKS" = 1 ]; then TESTS_HERE=1
+  if [ "$LOCAL_CHECKS" = 1 ] || [ "$FROM" = local ]; then TESTS_HERE=1
   elif [ "$TESTS_ON_GITHUB" = 0 ] && [ "$WHERE" != dev ]; then TESTS_HERE=1; fi
 fi
 # «Тести+» (scripts/test.sh, tests.yml): e2e and layout on top of the usual checks; the deploy waits for them.
@@ -453,6 +476,7 @@ for e in $ENVS_HERE; do
 done
 if [ "$COMMIT" = 1 ] && [ -n "$PR_FROM" ]; then plan_add "Пуш у $BRANCH: перевірка, що все вже там (після мерджу PR)"; plan_key commit
 elif [ "$COMMIT" = 1 ]; then plan_add "Коміт усього в pulsar-kids/ і пуш у $BRANCH"; plan_key commit; fi
+[ "$SMOKE_HERE" = 0 ] || plan_add "Живі перевірки тут (tests/smoke/, API і WEB паралельно): $ENVS_HERE"
 [ "$PROD_BY_GITHUB" = 0 ] || { plan_add "ПРОДАКШН через GitHub Actions: $CODE — після пушу, коли чеки зелені$([ "$TESTS_PLUS_GITHUB" = 0 ] || echo " (і Тести+: $PLUS_SUITES)")"; plan_key github; }
 if [ "$TESTS_PLUS_GITHUB" = 1 ] && [ "$WHERE" = both ]; then note "Тести+ чекає продакшн на GitHub; dev іде звідси без них"; fi
 if has_step stripe; then
@@ -466,7 +490,8 @@ fi
 plan_show=(); i=0; for l in ${PLAN_LINES[@]+"${PLAN_LINES[@]}"}; do i=$((i + 1)); plan_show+=("${C_DIM}$i.${C_OFF} $l"); done
 banner "$C_CYN" "План: $WHERE · разом ~$(took "$(plan_left)")" ${plan_show[@]+"${plan_show[@]}"}
 if [ "$WHERE" != dev ] && [ -n "$CODE" ] && [ "$PROD_BY_GITHUB" = 0 ]; then
-  warn "ПРОДАКШН звідси, з робочої теки (--no-commit)"
+  if [ "$FROM" = local ]; then note "Деплой звідси: тести тут, коміт з «[skip ci]» — GitHub нічого не запускає"
+  else warn "ПРОДАКШН звідси, з робочої теки (--no-commit)"; fi
 fi
 # The owner's one yes: Enter under the plan. After it nothing more is asked — every step below runs on its own.
 if [ "$ASSUME_YES" != 1 ] && { : </dev/tty; } 2>/dev/null; then
@@ -707,6 +732,26 @@ commit_and_push() (
     fi
   fi
 )
+
+# ---- the live checks, from here ------------------------------------------------------------
+# What GitHub's «smoke» job does (deploy.yml), on this Mac: per environment, API and WEB side by side, with the test
+# family's 30-minute tokens (scripts/aws/smoke-account.sh). A red one says what went out broken; nothing is rolled back.
+step_smoke() {
+  local e tokens rc=0 api web
+  for e in $ENVS_HERE; do
+    tokens="$(DEPLOY_HOST="$HOST" bash "$ROOT/scripts/aws/smoke-account.sh" token "$e" 2>&1)" \
+      || { warn "Живі перевірки $e: токенів тестової родини немає ($tokens) — лише без входу"; tokens=""; }
+    api="$(mktemp)" web="$(mktemp)"
+    ( cd "$ROOT" && env $(printf '%s\n' "$tokens" | grep '^SMOKE_') SMOKE_ENV="$e" \
+        node --test --test-reporter=dot tests/smoke/api.smoke.mjs >"$api" 2>&1 ) & local p1=$!
+    ( cd "$ROOT" && SMOKE_ENV="$e" node --test --test-reporter=dot tests/smoke/web.smoke.mjs >"$web" 2>&1 ) & local p2=$!
+    local a=0 w=0; wait "$p1" || a=$?; wait "$p2" || w=$?
+    if [ "$a" = 0 ]; then ok "$e · API: усе як треба"; else fail "$e · API: є червоні"; grep -E '^✖|Error|!==' "$api" | head -20 | sed 's/^/    /'; rc=1; fi
+    if [ "$w" = 0 ]; then ok "$e · WEB: усе як треба"; else fail "$e · WEB: є червоні"; grep -E '^✖|Error|!==' "$web" | head -20 | sed 's/^/    /'; rc=1; fi
+    rm -f "$api" "$web"
+  done
+  return "$rc"
+}
 
 # ---- production through GitHub ---------------------------------------------------------------
 # Follows the run the push started; when nothing new was pushed, starts one by hand (Run workflow → prod).
@@ -1080,6 +1125,10 @@ for e in $ENVS_HERE; do
   done
 done
 if [ "$COMMIT" != 0 ]; then section "Коміт і пуш" "pulsar-kids → GitHub ($BRANCH)"; begin_key commit; commit_t0=$SECONDS; commit_and_push; remember commit $((SECONDS - commit_t0)); fi
+if [ "$SMOKE_HERE" = 1 ]; then
+  section "Живі перевірки" "tests/smoke/: API і WEB паралельно"
+  step_smoke || warn "Живі перевірки червоні — деплой уже пішов, нічого не відкочено. Подивись вивід вище"
+fi
 if [ "$PROD_BY_GITHUB" != 0 ]; then section "Продакшн через GitHub Actions" "чеки й деплой на GitHub"; follow_github
 elif [ "$TESTS_ON_GITHUB" = 1 ]; then
   # dev is already out. GitHub checks only main and development (deploy.yml): another branch — at its PR's merge.

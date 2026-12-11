@@ -33,8 +33,9 @@ if [ -z "${DEPLOY_HOST:-}" ]; then
   DEPLOY_HOST="$(aws ec2 describe-instances --filters Name=tag:Name,Values=pulsarkids-1 Name=instance-state-name,Values=running \
     --query 'Reservations[0].Instances[0].PublicIpAddress' --output text)"
   [ "$DEPLOY_HOST" != None ] || DEPLOY_HOST=""
-  SSH_OPTS+=(-i "$WS/.aws/lightsail_ed25519" -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$WS/.aws/known_hosts")
 fi
+# On this Mac the workspace's key (GitHub Actions has its own in ~/.ssh).
+[ ! -f "$WS/.aws/lightsail_ed25519" ] || SSH_OPTS+=(-i "$WS/.aws/lightsail_ed25519" -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$WS/.aws/known_hosts")
 [ -n "${DEPLOY_HOST:-}" ] || { echo "DEPLOY_HOST is not set" >&2; exit 1; }
 
 remote() { ssh "${SSH_OPTS[@]}" "ubuntu@$DEPLOY_HOST" "$@"; }
