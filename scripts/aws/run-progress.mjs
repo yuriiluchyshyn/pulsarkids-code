@@ -11,8 +11,8 @@ const DEFAULT_S = 150;
 const DEPLOY_DEFAULT_S = 50;
 const POLL_MS = 8000;
 
-/** plan → checks and builds side by side → deploy. */
-export const stageOf = (name) => (name === 'plan' ? 0 : name === 'deploy' ? 2 : 1);
+/** plan → checks and builds side by side → deploy (and the live checks after it). */
+export const stageOf = (name) => (name === 'plan' ? 0 : name === 'deploy' || name.startsWith('smoke') ? 2 : 1);
 /** A job of a called workflow is listed as «caller / job» (deploy.yml's «checks / api-tests (ApiTest)»): its own name. */
 export const own = (name) => name.replace(/^.* \/ /, '');
 /** The jobs of a part: «web…», «unit» — the site and the game, «api…» — the API. */

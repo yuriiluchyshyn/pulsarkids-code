@@ -45,6 +45,10 @@ on:
         description: Ще перевірки, на які деплой чекає — e2e layout (порожньо — лише звичайні)
         type: string
         default: ''
+      smoke:
+        description: Живі перевірки після деплою (API і WEB, tests/smoke/)
+        type: boolean
+        default: true
 
 concurrency:
   group: >-
@@ -70,6 +74,7 @@ jobs:
       api: ${{ steps.plan.outputs.api }}
       deploy: ${{ steps.plan.outputs.deploy }}
       suites: ${{ steps.plan.outputs.suites }}
+      smoke: ${{ steps.plan.outputs.smoke }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -92,6 +97,7 @@ jobs:
           IN_ENV: ${{ inputs.environment }}
           IN_PARTS: ${{ inputs.parts }}
           IN_CHECKS: ${{ inputs.checks }}
+          IN_SMOKE: ${{ inputs.smoke }}
           HOST: ${{ vars.DEPLOY_HOST }}
         run: |
           # The parts changed between a commit and HEAD; an unknown commit (none, «local», lost) — all of them.
@@ -122,6 +128,12 @@ jobs:
             esac
             if [ -n "$line" ] && ! grep -qiw "$env" <<<"$line"; then deploy=false; fi
           fi
+          # The live checks after the deploy: off by «Run workflow» (smoke unticked) or a head commit's «Skip: smoke».
+          smoke=true
+          if [ "$EVENT" = workflow_dispatch ]; then
+            if [ "$IN_SMOKE" = false ]; then smoke=false; fi
+          elif grep -iE '^skip:' <<<"$HEAD_MESSAGE" | grep -qiw smoke; then smoke=false; fi
+          echo "smoke=$smoke" >> "$GITHUB_OUTPUT"
           case "$env" in
             prod) site_url=https://pulsarkids.com     srv=/srv/pulsar ;;
             dev)  site_url=https://dev.pulsarkids.com srv=/srv/pulsar-dev ;;
@@ -327,3 +339,48 @@ jobs:
           OUT_api: ${{ needs.plan.outputs.api }}
           OUT_site: ${{ needs.plan.outputs.site }}
           OUT_game: ${{ needs.plan.outputs.game }}
+
+  # Live checks of what was just deployed, API and WEB side by side (tests/smoke/): a stranger, the test family's
+  # parent and child (scripts/aws/smoke-account.sh — tokens for 30 minutes, signed on the server), what must work
+  # and what must be refused. A red one says the deploy went out broken; nothing is rolled back.
+  smoke:
+    needs: [plan, deploy]
+    if: always() && needs.deploy.result == 'success' && needs.plan.outputs.smoke == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [api, web]
+    name: smoke (${{ matrix.group }})
+    env:
+      SMOKE_ENV: ${{ needs.plan.outputs.env }}
+      SMOKE_SITE_URL: ${{ needs.plan.outputs.site_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            tests/smoke/
+            scripts/aws/smoke-account.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The test family's tokens
+        if: matrix.group == 'api'
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          bash scripts/aws/smoke-account.sh token "$SMOKE_ENV" > tokens
+          while IFS='=' read -r name value; do
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done < tokens
+          rm -f tokens
+          echo "SMOKE_REQUIRE_AUTH=1" >> "$GITHUB_ENV"
+      - name: Live checks — ${{ matrix.group }}
+        run: node --test --test-reporter=spec tests/smoke/${{ matrix.group }}.smoke.mjs

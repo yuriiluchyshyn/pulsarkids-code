@@ -294,11 +294,13 @@ templates_changes() { # sets TEMPLATES_PENDING and CH_TEMPLATES
   if [ "${TEMPLATES_PENDING:-0}" = 0 ]; then CH_TEMPLATES="${C_DIM}· без змін${C_OFF}"; else CH_TEMPLATES="${C_YEL}· змін: ${TEMPLATES_PENDING}${C_OFF}"; fi
 }
 
+MENU_SHOWN=0
 if [ -z "$STEPS_CHOSEN" ]; then
+  MENU_SHOWN=1
   printf '\n%sПеревіряю, що змінилось і що чекає перенесення:%s\n' "$C_B" "$C_OFF" >/dev/tty
   dry_runs
   rm -rf "$DRY_DIR"
-  DEFAULTS="site game api drive"
+  DEFAULTS="site game api smoke drive"
   # Stripe is ticked when something waits there and production is deployed; the plan is printed and applied.
   [ "$WHERE" = dev ] || [ "${STRIPE_PENDING:-0}" = 0 ] || DEFAULTS="$DEFAULTS stripe"
   [ "$WHERE" = dev ] || [ "${TEMPLATES_PENDING:-0}" = 0 ] || DEFAULTS="$DEFAULTS templates"
@@ -311,6 +313,7 @@ if [ -z "$STEPS_CHOSEN" ]; then
     "game|Гра         — game → pulsarkids.com/play, /parents  $(changes_of game packages pulsar-kids-ui pulsar-kids-mail-templates)" \
     "api|API         — api → api.  $(changes_of api)" \
     "tests|Тести+       — браузерні сценарії й розкладка на 8 пристроях; деплой чекає на них ($([ "$WHERE" = dev ] && echo "тут, ~10 хв" || echo "на GitHub, паралельно"))" \
+    "smoke|Живі перевірки — після деплою на GitHub: API і WEB паралельно, тестова родина (tests/smoke/)" \
     "drive|Документи    — Gemini-блокноти → Google Диск  $(changes_of docs .claude)" \
     "infra|Інфраструктура — Terraform: AWS, секрети GitHub, GCP (plan; apply, лише якщо є зміни)  $(changes_of infra)" \
     "$STRIPE_ITEM" \
@@ -324,6 +327,8 @@ fi
 STEPS_CHOSEN=" ${STEPS_CHOSEN//all/api site game} "
 CODE=""; for p in api site game; do case "$STEPS_CHOSEN" in *" $p "*) CODE="$CODE $p" ;; esac; done; CODE="${CODE# }"
 has_step() { case "$STEPS_CHOSEN" in *" $1 "*) return 0 ;; esac; return 1; }
+# The live checks after GitHub's deploy (deploy.yml «smoke») go unless unticked in the menu: then «Skip: smoke».
+SKIP_LINE=""; [ "$MENU_SHOWN" = 1 ] && ! has_step smoke && SKIP_LINE="Skip: smoke"
 # Terraform's state travels in git (encrypted, infra/state/): an infrastructure run is committed like code.
 COMMIT=0; { [ -n "$CODE" ] || has_step infra; } && [ "$NO_COMMIT" != 1 ] && COMMIT=1
 
@@ -671,6 +676,7 @@ commit_and_push() (
     fi
     printf '\n%s\n' "$DEPLOY_LINE" >> "$tmp/message"
     [ -z "$CHECKS_LINE" ] || [ "$DEPLOY_LINE" = "Deploy: checks only" ] || printf '%s\n' "$CHECKS_LINE" >> "$tmp/message"
+    [ -z "$SKIP_LINE" ] || printf '%s\n' "$SKIP_LINE" >> "$tmp/message"
     echo ""
     sed 's/^/    /' "$tmp/message"
     git add -A
@@ -718,7 +724,7 @@ follow_github() {
   else
     info "Нового коміту немає — запускаю деплой у прод на GitHub (Run workflow)…"
     start="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    gh workflow run deploy.yml -R "$REPO" --ref "$BRANCH" -f environment=prod ${CHECKS_LINE:+-f checks="$PLUS_SUITES"} >/dev/null
+    gh workflow run deploy.yml -R "$REPO" --ref "$BRANCH" -f environment=prod ${CHECKS_LINE:+-f checks="$PLUS_SUITES"} ${SKIP_LINE:+-f smoke=false} >/dev/null
     event=workflow_dispatch
   fi
   info "Чекаю на GitHub Actions…"
@@ -867,7 +873,8 @@ pull_request_flow() {
     fix_pr_conflicts "$n" "$url" # $BRANCH may have moved while the PR waited
     # The merge commit's last line tells GitHub's deploy.yml where this push goes (as a deploy commit does).
     gh pr merge "$n" -R "$REPO" --merge --subject "Merge #$n: $PR_FROM → $BRANCH" --body "$DEPLOY_LINE${CHECKS_LINE:+
-$CHECKS_LINE}" \
+$CHECKS_LINE}${SKIP_LINE:+
+$SKIP_LINE}" \
       || { fail "Мердж PR #$n не вдався (конфлікт? вивід вище) — $url. Нічого не задеплоєно"; exit 1; }
   else
     ok "PR #$n змерджено на GitHub"
