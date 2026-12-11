@@ -311,3 +311,29 @@ test('a key or a resident of a step is handed out once, even if the frontier was
   const earned = keysEarned([{ id: game, free: false, steps: 50, step: key + 1, plays: 0 }]);
   assert.equal(earned, keyStepsOnPath(game, 50).filter((s) => s <= key).length);
 });
+
+test('every planet has as many different residents as it asks for, all named in every language', async () => {
+  const { planetFolk, residentsNeeded, PLANET_COUNT } = await import('../src/core/child/world/world.ts');
+  for (let planet = 1; planet <= PLANET_COUNT; planet++) {
+    for (const lang of ['uk', 'en', 'pl'] as const) {
+      const folk = planetFolk(planet, lang);
+      assert.equal(folk.length, residentsNeeded(planet));
+      assert.equal(new Set(folk.map((r) => r.id)).size, folk.length);
+      for (const r of folk) assert.notEqual(r.name, r.id, `${lang} name of ${r.planet}:${r.id}`);
+    }
+  }
+});
+
+test('the n-th resident brought is the n-th face; the rest still wait', async () => {
+  const { folkOn, nextFolk, residentKey, planetFolk } = await import('../src/core/child/world/world.ts');
+  const progress = { [residentKey(1, 'num')]: 2, [residentKey(1, 'star', true)]: 1 };
+  const state = folkOn(progress, 1, 'uk');
+  const folk = planetFolk(1, 'uk');
+  assert.deepEqual(state.here.map((h) => h.resident.id), folk.slice(0, 3).map((r) => r.id));
+  assert.deepEqual(state.here.map((h) => h.big), [false, false, true]);
+  assert.equal(state.waiting.length, folk.length - 3);
+  assert.equal(nextFolk(progress, 1, 'uk').id, folk[3].id);
+  const many = folkOn({ [residentKey(1, 'num')]: folk.length + 4 }, 1, 'uk');
+  assert.equal(many.extra, 4);
+  assert.equal(many.waiting.length, 0);
+});

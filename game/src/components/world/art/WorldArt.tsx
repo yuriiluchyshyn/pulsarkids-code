@@ -144,10 +144,17 @@ function eyes(n: CreatureLook['eyes']): ReactNode {
  * body, belly, eyes, what grows on its head, a pattern. A grown one (from a
  * level high on a path) wears a crown.
  */
-export function CreatureArt({ look, big = false, size, className, style }: ArtProps & { look: CreatureLook; big?: boolean }) {
+export function CreatureArt({ look, big = false, arms = false, size, className, style }: ArtProps & { look: CreatureLook; big?: boolean; arms?: boolean }) {
   return (
     <svg {...svgProps(size, className, style)}>
       <ellipse cx={50} cy={95} rx={22} ry={3} fill="rgba(0,0,0,0.25)" />
+      {/* Little arms (`arms`): `data-arm` lets a lively resident wave them (`ResidentArt.module.css`). */}
+      {arms && (
+        <>
+          <ellipse data-arm="left" cx={20} cy={68} rx={8} ry={5} transform="rotate(-25 28 70)" fill={look.color} {...line} />
+          <ellipse data-arm="right" cx={80} cy={68} rx={8} ry={5} transform="rotate(25 72 70)" fill={look.color} {...line} />
+        </>
+      )}
       {look.tail && <path d="M 74 80 C 92 82 94 64 86 60 C 86 70 82 74 72 74 Z" fill={look.color} {...line} />}
       <ellipse cx={38} cy={90} rx={8} ry={5} fill={look.color} {...line} />
       <ellipse cx={62} cy={90} rx={8} ry={5} fill={look.color} {...line} />

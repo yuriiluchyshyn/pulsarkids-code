@@ -6,7 +6,7 @@ import { layoutPath, sparklesOf, visibleSteps, type PathNodeLayout } from '@/cor
 import { GROWN_FROM_STEP } from '@/core/child/world/world';
 import type { PathViewConfig } from '@/core/app/hub/pathConfig';
 import { usePathView } from '@/core/app/hub/usePathView';
-import { CreatureArt } from '@/components/world/art/WorldArt';
+import { ResidentArt } from '@/components/world/art/ResidentArt';
 import { ChildAvatar } from '@/components/avatar/ChildAvatar';
 import { perf } from '@/core/app/platform';
 import { useScreenBottom } from '../useScreenBottom';
@@ -47,7 +47,7 @@ const brandLight = () => getComputedStyle(document.documentElement).getPropertyV
  *
  * `onBack` — WebGL was taken away and is back: the parent draws the path anew on a new canvas.
  */
-export function StarPathGL({ input, resident, selected, onSelect, labelOf, onBack }: StarPathMapProps & { onBack: () => void }) {
+export function StarPathGL({ input, residentAt, selected, onSelect, labelOf, onBack }: StarPathMapProps & { onBack: () => void }) {
   const t = useT();
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -269,8 +269,8 @@ export function StarPathGL({ input, resident, selected, onSelect, labelOf, onBac
         <div ref={layer} className={styles.layer} style={looks.artLook}>
           <canvas key={canvasKey} ref={canvas} className={styles.canvas} aria-hidden />
 
-          {/* Residents in their capsules: drawn in HTML (`CreatureArt`), over the canvas. */}
-          {resident &&
+          {/* Residents in their capsules: drawn in HTML (`ResidentArt`), over the canvas. */}
+          {residentAt &&
             nodes.map(
               (n) =>
                 n.reward?.kind === 'resident' && (
@@ -282,7 +282,7 @@ export function StarPathGL({ input, resident, selected, onSelect, labelOf, onBac
                   >
                     <span className={styles.thingBox}>
                       <span className={styles.capsule} style={{ '--beat': n.step } as CSSProperties}>
-                        <CreatureArt look={resident.look} big={n.step >= GROWN_FROM_STEP} />
+                        <ResidentArt resident={residentAt(n.step)} big={n.step >= GROWN_FROM_STEP} />
                       </span>
                     </span>
                   </div>

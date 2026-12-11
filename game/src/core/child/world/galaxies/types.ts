@@ -75,6 +75,12 @@ export interface PlanetConfig {
   stations: readonly Reward<StationGlyph>[];
   /** How each kind of resident looks on this planet. */
   residents: Readonly<Record<ResidentKind, CreatureLook>>;
+  /**
+   * The planet's other residents, each one of a kind of its own (ids `r5`, `r6`…).
+   * With the four above they are the planet's folk, in the order they arrive:
+   * as many as `needs.residents`, so every resident the planet asks for is a new face.
+   */
+  folk: readonly { id: string; look: CreatureLook }[];
   /** What the planet asks for before the child may fly on (besides everything built and the spaceport). */
   needs: {
     /** Stations of knowledge open on this planet. */

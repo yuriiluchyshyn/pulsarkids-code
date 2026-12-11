@@ -8,7 +8,8 @@ import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { titleFor } from '@/core/game/kernel/types';
 import { childCountryOf, useGameStore } from '@/core/child/store/useGameStore';
 import { pathKey, reachedStep, subSteps } from '@/core/child/progress/path';
-import { planetResidents, residentKindOf } from '@/core/child/world/world';
+import { nextFolk, type FolkDef } from '@/core/child/world/world';
+import { hasResident } from '@/core/child/progress/keySteps';
 import { systemOf } from '@/core/child/world/system';
 import { GALAXIES } from '@/core/game/galaxies';
 import { useHubState } from '@/core/app/ui/useHubState';
@@ -61,18 +62,22 @@ export function PathPage() {
   const totalSteps = sub ? subSteps(sub, country) : 0;
   const step = Math.min(current, Math.max(1, totalSteps));
 
-  // The resident a step would bring: of the game's kind, from the planet the child is on now.
+  // The residents the steps ahead would bring, in order: the next faces of the planet the child is on now.
   const lang = useGameLang();
   const progress = useGameStore((s) => s.progress);
   const treasures = useGameStore((s) => s.treasures);
-  const resident = useMemo(() => {
+  const residentAt = useMemo(() => {
     const { frontier } = systemOf({ progress, treasures });
-    return planetResidents(frontier, lang).find((r) => r.kind === residentKindOf(moduleId));
-  }, [progress, treasures, lang, moduleId]);
+    return (at: number): FolkDef => {
+      let ahead = 0;
+      for (let s = best; s < at; s++) if (hasResident(game, s, totalSteps)) ahead += 1;
+      return nextFolk(progress, frontier, lang, at < best ? 0 : ahead);
+    };
+  }, [progress, treasures, lang, game, best, totalSteps]);
 
   const input = useMemo(
-    () => ({ gameId: game, totalSteps, currentStep: step, bestStep: best, residents: Boolean(resident) }),
-    [game, totalSteps, step, best, resident],
+    () => ({ gameId: game, totalSteps, currentStep: step, bestStep: best, residents: true }),
+    [game, totalSteps, step, best],
   );
 
   const [selected, setSelected] = useState(step);
@@ -109,10 +114,10 @@ export function PathPage() {
         n.state === 'current' ? t('path.current') : n.state === 'future' ? t('path.locked') : '',
         r?.kind === 'chest' ? t('path.chest') : '',
         r?.kind === 'key' ? t('path.key') : '',
-        r?.kind === 'resident' && resident ? t('path.resident', { name: resident.name }) : '',
+        r?.kind === 'resident' ? t('path.resident', { name: residentAt(n.step).name }) : '',
       ].join('');
     },
-    [t, resident],
+    [t, residentAt],
   );
 
   if (!module || !sub || totalSteps === 0) {
@@ -146,7 +151,7 @@ export function PathPage() {
           <BackButton onClick={backToHub} label={t('game.back')} />
         </header>
 
-        <StarPathMap input={input} resident={resident} selected={selected} onSelect={select} labelOf={labelOf} />
+        <StarPathMap input={input} residentAt={residentAt} selected={selected} onSelect={select} labelOf={labelOf} />
 
       </div>
 

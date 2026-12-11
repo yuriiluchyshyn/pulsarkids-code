@@ -26,6 +26,7 @@ import {
   itemCost,
   lossKey,
   ownedKey,
+  residentCount,
   residentKey,
   residentKindOf,
   residentOfLevel,
@@ -81,6 +82,8 @@ export interface Arrival {
   planet: number;
   kind: ResidentKind;
   big: boolean;
+  /** Which face of the planet's folk came: the n-th resident there (`planetFolk`, from 1). */
+  order: number;
 }
 
 /** Child profile (PRD §10 / Tech Spec v2.1 §6.1). Age is derived from the birth month/year. */
@@ -1046,7 +1049,7 @@ export const useGameStore = create<GameState>()((set) => ({
         const { frontier } = systemOf(c);
         const kind = residentKindOf(moduleId);
         const home = residentKey(frontier, kind, comes.big);
-        arrival = { planet: frontier, kind, big: comes.big };
+        arrival = { planet: frontier, kind, big: comes.big, order: residentCount(c.progress, frontier) + 1 };
         return { ...c, progress: { ...c.progress, [key]: plays, [home]: (c.progress[home] ?? 0) + 1 } };
       }),
     );

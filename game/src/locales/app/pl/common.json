@@ -533,10 +533,11 @@
       "title": "Mieszkańcy",
       "coming": "Ktoś jeszcze jest w drodze",
       "comingSay": "Ktoś jeszcze jest w drodze do ciebie. To niespodzianka!",
-      "hint": "Mieszkańcy czekają na ścieżce każdej gry, mniej więcej co 7 kroków, i na ścieżce widać, kto gdzie. Przejdź taki krok pierwszy raz, a mieszkaniec przeprowadzi się tutaj. Kto przyjdzie, zależy od gry, a z wysokich kroków przychodzą dorośli, z koroną.",
+      "hint": "Mieszkańcy czekają na ścieżce każdej gry, mniej więcej co 7 kroków, i na ścieżce widać, kto gdzie. Przejdź taki krok pierwszy raz, a mieszkaniec przeprowadzi się tutaj. Każdy nowy mieszkaniec jest inny — zbierz wszystkich! A z wysokich kroków przychodzą dorośli, z koroną.",
       "closed": "Na planecie {planet} jeszcze nikt nie mieszka: mieszkańcy przychodzą tam, gdzie teraz budujesz.",
-      "say": "{name}. Mieszka tu: {count}.",
-      "sayBig": "{name} z koroną. Mieszka tu: {count}."
+      "say": "Cześć, jestem {name}!",
+      "sayBig": "Cześć, jestem {name} i mam koronę!",
+      "extra": "A jeszcze goście: {count}"
     },
     "system": {
       "label": "Układ Słoneczny",

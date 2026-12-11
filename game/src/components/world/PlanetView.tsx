@@ -419,7 +419,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
               yaw={view.yaw}
               pitch={view.pitch}
               items={items}
-              residents={world.open ? world.residents : []}
+              residents={world.open ? world.residents : undefined}
               level={world.planet}
               locked={!world.open}
               selectedId={selectedId}

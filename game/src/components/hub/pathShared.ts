@@ -1,12 +1,12 @@
 import type { PathLayoutInput, PathNodeLayout } from '@/core/child/progress/pathLayout';
-import type { ResidentDef } from '@/core/child/world/world';
+import type { FolkDef } from '@/core/child/world/world';
 import type { PathViewConfig } from '@/core/app/hub/pathConfig';
 
 /** What the star path takes (`StarPathMap`). */
 export interface StarPathMapProps {
   input: Omit<PathLayoutInput, 'viewportWidth'>;
-  /** The resident this game brings (of its kind, from the child's planet). */
-  resident?: ResidentDef;
+  /** The resident step `step` brings: the next faces of the child's planet, in order along the path. */
+  residentAt?: (step: number) => FolkDef;
   selected: number;
   onSelect: (step: number) => void;
   /** The words for a star, read by a screen reader. */

@@ -12,7 +12,8 @@ import { useT, type T } from '@/core/translator';
 import { useTell } from './useTell';
 import { SpeakButton } from '@/components/templates/SpeakButton';
 import { useSound } from '@/core/audio/useSound';
-import { CreatureArt, ThingArt } from './art/WorldArt';
+import { ThingArt } from './art/WorldArt';
+import { ResidentArt } from './art/ResidentArt';
 import styles from './WorldView.module.css';
 
 /**
@@ -134,7 +135,7 @@ export function WorldView() {
   // The planet being looked at; by default the furthest one reached.
   const [planet, setPlanet] = useState<number | undefined>(undefined);
   const world = useWorld(planet);
-  const { residents, residentKinds } = world;
+  const { residents } = world;
   const t = useT();
   const { tell } = useTell(world.planet);
   const { play } = useSound();
@@ -143,7 +144,6 @@ export function WorldView() {
     play('tap');
     tell(make);
   };
-  const missingKinds = residentKinds.filter((kind) => !residents.some((group) => group.resident.kind === kind.kind)).length;
 
   return (
     <div className="stack">
@@ -163,38 +163,39 @@ export function WorldView() {
             🏡
           </span>{' '}
           {t('world.residents.title')}
-          <span className={styles.count}>{world.residentCount}</span>
+          <span className={styles.count}>
+            {residents.here.length}/{residents.here.length + residents.waiting.length}
+            {residents.extra > 0 && ` +${residents.extra}`}
+          </span>
         </h2>
         <ul className={styles.residents}>
-          {residents.map((group) => {
-            const id = `${group.resident.kind}${group.big ? ':big' : ''}`;
+          {/* Everyone who lives here, each a face of its own: alive — hopping, spinning, waving. */}
+          {residents.here.map(({ resident, big }) => {
             const named = (vt: T, said: World) => {
-              const name = said.residents.find((other) => other.resident.kind === group.resident.kind)?.resident.name ?? group.resident.name;
-              return vt(group.big ? 'world.residents.sayBig' : 'world.residents.say', { name, count: group.count });
+              const name = said.residents.here.find((other) => other.resident.id === resident.id)?.resident.name ?? resident.name;
+              return vt(big ? 'world.residents.sayBig' : 'world.residents.say', { name });
             };
             return (
-              <li key={id} className={styles.resident} aria-label={named(t, world)} role="button" tabIndex={0} onClick={say(named)}>
-                <CreatureArt look={group.resident.look} big={group.big} className={styles.residentEmoji} />
-                <span className={styles.residentCount}>×{group.count}</span>
-                {showText && <span className={styles.residentName}>{group.resident.name}</span>}
+              <li key={resident.id} className={styles.resident} aria-label={named(t, world)} role="button" tabIndex={0} onClick={say(named)}>
+                <ResidentArt resident={resident} big={big} lively seed={resident.order} className={styles.residentEmoji} />
+                {showText && <span className={styles.residentName}>{resident.name}</span>}
               </li>
             );
           })}
-          {/* Who else may come is a surprise: one mystery guest stands for every kind not here yet. */}
-          {missingKinds > 0 && (
+          {/* Who else may come is a surprise: a shadow for every face still on the way. */}
+          {residents.waiting.map((resident) => (
             <li
-              className={cn(styles.resident, styles.locked)}
+              key={resident.id}
+              className={cn(styles.resident, styles.waiting)}
               aria-label={t('world.residents.coming')}
               role="button"
               tabIndex={0}
               onClick={say((vt) => vt('world.residents.comingSay'))}
             >
-              <span className={cn(styles.residentEmoji, 'emoji')} aria-hidden>
-                ❔
-              </span>
-              {showText && <span className={styles.residentName}>…</span>}
+              <ResidentArt resident={resident} className={styles.residentEmoji} />
+              {showText && <span className={styles.residentName}>?</span>}
             </li>
-          )}
+          ))}
         </ul>
       </section>
     </div>

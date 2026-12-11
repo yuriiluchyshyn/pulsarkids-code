@@ -559,7 +559,8 @@
         "num": "Falka",
         "word": "Muszelek",
         "nature": "Meduzka",
-        "star": "Wietrzyk"
+        "star": "Wietrzyk",
+        "r5": "Perełka"
       }
     },
     "uranus": {
@@ -585,7 +586,9 @@
         "num": "Śnieżek",
         "word": "Sopelek",
         "nature": "Puszek",
-        "star": "Zorzyk"
+        "star": "Zorzyk",
+        "r5": "Lodzik",
+        "r6": "Polarek"
       }
     },
     "saturn": {
@@ -612,7 +615,11 @@
         "num": "Pierścieniek",
         "word": "Piaskuś",
         "nature": "Kłosek",
-        "star": "Tytanek"
+        "star": "Tytanek",
+        "r5": "Ziarenko",
+        "r6": "Krążek",
+        "r7": "Miodek",
+        "r8": "Słonecznik"
       }
     },
     "jupiter": {
@@ -640,7 +647,12 @@
         "num": "Burzyk",
         "word": "Paskuś",
         "nature": "Grzmotek",
-        "star": "Plamek"
+        "star": "Plamek",
+        "r5": "Wirek",
+        "r6": "Błyskawiczek",
+        "r7": "Chmurek",
+        "r8": "Kropeczka",
+        "r9": "Dudniak"
       }
     },
     "mars": {
@@ -667,7 +679,14 @@
         "num": "Rdzawek",
         "word": "Kraterek",
         "nature": "Pyłek",
-        "star": "Fobosek"
+        "star": "Fobosek",
+        "r5": "Kamyczek",
+        "r6": "Łazik",
+        "r7": "Wydma",
+        "r8": "Wulkanik",
+        "r9": "Dejmosek",
+        "r10": "Skałek",
+        "r11": "Ognik"
       }
     },
     "earth": {
@@ -695,7 +714,15 @@
         "num": "Listek",
         "word": "Kropelka",
         "nature": "Lisek",
-        "star": "Księżyczek"
+        "star": "Księżyczek",
+        "r5": "Żabka",
+        "r6": "Strumyk",
+        "r7": "Misiek",
+        "r8": "Grzybek",
+        "r9": "Ptaszek",
+        "r10": "Jeżyk",
+        "r11": "Motylek",
+        "r12": "Żółwik"
       }
     },
     "venus": {
@@ -720,7 +747,17 @@
         "num": "Chmurka",
         "word": "Iskierka",
         "nature": "Gwiazdka",
-        "star": "Kwiatek"
+        "star": "Kwiatek",
+        "r5": "Płatek",
+        "r6": "Płomyczek",
+        "r7": "Mgiełka",
+        "r8": "Różyczka",
+        "r9": "Jutrzenka",
+        "r10": "Ciepełko",
+        "r11": "Pączek",
+        "r12": "Koralik",
+        "r13": "Złotko",
+        "r14": "Obłoczek"
       }
     },
     "mercury": {
@@ -746,7 +783,18 @@
         "num": "Śmigacz",
         "word": "Cieniek",
         "nature": "Miedziak",
-        "star": "Słonko"
+        "star": "Słonko",
+        "r5": "Meteorek",
+        "r6": "Dołek",
+        "r7": "Dzwonek",
+        "r8": "Srebrnik",
+        "r9": "Błysk",
+        "r10": "Magnesik",
+        "r11": "Gorączek",
+        "r12": "Brązik",
+        "r13": "Chłodek",
+        "r14": "Promyczek",
+        "r15": "Kometka"
       }
     }
   },

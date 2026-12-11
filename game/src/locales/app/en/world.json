@@ -559,7 +559,8 @@
         "num": "Wavelet",
         "word": "Shelly",
         "nature": "Jellybell",
-        "star": "Breezy"
+        "star": "Breezy",
+        "r5": "Pearly"
       }
     },
     "uranus": {
@@ -585,7 +586,9 @@
         "num": "Snowby",
         "word": "Icicle",
         "nature": "Fluffpaw",
-        "star": "Glimmer"
+        "star": "Glimmer",
+        "r5": "Icy",
+        "r6": "Polar"
       }
     },
     "saturn": {
@@ -612,7 +615,11 @@
         "num": "Ringo",
         "word": "Sandy",
         "nature": "Wheatling",
-        "star": "Titie"
+        "star": "Titie",
+        "r5": "Seedy",
+        "r6": "Roly",
+        "r7": "Honey",
+        "r8": "Sunflower"
       }
     },
     "jupiter": {
@@ -640,7 +647,12 @@
         "num": "Stormy",
         "word": "Stripey",
         "nature": "Thunder",
-        "star": "Spotty"
+        "star": "Spotty",
+        "r5": "Whirly",
+        "r6": "Zappy",
+        "r7": "Billow",
+        "r8": "Dotty",
+        "r9": "Rumbly"
       }
     },
     "mars": {
@@ -667,7 +679,14 @@
         "num": "Rusty",
         "word": "Cratery",
         "nature": "Dusty",
-        "star": "Phobie"
+        "star": "Phobie",
+        "r5": "Pebble",
+        "r6": "Rovy",
+        "r7": "Duney",
+        "r8": "Volcy",
+        "r9": "Deimy",
+        "r10": "Rocky",
+        "r11": "Sparky"
       }
     },
     "earth": {
@@ -695,7 +714,15 @@
         "num": "Leafy",
         "word": "Droplet",
         "nature": "Foxy",
-        "star": "Moonie"
+        "star": "Moonie",
+        "r5": "Froggy",
+        "r6": "Brooky",
+        "r7": "Cubby",
+        "r8": "Shroomy",
+        "r9": "Birdy",
+        "r10": "Hedgy",
+        "r11": "Flutter",
+        "r12": "Turtly"
       }
     },
     "venus": {
@@ -720,7 +747,17 @@
         "num": "Cloudy",
         "word": "Ember",
         "nature": "Starlet",
-        "star": "Blossom"
+        "star": "Blossom",
+        "r5": "Petal",
+        "r6": "Flicker",
+        "r7": "Misty",
+        "r8": "Rosy",
+        "r9": "Dawny",
+        "r10": "Warmy",
+        "r11": "Budsy",
+        "r12": "Coral",
+        "r13": "Goldie",
+        "r14": "Puffy"
       }
     },
     "mercury": {
@@ -746,7 +783,18 @@
         "num": "Zippy",
         "word": "Shady",
         "nature": "Copper",
-        "star": "Sunny"
+        "star": "Sunny",
+        "r5": "Zoomy",
+        "r6": "Dimple",
+        "r7": "Dingle",
+        "r8": "Silvy",
+        "r9": "Twinkle",
+        "r10": "Magnet",
+        "r11": "Toasty",
+        "r12": "Bronzy",
+        "r13": "Chilly",
+        "r14": "Beamy",
+        "r15": "Comety"
       }
     }
   },

@@ -507,10 +507,11 @@
       "title": "Residents",
       "coming": "Someone else is on the way",
       "comingSay": "Someone else is on the way to you. It’s a surprise!",
-      "hint": "Residents wait on the path of every game, about once in 7 steps, and the path shows who is where. Pass such a step for the first time and the resident moves here. Who comes depends on the game, and steps high up a path bring grown-ups with a crown.",
+      "hint": "Residents wait on the path of every game, about once in 7 steps, and the path shows who is where. Pass such a step for the first time and the resident moves here. Every new resident is someone different — collect them all! Steps high up a path bring grown-ups with a crown.",
       "closed": "Nobody lives on {planet} yet: residents come to the planet where you are building now.",
-      "say": "{name}. Living here: {count}.",
-      "sayBig": "{name} with a crown. Living here: {count}."
+      "say": "Hi, I am {name}!",
+      "sayBig": "Hi, I am {name}, and I have a crown!",
+      "extra": "Guests too: {count}"
     },
     "system": {
       "label": "The Solar System",

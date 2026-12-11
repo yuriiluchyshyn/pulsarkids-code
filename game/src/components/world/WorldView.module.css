@@ -170,10 +170,9 @@
   line-height: 1;
 }
 
-/* How many of this kind live here. */
-.residentCount {
-  font-size: 0.8rem;
-  font-weight: 800;
+/* A face still on the way: only its shadow, a surprise. */
+.waiting .residentEmoji {
+  filter: brightness(0) opacity(0.28);
 }
 
 .residentName {

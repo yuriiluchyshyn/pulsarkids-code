@@ -3,12 +3,12 @@ import { useGameLang, useT } from "@/core/translator";
 import { motion } from "framer-motion";
 import type { GiftTier } from "@/core/child/progress/pathStops";
 import {
+  planetFolk,
   planetName,
-  planetResidents,
   WORLD_PLANETS,
 } from "@/core/child/world/world";
 import type { Arrival } from "@/core/child/store/useGameStore";
-import { CreatureArt } from "@/components/world/art/WorldArt";
+import { ResidentArt } from "@/components/world/art/ResidentArt";
 import { finishDemo } from "@/core/app/demo";
 import { useActiveTheme } from "@/core/theme/useActiveTheme";
 import type { Treasure } from "@/core/theme/theme.types";
@@ -71,7 +71,10 @@ export function WinSummary({
   const theme = useActiveTheme();
   const lang = useGameLang();
   const resident = arrived
-    ? planetResidents(arrived.planet, lang).find((r) => r.kind === arrived.kind)
+    ? (() => {
+        const folk = planetFolk(arrived.planet, lang);
+        return folk[Math.min(folk.length, Math.max(1, arrived.order)) - 1];
+      })()
     : undefined;
   return (
     <Modal open={open} dismissible={false} title={title} icon="🏆">
@@ -110,9 +113,11 @@ export function WinSummary({
               damping: 12,
             }}
           >
-            <CreatureArt
-              look={resident.look}
+            <ResidentArt
+              resident={resident}
               big={arrived.big}
+              lively
+              seed={0}
               className={styles.residentArt}
             />
             <span>
