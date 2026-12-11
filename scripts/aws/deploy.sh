@@ -777,7 +777,8 @@ pr_mergeable() { # PR number → MERGEABLE | CONFLICTING | UNKNOWN (GitHub works
 }
 pr_conflict_files() { # the files HEAD and origin/$BRANCH both changed in clashing ways
   git -C "$ROOT" fetch -q origin "$BRANCH"
-  git -C "$ROOT" merge-tree --write-tree --name-only --no-messages HEAD "origin/$BRANCH" 2>/dev/null | tail -n +2 | sed '/^$/d'
+  # merge-tree exits 1 exactly when there are conflicts: under `set -e -o pipefail` that must not end the deploy.
+  { git -C "$ROOT" merge-tree --write-tree --name-only --no-messages HEAD "origin/$BRANCH" 2>/dev/null || true; } | tail -n +2 | sed '/^$/d'
 }
 fix_pr_conflicts() { # PR number, url
   local n="$1" url="$2" files ans left prompt
