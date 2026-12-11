@@ -3,8 +3,8 @@
 #
 #   push to main         → tests and builds → only when all are green, deploy to PRODUCTION (pulsarkids.com)
 #   push to development  → the same, to dev (dev.pulsarkids.com)
-#   push to another branch → only checked, never deployed: production goes only from main (another branch reaches
-#                          it through a pull request the owner merges — scripts/deploy.sh opens it)
+#   push to another branch → nothing runs here (the branch is pushed fast); it reaches dev or production through a
+#                          pull request the owner merges — scripts/deploy.sh opens it — and the merge runs this
 #   «Run workflow»       → any parts; dev from any branch, prod only from main
 #
 # What is deployed: every part that changed since the commit that part last went out with — recorded on the
@@ -27,9 +27,9 @@
 name: Deploy
 
 on:
-  # Every branch: all the checks run here, never on the developer's machine (scripts/deploy.sh).
+  # Only the two deployed branches: a merge into them checks and deploys. Other branches start nothing.
   push:
-    branches: ['**']
+    branches: [main, development]
   workflow_dispatch:
     inputs:
       environment:
@@ -117,7 +117,7 @@ jobs:
             case "$GITHUB_REF_NAME" in
               main)        env=prod ;;
               development) env=dev ;;
-              # Another branch: only checked. dev is deployed from the developer's machine, production only from main.
+              # Not reached on push (on.push.branches); kept for safety — another branch is never deployed.
               *) env=dev; deploy=false ;;
             esac
             if [ -n "$line" ] && ! grep -qiw "$env" <<<"$line"; then deploy=false; fi

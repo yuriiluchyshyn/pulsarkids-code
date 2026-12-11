@@ -13,7 +13,10 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 /**
  * What every controller of the API shares: its answers are JSON objects; a
@@ -71,6 +74,12 @@ public abstract class ApiController {
   @ExceptionHandler({HttpMessageNotReadableException.class, HttpMediaTypeNotSupportedException.class})
   public ResponseEntity<Object> unreadable(Exception err) {
     return refuse(ApiError.INVALID_JSON);
+  }
+
+  /** A form without its fields, or a JSON body sent where a file upload is expected. */
+  @ExceptionHandler({MultipartException.class, MissingServletRequestParameterException.class, MissingServletRequestPartException.class})
+  public ResponseEntity<Object> incomplete(Exception err) {
+    return refuse(ApiError.INVALID_REQUEST);
   }
 
   @ExceptionHandler(Exception.class)

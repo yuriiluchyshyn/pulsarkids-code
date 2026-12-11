@@ -14,7 +14,7 @@
 #             the script does not wait for it — the link to the run is printed)
 #   both      the same, then GitHub Actions deploys main to PRODUCTION once its own checks are green
 #   prod      commit, push → GitHub Actions deploys main to PRODUCTION once its checks are green
-# No tests run here: every check is GitHub's (deploy.yml), from any branch. The site, the game and the API reach
+# No tests run here: every check is GitHub's (deploy.yml), on main and development (another branch — at its merge). The site, the game and the API reach
 # production only through GitHub, and only from main; the variables, the Caddyfile, logs and ssh are done from here.
 # Only without a push (--no-commit, on main) is production deployed from here, and then its tests run here first.
 # The script follows GitHub's production run to its end (Ctrl+C stops following only).
@@ -67,7 +67,7 @@
 # Credentials stay in the workspace, never in ~/.aws: .aws/config, .aws/credentials (profile pulsarkids),
 # the SSH key .aws/lightsail_ed25519. Variables are never printed.
 #
-# The tests run on GitHub (deploy.yml) after the push, whatever the branch: production is never deployed past a red
+# The tests run on GitHub (deploy.yml) after a push to main or development (a merge): production is never deployed past a red
 # one, dev — which is the developer's copy — is. Nothing is tested here, unless GitHub cannot (--no-commit to
 # production) or --local-checks asks for it: then they all run here first, and a red one deploys, commits and pushes nothing. The commit takes everything changed in the repository pulsar-kids/ — website/, game/, api/, packages/, docs/, scripts/ (one commit, as
 # the private GitHub account) and ends with a «Deploy: dev | dev, prod | prod» line GitHub reads.
@@ -355,7 +355,7 @@ fi
 # when its head commit's «Deploy:» line names prod). Only without a push is it deployed from here.
 PROD_BY_GITHUB=0
 [ "$WHERE" != dev ] && [ -n "$CODE" ] && [ "$COMMIT" = 1 ] && PROD_BY_GITHUB=1
-# The tests are GitHub's: every push runs them (deploy.yml), from any branch. Here only when GitHub cannot — no push
+# The tests are GitHub's: a push to main or development runs them (deploy.yml). Here only when GitHub cannot — no push
 # while production is deployed from here — or when --local-checks asks; --skip-checks drops even those.
 TESTS_ON_GITHUB=0; [ -n "$CODE" ] && [ "$COMMIT" = 1 ] && TESTS_ON_GITHUB=1
 TESTS_HERE=0
@@ -1075,8 +1075,11 @@ done
 if [ "$COMMIT" != 0 ]; then section "Коміт і пуш" "pulsar-kids → GitHub ($BRANCH)"; begin_key commit; commit_t0=$SECONDS; commit_and_push; remember commit $((SECONDS - commit_t0)); fi
 if [ "$PROD_BY_GITHUB" != 0 ]; then section "Продакшн через GitHub Actions" "чеки й деплой на GitHub"; follow_github
 elif [ "$TESTS_ON_GITHUB" = 1 ]; then
-  # dev is already out: the checks go on on GitHub without us waiting for them.
-  info "Тести йдуть на GitHub без очікування: https://github.com/$REPO/actions?query=branch%3A$BRANCH"
+  # dev is already out. GitHub checks only main and development (deploy.yml): another branch — at its PR's merge.
+  case "$BRANCH" in
+    main|development) info "Тести йдуть на GitHub без очікування: https://github.com/$REPO/actions?query=branch%3A$BRANCH" ;;
+    *) info "Гілка $BRANCH: GitHub перевірить її, коли PR змерджать у development чи main" ;;
+  esac
 fi
 # Stripe goes only once the code is surely in production: deployed from here, or GitHub's run seen to succeed.
 if has_step stripe && [ "$WHERE" != dev ]; then
