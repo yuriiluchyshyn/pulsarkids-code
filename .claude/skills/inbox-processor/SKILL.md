@@ -166,7 +166,7 @@ description: Як Pulsar Kids (WonderKids) опрацьовує нові док�
 - Архітектура: `docs/architecture/…`
 ```
 
-5. Онови Google Диск для Gemini: `node scripts/docs-sync.mjs push` (перезбирає `docs/docs-gemini-notebook*.md`, `.claude/skills-gemini-notebook*.md` і дзеркало `docs/`). Якщо входу немає, пропусти й згадай у підсумку.
+5. Онови Google Диск для Gemini: `node scripts/docs-sync.mjs push` (перезбирає `docs/docs-gemini-notebook*.md`, `.claude/skills-gemini-notebook*.md` — лише блокноти, документи на Диск не йдуть). Якщо входу немає, пропусти й згадай у підсумку.
 
 ## Крок 9. Підсумок власнику
 
