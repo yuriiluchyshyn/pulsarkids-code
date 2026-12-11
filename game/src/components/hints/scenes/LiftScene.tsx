@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { motion } from 'framer-motion';
 import { useMemo } from 'react';
 import type { LiftScene as Scene } from '@/core/game/hints/types';
@@ -113,7 +114,7 @@ export function LiftScene({ scene, show, round: playRound }: { scene: Scene; sho
       <motion.g key={`${playRound}-cabin`} initial={{ opacity: 0, y: g.y(scene.start) - g.y(cabinAt) - 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
         <rect x={cabinX} y={g.y(cabinAt) - CABIN.h / 2} width={CABIN.w} height={CABIN.h} rx={6} className={styles.cabin} />
         <text x={cabinX + CABIN.w / 2} y={g.y(cabinAt) + 6} textAnchor="middle" className={styles.passenger}>
-          🐥
+          <ArtIcon id="chick" />
         </text>
       </motion.g>
 

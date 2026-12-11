@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { loadGlobeArt, type GlobeArt } from '@/core/game/templates/globeArt';
 import { EARTH_KM, clipRing, project, viewOn, waterAt, type GlobeView, type LonLat } from '@/core/game/templates/globeMath';
@@ -374,7 +375,7 @@ export function EarthGlobeV1({
           gesture.current = null;
         }}
       />
-      {!art && <span className={styles.loading}>🌍</span>}
+      {!art && <span className={styles.loading}><ArtIcon id="earth" /></span>}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { ArtifactIcon } from '@/components/art/ArtIcon';
+import { ArtIcon, ArtifactIcon } from '@/components/art/ArtIcon';
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { LearningModule, SubCategory } from '@/core/game/kernel/types';
 import type { JournalAnswer, JournalEntry, JournalGame } from '@/core/game/journal/types';
@@ -152,7 +152,7 @@ export function JournalScreen({ module, sub, onExit }: Props) {
               </strong>
             </p>
           )}
-          <Button block icon="📒" onClick={() => setView({ kind: 'history' })}>
+          <Button block icon={<ArtIcon id="journal" />} onClick={() => setView({ kind: 'history' })}>
             {t('journal.toJournal')}
           </Button>
         </section>
@@ -166,7 +166,7 @@ export function JournalScreen({ module, sub, onExit }: Props) {
               {sub.intro}
             </p>
           )}
-          <Button block size="lg" icon="➕" onClick={() => setView({ kind: 'wizard' })}>
+          <Button block size="lg" icon={<ArtIcon id="plus" />} onClick={() => setView({ kind: 'wizard' })}>
             {t('journal.start')}
           </Button>
           <Button variant="ghost" block onClick={home}>
@@ -183,26 +183,26 @@ export function JournalScreen({ module, sub, onExit }: Props) {
               <p className={styles.todayTitle}>{t('journal.doneToday')}</p>
               <p className={styles.closed}>
                 <span className="emoji" aria-hidden>
-                  🌅
+                  <ArtIcon id="sunrise" />
                 </span>{' '}
                 {t('journal.tomorrow')}
               </p>
             </>
           ) : open ? (
-            <Button block size="lg" icon="➕" onClick={add}>
+            <Button block size="lg" icon={<ArtIcon id="plus" />} onClick={add}>
               {t('journal.add')}
             </Button>
           ) : (
             <p className={styles.closed}>
               <span className="emoji" aria-hidden>
-                🌙
+                <ArtIcon id="moon" />
               </span>{' '}
               {t('journal.closed', { hour: game.opensUntil ?? 0 })}
             </p>
           )}
           {/* Closed before the first entry: what the game is, to read now and do tomorrow morning. */}
           {!open && empty && sub.intro && <p className={styles.intro}>{sub.intro}</p>}
-          <Button variant="accent" block size="lg" icon="📒" disabled={empty} onClick={() => setView({ kind: 'history' })}>
+          <Button variant="accent" block size="lg" icon={<ArtIcon id="journal" />} disabled={empty} onClick={() => setView({ kind: 'history' })}>
             {t('journal.view')}
           </Button>
         </section>

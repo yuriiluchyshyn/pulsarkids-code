@@ -1,4 +1,4 @@
-import { ArtifactIcon } from '@/components/art/ArtIcon';
+import { ArtIcon, ArtifactIcon } from '@/components/art/ArtIcon';
 import { useT } from '@/core/translator';
 import { useBalance } from '@/core/child/world/useBalance';
 import { motion } from 'framer-motion';
@@ -40,7 +40,7 @@ export function TreasureVault() {
       <div className={styles.goalCard}>
         <h3 className={styles.goalTitle}>
           <span className="emoji" aria-hidden>
-            🎯
+            <ArtIcon id="target" />
           </span>{' '}
           {t('vault.goals')}
         </h3>

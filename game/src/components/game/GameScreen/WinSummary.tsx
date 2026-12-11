@@ -77,7 +77,7 @@ export function WinSummary({
       })()
     : undefined;
   return (
-    <Modal open={open} dismissible={false} title={title} icon="🏆">
+    <Modal open={open} dismissible={false} title={title} icon={<ArtIcon id="trophy" />}>
       <div className={styles.summary}>
         {gift ? (
           <motion.div
@@ -155,20 +155,20 @@ export function WinSummary({
         </p>
         <div className={styles.summaryActions}>
           {trial ? (
-            <Button size="lg" icon="▶️" block onClick={finishDemo}>
+            <Button size="lg" icon={<ArtIcon id="play" />} block onClick={finishDemo}>
               {t("demo.next")}
             </Button>
           ) : hasNext ? (
-            <Button size="lg" icon="▶️" block onClick={onContinue}>
+            <Button size="lg" icon={<ArtIcon id="play" />} block onClick={onContinue}>
               {t("game.win.next")}
             </Button>
           ) : (
-            <Button size="lg" icon="🔁" block onClick={onPlayAgain}>
+            <Button size="lg" icon={<ArtIcon id="repeat" />} block onClick={onPlayAgain}>
               {t("game.win.again")}
             </Button>
           )}
           {!trial && (
-            <Button size="lg" variant="ghost" icon="🏠" block onClick={onExit}>
+            <Button size="lg" variant="ghost" icon={<ArtIcon id="home" />} block onClick={onExit}>
               {t("game.win.exit")}
             </Button>
           )}

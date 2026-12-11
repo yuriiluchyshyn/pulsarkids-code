@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useT } from '@/core/translator';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -178,7 +179,7 @@ export function TreasureReveal({ active, treasure, isNew, onDone }: TreasureReve
             transition={{ duration: 0.5, delay: FLY_MS / 1000 - 0.2 }}
           >
             <span className="emoji" aria-hidden>
-              🧺
+              <ArtIcon id="basket" />
             </span>
             <span>{t('treasure.collection')}</span>
           </motion.div>

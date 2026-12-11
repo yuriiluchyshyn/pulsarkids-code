@@ -1,0 +1,320 @@
+/* The life of a thing over its picture: transform and opacity only (../docs/architecture/game-code-implementation/browser-support.md). */
+.life {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.life * {
+  transform-box: fill-box;
+}
+
+/* ---- Smoke: puffs that rise, grow and fade ---- */
+.smoke circle {
+  fill: rgba(235, 232, 255, 0.85);
+  transform-origin: center;
+  animation: puff 2.7s ease-out infinite;
+}
+
+.smoke .ash {
+  fill: rgba(120, 110, 130, 0.8);
+}
+
+@keyframes puff {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(6px, -22px) scale(1.5);
+  }
+}
+
+/* ---- Windows: a warm light that flickers ---- */
+.windows circle {
+  opacity: 0;
+  animation: flicker 3.4s ease-in-out infinite;
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 0.05;
+  }
+  30% {
+    opacity: 0.55;
+  }
+  45% {
+    opacity: 0.3;
+  }
+  60% {
+    opacity: 0.6;
+  }
+}
+
+/* ---- A lighthouse's beam sweeping, its lamp pulsing ---- */
+.beam path {
+  fill: rgba(255, 240, 170, 0.55);
+  transform-origin: 0% 50%;
+  animation: sweep 3s ease-in-out infinite;
+}
+
+.beam .lamp {
+  animation: flicker 1.5s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scaleX(0.2);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scaleX(1);
+  }
+}
+
+/* ---- Waves running under a bridge ---- */
+.waves path {
+  fill: none;
+  stroke: rgba(160, 220, 255, 0.85);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  animation: waves 2.4s linear infinite;
+}
+
+@keyframes waves {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 15px 0;
+  }
+}
+
+/* ---- Bubbles rising in a dome ---- */
+.bubbles circle {
+  fill: rgba(200, 240, 255, 0.25);
+  stroke: rgba(220, 245, 255, 0.9);
+  stroke-width: 0.8;
+  animation: rise 3s ease-in infinite;
+}
+
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-46px);
+  }
+}
+
+/* ---- Wind: streaks that blow past ---- */
+.wind path {
+  fill: none;
+  stroke: rgba(225, 230, 255, 0.85);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  animation: blow 3.2s ease-in-out infinite;
+}
+
+@keyframes blow {
+  0% {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  30%,
+  60% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+
+/* ---- Spray of a fountain or a geyser ---- */
+.spray circle {
+  fill: #bfe9ff;
+  animation: spray 1.4s ease-out infinite;
+}
+
+@keyframes spray {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  30% {
+    opacity: 1;
+  }
+  60% {
+    transform: translateY(-12px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* ---- Sparkles that come and go ---- */
+.sparkles path {
+  fill: #fff6d0;
+  transform-origin: center;
+  animation: twinkle 2.6s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---- Snow falling ---- */
+.snow circle {
+  fill: #fff;
+  animation: fall 3.6s linear infinite;
+}
+
+@keyframes fall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-6px, 80px);
+  }
+}
+
+/* ---- Bees round a hive ---- */
+.bee {
+  transform-box: view-box;
+  transform-origin: 62px 48px;
+  animation: orbit 3s linear infinite;
+}
+
+.bee circle {
+  fill: #fcd34d;
+  stroke: #3b2a08;
+  stroke-width: 0.8;
+}
+
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- An antenna's light and its signal ---- */
+.signal .blink {
+  fill: #ff6b6b;
+  animation: flicker 1.2s ease-in-out infinite;
+}
+
+.signal .ring {
+  fill: none;
+  stroke: rgba(180, 220, 255, 0.85);
+  stroke-width: 1;
+  transform-origin: center;
+  animation: ping 1.8s ease-out infinite;
+}
+
+@keyframes ping {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* ---- A rocket's flame flickering ---- */
+.exhaust ellipse {
+  transform-origin: 50% 0%;
+  animation: flame 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes flame {
+  from {
+    opacity: 0.55;
+    transform: scaleY(0.7);
+  }
+  to {
+    opacity: 0.95;
+    transform: scaleY(1.15);
+  }
+}
+
+/* ---- The picture itself: swaying on its foot, or floating ---- */
+.sway {
+  transform-origin: 50% 95%;
+  animation: sway 3.2s ease-in-out infinite;
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+.float {
+  animation: float 3.6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .life {
+    display: none;
+  }
+
+  .sway,
+  .float {
+    animation: none;
+  }
+}
+
+:global(:root[data-perf='lite']) .life {
+  display: none;
+}
+
+:global(:root[data-perf='lite']) .sway,
+:global(:root[data-perf='lite']) .float {
+  animation: none;
+}

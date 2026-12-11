@@ -1,4 +1,5 @@
-import { ArtIcon, ArtifactIcon } from '@/components/art/ArtIcon';
+import { ArtIcon } from '@/components/art/ArtIcon';
+import { CountChips, useWorldChips } from './CountChips';
 import confetti from 'canvas-confetti';
 import { useState } from 'react';
 import { useShowText } from '@/core/app/ui/useUiPrefs';
@@ -13,7 +14,6 @@ import { useTell } from './useTell';
 import { SpeakButton } from '@/components/templates/SpeakButton';
 import { useSound } from '@/core/audio/useSound';
 import { ThingArt } from './art/WorldArt';
-import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { ResidentArt } from './art/ResidentArt';
 import styles from './WorldView.module.css';
 
@@ -29,7 +29,8 @@ function Stations({ world }: { world: World }) {
   const { play } = useSound();
   const open = useGameStore((s) => s.openStation);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const { stations, keys, needs } = world;
+  const { stations } = world;
+  const chips = useWorldChips(world);
 
   /** What is read out about a station — made from the voice's own words (see `useTell`). */
   const describe = (state: StationState) => (vt: T, said: World): string => {
@@ -61,26 +62,10 @@ function Stations({ world }: { world: World }) {
     <section className={styles.card} id="world-stations">
       <h2 className={styles.title}>
         <span className="emoji" aria-hidden>
-          🛰️
+          <ArtIcon id="satellite" />
         </span>{' '}
         {t('world.stations.title')}
-        <span className={styles.count}>
-          {needs.stations.have} / {needs.stations.need}
-        </span>
-        <button
-          type="button"
-          className={styles.keys}
-          aria-label={t('world.keys.label', { count: keys })}
-          onClick={() => {
-            play('tap');
-            tell((vt) => vt('world.keys.about', { count: keys }));
-          }}
-        >
-          <span className="emoji" aria-hidden>
-            <ArtIcon id="key" />
-          </span>{' '}
-          {keys}
-        </button>
+        <CountChips className={styles.titleChips} chips={[chips.keys]} />
       </h2>
       <ul className={styles.stations}>
         {stations.map((state) => {
@@ -89,7 +74,7 @@ function Stations({ world }: { world: World }) {
           return (
             <li key={station.id} className={cn(styles.station, status === 'open' && styles.built, status !== 'open' && !ready && styles.locked, ready && styles.ready)}>
               <button type="button" className={styles.stationFace} aria-label={station.name} onClick={() => select(state)}>
-                <ThingArt shape="station" planet={station.planet} glyph={station.glyph} className={styles.stationEmoji} />
+                <ThingArt shape="station" id={station.id} planet={station.planet} glyph={station.glyph} className={styles.stationEmoji} />
                 {showText && <span className={styles.stationName}>{station.name}</span>}
                 <span className={styles.stationPrice}>{status === 'open' ? '✓' : !world.open ? null : (
                     <>
@@ -102,7 +87,7 @@ function Stations({ world }: { world: World }) {
                 // it pushed the speaker out of the button on a phone); without words it is the price itself.
                 <button type="button" className={styles.stationOpen} onClick={() => unlock(state)}>
                   <span className="emoji" aria-hidden>
-                    🔓
+                    <ArtIcon id="unlock" />
                   </span>
                   {showText ? (
                     <>
@@ -124,19 +109,10 @@ function Stations({ world }: { world: World }) {
   );
 }
 
-/** What the child can spend on the world right now — the glowing counter at the right of the page's header. */
-export function WorldPurse() {
-  const { balance } = useWorld();
-  const theme = useActiveTheme();
-  const t = useT();
-  return (
-    <span className={styles.purse} aria-label={t('world.purse', { balance })}>
-      <span className="emoji" aria-hidden>
-        <ArtifactIcon artifact={theme.artifact} />
-      </span>
-      {balance}
-    </span>
-  );
+/** The three counters at the right of the page's header, as on the hub: keys, artifacts, residents. */
+export function WorldCounters() {
+  const chips = useWorldChips(useWorld());
+  return <CountChips chips={[chips.keys, chips.artifacts, chips.residents]} />;
 }
 
 /**
@@ -152,6 +128,7 @@ export function WorldView() {
   const [planet, setPlanet] = useState<number | undefined>(undefined);
   const world = useWorld(planet);
   const { residents } = world;
+  const chips = useWorldChips(world);
   const t = useT();
   const { tell } = useTell(world.planet);
   const { play } = useSound();
@@ -176,13 +153,10 @@ export function WorldView() {
       <section className={styles.card}>
         <h2 className={styles.title}>
           <span className="emoji" aria-hidden>
-            🏡
+            <ArtIcon id="cottage" />
           </span>{' '}
           {t('world.residents.title')}
-          <span className={styles.count}>
-            {residents.here.length}/{residents.here.length + residents.waiting.length}
-            {residents.extra > 0 && ` +${residents.extra}`}
-          </span>
+          <CountChips className={styles.titleChips} chips={[chips.residents]} />
         </h2>
         <ul className={styles.residents}>
           {/* Everyone who lives here, each a face of its own: alive — hopping, spinning, waving. */}

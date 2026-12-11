@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
 import { EarthGlobeV1 } from './EarthGlobeV1';
 import type { EarthGlobeProps } from './types';
@@ -40,7 +41,7 @@ export function EarthGlobe(props: EarthGlobeProps) {
       <Suspense
         fallback={
           <div className={props.className ? `${styles.globe} ${props.className}` : styles.globe}>
-            <span className={styles.loading}>🌍</span>
+            <span className={styles.loading}><ArtIcon id="earth" /></span>
           </div>
         }
       >

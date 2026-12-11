@@ -6,6 +6,7 @@ import { drawShape } from './shapes';
 import { drawGift } from './giftShapes';
 import type { GiftShape } from '@/core/child/world/friendGifts';
 import { Glyph } from './glyphs';
+import { worldArt } from './thingPictures';
 
 interface ArtProps {
   className?: string;
@@ -24,14 +25,32 @@ const svgProps = (size: number | string = '1em', className?: string, style?: CSS
   focusable: false as const,
 });
 
-/** A building, a decoration, the spaceport or a station of planet `planet`, drawn in that planet's style. */
-export function ThingArt({ shape, planet, glyph, size, className, style }: ArtProps & { shape: ArtShape; planet: PlanetId; glyph?: StationGlyph }) {
+/**
+ * A building, a decoration, the spaceport or a station of planet `planet`, drawn in that planet's style.
+ * With `id` its drawn picture is shown when there is one (a station's picture carries its emblem).
+ */
+export function ThingArt({ shape, planet, glyph, id, size = '1em', className, style }: ArtProps & { shape: ArtShape; planet: PlanetId; glyph?: StationGlyph; id?: string }) {
+  const picture = id ? worldArt(planet, id) : null;
+  if (picture) return <ArtPicture src={picture} size={size} className={className} style={style} />;
   const look = PLANET_STYLES[planet];
   return (
     <svg {...svgProps(size, className, style)}>
       {drawShape(shape, look)}
       {glyph && <Glyph glyph={glyph} cx={58} cy={68} size={26} />}
     </svg>
+  );
+}
+
+function ArtPicture({ src, size = '1em', className, style }: ArtProps & { src: string }) {
+  return (
+    <img
+      src={src}
+      alt=""
+      aria-hidden
+      draggable={false}
+      className={className}
+      style={{ display: 'inline-block', verticalAlign: 'bottom', width: size, height: size, objectFit: 'contain', ...style }}
+    />
   );
 }
 
@@ -174,6 +193,9 @@ export function CreatureArt({ look, big = false, arms = false, size, className, 
 }
 
 /** A gift of «Подарунки друзів» of planet `planet`, drawn in that planet's style (`giftShapes.tsx`). */
-export function GiftArt({ shape, planet, size, className, style }: ArtProps & { shape: GiftShape; planet: PlanetId }) {
+/** With `slot` the gift's drawn picture is shown when there is one. */
+export function GiftArt({ shape, planet, slot, size, className, style }: ArtProps & { shape: GiftShape; planet: PlanetId; slot?: number }) {
+  const picture = slot ? worldArt(planet, `gift${slot - 1}`) : null;
+  if (picture) return <ArtPicture src={picture} size={size} className={className} style={style} />;
   return <svg {...svgProps(size, className, style)}>{drawGift(shape, PLANET_STYLES[planet])}</svg>;
 }

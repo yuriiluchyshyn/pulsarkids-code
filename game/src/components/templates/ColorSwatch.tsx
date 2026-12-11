@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import type { Swatch } from '@/core/game/templates/types';
 import { cn } from '@/core/utils/cn';
 import styles from './ColorSwatch.module.css';
@@ -16,7 +17,7 @@ export function ColorSwatch({ swatch, size = 'card' }: { swatch: Swatch; size?: 
     >
       {swatch.shine && (
         <span className={cn(styles.twinkle, 'loop-breathe')} aria-hidden>
-          ✨
+          <ArtIcon id="sparkles" />
         </span>
       )}
     </span>

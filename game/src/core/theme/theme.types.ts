@@ -1,5 +1,7 @@
 /** Drawn icons in the card-art style (`public/icons/<id>.webp`) that stand in for emoji (`components/art/ArtIcon`). */
-export type ArtIconId = 'ufo' | 'key' | 'star' | 'resident';
+/** Drawn icons (`public/icons/<id>.webp`): the first four, then the 9×9 sheet of 2026-12-11 (skill card-art). */
+export type ArtIconId = 'ufo' | 'key' | 'star' | 'resident'
+  | 'sky-cloud' | 'sky-cloud-ice' | 'sky-cloud-storm' | 'sky-cloud-dust' | 'sky-cloud-gold' | 'sky-wind' | 'sky-ship' | 'sky-ufo' | 'sky-balloon' | 'sky-comet' | 'sky-bolt' | 'sky-snow' | 'cottage' | 'tulip' | 'gift' | 'satellite' | 'crane' | 'lock' | 'unlock' | 'gem' | 'earth' | 'rocket' | 'sparkles' | 'moon' | 'sun' | 'sunrise' | 'galaxy' | 'ringed-planet' | 'telescope' | 'fog' | 'trophy' | 'party' | 'shooting-star' | 'bow' | 'target' | 'bulb' | 'thumbs-up' | 'speaker' | 'question' | 'plus' | 'play' | 'check' | 'refresh' | 'repeat' | 'point-up' | 'puzzle' | 'mic' | 'journal' | 'basket' | 'fuel' | 'battery' | 'flame' | 'envelope' | 'letter' | 'phone' | 'link' | 'trash' | 'calendar' | 'clock' | 'crystal-ball' | 'egg' | 'bubbles' | 'mushroom' | 'clapper' | 'receipt' | 'log' | 'pencil' | 'door' | 'home' | 'warning' | 'runner' | 'sleep' | 'dove' | 'racecar' | 'unicorn' | 'lamb' | 'chick' | 'hug' | 'monkey' | 'sad-cat' | 'rainbow';
 
 /** A single distinct collectible the child can find hidden in path chests. */
 export interface Treasure {

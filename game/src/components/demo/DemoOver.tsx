@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useEffect, type CSSProperties } from 'react';
 import { motion } from 'framer-motion';
 import { useT, useVoiceLang } from '@/core/translator';
@@ -71,7 +72,7 @@ export function DemoOver() {
           <Button block size="lg" icon={<ParentsIcon />} onClick={goCreateAccount}>
             {t('demo.create')}
           </Button>
-          <Button block variant="ghost" icon="🔑" onClick={endDemo}>
+          <Button block variant="ghost" icon={<ArtIcon id="key" />} onClick={endDemo}>
             {t('demo.over.login')}
           </Button>
         </div>

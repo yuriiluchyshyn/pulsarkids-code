@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useT } from '@/core/translator';
 import { PlanetArt } from '@/components/templates/PlanetArt';
 import { cn } from '@/core/utils/cn';
@@ -8,6 +8,7 @@ import { ThingArt } from './art/WorldArt';
 import { ResidentArt } from './art/ResidentArt';
 import { RESIDENTS_SHOWN, itemPlace, project, residentPlace, type Place } from './places';
 import styles from './Globe.module.css';
+import { PlanetSphere, sphereWanted } from './sphere/PlanetSphere';
 
 /**
  * Stands a thing at (x, y) of the surrounding box, `shift` being which point of
@@ -45,6 +46,8 @@ interface GlobeProps {
   /** The item that was built a moment ago: it drops in. */
   justBuilt?: string | null;
   onTap?: (state: ItemState) => void;
+  /** Drawn as a 3D ball with its surface map (one planet at a time: each ball is a WebGL canvas). */
+  sphere?: boolean;
 }
 
 /**
@@ -55,8 +58,10 @@ interface GlobeProps {
  * Without `onTap` the things are only a picture: a tap falls through to
  * whatever lies under the planet.
  */
-export function Globe({ planetId, cx, cy, radius, yaw, pitch, items, residents, level, locked, detail = true, selectedId, justBuilt, onTap }: GlobeProps) {
+export function Globe({ planetId, cx, cy, radius, yaw, pitch, items, residents, level, locked, detail = true, selectedId, justBuilt, onTap, sphere }: GlobeProps) {
   const t = useT();
+  const [ball] = useState(() => !!sphere && sphereWanted());
+  const [failed, setFailed] = useState(false);
   /** Things on the far side are hidden; near the edge they shrink away. */
   const seen = (place: Place) => {
     const p = project(place, yaw, pitch);
@@ -65,7 +70,20 @@ export function Globe({ planetId, cx, cy, radius, yaw, pitch, items, residents, 
 
   return (
     <>
-      <PlanetArt id={planetId} turned={yaw / (2 * Math.PI)} dim={locked} className={cn(styles.art, locked && styles.artLocked)} style={{ ...placedAt(cx, cy), width: radius * 3.36 }} />
+      {ball && !failed ? (
+        <PlanetSphere
+          planetId={planetId}
+          radius={radius}
+          yaw={yaw}
+          pitch={pitch}
+          dim={locked}
+          className={cn(styles.art, locked && styles.artLocked)}
+          style={placedAt(cx, cy)}
+          onFail={() => setFailed(true)}
+        />
+      ) : (
+        <PlanetArt id={planetId} turned={yaw / (2 * Math.PI)} dim={locked} className={cn(styles.art, locked && styles.artLocked)} style={{ ...placedAt(cx, cy), width: radius * 3.36 }} />
+      )}
 
       {detail &&
         residents?.here.slice(-RESIDENTS_SHOWN).map(({ resident, big }, i) => {
@@ -109,7 +127,7 @@ export function Globe({ planetId, cx, cy, radius, yaw, pitch, items, residents, 
                 animate={{ scale: 1, y: 0, rotate: 0 }}
                 transition={{ type: 'spring', stiffness: 170, damping: 9 }}
               >
-                <ThingArt shape={item.shape} planet={item.planet} />
+                <ThingArt id={item.id} shape={item.shape} planet={item.planet} />
                 {built && level > 1 && <span className={styles.level}>{level}</span>}
               </motion.span>
             </button>

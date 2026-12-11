@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useT } from '@/core/translator';
 import { goCreateAccount, useDemo } from '@/core/app/demo';
 import styles from './DemoBanner.module.css';
@@ -15,7 +16,7 @@ export function DemoBanner() {
     <div className={styles.banner}>
       <span className={styles.text}>
         <span className="emoji" aria-hidden>
-          🚀
+          <ArtIcon id="rocket" />
         </span>{' '}
         {t('demo.banner')}
       </span>

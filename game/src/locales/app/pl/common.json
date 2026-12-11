@@ -623,7 +623,6 @@
       "number": "{name}. Planeta numer {n} z {total} w drodze do Słońca.",
       "spinLeft": "Obróć planetę w lewo",
       "spinRight": "Obróć planetę w prawo",
-      "ordinal": "planeta {n} z {total}",
       "badge": "Świat {n}"
     },
     "fly": {
@@ -655,8 +654,10 @@
     "shop": {
       "title": "Budynki i ozdoby",
       "buildings": "Budynki",
-      "decor": "Ozdoby",
-      "gifts": "Prezenty"
+      "decor": "Ozdoby"
+    },
+    "galaxy": {
+      "say": "Jesteś w galaktyce {galaxy}."
     }
   },
   "treasure": {
@@ -933,7 +934,8 @@
     "ready": "Hurra! Przyjaciele dołączyli! Otwórz prezent „{gift}”!",
     "open": "Otwórz prezent",
     "opened": "„{gift}” stoi teraz na twojej planecie!",
-    "placed": "To „{gift}” — prezent od przyjaciół."
+    "placed": "To „{gift}” — prezent od przyjaciół.",
+    "have": "Prezenty od przyjaciół: {count}"
   },
   "ui": {
     "info": "Co to jest?",

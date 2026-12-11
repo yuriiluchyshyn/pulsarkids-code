@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useT, useVoiceLang, type T } from '@/core/translator';
 import { useVoiceStopsOnLeave } from '@/core/audio/voice';
 import { useEffect, useMemo, useState } from 'react';
@@ -160,11 +161,11 @@ export function Cutscene({
 
           {/* No locked button and no clock while resting: there is nothing to wait at. */}
           {ready && (
-            <Button size="lg" block icon="⛽" onClick={onResume}>
+            <Button size="lg" block icon={<ArtIcon id="fuel" />} onClick={onResume}>
               {t('rest.playOn')}
             </Button>
           )}
-          <Button size="lg" variant={ready ? 'ghost' : 'primary'} block icon="🏃" onClick={onExit}>
+          <Button size="lg" variant={ready ? 'ghost' : 'primary'} block icon={<ArtIcon id="runner" />} onClick={onExit}>
             {t('rest.goRest')}
           </Button>
         </motion.div>

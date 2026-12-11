@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useT, type AppKey } from '@/core/translator';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState, type CSSProperties } from 'react';
@@ -162,7 +163,7 @@ export function CashTrayLayout({ payload, callbacks, hintActive, hintRung = -1 }
         animate={solved ? PULSE : { scale: 1 }}
         {...dnd.target('tray')}
       >
-        {onTray.length === 0 && outlines.length === 0 && <span className={styles.tillEmpty}>🧾</span>}
+        {onTray.length === 0 && outlines.length === 0 && <span className={styles.tillEmpty}><ArtIcon id="receipt" /></span>}
         {onTray.map((index) => (
           <button key={index} type="button" className={styles.moneyBtn} onClick={() => remove(index)} aria-label={t('tpl.takeBack', { amount: sumOf(wallet[index]) })}>
             {face(wallet[index])}

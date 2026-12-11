@@ -8,7 +8,7 @@ import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { titleFor } from '@/core/game/kernel/types';
 import { childCountryOf, useGameStore } from '@/core/child/store/useGameStore';
 import { pathKey, reachedStep, subSteps } from '@/core/child/progress/path';
-import { nextFolk, type FolkDef } from '@/core/child/world/world';
+import { nextFolk, residentFoundAt, type FolkDef } from '@/core/child/world/world';
 import { hasResident } from '@/core/child/progress/keySteps';
 import { systemOf } from '@/core/child/world/system';
 import { GALAXIES } from '@/core/game/galaxies';
@@ -68,10 +68,12 @@ export function PathPage() {
   const treasures = useGameStore((s) => s.treasures);
   const residentAt = useMemo(() => {
     const { frontier } = systemOf({ progress, treasures });
-    return (at: number): FolkDef => {
+    return (at: number): FolkDef | undefined => {
+      // A passed step shows whom it brought; the steps ahead, the faces the planet still needs, in path order.
+      if (at < best) return residentFoundAt(progress, game, at, lang);
       let ahead = 0;
       for (let s = best; s < at; s++) if (hasResident(game, s, totalSteps)) ahead += 1;
-      return nextFolk(progress, frontier, lang, at < best ? 0 : ahead);
+      return nextFolk(progress, frontier, lang, ahead);
     };
   }, [progress, treasures, lang, game, best, totalSteps]);
 
@@ -114,7 +116,7 @@ export function PathPage() {
         n.state === 'current' ? t('path.current') : n.state === 'future' ? t('path.locked') : '',
         r?.kind === 'chest' ? t('path.chest') : '',
         r?.kind === 'key' ? t('path.key') : '',
-        r?.kind === 'resident' ? t('path.resident', { name: residentAt(n.step).name }) : '',
+        r?.kind === 'resident' && residentAt(n.step) ? t('path.resident', { name: residentAt(n.step)!.name }) : '',
       ].join('');
     },
     [t, residentAt],

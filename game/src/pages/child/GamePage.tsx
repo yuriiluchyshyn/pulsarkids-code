@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useLang, useT } from '@/core/translator';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { useEffect, useState } from 'react';
@@ -80,7 +81,7 @@ export function GamePage() {
       <div className="page center" style={{ minHeight: '60dvh' }}>
         <div className="stack" style={{ textAlign: 'center' }}>
           <span className="emoji" style={{ fontSize: '3rem' }}>
-            🙈
+            <ArtIcon id="monkey" />
           </span>
           <p>{t('page.gameNotFound')}</p>
           <BackButton onClick={() => navigate('/')} label={t('game.back')} />

@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import Globe, { type GlobeMethods } from 'react-globe.gl';
 import { AmbientLight, CanvasTexture, Color, DirectionalLight, MeshPhongMaterial, SRGBColorSpace, Vector3, type PerspectiveCamera, type WebGLRenderer } from 'three';
@@ -509,7 +510,7 @@ export function EarthGlobeV2({
         </div>
       )}
       <canvas ref={top} className={styles.lines} aria-hidden />
-      {!art && <span className={styles.loading}>🌍</span>}
+      {!art && <span className={styles.loading}><ArtIcon id="earth" /></span>}
     </div>
   );
 }

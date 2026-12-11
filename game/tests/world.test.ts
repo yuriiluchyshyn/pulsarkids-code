@@ -337,3 +337,18 @@ test('the n-th resident brought is the n-th face; the rest still wait', async ()
   assert.equal(many.extra, 4);
   assert.equal(many.waiting.length, 0);
 });
+
+test('a path shows only the faces the planet still needs, and a passed step keeps the face it brought', async () => {
+  const { nextFolk, folkWanted, residentKey, planetFolk, residentAtKey, residentAtValue, residentFoundAt } = await import('../src/core/child/world/world.ts');
+  const folk = planetFolk(1, 'uk');
+  const some = { [residentKey(1, 'num')]: folk.length - 1 };
+  assert.equal(nextFolk(some, 1, 'uk', 0)?.id, folk[folk.length - 1].id);
+  assert.equal(nextFolk(some, 1, 'uk', 1), undefined);
+  assert.equal(folkWanted(some, 1), true);
+  const full = { [residentKey(1, 'num')]: folk.length };
+  assert.equal(nextFolk(full, 1, 'uk'), undefined);
+  assert.equal(folkWanted(full, 1), false);
+  const saved = { [residentAtKey('math:add', 7)]: residentAtValue(1, 2) };
+  assert.equal(residentFoundAt(saved, 'math:add', 7, 'uk')?.id, folk[1].id);
+  assert.equal(residentFoundAt(saved, 'math:add', 14, 'uk'), undefined);
+});

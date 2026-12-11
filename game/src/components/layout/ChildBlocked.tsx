@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useT } from '@/core/translator';
 import { Button } from '@/components/ui/Button';
@@ -19,10 +20,10 @@ export function ChildBlocked() {
       <h1 style={{ fontSize: '1.6rem' }}>{t('childBlocked.title')}</h1>
       <p style={{ maxWidth: '24em', fontSize: '1.15rem' }}>{t('childBlocked.message')}</p>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
-        <Button size="lg" icon="🔄" onClick={() => window.location.reload()}>
+        <Button size="lg" icon={<ArtIcon id="refresh" />} onClick={() => window.location.reload()}>
           {t('childBlocked.retry')}
         </Button>
-        <Button size="lg" variant="ghost" icon="🏃" onClick={logout}>
+        <Button size="lg" variant="ghost" icon={<ArtIcon id="runner" />} onClick={logout}>
           {t('rest.goRest')}
         </Button>
       </div>

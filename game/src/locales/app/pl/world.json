@@ -538,17 +538,17 @@
   "planetWorlds": {
     "neptune": {
       "buildings": {
-        "b0": "Domek pionierów",
-        "b1": "Wiatrak burz",
-        "b2": "Niebieska latarnia",
-        "b3": "Farma wodorostów",
-        "b4": "Podwodna kopuła",
-        "b5": "Wieża wiatrów",
-        "b6": "Most nad falami",
-        "gr": "Pałac Trytona"
+        "b0": "Domek",
+        "b1": "Wiatrak",
+        "b2": "Latarnia",
+        "b3": "Farma",
+        "b4": "Kopuła",
+        "b5": "Wieża",
+        "b6": "Most",
+        "gr": "Pałac"
       },
       "decor": {
-        "d0": "Niebieski kryształ",
+        "d0": "Kryształ",
         "d1": "Latarenka",
         "d2": "Chorągiewka",
         "d3": "Muszla",
@@ -566,12 +566,12 @@
     "uranus": {
       "buildings": {
         "b0": "Igloo",
-        "b1": "Lodowa chatka",
-        "b2": "Stacja sań",
-        "b3": "Wieża z sopli",
-        "b4": "Lodowy most",
-        "b5": "Obserwatorium zorzy",
-        "gr": "Pałac Oberona"
+        "b1": "Chatka",
+        "b2": "Stacja",
+        "b3": "Wieża",
+        "b4": "Most",
+        "b5": "Teleskop",
+        "gr": "Pałac"
       },
       "decor": {
         "d0": "Bałwanek",
@@ -579,8 +579,8 @@
         "d2": "Choinka",
         "d3": "Latarnia",
         "d4": "Chorągiewka",
-        "d5": "Bryła lodu",
-        "d6": "Lodowy łuk"
+        "d5": "Bryła",
+        "d6": "Łuk"
       },
       "residents": {
         "num": "Śnieżek",
@@ -593,18 +593,18 @@
     },
     "saturn": {
       "buildings": {
-        "b0": "Dom z pierścieniem",
-        "b1": "Wieża pierścieni",
-        "b2": "Hotel-balon",
-        "b3": "Złoty młyn",
-        "b4": "Złota kopuła",
+        "b0": "Dom",
+        "b1": "Wieża",
+        "b2": "Hotel",
+        "b3": "Młyn",
+        "b4": "Kopuła",
         "b5": "Spichlerz",
-        "b6": "Wieża zegarowa",
-        "b7": "Diabelski młyn",
-        "gr": "Pałac Tytana"
+        "b6": "Zegar",
+        "b7": "Koło",
+        "gr": "Pałac"
       },
       "decor": {
-        "d0": "Łuk-pierścień",
+        "d0": "Łuk",
         "d1": "Snopek",
         "d2": "Latarnia",
         "d3": "Wiatrowskaz",
@@ -624,23 +624,23 @@
     },
     "jupiter": {
       "buildings": {
-        "b0": "Wieża burz",
-        "b1": "Kopuła błyskawic",
-        "b2": "Piorunochron",
-        "b3": "Fabryka pasków",
-        "b4": "Arena siłaczy",
-        "b5": "Latarnia Czerwonej Plamy",
-        "b6": "Obserwatorium Galileusza",
-        "gr": "Czerwona Cytadela"
+        "b0": "Wieża",
+        "b1": "Kopuła",
+        "b2": "Iglica",
+        "b3": "Fabryka",
+        "b4": "Arena",
+        "b5": "Latarnia",
+        "b6": "Teleskop",
+        "gr": "Cytadela"
       },
       "decor": {
-        "d0": "Słup błyskawic",
+        "d0": "Słup",
         "d1": "Wir",
         "d2": "Meteoryt",
         "d3": "Sztandar",
-        "d4": "Pomarańczowy kryształ",
+        "d4": "Kryształ",
         "d5": "Latawiec",
-        "d6": "Posąg Jowisza",
+        "d6": "Posąg",
         "d7": "Fontanna"
       },
       "residents": {
@@ -657,23 +657,23 @@
     },
     "mars": {
       "buildings": {
-        "b0": "Moduł mieszkalny",
+        "b0": "Moduł",
         "b1": "Szklarnia",
-        "b2": "Garaż łazików",
+        "b2": "Garaż",
         "b3": "Kopalnia",
-        "b4": "Farma słoneczna",
-        "b5": "Antena do Ziemi",
-        "b6": "Wieża Olimpu",
+        "b4": "Farma",
+        "b5": "Antena",
+        "b6": "Wieża",
         "b7": "Warsztat",
-        "b8": "Obserwatorium Fobosa",
-        "gr": "Miasto pod kopułą"
+        "b8": "Teleskop",
+        "gr": "Miasto"
       },
       "decor": {
         "d0": "Łazik",
-        "d1": "Czerwony kamień",
+        "d1": "Kamień",
         "d2": "Flaga",
-        "d3": "Panel słoneczny",
-        "d4": "Kryształ lodu"
+        "d3": "Panel",
+        "d4": "Kryształ"
       },
       "residents": {
         "num": "Rdzawek",
@@ -693,18 +693,18 @@
       "buildings": {
         "b0": "Chatka",
         "b1": "Wiatrak",
-        "b2": "Latarnia morska",
+        "b2": "Latarnia",
         "b3": "Farma",
-        "b4": "Most nad rzeką",
-        "b5": "Obserwatorium",
+        "b4": "Most",
+        "b5": "Teleskop",
         "b6": "Dzwonnica",
-        "gr": "Miasto-ogród"
+        "gr": "Ogród"
       },
       "decor": {
         "d0": "Drzewo",
         "d1": "Kwiaty",
         "d2": "Fontanna",
-        "d3": "Latarnia",
+        "d3": "Lampka",
         "d4": "Kamień",
         "d5": "Chorągiewka",
         "d6": "Grzyb",
@@ -727,19 +727,19 @@
     },
     "venus": {
       "buildings": {
-        "b0": "Chmurkowy domek",
+        "b0": "Domek",
         "b1": "Sterowiec",
-        "b2": "Wieża-parasol",
-        "b3": "Stacja ciepła",
-        "b4": "Lustrzana kopuła",
-        "b5": "Ogród-oranżeria",
-        "gr": "Pałac Gwiazdy Porannej"
+        "b2": "Wieża",
+        "b3": "Stacja",
+        "b4": "Kopuła",
+        "b5": "Ogród",
+        "gr": "Pałac"
       },
       "decor": {
         "d0": "Kwiatek",
         "d1": "Wulkanik",
         "d2": "Latarnia",
-        "d3": "Żółty kryształ",
+        "d3": "Kryształ",
         "d4": "Chorągiewka",
         "d5": "Chmurka"
       },
@@ -762,22 +762,22 @@
     },
     "mercury": {
       "buildings": {
-        "b0": "Bunkier cienia",
-        "b1": "Wieża słońca",
-        "b2": "Farma słoneczna",
-        "b3": "Baza w kraterze",
-        "b4": "Poczta posłańców",
-        "b5": "Warsztat mechaników",
-        "b6": "Miedziana latarnia",
-        "b7": "Wieża zegarowa",
-        "gr": "Słoneczna Korona"
+        "b0": "Bunkier",
+        "b1": "Wieża",
+        "b2": "Farma",
+        "b3": "Baza",
+        "b4": "Poczta",
+        "b5": "Warsztat",
+        "b6": "Latarnia",
+        "b7": "Zegar",
+        "gr": "Korona"
       },
       "decor": {
-        "d0": "Panel słoneczny",
+        "d0": "Panel",
         "d1": "Kamień",
         "d2": "Flaga",
-        "d3": "Latarnia",
-        "d4": "Miedziany kryształ"
+        "d3": "Lampka",
+        "d4": "Kryształ"
       },
       "residents": {
         "num": "Śmigacz",
@@ -800,44 +800,44 @@
   },
   "friendGifts": {
     "neptune": [
-      "Fontanna konika morskiego",
-      "Harfa burzowych wiatrów",
-      "Perłowy tron z muszli"
+      "Fontanna",
+      "Harfa",
+      "Tron"
     ],
     "uranus": [
-      "Brama zorzy polarnej",
-      "Lodowy zamek-latarnia",
-      "Gwiezdne sanie"
+      "Brama",
+      "Zamek",
+      "Sanie"
     ],
     "saturn": [
-      "Karuzela pierścieni",
-      "Klepsydra czasu",
-      "Wóz złotych zbiorów"
+      "Karuzela",
+      "Klepsydra",
+      "Wóz"
     ],
     "jupiter": [
-      "Kula Wielkiej Czerwonej Plamy",
-      "Bęben gromów",
-      "Chmurowy sterowiec"
+      "Kula",
+      "Bęben",
+      "Sterowiec"
     ],
     "mars": [
-      "Rakieta pionierów",
-      "Robopies-łazik",
-      "Jacht piaskowych wydm"
+      "Rakieta",
+      "Robopies",
+      "Jacht"
     ],
     "earth": [
-      "Domek na drzewie",
-      "Tęczowy mostek",
-      "Latawiec-smok"
+      "Domek",
+      "Mostek",
+      "Smok"
     ],
     "venus": [
-      "Huśtawka w chmurach",
-      "Lustrzany kwiat",
-      "Latarnia Gwiazdy Porannej"
+      "Huśtawka",
+      "Lusterko",
+      "Lampion"
     ],
     "mercury": [
-      "Zegar słoneczny",
-      "Soczewka słoneczna",
-      "Skrzydlaty listonosz"
+      "Tarcza",
+      "Soczewka",
+      "Listonosz"
     ]
   }
 }

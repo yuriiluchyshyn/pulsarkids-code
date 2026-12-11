@@ -1,0 +1,43 @@
+/* A layer of its own behind the page that never moves (as `body::before`). */
+.sky {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* A star that twinkles: opacity only. */
+.twinkle {
+  animation: twinkle 4s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.08;
+  }
+  55% {
+    opacity: 0.5;
+  }
+  70% {
+    opacity: 0.05;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle {
+    animation: none;
+  }
+}
+
+/* A weak phone: only one star in six keeps twinkling. */
+:global(:root[data-perf='lite']) .twinkle:not(.always) {
+  animation: none;
+}

@@ -1,4 +1,4 @@
-import { ArtifactIcon } from '@/components/art/ArtIcon';
+import { ArtIcon, ArtifactIcon } from '@/components/art/ArtIcon';
 import { useState } from 'react';
 import { ChildIcon } from '@/components/ui/ChildIcon';
 import { Modal } from '@/components/ui/Modal';
@@ -131,7 +131,7 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
               >
                 <ChildAvatar size={72} />
                 <span className={styles.avatarEdit} aria-hidden>
-                  ✏️
+                  <ArtIcon id="pencil" />
                 </span>
               </button>
               <div className={styles.identity}>

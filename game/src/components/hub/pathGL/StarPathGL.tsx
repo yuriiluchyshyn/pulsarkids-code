@@ -271,23 +271,25 @@ export function StarPathGL({ input, residentAt, selected, onSelect, labelOf, onB
 
           {/* Residents in their capsules: drawn in HTML (`ResidentArt`), over the canvas. */}
           {residentAt &&
-            nodes.map(
-              (n) =>
-                n.reward?.kind === 'resident' && (
-                  <div
-                    key={`thing-${n.step}`}
-                    ref={place(`thing-${n.step}`, n.aside.x, n.aside.y)}
-                    className={[styles.at, styles.thing, n.reward.collected ? styles.collected : ''].join(' ')}
-                    aria-hidden
-                  >
-                    <span className={styles.thingBox}>
-                      <span className={styles.capsule} style={{ '--beat': n.step } as CSSProperties}>
-                        <ResidentArt resident={residentAt(n.step)} big={n.step >= GROWN_FROM_STEP} />
-                      </span>
+            nodes.map((n) => {
+              if (n.reward?.kind !== 'resident') return null;
+              const resident = residentAt(n.step);
+              if (!resident) return null;
+              return (
+                <div
+                  key={`thing-${n.step}`}
+                  ref={place(`thing-${n.step}`, n.aside.x, n.aside.y)}
+                  className={[styles.at, styles.thing, n.reward.collected ? styles.collected : ''].join(' ')}
+                  aria-hidden
+                >
+                  <span className={styles.thingBox}>
+                    <span className={styles.capsule} style={{ '--beat': n.step } as CSSProperties}>
+                      <ResidentArt resident={resident} big={n.step >= GROWN_FROM_STEP} />
                     </span>
-                  </div>
-                ),
-            )}
+                  </span>
+                </div>
+              );
+            })}
 
           {looks.mist && <div className={styles.mist} style={looks.mist} aria-hidden />}
 

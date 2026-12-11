@@ -18,10 +18,12 @@ interface SubPageHeaderProps {
   action?: ReactNode;
   /** Keep the action on the title's line on a phone too (a small counter, not a wide button). */
   actionInline?: boolean;
+  /** The title is for screen readers only (the page shows what it is by itself). */
+  titleHidden?: boolean;
 }
 
 /** Section header with an optional back arrow. */
-export function SubPageHeader({ title, icon, backTo = '/', onBack, backLabel, action, actionInline }: SubPageHeaderProps) {
+export function SubPageHeader({ title, icon, backTo = '/', onBack, backLabel, action, actionInline, titleHidden }: SubPageHeaderProps) {
   const t = useT();
   const navigate = useNavigate();
   return (
@@ -29,7 +31,7 @@ export function SubPageHeader({ title, icon, backTo = '/', onBack, backLabel, ac
       {backTo !== null && (
         <BackButton onClick={() => (onBack ? onBack() : navigate(backTo))} label={backLabel ?? t('common.back')} />
       )}
-      <h1 className={styles.title}>
+      <h1 className={titleHidden ? `${styles.title} ${styles.hidden}` : styles.title}>
         {typeof icon === 'string' ? (
           <span className="emoji" aria-hidden>
             {icon}

@@ -5,8 +5,8 @@ import type { PathViewConfig } from '@/core/app/hub/pathConfig';
 /** What the star path takes (`StarPathMap`). */
 export interface StarPathMapProps {
   input: Omit<PathLayoutInput, 'viewportWidth'>;
-  /** The resident step `step` brings: the next faces of the child's planet, in order along the path. */
-  residentAt?: (step: number) => FolkDef;
+  /** The resident of step `step`: whom a passed step brought, or the face the child's planet still needs; none — no capsule. */
+  residentAt?: (step: number) => FolkDef | undefined;
   selected: number;
   onSelect: (step: number) => void;
   /** The words for a star, read by a screen reader. */

@@ -538,19 +538,19 @@
   "planetWorlds": {
     "neptune": {
       "buildings": {
-        "b0": "Pioneers' Cottage",
-        "b1": "Storm Windmill",
-        "b2": "Blue Lighthouse",
-        "b3": "Seaweed Farm",
-        "b4": "Underwater Dome",
-        "b5": "Tower of Winds",
-        "b6": "Bridge over the Waves",
-        "gr": "Triton's Palace"
+        "b0": "Cottage",
+        "b1": "Windmill",
+        "b2": "Lighthouse",
+        "b3": "Farm",
+        "b4": "Dome",
+        "b5": "Tower",
+        "b6": "Bridge",
+        "gr": "Palace"
       },
       "decor": {
-        "d0": "Blue Crystal",
-        "d1": "Little Lantern",
-        "d2": "Little Flag",
+        "d0": "Crystal",
+        "d1": "Lantern",
+        "d2": "Flag",
         "d3": "Seashell",
         "d4": "Pinwheel",
         "d5": "Geyser"
@@ -566,21 +566,21 @@
     "uranus": {
       "buildings": {
         "b0": "Igloo",
-        "b1": "Ice Cottage",
-        "b2": "Sledge Station",
-        "b3": "Icicle Tower",
-        "b4": "Ice Bridge",
-        "b5": "Aurora Observatory",
-        "gr": "Oberon's Palace"
+        "b1": "Cabin",
+        "b2": "Station",
+        "b3": "Tower",
+        "b4": "Bridge",
+        "b5": "Telescope",
+        "gr": "Palace"
       },
       "decor": {
         "d0": "Snowman",
         "d1": "Icicle",
         "d2": "Fir Tree",
         "d3": "Lantern",
-        "d4": "Little Flag",
+        "d4": "Flag",
         "d5": "Ice Block",
-        "d6": "Ice Arch"
+        "d6": "Arch"
       },
       "residents": {
         "num": "Snowby",
@@ -593,22 +593,22 @@
     },
     "saturn": {
       "buildings": {
-        "b0": "Ringed House",
-        "b1": "Tower of Rings",
-        "b2": "Balloon Hotel",
-        "b3": "Golden Mill",
-        "b4": "Golden Dome",
-        "b5": "Harvest Barn",
-        "b6": "Clock Tower",
+        "b0": "House",
+        "b1": "Tower",
+        "b2": "Hotel",
+        "b3": "Mill",
+        "b4": "Dome",
+        "b5": "Barn",
+        "b6": "Clock",
         "b7": "Big Wheel",
-        "gr": "Titan's Palace"
+        "gr": "Palace"
       },
       "decor": {
-        "d0": "Ring Arch",
-        "d1": "Sheaf of Wheat",
+        "d0": "Arch",
+        "d1": "Sheaf",
         "d2": "Lantern",
-        "d3": "Weather Vane",
-        "d4": "Amber Stone",
+        "d3": "Vane",
+        "d4": "Amber",
         "d5": "Fountain"
       },
       "residents": {
@@ -624,23 +624,23 @@
     },
     "jupiter": {
       "buildings": {
-        "b0": "Storm Tower",
-        "b1": "Lightning Dome",
-        "b2": "Lightning Rod",
-        "b3": "Stripe Factory",
-        "b4": "Strongmen's Arena",
-        "b5": "Red Spot Lighthouse",
-        "b6": "Galileo Observatory",
-        "gr": "Red Citadel"
+        "b0": "Tower",
+        "b1": "Dome",
+        "b2": "Storm Rod",
+        "b3": "Factory",
+        "b4": "Arena",
+        "b5": "Lighthouse",
+        "b6": "Telescope",
+        "gr": "Citadel"
       },
       "decor": {
-        "d0": "Lightning Post",
+        "d0": "Post",
         "d1": "Whirlwind",
         "d2": "Meteorite",
         "d3": "Banner",
-        "d4": "Orange Crystal",
+        "d4": "Crystal",
         "d5": "Kite",
-        "d6": "Statue of Jupiter",
+        "d6": "Statue",
         "d7": "Fountain"
       },
       "residents": {
@@ -657,16 +657,16 @@
     },
     "mars": {
       "buildings": {
-        "b0": "Living Module",
+        "b0": "Module",
         "b1": "Greenhouse",
-        "b2": "Rover Garage",
+        "b2": "Garage",
         "b3": "Mine",
         "b4": "Solar Farm",
-        "b5": "Antenna to Earth",
-        "b6": "Olympus Tower",
+        "b5": "Antenna",
+        "b6": "Tower",
         "b7": "Workshop",
-        "b8": "Phobos Observatory",
-        "gr": "City under a Dome"
+        "b8": "Telescope",
+        "gr": "City"
       },
       "decor": {
         "d0": "Rover",
@@ -695,8 +695,8 @@
         "b1": "Windmill",
         "b2": "Lighthouse",
         "b3": "Farm",
-        "b4": "Bridge over the River",
-        "b5": "Observatory",
+        "b4": "Bridge",
+        "b5": "Telescope",
         "b6": "Bell Tower",
         "gr": "Garden City"
       },
@@ -706,7 +706,7 @@
         "d2": "Fountain",
         "d3": "Lantern",
         "d4": "Stone",
-        "d5": "Little Flag",
+        "d5": "Flag",
         "d6": "Mushroom",
         "d7": "Beehive"
       },
@@ -727,21 +727,21 @@
     },
     "venus": {
       "buildings": {
-        "b0": "Cloud Cottage",
+        "b0": "Cottage",
         "b1": "Airship",
-        "b2": "Umbrella Tower",
-        "b3": "Heat Station",
-        "b4": "Mirror Dome",
-        "b5": "Garden Conservatory",
-        "gr": "Palace of the Morning Star"
+        "b2": "Tower",
+        "b3": "Station",
+        "b4": "Dome",
+        "b5": "Garden",
+        "gr": "Palace"
       },
       "decor": {
         "d0": "Flower",
-        "d1": "Little Volcano",
+        "d1": "Volcano",
         "d2": "Lantern",
-        "d3": "Yellow Crystal",
-        "d4": "Little Flag",
-        "d5": "Little Cloud"
+        "d3": "Crystal",
+        "d4": "Flag",
+        "d5": "Cloud"
       },
       "residents": {
         "num": "Cloudy",
@@ -762,22 +762,22 @@
     },
     "mercury": {
       "buildings": {
-        "b0": "Shadow Bunker",
+        "b0": "Bunker",
         "b1": "Sun Tower",
         "b2": "Solar Farm",
-        "b3": "Crater Base",
-        "b4": "Messengers' Post",
-        "b5": "Mechanics' Workshop",
-        "b6": "Copper Lighthouse",
-        "b7": "Clock Tower",
-        "gr": "Sun Crown"
+        "b3": "Base",
+        "b4": "Post Office",
+        "b5": "Workshop",
+        "b6": "Lighthouse",
+        "b7": "Clock",
+        "gr": "Crown"
       },
       "decor": {
         "d0": "Solar Panel",
         "d1": "Stone",
         "d2": "Flag",
         "d3": "Lantern",
-        "d4": "Copper Crystal"
+        "d4": "Crystal"
       },
       "residents": {
         "num": "Zippy",
@@ -800,44 +800,44 @@
   },
   "friendGifts": {
     "neptune": [
-      "Seahorse Fountain",
-      "Storm-Wind Harp",
-      "Pearl Shell Throne"
+      "Fountain",
+      "Harp",
+      "Throne"
     ],
     "uranus": [
-      "Aurora Gate",
-      "Ice Lantern Castle",
-      "Star Sled"
+      "Gate",
+      "Castle",
+      "Sled"
     ],
     "saturn": [
-      "Ring Carousel",
-      "Hourglass of Time",
-      "Golden Harvest Cart"
+      "Carousel",
+      "Hourglass",
+      "Cart"
     ],
     "jupiter": [
-      "Great Red Spot Globe",
-      "Thunder Drum",
-      "Cloud Airship"
+      "Globe",
+      "Drum",
+      "Airship"
     ],
     "mars": [
-      "Pioneer Rocket",
-      "Robo-Dog Rover",
-      "Dune Sand Yacht"
+      "Rocket",
+      "Robo-Dog",
+      "Yacht"
     ],
     "earth": [
       "Treehouse",
-      "Rainbow Bridge",
+      "Rainbow",
       "Dragon Kite"
     ],
     "venus": [
-      "Cloud Swing",
-      "Mirror Flower",
-      "Morning Star Lantern"
+      "Swing",
+      "Mirror",
+      "Star Lamp"
     ],
     "mercury": [
       "Sundial",
-      "Sun Lens",
-      "Winged Mail Carrier"
+      "Lens",
+      "Postman"
     ]
   }
 }

@@ -341,10 +341,32 @@ export function folkOn(progress: Readonly<Record<string, number>>, planet: numbe
   };
 }
 
-/** Who comes next to planet `planet`: the next face not there yet (the last one again once all are). */
-export function nextFolk(progress: Readonly<Record<string, number>>, planet: number, lang?: LangCode, ahead = 0): FolkDef {
-  const folk = planetFolk(planet, lang);
-  return folk[Math.min(folk.length - 1, residentCount(progress, planet) + ahead)];
+/**
+ * Who a resident step ahead on a path would bring: the faces planet `planet`
+ * still needs, handed out in path order (`ahead` = resident steps between the
+ * child and this one). None once the planet has everyone it asks for — a path
+ * never shows a face twice.
+ */
+export function nextFolk(progress: Readonly<Record<string, number>>, planet: number, lang?: LangCode, ahead = 0): FolkDef | undefined {
+  return planetFolk(planet, lang)[residentCount(progress, planet) + ahead];
+}
+
+/** Whether planet `planet` still waits for residents: only then a step or a free game brings one. */
+export const folkWanted = (progress: Readonly<Record<string, number>>, planet: number): boolean =>
+  residentCount(progress, planet) < planetFolk(planet).length;
+
+/**
+ * Where a resident was found: `res:at:<game>:<step>` holds `planet × 100 + order`,
+ * so a passed step of a path keeps showing the very face it brought.
+ */
+export const residentAtKey = (game: string, step: number): string => `${RESIDENT_PREFIX}at:${game}:${step}`;
+export const residentAtValue = (planet: number, order: number): number => clampPlanet(planet) * 100 + order;
+
+/** The face found on step `step` of path `game`, if the child's save remembers it. */
+export function residentFoundAt(progress: Readonly<Record<string, number>>, game: string, step: number, lang?: LangCode): FolkDef | undefined {
+  const value = Math.floor(progress[residentAtKey(game, step)] ?? 0);
+  if (value < 100) return undefined;
+  return planetFolk(Math.floor(value / 100), lang)[(value % 100) - 1];
 }
 
 /** Residents planet `planet` asks for before the child may fly on (`galaxies/`). */

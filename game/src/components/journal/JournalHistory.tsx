@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { dayOf, daysNewestFirst } from '@/core/game/journal/journal';
 import type { Journal, JournalGame } from '@/core/game/journal/types';
@@ -87,7 +88,7 @@ function SwipeRow({ open, onOpenChange, onDelete, deleteLabel, children }: { ope
         onClick={onDelete}
       >
         <span className="emoji" aria-hidden>
-          🗑️
+          <ArtIcon id="trash" />
         </span>
         {t('journal.delete')}
       </button>

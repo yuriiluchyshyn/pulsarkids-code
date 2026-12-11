@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSound } from '@/core/audio/useSound';
@@ -302,7 +303,7 @@ export function SolarSystem({ world, onClose }: SolarSystemProps) {
           }}
           aria-label={t('world.system.showAll')}
         >
-          ☀️
+          <ArtIcon id="sun" />
         </button>
       </div>
 

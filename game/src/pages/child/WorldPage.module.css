@@ -1,0 +1,6 @@
+/* «Мій світ» stands in deep space: the page's own words turn light on it. */
+.world {
+  --text: #eef0ff;
+  --text-soft: rgba(226, 230, 255, 0.68);
+  color: var(--text);
+}

@@ -1,0 +1,135 @@
+/* What flies round the planet: placed by `placedAt` (a transform from the window's corner). */
+.flyer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.flyerArt {
+  display: block;
+  line-height: 0;
+}
+
+.flyerArt img {
+  display: block;
+  width: 1em;
+  height: 1em;
+  vertical-align: 0;
+}
+
+/* Facing the way it flies. */
+.flip img {
+  transform: scaleX(-1);
+}
+
+.bob {
+  animation: bob 2.4s ease-in-out infinite;
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -8%;
+  }
+}
+
+/* A moon: a button a finger can hit, its picture in the middle. */
+.moon {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.moon img {
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px rgba(200, 210, 255, 0.35));
+}
+
+/* The near half of its way crosses in front of the planet, under the things standing on it. */
+.near {
+  z-index: 2;
+}
+
+/* In front of the ball's face: see-through, so the buildings behind it stay in sight. */
+.over {
+  opacity: 0.55;
+}
+
+/* The far half: behind the planet (the ball hides it), paler beside it. */
+.far {
+  z-index: -1;
+  opacity: 0.6;
+}
+
+.flame {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+  animation: flame 0.35s ease-in-out infinite alternate;
+}
+
+@keyframes flame {
+  from {
+    transform: scaleX(0.6);
+  }
+  to {
+    transform: scaleX(1.2);
+  }
+}
+
+.blink {
+  animation: blink 0.9s ease-in-out infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.flash {
+  animation: flash 2.4s ease-in-out infinite;
+}
+
+@keyframes flash {
+  0%,
+  60%,
+  100% {
+    opacity: 0;
+  }
+  64%,
+  72% {
+    opacity: 1;
+  }
+  68% {
+    opacity: 0.3;
+  }
+}
+
+.blow {
+  animation: blow 2.6s ease-in-out infinite;
+}
+
+@keyframes blow {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}

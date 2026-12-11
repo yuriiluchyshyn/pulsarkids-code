@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { useLang, useT } from '@/core/translator';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
@@ -165,7 +166,7 @@ export function ChildSelectPage() {
     <div className={styles.footer}>
       <button type="button" className={styles.parentLink} onClick={signOut}>
         <span className="emoji" aria-hidden>
-          🚪
+          <ArtIcon id="door" />
         </span>{' '}
         {t('common.logout')}
       </button>
@@ -187,7 +188,7 @@ export function ChildSelectPage() {
       <div className="page center" style={{ minHeight: '70dvh' }}>
         <div className={styles.empty}>
           <span className="emoji" style={{ fontSize: '3.4rem' }} aria-hidden>
-            🌌
+            <ArtIcon id="galaxy" />
           </span>
           <h1 className={styles.emptyTitle}>{t('who.empty')}</h1>
           <p className="muted">{t('who.emptyHint')}</p>

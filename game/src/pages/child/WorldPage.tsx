@@ -1,10 +1,13 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useT } from '@/core/translator';
 import { AnalyticsEvent, useTrackOpen } from '@/core/app/analytics';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { SubPageHeader } from '@/components/layout/SubPageHeader';
-import { WorldPurse, WorldView } from '@/components/world/WorldView';
+import { WorldCounters, WorldView } from '@/components/world/WorldView';
+import { WorldSky } from '@/components/world/WorldSky';
+import styles from './WorldPage.module.css';
 
 /** «Мій світ» — the town, stations of knowledge and residents the child has earned. */
 export function WorldPage() {
@@ -19,8 +22,9 @@ export function WorldPage() {
     return () => window.clearTimeout(timer);
   }, [target]);
   return (
-    <div className="page stack">
-      <SubPageHeader title={t('page.world')} icon="🌍" action={<WorldPurse />} actionInline />
+    <div className={`page stack ${styles.world}`}>
+      <WorldSky />
+      <SubPageHeader title={t('page.world')} icon={<ArtIcon id="earth" />} action={<WorldCounters />} actionInline titleHidden />
       <WorldView />
     </div>
   );

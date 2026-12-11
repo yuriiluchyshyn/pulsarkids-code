@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { motion } from 'framer-motion';
 import { useMemo, useState } from 'react';
 import { useT } from '@/core/translator';
@@ -74,7 +75,7 @@ export function MysteryCaseLayout({ payload, callbacks, hintActive, hintRung = -
             isSealed(clue) ? (
               <button key={clue.id} type="button" className={cn(own.clue, own.sealed)} data-clue={clue.id} data-sealed="true" onClick={() => open(clue)} aria-label={t('tpl.sealedClue')}>
                 <span className="emoji" aria-hidden>
-                  ✉️
+                  <ArtIcon id="envelope" />
                 </span>
                 <span className={own.question} aria-hidden>
                   ?

@@ -35,3 +35,22 @@
   vertical-align: -0.18em;
   font-size: 1.25em;
 }
+
+/* A small inline action (counters): the title gives way, never the counters. */
+.header:has(> .inline) {
+  gap: 8px;
+}
+
+/* A title only screen readers hear: the header keeps its way back and its action. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.header:has(> .hidden) {
+  grid-template-columns: auto minmax(0, 1fr);
+}
