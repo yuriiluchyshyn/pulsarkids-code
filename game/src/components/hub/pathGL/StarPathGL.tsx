@@ -10,7 +10,7 @@ import { CreatureArt } from '@/components/world/art/WorldArt';
 import { ChildAvatar } from '@/components/avatar/ChildAvatar';
 import { perf } from '@/core/app/platform';
 import { useScreenBottom } from '../useScreenBottom';
-import { cornerOf, type StarPathMapProps } from '../pathShared';
+import { bottomOf, cornerOf, type StarPathMapProps } from '../pathShared';
 import { pathAtlas, type PathAtlas } from './atlas';
 import { buildSprites } from './sprites';
 import { PathScene } from './scene';
@@ -33,6 +33,9 @@ function looksOf(view: PathViewConfig) {
         : null,
   };
 }
+
+/** Canvases whose WebGL was given back on purpose: never drawn on again. */
+const SPENT = new WeakSet<HTMLCanvasElement>();
 
 const brandLight = () => getComputedStyle(document.documentElement).getPropertyValue('--pulsar-brand-light').trim() || '#a79bff';
 
@@ -89,9 +92,16 @@ export function StarPathGL({ input, resident, selected, onSelect, labelOf, onBac
   // The GPU side: made once, let go with the page. WebGL back after being lost is told to the parent.
   const backRef = useRef(onBack);
   backRef.current = onBack;
+  // A canvas whose scene was let go has lost its WebGL for good (`dispose` → `forceContextLoss`): a new scene
+  // (React's dev double run, or the same page again) gets a fresh canvas instead.
+  const [canvasKey, setCanvasKey] = useState(0);
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
+    if (SPENT.has(el)) {
+      setCanvasKey((k) => k + 1);
+      return;
+    }
     let made: PathScene;
     try {
       made = new PathScene(el);
@@ -115,9 +125,10 @@ export function StarPathGL({ input, resident, selected, onSelect, labelOf, onBac
       el.removeEventListener('webglcontextrestored', back);
       scene.current = null;
       setReady(false);
+      SPENT.add(el);
       made.dispose();
     };
-  }, []);
+  }, [canvasKey]);
 
   // What the GPU keeps: the road, the looks, the pictures — sent again only when they change.
   useEffect(() => {
@@ -256,7 +267,7 @@ export function StarPathGL({ input, resident, selected, onSelect, labelOf, onBac
     <div ref={root} className={styles.map} style={{ height: model?.totalHeight ?? '100dvh' }}>
       {createPortal(
         <div ref={layer} className={styles.layer} style={looks.artLook}>
-          <canvas ref={canvas} className={styles.canvas} aria-hidden />
+          <canvas key={canvasKey} ref={canvas} className={styles.canvas} aria-hidden />
 
           {/* Residents in their capsules: drawn in HTML (`CreatureArt`), over the canvas. */}
           {resident &&
@@ -307,7 +318,7 @@ export function StarPathGL({ input, resident, selected, onSelect, labelOf, onBac
           <motion.button
             type="button"
             className={styles.backToMe}
-            style={{ top: screenBottom - 56 - view.play.bottom, left: cornerOf(view) }}
+            style={{ top: bottomOf(view, screenBottom, 56), left: cornerOf(view) }}
             whileTap={{ scale: 0.9 }}
             onClick={() => scrollToMe('smooth')}
             aria-label={t('path.toMe', { n: model.avatarAnchor.step })}

@@ -1,3 +1,4 @@
+import { ArtifactIcon } from '@/components/art/ArtIcon';
 import { useT } from '@/core/translator';
 import { written } from '@/core/language/marks';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -199,7 +200,7 @@ export function GameScreen({ config, subLabel, onExit, onPlayAgain, onContinue }
                 animate={{ opacity: 1, y: -24, scale: 1 }}
                 exit={{ opacity: 0 }}
               >
-                +{task.reward} {theme.artifact.emoji}
+                +{task.reward} <ArtifactIcon artifact={theme.artifact} />
               </motion.div>
             )}
           </AnimatePresence>

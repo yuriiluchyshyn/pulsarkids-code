@@ -1,3 +1,4 @@
+import { ArtifactIcon } from '@/components/art/ArtIcon';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -353,7 +354,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
         </h2>
         <span className={styles.purse} aria-label={t('world.purse', { balance })}>
           <span className="emoji" aria-hidden>
-            {theme.artifact.emoji}
+            <ArtifactIcon artifact={theme.artifact} />
           </span>{' '}
           {balance}
         </span>
@@ -607,7 +608,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
                       ? t('world.bar.goalEnough')
                       : t('world.bar.goalShortAfter', { n: nextGoal.amount - (balance - selected.item.cost) })
                     : t('world.bar.goalShort', { now: nextGoal.amount - balance, after: nextGoal.amount - balance + selected.item.cost })}{' '}
-                  {theme.artifact.emoji}
+                  <ArtifactIcon artifact={theme.artifact} />
                 </span>
               )}
               {selected.status === 'owned' && selling === selected.item.id && (
@@ -619,13 +620,13 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
             <div className={styles.barActions} onClick={(e) => e.stopPropagation()}>
               {selected.status === 'affordable' && (
                 <motion.button type="button" className={styles.buy} whileTap={{ scale: 0.93 }} onClick={() => build(selected)}>
-                  <FeatureIcon id="build" className={styles.buyIcon} /> {showText ? t('world.bar.build') : ''} {selected.item.cost} {theme.artifact.emoji}
+                  <FeatureIcon id="build" className={styles.buyIcon} /> {showText ? t('world.bar.build') : ''} {selected.item.cost} <ArtifactIcon artifact={theme.artifact} />
                   {showText && <SpeakButton text={t('world.bar.build')} />}
                 </motion.button>
               )}
               {selected.status === 'saving' && (
                 <button type="button" className={styles.buy} onClick={() => navigate('/')}>
-                  <FeatureIcon id="gamepad" className={styles.buyIcon} /> {showText ? t('world.bar.play') : ''} {theme.artifact.emoji}
+                  <FeatureIcon id="gamepad" className={styles.buyIcon} /> {showText ? t('world.bar.play') : ''} <ArtifactIcon artifact={theme.artifact} />
                   {showText && <SpeakButton text={t('world.bar.play')} />}
                 </button>
               )}
@@ -648,7 +649,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
                     onClick={() => askToSell(selected)}
                     aria-label={`${t('world.bar.sellFor')} ${sellPrice(selected.item.id, world.planet)}`}
                   >
-                    <FeatureIcon id="sell" className={styles.sellIcon} /> {sellPrice(selected.item.id, world.planet)} {theme.artifact.emoji}
+                    <FeatureIcon id="sell" className={styles.sellIcon} /> {sellPrice(selected.item.id, world.planet)} <ArtifactIcon artifact={theme.artifact} />
                     <SpeakButton text={`${t('world.bar.sellFor')} ${sellPrice(selected.item.id, world.planet)}`} />
                   </button>
                 ))}
@@ -691,7 +692,11 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
                     <ThingArt shape={state.item.shape} planet={state.item.planet} className={styles.itemEmoji} />
                     {showText && <span className={styles.itemName}>{state.item.name}</span>}
                     <span className={styles.itemPrice}>
-                      {state.status === 'owned' ? '✓' : state.status === 'locked' || !world.open ? null : `${state.item.cost} ${theme.artifact.emoji}`}
+                      {state.status === 'owned' ? '✓' : state.status === 'locked' || !world.open ? null : (
+                        <>
+                          {state.item.cost} <ArtifactIcon artifact={theme.artifact} />
+                        </>
+                      )}
                     </span>
                   </button>
                 </li>

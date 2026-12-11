@@ -1,7 +1,7 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useGameLang, useT } from "@/core/translator";
 import { motion } from "framer-motion";
 import type { GiftTier } from "@/core/child/progress/pathStops";
-import { KEY } from "@/core/child/world/stations";
 import {
   planetName,
   planetResidents,
@@ -131,7 +131,7 @@ export function WinSummary({
             {keysWon > 0 && (
               <>
                 {" "}
-                +{keysWon} {KEY}
+                +{keysWon} <ArtIcon id="key" />
               </>
             )}
           </p>

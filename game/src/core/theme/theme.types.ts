@@ -1,3 +1,6 @@
+/** Drawn icons in the card-art style (`public/icons/<id>.webp`) that stand in for emoji (`components/art/ArtIcon`). */
+export type ArtIconId = 'ufo' | 'key' | 'star' | 'resident';
+
 /** A single distinct collectible the child can find hidden in path chests. */
 export interface Treasure {
   id: string;
@@ -28,7 +31,8 @@ export interface ThemeSpec {
    * `counted` — the name after a number, lower-case: one, two–four, five and
    * more («цеглинка», «цеглинки», «цеглинок»). Read out on the win screen.
    */
-  artifact: { emoji: string };
+  /** `icon` — its drawn picture (`components/art/ArtIcon`), shown instead of the emoji where it is not inside a text. */
+  artifact: { emoji: string; icon?: ArtIconId };
   /**
    * The "play-time" token shown in the always-visible time header: a row of
    * them drains one-by-one as the session burns down — a wordless clock. It is
@@ -94,7 +98,7 @@ export interface Theme {
    * `counted` — the name after a number, lower-case: one, two–four, five and
    * more («цеглинка», «цеглинки», «цеглинок»). Read out on the win screen.
    */
-  artifact: { name: string; emoji: string; count: (n: number) => string };
+  artifact: { name: string; emoji: string; icon?: ArtIconId; count: (n: number) => string };
   /**
    * The "play-time" token shown in the always-visible time header: a row of
    * them drains one-by-one as the session burns down — a wordless clock. It is

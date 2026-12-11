@@ -78,8 +78,9 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
   // The discounts are those the API offers this account (its showcase); a paid plan's own period shows none.
   const offerOn = (period: Period) => !hasPaid || period !== currentPeriod;
   const saving = paid ? yearBadge(paid, view.region, offerOn('year')) : null;
-  // The month carries a pill only on promotion — everyday it has none.
-  const monthPromo = paid?.intro?.month?.promo && offerOn('month') ? Math.round(paid.intro.month.percent) : null;
+  // The month carries its start discount (everyday −30 %, the season's on promotion), as the year carries its saving.
+  const monthPercent = paid?.intro?.month && offerOn('month') ? Math.round(paid.intro.month.percent) : 0;
+  const monthPromo = monthPercent > 0 ? monthPercent : null;
   const periods = periodsOf(catalog, view.region);
   // No subscription yet is the free plan too: its rights hold.
   /** From a paid plan the free one is not chosen here: only cancelling the subscription leads to it. */

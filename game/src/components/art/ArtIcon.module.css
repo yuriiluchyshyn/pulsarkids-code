@@ -1,0 +1,52 @@
+.icon {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  object-fit: contain;
+  vertical-align: -0.22em;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* A soft golden glow behind the star that slowly breathes (only opacity and transform move). */
+.glow {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  line-height: 0;
+  vertical-align: -0.22em;
+}
+
+.glow > .icon {
+  vertical-align: top;
+}
+
+.glow::before {
+  content: '';
+  position: absolute;
+  inset: -38%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--pulsar-sun, #fde047) 60%, transparent) 0%, color-mix(in srgb, var(--pulsar-sun, #fde047) 22%, transparent) 38%, transparent 68%);
+  pointer-events: none;
+  animation: breathe 2.6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow::before {
+    animation: none;
+    opacity: 0.75;
+  }
+}

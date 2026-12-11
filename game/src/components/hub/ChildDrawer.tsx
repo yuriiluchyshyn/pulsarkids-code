@@ -1,3 +1,4 @@
+import { ArtifactIcon } from '@/components/art/ArtIcon';
 import { useState } from 'react';
 import { ChildIcon } from '@/components/ui/ChildIcon';
 import { Modal } from '@/components/ui/Modal';
@@ -144,7 +145,7 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
                 style={{ '--loop-rot': '8deg' } as CSSProperties}
                 aria-hidden
               >
-                {theme.artifact.emoji}
+                <ArtifactIcon artifact={theme.artifact} />
               </span>
               <div className={styles.artifactInfo}>
                 <div className={styles.artifactName}>{theme.artifact.name}</div>
@@ -177,7 +178,7 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
                     }}
                   >
                     <span className={`${styles.goalIcon} emoji`} aria-hidden>
-                      {reached ? '🎉' : theme.artifact.emoji}
+                      {reached ? '🎉' : <ArtifactIcon artifact={theme.artifact} />}
                     </span>
                     <div className={styles.goalBody}>
                       <div className={styles.goalReward}>{m.reward || t('drawer.familyGoalTitle')}</div>

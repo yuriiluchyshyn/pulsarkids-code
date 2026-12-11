@@ -614,6 +614,10 @@ step_site() {
 }
 
 step_game() {
+  # A game built without VITE_API_URL (e.g. a plain `npm run build`) calls /api on the site's domain, where Caddy
+  # has no API: the cabinet then shows only «Упс!». Never ship such a build.
+  grep -qF "$API_URL" "$APP"/game/dist/assets/index-*.js \
+    || { echo "✗ game/dist зібрано не для $API_URL — збери гру заново (build_game)"; return 1; }
   push "$APP/game/dist/" "ubuntu@$HOST:$SRV/game/"
   mark game
   ok "гра → $SITE_URL/play, /parents"

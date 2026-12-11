@@ -1,3 +1,4 @@
+import { ArtifactIcon } from '@/components/art/ArtIcon';
 import { motion } from 'framer-motion';
 import type { IntroDemo as Demo } from '@/core/game/kernel/types';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
@@ -54,7 +55,7 @@ export function IntroDemo({ demo }: { demo: Demo }) {
       {demo.items.map((item, i) => (
         <motion.span key={i} className={`${styles.item} emoji`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.12 }}>
           {/* '*' stands for the thing the child collects in the active theme. */}
-          {item === '*' ? theme.artifact.emoji : item}
+          {item === '*' ? <ArtifactIcon artifact={theme.artifact} /> : item}
         </motion.span>
       ))}
     </div>

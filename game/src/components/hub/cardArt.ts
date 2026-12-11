@@ -31,7 +31,31 @@ const ART: ReadonlySet<string> = new Set<string>([
   'history:epochs',
   'history:world_figures',
   'history:inventions',
+  'history:home_figures',
+  'history:home_inventions',
+  'language:alphabet',
+  'language:bubbles',
+  'language:chain',
+  'language:rhymes',
+  'language:sentences',
+  'language:wordsearch',
+  'language:reading',
+  'logic:patterns',
+  'logic:shadows',
+  'logic:mirror',
+  'logic:riddles',
+  'logic:clock',
+  'ecology:recycling',
+  'ecology:why',
+  'art:mixer',
+  'art:colors',
+  'nature:seasons',
 ]);
 
-export const cardArt = (gameId: string): string | null =>
-  ART.has(gameId) ? gameFile(`cards/${gameId.replace(':', '-')}.webp`) : null;
+/** The Language galaxy has the same games in every pack (`en_alphabet`, `pl_alphabet`…): one picture for all. */
+const LANGUAGE_PACK = /^(language:)[a-z]{2}_/;
+
+export const cardArt = (gameId: string): string | null => {
+  const id = gameId.replace(LANGUAGE_PACK, '$1');
+  return ART.has(id) ? gameFile(`cards/${id.replace(':', '-')}.webp`) : null;
+};

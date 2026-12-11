@@ -75,7 +75,7 @@
   fill: var(--pulsar-sun);
 }
 
-/* Start the game: round, in the bottom-right corner, above the path. */
+/* Start the game: round, in the bottom-right corner, above the path — as far from the bottom as from the side. */
 .playAt {
   --loop: 2.2s;
   position: fixed;

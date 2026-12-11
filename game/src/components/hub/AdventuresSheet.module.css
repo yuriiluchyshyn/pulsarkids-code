@@ -11,14 +11,34 @@
   display: flex;
   flex-direction: column;
   border-radius: 28px 28px 0 0;
+  /* One pane of lilac glass from top to bottom; its sides have the edge's line, its top is drawn by `GoldEdge`. */
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--primary) 30%, var(--bg-1)) 0%,
-    color-mix(in srgb, var(--primary) 12%, var(--bg-1)) 40%,
-    var(--bg-1) 100%
+    color-mix(in srgb, var(--primary) 32%, var(--bg-1)) 0%,
+    color-mix(in srgb, var(--primary) 26%, var(--bg-1)) 100%
   );
-  border-top: 1.5px solid color-mix(in srgb, var(--text) 22%, transparent);
   box-shadow: 0 -10px 30px color-mix(in srgb, var(--bg-1) 70%, transparent);
+  --edge-color: color-mix(in srgb, var(--text) 34%, var(--primary));
+}
+
+/* The panel's sides: straight lines below the top corners, which `GoldEdge` draws (no tapering CSS corner). */
+.sheet::before,
+.sheet::after {
+  content: '';
+  position: absolute;
+  top: 28px;
+  bottom: 0;
+  width: var(--edge-width, 2px);
+  background: var(--edge-color);
+  pointer-events: none;
+}
+
+.sheet::before {
+  left: 0;
+}
+
+.sheet::after {
+  right: 0;
 }
 
 /* The planets dim while the panel is open; touching them folds it (the hub's stage does that). */
@@ -37,9 +57,40 @@
   opacity: 1;
 }
 
-/* The tab: a bump on the panel's top edge, of the panel's own glass, with a golden arrow and bar. */
+/* The panel's golden top edge with the tab's bump (`GoldEdge`). */
+.edge {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.edgeFill {
+  fill: color-mix(in srgb, var(--primary) 32%, var(--bg-1));
+}
+
+.edgeLine,
+.edgeRun {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The same line as the panel's sides. */
+.edgeLine {
+  stroke: var(--edge-color);
+}
+
+/* The golden runner (`GoldEdge`): its colour and motion are in its gradients. */
+.edgeRun {
+  fill: none;
+}
+
+/* The tab: the bump itself, with a golden double arrow. */
 .grip {
   position: relative;
+  z-index: 2;
   display: flex;
   justify-content: center;
   flex: none;
@@ -49,34 +100,64 @@
 
 .tab {
   position: absolute;
-  bottom: calc(100% - 14px);
+  bottom: calc(100% - 12px);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  width: 76px;
-  height: 30px;
-  padding: 3px 0 0;
-  border: 1.5px solid color-mix(in srgb, var(--text) 22%, transparent);
-  border-bottom: none;
-  border-radius: 16px 16px 0 0;
-  background: color-mix(in srgb, var(--primary) 30%, var(--bg-1));
+  width: 96px;
+  height: 42px;
+  padding: 0 0 4px;
+  border: none;
+  background: none;
   color: var(--pulsar-sun, #fde047);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
 .chevron {
-  width: 18px;
-  height: 10px;
+  position: relative;
+  width: 26px;
+  height: 22px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 3.4;
+  stroke-width: 3.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--pulsar-sun, #fde047) 60%, transparent));
   animation: nudge 1.6s ease-in-out infinite;
   transition: transform 0.3s ease;
+}
+
+/* The arrow lights up as the runner's light comes near it (`--near`, set by `GoldEdge`). */
+.chevronHot {
+  stroke: color-mix(in srgb, var(--pulsar-sun, #fde047) 45%, white);
+  opacity: var(--near, 0);
+}
+
+.arrowGlow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--glow-r, 60px) * 2);
+  height: calc(var(--glow-r, 60px) * 2);
+  margin: calc(var(--glow-r, 60px) * -1) 0 0 calc(var(--glow-r, 60px) * -1);
+  /* A bell-shaped falloff in many steps: the light fades out with no visible ring. */
+  background: radial-gradient(
+    circle closest-side,
+    color-mix(in srgb, var(--pulsar-sun, #fde047) 55.0%, transparent) 0%,
+    color-mix(in srgb, var(--pulsar-sun, #fde047) 47.3%, transparent) 10%,
+    color-mix(in srgb, var(--pulsar-sun, #fde047) 36.8%, transparent) 20%,
+    color-mix(in srgb, var(--pulsar-sun, #fde047) 25.7%, transparent) 30%,
+    color-mix(in srgb, var(--pulsar-sun, #fde047) 16.1%, transparent) 40%,
+    color-mix(in srgb, var(--pulsar-sun, #fde047) 8.9%, transparent) 50%,
+    color-mix(in srgb, var(--pulsar-sun, #fde047) 4.4%, transparent) 60%,
+    color-mix(in srgb, var(--pulsar-sun, #fde047) 1.8%, transparent) 70%,
+    color-mix(in srgb, var(--pulsar-sun, #fde047) 0.6%, transparent) 80%,
+    color-mix(in srgb, var(--pulsar-sun, #fde047) 0.1%, transparent) 90%,
+    color-mix(in srgb, var(--pulsar-sun, #fde047) 0.0%, transparent) 100%
+  );
+  opacity: var(--near, 0);
+  pointer-events: none;
 }
 
 .open .chevron {
@@ -84,39 +165,15 @@
   transform: rotate(180deg);
 }
 
-.bar {
-  position: relative;
-  width: 30px;
-  height: 4px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--pulsar-sun, #fde047), color-mix(in srgb, var(--pulsar-sun, #fde047) 72%, red));
-  box-shadow: 0 0 10px color-mix(in srgb, var(--pulsar-sun, #fde047) 60%, transparent);
-}
-
-/* A glow that keeps calling to pull the tab (folded only). */
-.bar::after {
-  content: '';
-  position: absolute;
-  inset: -3px -4px;
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--pulsar-sun, #fde047) 45%, transparent);
-  opacity: 0;
-  animation: call 2.4s ease-out infinite;
-}
-
-.open .bar::after {
-  animation: none;
-}
-
 /* The tab is small to look at, but a finger finds it easily. */
 .tab::before {
   content: '';
   position: absolute;
-  inset: -16px -14px -12px;
+  inset: -10px -14px -12px;
 }
 
-.tab:active .bar {
-  transform: scaleX(0.9);
+.tab:active .chevron {
+  transform: scale(0.9);
 }
 
 .body {
@@ -146,18 +203,6 @@
   -webkit-overflow-scrolling: touch;
 }
 
-@keyframes call {
-  0% {
-    transform: scale(1);
-    opacity: 0.8;
-  }
-  70%,
-  100% {
-    transform: scale(1.35, 2.2);
-    opacity: 0;
-  }
-}
-
 @keyframes nudge {
   0%,
   100% {
@@ -169,7 +214,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bar::after,
   .chevron {
     animation: none;
   }
@@ -179,7 +223,6 @@
   }
 }
 
-:global([data-perf='lite']) .bar::after,
 :global([data-perf='lite']) .chevron {
   animation: none;
 }

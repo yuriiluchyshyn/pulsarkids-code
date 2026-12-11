@@ -1,3 +1,4 @@
+import { ArtifactIcon } from '@/components/art/ArtIcon';
 import { useT } from '@/core/translator';
 import type { CSSProperties } from 'react';
 import { useBalance } from '@/core/child/world/useBalance';
@@ -52,7 +53,7 @@ export function GameHeader({ phase, galaxy, icon, label, session, progress, onEx
         <div className={styles.hud}>
           <div className={styles.hudArtifacts}>
             <span className="emoji" aria-hidden>
-              {theme.artifact.emoji}
+              <ArtifactIcon artifact={theme.artifact} />
             </span>{' '}
             {artifacts}
           </div>

@@ -17,6 +17,7 @@ import { useSound } from '@/core/audio/useSound';
 import type { PathNodeLayout } from '@/core/child/progress/pathLayout';
 import { StarPathMap } from '@/components/hub/StarPathMap';
 import { pathArt } from '@/components/hub/pathArt';
+import { bottomOf, cornerOf } from '@/components/hub/pathShared';
 import { useScreenBottom } from '@/components/hub/useScreenBottom';
 import { GalaxyBackground } from '@/components/hub/GalaxyBackground';
 import { PathOrbit } from '@/components/hub/PathOrbit';
@@ -78,8 +79,6 @@ export function PathPage() {
   // Pinned to the bottom of what is really on screen: a phone's bars never cover half of it.
   const screenBottom = useScreenBottom();
   const view = usePathView();
-  // The right edge of the page's column, where ▶ stands (a full-width page: the screen's corner).
-  const right = view.page.maxWidth ? `max(16px, calc((100vw - ${view.page.maxWidth}px) / 2 + 16px))` : 'max(16px, env(safe-area-inset-right))';
 
   // The time bar over this screen lets the sky through (`TimeHeader.module.css`).
   useEffect(() => {
@@ -155,7 +154,7 @@ export function PathPage() {
       {createPortal(
         <span
           className={`${styles.playAt} loop-breathe`}
-          style={{ opacity: view.play.opacity, top: screenBottom - view.play.size - view.play.bottom, right }}
+          style={{ opacity: view.play.opacity, top: bottomOf(view, screenBottom, view.play.size), right: cornerOf(view, 'right') }}
         >
           <motion.button
             type="button"

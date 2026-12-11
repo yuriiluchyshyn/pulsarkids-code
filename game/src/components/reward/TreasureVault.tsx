@@ -1,3 +1,4 @@
+import { ArtifactIcon } from '@/components/art/ArtIcon';
 import { useT } from '@/core/translator';
 import { useBalance } from '@/core/child/world/useBalance';
 import { motion } from 'framer-motion';
@@ -28,7 +29,7 @@ export function TreasureVault() {
           style={{ '--loop-y': '-6px', '--loop-rot': '8deg' } as CSSProperties}
           aria-hidden
         >
-          {theme.artifact.emoji}
+          <ArtifactIcon artifact={theme.artifact} />
         </span>
         <div>
           <div className={styles.count}>{artifacts}</div>
@@ -52,7 +53,7 @@ export function TreasureVault() {
             return (
               <div key={m.id} className={styles.milestone}>
                 <span className={`${styles.mIcon} emoji`} aria-hidden>
-                  {reached ? '🎉' : theme.artifact.emoji}
+                  {reached ? '🎉' : <ArtifactIcon artifact={theme.artifact} />}
                 </span>
                 <div className={styles.mBody}>
                   <div className={styles.mReward}>{m.reward}</div>

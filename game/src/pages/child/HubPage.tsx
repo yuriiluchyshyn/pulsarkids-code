@@ -1,4 +1,3 @@
-import { DemoModeBadge } from '@/components/demo/DemoModeBadge';
 import { useLang, useT, useVoiceLang } from '@/core/translator';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { useEffect, useMemo, useState } from 'react';
@@ -169,7 +168,6 @@ export function HubPage() {
       <div className={`page stack ${styles.hub}`} style={{ position: 'relative', zIndex: 1 }}>
       <ProfileBar />
       <DemoBanner />
-      <DemoModeBadge />
 
       <ThemeBrand />
 

@@ -1,3 +1,4 @@
+import { ArtifactIcon } from '@/components/art/ArtIcon';
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { LearningModule, SubCategory } from '@/core/game/kernel/types';
 import type { JournalAnswer, JournalEntry, JournalGame } from '@/core/game/journal/types';
@@ -147,7 +148,7 @@ export function JournalScreen({ module, sub, onExit }: Props) {
             <p className={styles.reward}>
               {t('journal.reward')}{' '}
               <strong>
-                +{view.reward} <span className="emoji">{theme.artifact.emoji}</span>
+                +{view.reward} <ArtifactIcon artifact={theme.artifact} />
               </strong>
             </p>
           )}
