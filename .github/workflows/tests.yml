@@ -1,0 +1,313 @@
+# Every check of Pulsar Kids, each on a machine of its own, side by side (docs/testing/README.md, «CI»):
+#
+#   types    tsc -b of the game and the site
+#   unit     npm test
+#   content  npm run check:content
+#   api      the API's quick tests (mvn verify, no Stripe) + ApiTest + the scenarios of paying in three jobs
+#   pitest   mutation testing
+#   e2e      the @ui business specifications (Playwright-BDD), split across two machines
+#   layout   the layout check (skill qa-ui-layout), one machine per group of devices; a summary job merges the results
+#
+# Started by scripts/test.sh («На GitHub»: Run workflow with `suites`), by deploy.yml (the checks a deploy waits for)
+# and by quality.yml. A job whose suite is not asked for is skipped — skipped counts as fine for a caller.
+name: Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      suites:
+        description: Що — через пробіл з types unit content api pitest e2e layout
+        type: string
+        default: types unit content api e2e
+      layout_projects:
+        description: Розкладка — пристрої через пробіл (playwright.layout.config.ts)
+        type: string
+        default: iphone-se iphone-15 galaxy-s8 pixel-7 ipad-mini desktop-chrome desktop-safari desktop-firefox
+  workflow_call:
+    inputs:
+      suites:
+        type: string
+        required: true
+      layout_projects:
+        type: string
+        default: iphone-se iphone-15 galaxy-s8 pixel-7 ipad-mini desktop-chrome desktop-safari desktop-firefox
+      api_quick:
+        description: «no» when the caller runs the API's quick tests itself (deploy.yml's api job builds the jar with them)
+        type: string
+        default: 'yes'
+
+permissions:
+  contents: read
+
+jobs:
+  types:
+    if: contains(format(' {0} ', inputs.suites), ' types ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx tsc -b
+        working-directory: game
+      - run: npx tsc -b
+        working-directory: website
+
+  unit:
+    if: contains(format(' {0} ', inputs.suites), ' unit ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # The tests of the site read the pages' dates from git as the build does.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  content:
+    if: contains(format(' {0} ', inputs.suites), ' content ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check:content
+
+  api-quick:
+    if: contains(format(' {0} ', inputs.suites), ' api ') && inputs.api_quick != 'no'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      # Everything but ApiTest and what asks Stripe's sandbox (api-tests, beside), the contract snapshot included.
+      - run: mvn -B -q verify '-Dtest=!ApiTest,!ContractSnapshotTest' '-Dcucumber.filter.tags=@api and not @stripe and not @wip' -Dsurefire.failIfNoSpecifiedTests=false
+        working-directory: api
+
+  # What asks Stripe's sandbox. Each job has a database of its own and makes (and deletes) its own customers; ~2–3
+  # requests a second each, so four jobs stay far below the sandbox's 25. promo-codes.feature uses fixed code texts:
+  # it stays whole in one job. Every feature file with @stripe must be in one `features` list — the guard fails.
+  # The split follows how long the files took on 2026-12-11 (one pass): 2 is the longest; keep the three about even.
+  api-tests:
+    if: contains(format(' {0} ', inputs.suites), ' api ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ApiTest
+            args: -Dtest=ApiTest
+          - name: scenarios of paying 1
+            features: showcase-offers engagement-letters plan-offer funnel-events subscription-cancel
+          - name: scenarios of paying 2
+            features: admin-gift four-plans
+          - name: scenarios of paying 3
+            features: plan-change promo-codes email-demo-access subscription-withdrawal founders
+    name: api-tests (${{ matrix.name }})
+    env:
+      STRIPE_SANDBOX_KEY: ${{ secrets.STRIPE_SANDBOX_KEY }}
+    steps:
+      - if: env.STRIPE_SANDBOX_KEY == ''
+        run: echo "::warning::STRIPE_SANDBOX_KEY is not set — the tests of paying are passed over (scripts/aws/github-ci-setup.sh stripe)"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Every feature file of paying is in a job
+        if: matrix.features
+        run: |
+          all=" showcase-offers engagement-letters plan-offer funnel-events subscription-cancel admin-gift four-plans plan-change promo-codes email-demo-access subscription-withdrawal founders "
+          missing=0
+          for f in $(grep -l '@stripe' docs/specs/features/*.feature); do
+            name=$(basename "$f" .feature)
+            case "$all" in *" $name "*) ;; *) echo "::error::$f has @stripe scenarios but is in no 'scenarios of paying' job (tests.yml)"; missing=1 ;; esac
+          done
+          exit $missing
+      # -Dcontract.skip: the contract snapshot is api-quick's; here only what is asked runs, once.
+      - name: ${{ matrix.name }}
+        if: matrix.args
+        run: mvn -B -q test ${{ matrix.args }} -Dcontract.skip=true
+        working-directory: api
+      - name: ${{ matrix.name }}
+        if: matrix.features
+        run: |
+          list=$(for f in ${{ matrix.features }}; do printf '../docs/specs/features/%s.feature,' "$f"; done)
+          mvn -B -q test -Dtest=BddTest -Dcontract.skip=true "-Dcucumber.filter.tags=@api and @stripe and not @wip" "-Dcucumber.features=${list%,}"
+        working-directory: api
+
+  pitest:
+    if: contains(format(' {0} ', inputs.suites), ' pitest ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: mvn -B -q -Ppitest test-compile org.pitest:pitest-maven:mutationCoverage
+        working-directory: api
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pitest-report
+          path: api/target/pit-reports/
+          retention-days: 7
+
+  e2e:
+    if: contains(format(' {0} ', inputs.suites), ' e2e ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    name: e2e (${{ matrix.shard }}/2)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-chromium
+      - run: npx playwright install --with-deps chromium
+        working-directory: game
+      # npm passes the arguments to the script's last command: `bddgen && playwright test --shard=…`.
+      - run: npm run e2e -w @pulsar/game -- --shard=${{ matrix.shard }}/2
+        env:
+          CI: 'true'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-report-${{ matrix.shard }}
+          path: |
+            game/playwright-report/
+            game/test-results/
+          retention-days: 7
+
+  # One machine per group of devices of one engine: a machine installs one browser, and no group is much longer than
+  # another (WebKit — the most devices — is split in two). Devices not asked for in layout_projects are left out.
+  layout:
+    if: contains(format(' {0} ', inputs.suites), ' layout ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: android-chrome
+            browser: chromium
+            devices: galaxy-s8 pixel-7 desktop-chrome
+          - group: iphone
+            browser: webkit
+            devices: iphone-se iphone-15
+          - group: ipad-mac
+            browser: webkit
+            devices: ipad-mini desktop-safari
+          - group: firefox
+            browser: firefox
+            devices: desktop-firefox
+    name: layout (${{ matrix.group }})
+    steps:
+      - id: pick
+        env:
+          ASKED: ${{ inputs.layout_projects }}
+        run: |
+          args=""
+          for d in ${{ matrix.devices }}; do case " $ASKED " in *" $d "*) args="$args --project=$d" ;; esac; done
+          echo "args=$args" >> "$GITHUB_OUTPUT"
+          [ -n "$args" ] && echo "run=true" >> "$GITHUB_OUTPUT" || echo "None of ${{ matrix.devices }} asked for — nothing to do"
+      - if: steps.pick.outputs.run == 'true'
+        uses: actions/checkout@v4
+      - if: steps.pick.outputs.run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.pick.outputs.run == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - if: steps.pick.outputs.run == 'true'
+        run: npm ci
+      - if: steps.pick.outputs.run == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ matrix.browser }}
+      - if: steps.pick.outputs.run == 'true'
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+        working-directory: game
+      # The pictures are compared on the owner's Mac only (Linux draws type differently): here the geometry and axe.
+      - if: steps.pick.outputs.run == 'true'
+        run: npx playwright test -c playwright.layout.config.ts ${{ steps.pick.outputs.args }}
+        working-directory: game
+        env:
+          CI: 'true'
+      - if: always() && steps.pick.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: layout-json-${{ matrix.group }}
+          path: game/test-results-layout/json/
+          retention-days: 7
+      - if: failure() && steps.pick.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: layout-report-${{ matrix.group }}
+          path: game/playwright-report/layout/
+          retention-days: 7
+
+  # The groups' results as one table on the run's page (Summary): every problem once, with its devices.
+  layout-summary:
+    needs: layout
+    if: always() && contains(format(' {0} ', inputs.suites), ' layout ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: game/e2e/layout
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: layout-json-*
+          path: game/test-results-layout/json
+          merge-multiple: true
+      - working-directory: game
+        run: |
+          {
+            echo "### Розкладка"
+            echo '```'
+            node e2e/layout/summary.mjs || echo "немає результатів"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -35,7 +35,11 @@
 #   deploy-prod.sh caddy   # only the Caddyfile (one for both environments)
 #   deploy-prod.sh logs    # the API's last log lines
 #   deploy-prod.sh ssh     # a shell on the server
-#   deploy.sh prod drive   # the Gemini notebooks, docs/ and .claude/ → the owner's Google Drive (on by default in the menu)
+#   deploy.sh prod drive   # the Gemini notebooks → the owner's Google Drive (on by default in the menu)
+#   deploy.sh dev tests    # «Тести+»: the browser scenarios (e2e) and the layout check on 8 devices, and the deploy
+#                          # waits for them — dev: here, before anything goes out (scripts/test.sh, with npm test / mvn
+#                          # test for what goes); prod: on GitHub, side by side with the usual checks (a «Checks: e2e
+#                          # layout» line of the commit, tests.yml). Off by default; with dev + prod, dev goes without them
 #   deploy.sh prod infra   # Terraform (infra/: AWS, GitHub secrets, GCP): plan, and apply only what changed (off by default)
 #   deploy.sh prod stripe  # Stripe's sandbox → production (scripts/stripe-promote.mjs): the plan, then applied at once;
 #                          # runs last, once the code is in production; never with dev (dev uses the sandbox)
@@ -81,15 +85,10 @@ set -euo pipefail
 
 # ---- how it looks: numbered blocks, colours, one line per outcome --------------------------------------------
 # ━━ [2/6] Block — what is being done now · ✓ done · • what happens · ⚠ worth a look · ✗ stopped here.
-# Colours only on a terminal (and never with NO_COLOR): a log or CI gets the plain text.
-if { [ -t 1 ] || [ -n "${FORCE_COLOR:-}" ]; } && [ -z "${NO_COLOR:-}" ]; then
-  C_B=$'\033[1m' C_DIM=$'\033[2m' C_RED=$'\033[31m' C_GRN=$'\033[32m' C_YEL=$'\033[33m' C_BLU=$'\033[34m' C_CYN=$'\033[36m' C_ORG=$'\033[38;5;208m' C_OFF=$'\033[0m'
-else
-  C_B='' C_DIM='' C_RED='' C_GRN='' C_YEL='' C_BLU='' C_CYN='' C_ORG='' C_OFF=''
-fi
+# Colours, ok/info/warn/fail, banner, the menus: scripts/lib/tty.sh (shared with scripts/test.sh).
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/tty.sh"
 T0=$SECONDS SEC_N=0 SEC_TOTAL=0 SEC_NAME="" SEC_T0=$SECONDS
 DONE_LINES=()
-took() { local s=$(( $1 )); if [ "$s" -lt 60 ]; then printf '%d с' "$s"; else printf '%d хв %02d с' $((s / 60)) $((s % 60)); fi; }
 section_end() {
   [ -z "$SEC_NAME" ] || DONE_LINES+=("${C_GRN}✓${C_OFF} ${SEC_NAME} ${C_DIM}· $(took $((SECONDS - SEC_T0)))${C_OFF}")
   SEC_NAME=""
@@ -100,19 +99,6 @@ section() { # title, [what — dim]
   local ahead; ahead="$(plan_left)"
   printf '\n%s━━ [%d/%d] %s%s%s%s%s\n' "$C_B$C_CYN" "$SEC_N" "$SEC_TOTAL" "$1" "$C_OFF" "$C_DIM" "${2:+  · $2}$([ "$ahead" -eq 0 ] || echo "  · до кінця ~$(took "$ahead")")" "$C_OFF"
 }
-ok()   { printf '  %s✓%s %s\n' "$C_GRN" "$C_OFF" "$*"; }
-info() { printf '  %s•%s %s\n' "$C_BLU" "$C_OFF" "$*"; }
-note() { printf '  %s%s%s\n' "$C_DIM" "$*" "$C_OFF"; }
-warn() { printf '  %s⚠  %s%s\n' "$C_YEL" "$*" "$C_OFF"; }
-# Something only the owner can do by hand (Brevo's editor…): orange, with what to do.
-manual() { printf '  %s✋ Зробіть руками: %s%s\n' "$C_ORG$C_B" "$*" "$C_OFF"; }
-fail() { printf '  %s✗  %s%s\n' "$C_RED$C_B" "$*" "$C_OFF" >&2; }
-banner() { # colour, title, lines…
-  local c="$1" t="$2"; shift 2
-  printf '\n%s┏━━ %s%s\n' "$c$C_B" "$t" "$C_OFF"
-  local l; for l in "$@"; do printf '%s┃%s  %s\n' "$c" "$C_OFF" "$l"; done
-  printf '%s┗━━%s\n' "$c$C_B" "$C_OFF"
-}
 
 # ---- how long is left ------------------------------------------------------------------------------------------
 # Every long step has a key; how long it took is kept in .deploy-times (not in git), so the next run tells how long it
@@ -122,7 +108,7 @@ estimate() { # key → seconds
   local s=""
   [ ! -f "$TIMES" ] || s="$(awk -F'\t' -v k="$1" '$1 == k { v = $2 } END { print v }' "$TIMES")"
   [ -n "$s" ] || case "$1" in
-    test.api) s=480 ;; test.web) s=60 ;; notebooks) s=10 ;; drive) s=40 ;; infra.*) s=30 ;;
+    test.api) s=480 ;; test.web) s=60 ;; tests.plus) s=600 ;; notebooks) s=10 ;; drive) s=40 ;; infra.*) s=30 ;;
     build) s=60 ;; keys) s=3 ;; ship.*) s=25 ;; site) s=30 ;; env|caddy) s=10 ;; commit) s=60 ;; github) s=480 ;; *) s=30 ;;
   esac
   echo "$s"
@@ -165,7 +151,7 @@ run_step() { # key, label, what to say when it fails, command…
     while kill -0 "$CHILD" 2>/dev/null; do
       # Where it is now, every second: a script's own «▶ …» line (how far it has got: files, folders, parts) when it
       # prints one; else the test class or the plugin of Maven, the script of npm, the last line said.
-      now="$(tail -c 4000 "$log" | tr '\r' '\n' | sed $'s/\x1b\\[[0-9;?]*[A-Za-z]//g' > "$log.tail"; { grep '^▶' "$log.tail" || grep -E '\[INFO\] Running |^\[INFO\] --- |^> |^# Subtest|^vite|transforming|✓|•' "$log.tail"; } | tail -1 | sed -e 's/^\[INFO\] //' -e 's/Running com\.pulsarkids\.api\./тест /' -e 's/^--- //' -e 's/^[ >]*//' -e 's/^▶ //' || true)"
+      now="$(tail -c 4000 "$log" | LC_ALL=C tr '\r' '\n' | sed $'s/\x1b\\[[0-9;?]*[A-Za-z]//g' > "$log.tail"; { grep '^▶' "$log.tail" || grep -E '\[INFO\] Running |^\[INFO\] --- |^> |^# Subtest|^vite|transforming|✓|•' "$log.tail"; } | tail -1 | sed -e 's/^\[INFO\] //' -e 's/Running com\.pulsarkids\.api\./тест /' -e 's/^--- //' -e 's/^[ >]*//' -e 's/^▶ //' || true)"
       tick=$((tick + 1)); passed=$((SECONDS - t0)); left=$((est - passed)); [ "$left" -ge 1 ] || left=0
       text="⏳ $label · $(took "$passed")"
       if [ "$left" -gt 0 ]; then text="$text · ще ~$(took "$left")"; else text="$text · довше, ніж зазвичай"; fi
@@ -194,70 +180,6 @@ TIMES="$ROOT/.deploy-times"
 REPO=yuriiluchyshyn/wonderkids
 KEY="$WS/.aws/lightsail_ed25519"
 
-# ---- the menus: ↑/↓ to move, space to tick, Enter to go on (bash 3.2, as on macOS) ----
-# Drawn on the terminal itself, so a menu works inside $(…) too; the answer is left in PICKED.
-menu_keys() { # → MENU_KEY: up, down, space, enter, quit, or a digit
-  local k rest=""
-  IFS= read -rsn1 k </dev/tty || k=q
-  case "$k" in
-    $'\x1b') IFS= read -rsn2 -t 1 rest </dev/tty || true
-             case "$rest" in '[A'|'OA') MENU_KEY=up ;; '[B'|'OB') MENU_KEY=down ;; *) MENU_KEY=none ;; esac ;;
-    k) MENU_KEY=up ;; j) MENU_KEY=down ;; ' ') MENU_KEY=space ;; '') MENU_KEY=enter ;; q|Q) MENU_KEY=quit ;; [1-9]) MENU_KEY="$k" ;; a|A) MENU_KEY=all ;; *) MENU_KEY=none ;;
-  esac
-}
-menu_draw() { # first?, current, hint, then «mark|label» rows
-  local first="$1" cur="$2" hint="$3" i=0 row; shift 3
-  [ "$first" = 1 ] || printf '\033[%dA' "$(($# + 1))" >/dev/tty
-  for row in "$@"; do
-    printf '\r\033[K  %s %s %d) %s\n' "$([ "$i" -eq "$cur" ] && echo '❯' || echo ' ')" "${row%%|*}" "$((i + 1))" "${row#*|}" >/dev/tty
-    i=$((i + 1))
-  done
-  printf '\r\033[K  \033[2m%s\033[0m\n' "$hint" >/dev/tty
-}
-menu_quit() { tput cnorm 2>/dev/null || true; echo "Гаразд, нічого не чіпаю." >/dev/tty; exit 0; }
-# One of several: title, then «key|label» items → PICKED=key.
-radio_menu() {
-  local title="$1"; shift
-  local items=("$@") n=$# cur=0 first=1 i rows
-  printf '\n%s\n' "$title" >/dev/tty
-  tput civis 2>/dev/null || true
-  while true; do
-    rows=(); for ((i = 0; i < n; i++)); do rows[i]="$([ "$i" -eq "$cur" ] && echo '(•)' || echo '( )')|${items[i]#*|}"; done
-    menu_draw "$first" "$cur" "↑/↓ — вибір, Enter — далі, q — вийти" "${rows[@]}"; first=0
-    menu_keys
-    case "$MENU_KEY" in
-      up) cur=$(((cur + n - 1) % n)) ;; down) cur=$(((cur + 1) % n)) ;; quit) menu_quit ;;
-      [1-9]) [ "$MENU_KEY" -le "$n" ] && cur=$((MENU_KEY - 1)) ;;
-      enter) PICKED="${items[cur]%%|*}"; break ;;
-    esac
-  done
-  tput cnorm 2>/dev/null || true
-}
-# Any of several: title, the keys ticked from the start, then «key|label» items → PICKED="key key …".
-checkbox_menu() {
-  local title="$1" ticked=" $2 "; shift 2
-  local items=("$@") n=$# cur=0 first=1 i rows sel=() hint="↑/↓ — рух, пробіл — позначити, a — усе, Enter — далі, q — вийти"
-  for ((i = 0; i < n; i++)); do case "$ticked" in *" ${items[i]%%|*} "*) sel[i]=1 ;; *) sel[i]=0 ;; esac; done
-  printf '\n%s\n' "$title" >/dev/tty
-  tput civis 2>/dev/null || true
-  while true; do
-    rows=(); for ((i = 0; i < n; i++)); do rows[i]="$([ "${sel[i]}" -eq 1 ] && echo '[x]' || echo '[ ]')|${items[i]#*|}"; done
-    menu_draw "$first" "$cur" "$hint" "${rows[@]}"; first=0
-    menu_keys
-    case "$MENU_KEY" in
-      up) cur=$(((cur + n - 1) % n)) ;; down) cur=$(((cur + 1) % n)) ;; quit) menu_quit ;;
-      space) sel[cur]=$((1 - sel[cur])) ;;
-      [1-9]) if [ "$MENU_KEY" -le "$n" ]; then cur=$((MENU_KEY - 1)); sel[cur]=$((1 - sel[cur])); fi ;;
-      all) local on=0; for ((i = 0; i < n; i++)); do [ "${sel[i]}" -eq 1 ] || on=1; done
-           for ((i = 0; i < n; i++)); do sel[i]=$on; done ;;
-      enter) PICKED=""; for ((i = 0; i < n; i++)); do [ "${sel[i]}" -eq 0 ] || PICKED="$PICKED ${items[i]%%|*}"; done
-             PICKED="${PICKED# }"
-             [ -n "$PICKED" ] && break
-             hint="Нічого не позначено — пробіл позначає, q — вийти" ;;
-    esac
-  done
-  tput cnorm 2>/dev/null || true
-}
 
 # ---- where, and what -----------------------------------------------------------------
 # The options may stand anywhere; what is left is the environment and the steps.
@@ -388,7 +310,8 @@ if [ -z "$STEPS_CHOSEN" ]; then
     "site|Сайт        — website → pulsarkids.com  $(changes_of website packages pulsar-kids-ui)" \
     "game|Гра         — game → pulsarkids.com/play, /parents  $(changes_of game packages pulsar-kids-ui pulsar-kids-mail-templates)" \
     "api|API         — api → api.  $(changes_of api)" \
-    "drive|Документи    — Gemini-блокноти, docs/, .claude/ → Google Диск  $(changes_of docs .claude)" \
+    "tests|Тести+       — браузерні сценарії й розкладка на 8 пристроях; деплой чекає на них ($([ "$WHERE" = dev ] && echo "тут, ~10 хв" || echo "на GitHub, паралельно"))" \
+    "drive|Документи    — Gemini-блокноти → Google Диск  $(changes_of docs .claude)" \
     "infra|Інфраструктура — Terraform: AWS, секрети GitHub, GCP (plan; apply, лише якщо є зміни)  $(changes_of infra)" \
     "$STRIPE_ITEM" \
     "$TEMPLATES_ITEM" \
@@ -440,11 +363,29 @@ if [ -n "$CODE" ] && [ "$SKIP_CHECKS" != 1 ]; then
   if [ "$LOCAL_CHECKS" = 1 ]; then TESTS_HERE=1
   elif [ "$TESTS_ON_GITHUB" = 0 ] && [ "$WHERE" != dev ]; then TESTS_HERE=1; fi
 fi
+# «Тести+» (scripts/test.sh, tests.yml): e2e and layout on top of the usual checks; the deploy waits for them.
+# Production through GitHub — there, as a «Checks:» line of the commit; dev (and production without a push) — here first.
+PLUS_SUITES="e2e layout" TESTS_PLUS_HERE=0 TESTS_PLUS_GITHUB=0 CHECKS_LINE=""
+if has_step tests; then
+  if [ -z "$CODE" ]; then warn "Тести+ — лише разом із сайтом, грою чи API: пропускаю"
+  else
+    [ "$PROD_BY_GITHUB" = 0 ] || { TESTS_PLUS_GITHUB=1; CHECKS_LINE="Checks: $PLUS_SUITES"; }
+    { [ "$WHERE" = dev ] || [ "$PROD_BY_GITHUB" = 0 ]; } && TESTS_PLUS_HERE=1
+  fi
+fi
+plus_here_suites() { # what scripts/test.sh runs here: e2e, layout, and the usual tests of what goes, unless checks() ran them
+  local s="$PLUS_SUITES"
+  if [ "$TESTS_HERE" = 0 ]; then
+    { in_code site || in_code game; } && s="types unit $s"
+    ! in_code api || s="api $s"
+  fi
+  echo "$s"
+}
 case "$WHERE" in dev) ENVS_HERE=dev ;; both) ENVS_HERE="dev prod" ;; prod) ENVS_HERE=prod ;; esac
 steps_for() { # env → the steps this machine runs there
   local s="$STEPS_CHOSEN"
   # Not per environment: run once, before the rest (below).
-  s="${s// drive / }"; s="${s// infra / }"; s="${s// stripe / }"; s="${s// templates / }"
+  s="${s// drive / }"; s="${s// infra / }"; s="${s// stripe / }"; s="${s// templates / }"; s="${s// tests / }"
   if [ "$1" = prod ] && [ "$PROD_BY_GITHUB" = 1 ]; then s="${s// api / }"; s="${s// site / }"; s="${s// game / }"; fi
   # One Caddyfile serves both: once is enough.
   if [ "$1" = prod ] && [ "$WHERE" = both ]; then s="${s// caddy / }"; fi
@@ -488,8 +429,9 @@ if [ "$TESTS_HERE" = 1 ]; then
   # With both, they run side by side: the API's (the longer) is the time.
   if in_code api; then plan_key test.api; elif in_code site || in_code game; then plan_key test.web; fi
 fi
+if [ "$TESTS_PLUS_HERE" = 1 ]; then plan_add "Тести+ тут (scripts/test.sh): $(plus_here_suites) — червоне зупиняє деплой"; plan_key tests.plus; fi
 if [ "$COMMIT" != 0 ] || has_step drive; then plan_add "Gemini-блокноти: перезібрати з docs/ і .claude/"; plan_key notebooks; fi
-! has_step drive || { plan_add "Документи → Google Диск: блокноти, docs/, .claude/ (лише змінене)"; plan_key drive; }
+! has_step drive || { plan_add "Gemini-блокноти → Google Диск (лише змінені частини)"; plan_key drive; }
 ! has_step infra || { plan_add "Інфраструктура: terraform plan (prod, drive), apply — лише якщо є зміни"; plan_key infra.prod infra.drive; }
 if [ -n "$PR_FROM" ] && [ "$BRANCH" = main ]; then plan_add "PR $PR_FROM → main: коміт і пуш $PR_FROM, чекаю, поки ти змерджиш PR на GitHub, перехід на main"; plan_key pr
 elif [ -n "$PR_FROM" ]; then plan_add "PR $PR_FROM → $BRANCH: коміт і пуш $PR_FROM, чекаю на твій апрув на GitHub, мердж, перехід на $BRANCH"; plan_key pr; fi
@@ -506,7 +448,8 @@ for e in $ENVS_HERE; do
 done
 if [ "$COMMIT" = 1 ] && [ -n "$PR_FROM" ]; then plan_add "Пуш у $BRANCH: перевірка, що все вже там (після мерджу PR)"; plan_key commit
 elif [ "$COMMIT" = 1 ]; then plan_add "Коміт усього в pulsar-kids/ і пуш у $BRANCH"; plan_key commit; fi
-[ "$PROD_BY_GITHUB" = 0 ] || { plan_add "ПРОДАКШН через GitHub Actions: $CODE — після пушу, коли чеки зелені"; plan_key github; }
+[ "$PROD_BY_GITHUB" = 0 ] || { plan_add "ПРОДАКШН через GitHub Actions: $CODE — після пушу, коли чеки зелені$([ "$TESTS_PLUS_GITHUB" = 0 ] || echo " (і Тести+: $PLUS_SUITES)")"; plan_key github; }
+if [ "$TESTS_PLUS_GITHUB" = 1 ] && [ "$WHERE" = both ]; then note "Тести+ чекає продакшн на GitHub; dev іде звідси без них"; fi
 if has_step stripe; then
   if [ "$WHERE" = dev ]; then warn "Stripe → продакшн лише з prod (dev працює з пісочницею) — пропускаю"
   else plan_add "Stripe → продакшн: план зі stripe-promote.mjs і одразу перенесення"; fi
@@ -727,6 +670,7 @@ commit_and_push() (
       [ -z "$versions" ] || printf '\nVersions: %s\n' "$versions" >> "$tmp/message"
     fi
     printf '\n%s\n' "$DEPLOY_LINE" >> "$tmp/message"
+    [ -z "$CHECKS_LINE" ] || [ "$DEPLOY_LINE" = "Deploy: checks only" ] || printf '%s\n' "$CHECKS_LINE" >> "$tmp/message"
     echo ""
     sed 's/^/    /' "$tmp/message"
     git add -A
@@ -774,7 +718,7 @@ follow_github() {
   else
     info "Нового коміту немає — запускаю деплой у прод на GitHub (Run workflow)…"
     start="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    gh workflow run deploy.yml -R "$REPO" --ref "$BRANCH" -f environment=prod >/dev/null
+    gh workflow run deploy.yml -R "$REPO" --ref "$BRANCH" -f environment=prod ${CHECKS_LINE:+-f checks="$PLUS_SUITES"} >/dev/null
     event=workflow_dispatch
   fi
   info "Чекаю на GitHub Actions…"
@@ -819,6 +763,63 @@ pr_state() { # PR number → approved | merged | closed | waiting
   fi
   echo "$s"
 }
+# A PR GitHub cannot merge is caught before the wait for the approval and again right before the merge: the files
+# are named and the owner is asked whether to fix it here — origin/$BRANCH is merged into $PR_FROM, Claude resolves
+# the conflicting files (Read/Edit only), no conflict marker may remain, the merge commit is pushed to the PR.
+pr_mergeable() { # PR number → MERGEABLE | CONFLICTING | UNKNOWN (GitHub works it out lazily: asked a few times)
+  local m="" i
+  for i in 1 2 3 4 5 6 7 8; do
+    m="$(gh pr view "$1" -R "$REPO" --json mergeable --jq .mergeable 2>/dev/null || true)"
+    [ -z "$m" ] || [ "$m" = UNKNOWN ] || break
+    sleep 3
+  done
+  echo "${m:-UNKNOWN}"
+}
+pr_conflict_files() { # the files HEAD and origin/$BRANCH both changed in clashing ways
+  git -C "$ROOT" fetch -q origin "$BRANCH"
+  # merge-tree exits 1 exactly when there are conflicts: under `set -e -o pipefail` that must not end the deploy.
+  { git -C "$ROOT" merge-tree --write-tree --name-only --no-messages HEAD "origin/$BRANCH" 2>/dev/null || true; } | tail -n +2 | sed '/^$/d'
+}
+fix_pr_conflicts() { # PR number, url
+  local n="$1" url="$2" files ans left prompt
+  files="$(pr_conflict_files)"
+  if [ -z "$files" ] && [ "$(pr_mergeable "$n")" != CONFLICTING ]; then ok "PR #$n без конфліктів із $BRANCH"; return 0; fi
+  warn "PR #$n має конфлікти з $BRANCH — GitHub його не змерджить. Файли:"
+  printf '%s\n' "${files:-(GitHub не назвав — гляньте PR)}" | sed 's/^/      • /'
+  if [ "$ASSUME_YES" = 1 ] || ! { : </dev/tty; } 2>/dev/null; then
+    fail "Конфлікти PR #$n не розв’язано (з -y чи без термінала не питаю) — $url. Нічого не задеплоєно"; exit 1
+  fi
+  printf '\n  %sВиправити автоматично? Enter / y — так (злию %s у %s, конфлікти розв’яже Claude, коміт і пуш у PR); n — зупинити деплой%s\n  > ' \
+    "$C_B" "origin/$BRANCH" "$PR_FROM" "$C_OFF" >/dev/tty
+  read -r ans </dev/tty || ans=n
+  case "$ans" in ""|y|Y|yes|так|Так|т|ok|ок) ;;
+    *) fail "Зупинено: розв’яжи конфлікти PR #$n — $url (cd pulsar-kids && git merge origin/$BRANCH). Нічого не задеплоєно"; exit 1 ;;
+  esac
+  command -v claude >/dev/null 2>&1 || { fail "Немає claude CLI — розв’яжи конфлікти вручну: $url. Нічого не задеплоєно"; exit 1; }
+  if ! git -C "$ROOT" -c user.name="$GIT_NAME" -c user.email="$GIT_EMAIL" merge -q --no-ff --no-commit "origin/$BRANCH" >/dev/null 2>&1; then
+    files="$(git -C "$ROOT" diff --name-only --diff-filter=U)"
+    info "Claude розв’язує конфлікти: $(echo $files)"
+    prompt="You are resolving git merge conflicts in this repository (Pulsar Kids). Branch $PR_FROM is being merged with origin/$BRANCH.
+Conflicting files:
+$files
+For each file: read it, understand what each side changed (git conflict markers <<<<<<< ======= >>>>>>>), and edit it so BOTH sides' intent is kept; when they truly contradict, prefer $PR_FROM (ours, the newer work). Remove every conflict marker. Change nothing outside the conflicting hunks. Answer with one short line per file: what you kept."
+    (cd "$ROOT" && claude -p --tools "Read,Edit" --allowedTools "Read,Edit" --permission-mode acceptEdits \
+        --no-session-persistence --strict-mcp-config --output-format text "$prompt") \
+      || { git -C "$ROOT" merge --abort; fail "Claude не розв’язав конфлікти (вивід вище) — злиття скасовано, $url. Нічого не задеплоєно"; exit 1; }
+    left="$(cd "$ROOT" && grep -lE '^(<<<<<<<|>>>>>>>)( |$)' $files 2>/dev/null || true)"
+    if [ -n "$left" ]; then
+      git -C "$ROOT" merge --abort
+      fail "У файлах лишились маркери конфлікту: $(echo $left) — злиття скасовано, $url. Нічого не задеплоєно"; exit 1
+    fi
+    (cd "$ROOT" && git add -- $files)
+  fi
+  git -C "$ROOT" -c user.name="$GIT_NAME" -c user.email="$GIT_EMAIL" commit -q \
+    -m "Merge origin/$BRANCH into $PR_FROM (conflicts resolved by deploy.sh)" -m "Deploy: checks only" \
+    || { git -C "$ROOT" merge --abort 2>/dev/null; fail "Коміт злиття не вдався (вивід вище) — $url. Нічого не задеплоєно"; exit 1; }
+  git -C "$ROOT" push -q origin "HEAD:$PR_FROM" || { fail "Пуш злиття не вдався — коміт лишився тут; $url. Нічого не задеплоєно"; exit 1; }
+  ok "конфлікти розв’язано ($(git -C "$ROOT" log -1 --format=%h)) і запушено в $PR_FROM — GitHub перевірить PR ще раз"
+  [ "$(pr_mergeable "$n")" != CONFLICTING ] || { fail "GitHub досі бачить конфлікт у PR #$n — $url. Нічого не задеплоєно"; exit 1; }
+}
 pull_request_flow() {
   local n url state sha by_hand=0 how
   [ "$BRANCH" != main ] || by_hand=1
@@ -847,6 +848,7 @@ pull_request_flow() {
     ok "PR #$n створено"
   fi
   info "$url"
+  fix_pr_conflicts "$n" "$url"
   command -v open >/dev/null 2>&1 && open "$url" >/dev/null 2>&1 || true
   if [ "$by_hand" = 1 ]; then info "Чекаю, поки ти змерджиш PR у main на GitHub"
   else info "Чекаю на твій апрув: Approve, коментар «ок» / «так» / «approve» чи 👍 під PR"; fi
@@ -862,8 +864,10 @@ pull_request_flow() {
   done
   if [ "$state" = approved ]; then
     ok "PR #$n апрувнуто — мерджу"
+    fix_pr_conflicts "$n" "$url" # $BRANCH may have moved while the PR waited
     # The merge commit's last line tells GitHub's deploy.yml where this push goes (as a deploy commit does).
-    gh pr merge "$n" -R "$REPO" --merge --subject "Merge #$n: $PR_FROM → $BRANCH" --body "$DEPLOY_LINE" \
+    gh pr merge "$n" -R "$REPO" --merge --subject "Merge #$n: $PR_FROM → $BRANCH" --body "$DEPLOY_LINE${CHECKS_LINE:+
+$CHECKS_LINE}" \
       || { fail "Мердж PR #$n не вдався (конфлікт? вивід вище) — $url. Нічого не задеплоєно"; exit 1; }
   else
     ok "PR #$n змерджено на GitHub"
@@ -978,6 +982,12 @@ if [ -n "$VERSION_PLAN" ]; then
   ok "версії записано у файли частин (піде в коміт)"
 fi
 [ "$TESTS_HERE" = 0 ] || checks
+if [ "$TESTS_PLUS_HERE" = 1 ]; then
+  section "Тести+" "scripts/test.sh — паралельно; логи .test-runs/last/"
+  # shellcheck disable=SC2046
+  run_step tests.plus "Тести+: $(plus_here_suites)" "Тести+ не пройшли (вивід вище, логи .test-runs/last/) — нічого не задеплоєно" \
+    "$ROOT/scripts/test.sh" here $(plus_here_suites) --layout all -y
+fi
 
 # The first environment's build (the API, the game) only makes files here, so it starts now, side by side with
 # the notebooks, Drive and Terraform; it is waited for under «Деплой у …». An error before that kills it.
@@ -999,16 +1009,16 @@ for e in $ENVS_HERE; do
 done
 
 # The Gemini notebooks and the documents on Google Drive (docs/architecture/docs-sync.md) — before anything is
-# deployed or committed. The notebooks are rebuilt for every commit (git keeps them current); they and docs/,
-# .claude/ go to Drive when «Документи» is chosen (only what changed), so the commit carries the changelog's
+# deployed or committed. The notebooks are rebuilt for every commit (git keeps them current) and go to Drive
+# (only the changed parts) when «Документи» is chosen, so the commit carries the changelog's
 # «на Диску» mark. Any error stops the whole deploy here: nothing deployed, committed or pushed.
 if [ "$COMMIT" != 0 ] || has_step drive; then
   section "Gemini-блокноти" "з docs/ і .claude/ — docs-notebook.mjs"
   run_step notebooks "Gemini-блокноти" "Gemini-блокноти не зібрано (вивід вище) — нічого не задеплоєно й не закомічено" node "$ROOT/scripts/docs-notebook.mjs"
 fi
 if has_step drive; then
-  section "Документи → Google Диск" "блокноти, docs/, .claude/ — лише змінене"
-  run_step drive "документи → Google Диск" "Документи на Google Диск не надіслано (вивід вище) — нічого не задеплоєно й не закомічено" env PULSAR_LIVE_PROGRESS=1 node "$ROOT/scripts/docs-sync.mjs" push
+  section "Gemini-блокноти → Google Диск" "лише змінені частини"
+  run_step drive "блокноти → Google Диск" "Блокноти на Google Диск не надіслано (вивід вище) — нічого не задеплоєно й не закомічено" env PULSAR_LIVE_PROGRESS=1 node "$ROOT/scripts/docs-sync.mjs" push
 fi
 
 # The infrastructure (docs/architecture/infrastructure.md): for each Terraform environment a plan; only when it

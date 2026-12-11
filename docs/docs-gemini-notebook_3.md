@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `0bc34abfb093` · Оновлено: 2026-12-10 11:52 UTC.
+- Версія вмісту: `31f3b14a9c1d` · Оновлено: 2026-12-11 12:07 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -33,7 +33,7 @@
 
 - `docs/games/implemented/ПРАВИЛА_ІГОР.md` — **Базові правила ігор Pulsar Kids**: Ці правила стосуються кожної гри — наявної, розширеної чи нової. Паспорт гри (<gameId>.md, скіл
 
-### 4. Архітектура: технічні рішення — 31 · ч. 1
+### 4. Архітектура: технічні рішення — 30 · ч. 1
 
 - `docs/architecture/README.md` — **docs/architecture — високорівнева архітектура**: Огляд для людей: з чого складається Pulsar Kids і де він працює. Деталі тут не повторюються — кожен розділ посилається на документ, де вони описані.
 - `docs/architecture/account-erasure.md` — **Видалення акаунта**: Видалити акаунт означає прибрати родину звідусіль, де вона є: у Stripe, в Auth0, у наших розсилках і в базі. Акаунт видаляють двома шляхами:
@@ -62,7 +62,6 @@
 - `docs/architecture/showcase-themes-and-offers.md` — **Вітрина: теми оформлення, промо-стрічка, офери й розклад акцій**: Рішення власника 2026-11-26 (docs/archive/2026-11-26/[PK] ARCHSiteThemesAndOfferManagerv1). Бізнес-специфікація —…
 - `docs/architecture/speech-reading.md` — **Читання вголос: мікрофон, розпізнавання, оцінка**: Як гра слухає дитину («Читайко», Game Spec & Speech Architecture v1.0). Опис гри — docs/games/implemented/читайко/.
 - `docs/architecture/star-path.md` — **Зоряна стежка гри (екран шляху)**: Статус: зроблено 2026-12-09 (код), картинки з Kling нарізані того ж дня (перший аркуш, чекає оцінки власника). Джерело: docs/archive/2026-12-09/[PK]…
-- `docs/architecture/testing.md` — **Перевірки: бізнес-специфікації, архітектура, мутації**: Навіщо: вимоги бізнесу мають перевірятися не тестами, які той самий агент дописав під власний код, а окремим документом, який власник погодив…
 - `docs/architecture/timeline.md` — **Часова лінія — дошка UICHRONOSEQUENCE**: Усе, де дитина розставляє речі по порядку — епохи, винаходи, місяці й пори року, ріст рослини, планети від Сонця чи за розміром, слова в реченні, —…
 - `docs/architecture/versions.md` — **Версії**: Кожна частина, що йде в продакшн, має свою семантичну версію major.minor.patch. Деплой (scripts/deploy.sh) підіймає її сам, скрипт…
 - `docs/architecture/voice-ui.md` — **Озвучення інтерфейсу: два стани тексту**: Стандарт для всього дитячого інтерфейсу (play.; хаб, гра, «Мій світ», сховище). На сторінках дорослих (кабінет, адмінка, входи, /parent/mail) його…
@@ -247,7 +246,7 @@
 
 - `docs/rfc/RFC-001-ai-driven-document-driven-development.md` — **RFC-001: Перехід монорепозиторію на AI-Driven Document-Driven Development**: Статус: Ready for Execution (AI-Agent Prompt & Spec)
 
-### 13. Інші документи — 61 · ч. 3
+### 13. Інші документи — 65 · ч. 3
 
 - `docs/games/talk/README.md` — **Розмова з дитиною — що батьки бачать у тижневому листі**: Згенеровано npm run talk (game/scripts/talk.mjs) з game/src/games/<галактика>/talk.ts — не редагувати руками.
 - `docs/games/talk/art-colors.md` — **Вивчаємо кольори — розмова з дитиною**: Гра art:colors; рівнів — 25, блоків по 5 — 5. Джерело: game/src/games/art/talk.ts.
@@ -310,6 +309,10 @@
 - `docs/legal/data-retention-policy.md` — **Children's data retention policy (COPPA, 16 CFR § 312.10)**: Draft — in force once adopted by the operator. Adopted on: · by: · next review: (at least once a year).
 - `docs/legal/how-to-adopt.md` — **Як «підписати» документи**: Нікуди нічого надсилати чи реєструвати не треба. Закон США про дитячі дані (COPPA) вимагає, щоб у Pulsar Kids були два письмові документи, які…
 - `docs/legal/information-security-program.md` — **Information security program for children's data (COPPA, 16 CFR § 312.8(b))**: Draft — in force once adopted by the operator. Adopted on: · by: · next review: (at least once a year).
+- `docs/testing/README.md` — **Тестування Pulsar Kids**: Усе про те, як ми перевіряємо застосунок: що перевіряє кожен рівень, як його запустити, коли запускати і які скіли QA для цього є.
+- `docs/testing/business-specs-and-code.md` — **Перевірки: бізнес-специфікації, архітектура, мутації**: Навіщо: вимоги бізнесу мають перевірятися не тестами, які той самий агент дописав під власний код, а окремим документом, який власник погодив…
+- `docs/testing/research-tools.md` — **Дослідження: інструменти й скіли для перевірки розкладки (2026-12-11)**: Питання власника: чи є готові інструменти або скіли, які перевіряють, що сторінка правильно виглядає на різних екранах і що елементи (поля, кнопки)…
+- `docs/testing/ui-layout.md` — **Розкладка на телефонах, планшеті й десктопах**: Перевірка, що сторінки для батьків і відвідувачів не «їдуть» на різних екранах і в різних браузерах. Порядок дій для Claude — скіл qa-ui-layout;…
 
 
 # Тест-кейси
@@ -973,7 +976,7 @@
 ### Історія: контрольні рівні, фігурні пазли, детективна валіза, ігри країни дитини
 
 Область: games
-Код: `game/src/games/history/` (`config.ts`, `tasks.ts`, `boards.ts`), `game/src/core/game/engine/recall.ts`, `game/src/components/hub/PathNode.tsx`, `game/src/core/child/store/useGameStore.ts`, `game/src/components/templates/TilePuzzleLayout.tsx`, `game/src/components/templates/MysteryCaseLayout.tsx`
+Код: `game/src/games/history/` (`config.ts`, `tasks.ts`, `boards.ts`), `game/src/core/game/engine/recall.ts`, `game/src/components/hub/pathGL/sprites.ts`, `game/src/core/child/store/useGameStore.ts`, `game/src/components/templates/TilePuzzleLayout.tsx`, `game/src/components/templates/MysteryCaseLayout.tsx`
 Опис: `docs/games/implemented/історія/README.md`, `docs/architecture/checkpoint-review-levels.md`, `docs/architecture/child-country-game-filtering.md`, `docs/architecture/history-interactive-boards.md`, `docs/specs/features/games/history_250_upgrade.feature`
 
 #### TC-HIST-001 — Чотири ігри-шляхи і довжина їхніх шляхів
@@ -3637,7 +3640,7 @@
 ### Контрольні рівні в усіх іграх-шляхах
 
 Область: platform
-Код: `game/src/core/game/engine/recall.ts`, `game/src/components/game/useGameSession.ts`, `game/src/components/hub/PathNode.tsx`, `game/src/core/child/progress/path.ts`, `game/src/core/child/store/useGameStore.ts` (`withCheckpoints`)
+Код: `game/src/core/game/engine/recall.ts`, `game/src/components/game/useGameSession.ts`, `game/src/components/hub/pathGL/sprites.ts`, `game/src/core/child/progress/path.ts`, `game/src/core/child/store/useGameStore.ts` (`withCheckpoints`)
 Опис: `docs/architecture/checkpoint-review-levels.md`, `docs/games/implemented/ПРАВИЛА_ІГОР.md` §1а
 
 #### TC-CHECK-001 — Кожен 5-й рівень — контрольний, в будь-якій грі-шляху
@@ -4266,7 +4269,7 @@
 ### Зоряна стежка гри
 
 Область: platform
-Код: `game/src/pages/child/PathPage.tsx`, `game/src/components/hub/StarPathMap.tsx`, `game/src/components/hub/PathNode.tsx`, `game/src/core/child/progress/pathLayout.ts`
+Код: `game/src/pages/child/PathPage.tsx`, `game/src/components/hub/StarPathMap.tsx`, `game/src/components/hub/pathGL/`, `game/src/core/child/progress/pathLayout.ts`
 Опис: `docs/architecture/star-path.md`
 
 #### TC-PATH-001 — шлях відкривається на весь екран
@@ -4333,6 +4336,20 @@
   - Прокрутка плавна, без «дірок».
   - Зліва внизу з'являється міні-аватар зі стрілкою; дотик плавно повертає до поточної зірки.
 - **Автоматизація:** `game/tests/pathLayout.test.ts` (вікно сходинок)
+
+#### TC-PATH-006 — стежка на відеокарті: плавна прокрутка на телефоні
+
+- **Пріоритет:** P1
+- **Тип:** manual
+- **Мова:** усі
+- **Кроки:**
+  1. Відкрити шлях гри на iPhone (Safari і вбудований браузер Instagram) та на Android (Samsung).
+  2. Швидко гортати стежку вгору й униз, з інерцією.
+- **Очікування:**
+  - Прокрутка плавна, стежка йде за пальцем без смикання; дорога світиться м'якими нерівними краями, без сходинок і складок на вигинах.
+  - Зірки з цифрами, нагороди, аватар і перспектива на місці; дотик до пройденої зірки ставить білу обвідку, зірка під пальцем трохи меншає.
+  - Після згортання браузера на кілька хвилин і повернення стежка на місці (WebGL відновився).
+- **Автоматизація:** `game/tests/pathSprites.test.ts` (порядок і вигляд спрайтів)
 
 
 ## 📄 docs/test-cases/platform/tap-to-read.md
@@ -9456,4 +9473,408 @@ Before a provider receives children's data: its written assurance of confidentia
 
 | Date | Who | What was found | What changed |
 |---|---|---|---|
+
+
+## 📄 docs/testing/README.md
+
+### Тестування Pulsar Kids
+
+Усе про те, як ми перевіряємо застосунок: що перевіряє кожен рівень, як його запустити, коли запускати і які скіли QA для цього є.
+
+#### Документи цієї папки
+
+| Файл | Про що |
+|---|---|
+| `README.md` | Карта: усі рівні, команди, коли що запускати, скіли QA |
+| [`business-specs-and-code.md`](business-specs-and-code.md) | Бізнес-специфікації Gherkin на двох рівнях (Cucumber для API, Playwright-BDD у браузері), ArchUnit, PITest, знімок обличчя API, JaCoCo, цикл Spec-First |
+| [`ui-layout.md`](ui-layout.md) | Розкладка на телефонах, планшеті й десктопах: пристрої, геометричні правила, доступність axe-core, еталонні знімки, звідки відомо, «як має бути» |
+| [`research-tools.md`](research-tools.md) | Дослідження готових інструментів і скілів (2026-12-11): що взяли, що ні і чому |
+
+Поруч, в інших папках:
+- `docs/specs/` — самі бізнес-специфікації (`features/*.feature`) і правила їх письма;
+- `docs/test-cases/` — ручні тест-кейси того, що машини ще не перевіряють.
+
+#### Рівні перевірок
+
+| # | Рівень | Що ловить | Де | Команда (з `pulsar-kids/`) | Коли |
+|---|---|---|---|---|---|
+| 1 | Модульні тести гри, сайту, пакетів | Логіка: генератори завдань, підказки, ціни, мови, SEO | `game/tests/`, `website/tests/`, `packages/*/tests` (`node:test`) | `npm test`; один файл: `cd game && node --test tests/<файл>.test.ts` | Після зміни логіки — лише свій файл; усе — наприкінці задачі |
+| 2 | Перевірка вмісту ігор | Кожен генератор на кожному кроці: без помилок, без «не», досить різних завдань | `game/tests/content.check.mjs` | `npm run check:content` | Після зміни гри чи її завдань |
+| 3 | API по HTTP | Усе API як клієнт: адреси, відповіді, оплата в пісочниці Stripe | `api/src/test/…/ApiTest.java` | `(cd api && mvn test)`; частина: `mvn -Dtest=…` | Після зміни API |
+| 4 | Бізнес-специфікації `@api` | Правила бізнесу, погоджені власником, на рівні API | `docs/specs/features/*.feature` + `api/…/bdd/*Steps.java` (Cucumber) | у `mvn test`; швидко: `mvn test -Dtest=BddTest` | Нова фіча — спершу `.feature` |
+| 5 | Бізнес-специфікації `@ui` | Ті самі правила в справжньому браузері на телефоні проти справжнього API | `game/e2e/steps/` (Playwright-BDD) | `npm run e2e -w @pulsar/game` | Після зміни екрана, який описує сценарій |
+| 6 | **Розкладка на пристроях** | Поїхала верстка: сторінка ширша за екран, поля не в одну лінію, щось налазить, обрізаний текст, дрібні цілі, порушення доступності, зміна вигляду | `game/e2e/layout/` (Playwright + axe-core) | `npm run e2e:layout -w @pulsar/game` | Після зміни вигляду кабінету, входу, сайту, вікон; перед деплоєм такої зміни |
+| 7 | ArchUnit | Форма коду API: шари, цикли, де живуть контролери | `api/…/architecture/ArchitectureTest.java` | у `mvn test` | Завжди з `mvn test` |
+| 8 | Знімок обличчя API | Рефакторинг, що непомітно змінив адресу, відповідь чи текст | `api/…/ContractSnapshotTest` | у `mvn test` | Переміщення й рефакторинг |
+| 9 | PITest (мутації) | Тести, які нічого не ловлять | `api/pom.xml`, профіль `pitest` | `mvn -Ppitest test-compile org.pitest:pitest-maven:mutationCoverage` (з `api/`) | Нові правила в `core`/`mail.core`; у CI — `quality.yml` |
+| 10 | Типи | Помилки типів у грі й на сайті | `tsc -b` | `npm run build` | Перед кожним комітом коду фронтенду |
+| 11 | Ручні тест-кейси | Те, що ще не автоматизовано | `docs/test-cases/` | вручну | Пишуться разом зі зміною поведінки |
+
+**Принцип:** після кожної правки запускається лише те, що вона зачепила (один файл, один пристрій, одна сторінка). Повний набір — наприкінці задачі й перед деплоєм.
+
+#### Запуск: `scripts/test.sh`
+
+Один скрипт для всіх рівнів, зроблений як `deploy.sh`: питає один раз, потім усе йде саме.
+
+```bash
+./scripts/test.sh                                 # меню: де (тут / GitHub) → що → на яких пристроях → Enter
+./scripts/test.sh here unit api -y                # без меню
+./scripts/test.sh here layout --layout quick -y   # розкладка лише на iPhone SE + десктоп Chrome
+./scripts/test.sh github e2e layout               # на GitHub: багато машин паралельно, Mac вільний
+```
+
+| Набір | Що | Рівень з таблиці вище |
+|---|---|---|
+| `types` | `tsc -b` гри й сайту | 10 |
+| `unit` | `npm test` | 1 |
+| `content` | `npm run check:content` | 2 |
+| `api` | `mvn test`: HTTP, сценарії `@api`, ArchUnit, знімок API | 3, 4, 7, 8 |
+| `pitest` | мутації | 9 |
+| `e2e` | сценарії `@ui` у браузері | 5 |
+| `layout` | розкладка на пристроях + axe | 6 |
+
+У меню вже позначено те, чого торкались зміни гілки (порівняно з `origin/<гілка>` і незакоміченим).
+
+**Тут (на Mac)** перевіряється робоча тека як є, разом із незакоміченим. Порядок задає Maven:
+- `types`, `unit`, `content` стартують одразу;
+- `api` (`mvn test`) один раз збирає API;
+- після нього з тих самих класів піднімаються два одноразові API: 4390 для `e2e`, 4393 для `layout`;
+- `pitest` і `e2e` ідуть поруч, `layout` після `e2e`: два браузерні прогони на одному Mac заважають один одному і дають хибне червоне.
+
+На кожну перевірку живий рядок (що робить, скільки минуло, скільки лишилось). Логи: `.test-runs/last/<набір>.log`. Час кожного набору скрипт запам'ятовує в `.test-times`, щоб оцінка «скільки лишилось» була точною.
+
+**На GitHub** перевіряється **останній пуш** гілки: незакомічене туди не потрапляє, скрипт про це попереджає. Запускається `tests.yml` («Run workflow»), і скрипт стежить за ним так само, як `deploy.sh` за деплоєм. Перший запуск можливий лише після того, як `tests.yml` потрапить у `main`: так GitHub дозволяє запускати вручну лише workflow з головної гілки.
+
+#### Тести під час деплою: «Тести+»
+
+У меню `deploy.sh` є пункт **«Тести+»** (за замовчуванням вимкнений): браузерні сценарії і розкладка на 8 пристроях, і деплой **чекає** на них.
+
+| Куди деплой | Де йдуть «Тести+» | Як |
+|---|---|---|
+| dev | тут, перед збіркою | `scripts/test.sh here e2e layout` (+ `unit`/`api` того, що йде); червоне зупиняє деплой |
+| prod | на GitHub, паралельно зі звичайними перевірками | рядок `Checks: e2e layout` у коміті → `deploy.yml` передає його в `tests.yml`; продакшн не деплоїться, поки вони не зелені |
+| dev + prod | на GitHub для продакшну | dev іде звідси без них, як і раніше (це копія розробника) |
+
+**Поки розкладка червона (31 проблема, `ui-layout.md`), «Тести+» не пропустять деплой.** Спершу виправити знайдене.
+
+#### CI (GitHub Actions)
+
+| Workflow | Коли | Що |
+|---|---|---|
+| `tests.yml` | кличуть інші; або «Run workflow» / `scripts/test.sh github` | Усі набори, кожен на своїй машині: `types`, `unit`, `content`, `api-quick`, `api-tests` ×4 (ApiTest і три групи сценаріїв оплати), `pitest`, `e2e` ×2 (`--shard`), `layout` ×4 (групи пристроїв за рушієм) + `layout-summary` (зведення в Summary запуску) |
+| `deploy.yml` | кожен пуш | `plan` → поруч: `web` (збірка), `api` (швидкі тести + jar), `checks` (= `tests.yml`: `unit` для сайту й гри, `api` для API, плюс `Checks:`) → `deploy`, лише коли все зелене |
+| `quality.yml` | пуш у `main`/`development`, PR | `tests.yml` з `e2e pitest`; лише звітує, деплой не тримає |
+
+Як зроблено, щоб не чекати:
+- **Усе паралельно.** Кожен набір на окремій машині. Браузерні тести поділені: `e2e` на 2 машини, `layout` на 4 (одна машина ставить лише один браузер).
+- **Кеші.** npm і Maven (`setup-node`, `setup-java`); браузери Playwright (`actions/cache`, `~/.cache/ms-playwright`).
+- **Без повторів.** До 2026-12-11 сценарії оплати в CI йшли 2–4 рази поспіль (два рушії JUnit плюс зайвий запуск surefire `contract`). Через це деплой у прод тривав ~23 хв, з них одна задача ~21 хв. Виправлено в `api/pom.xml` (`business-specs-and-code.md`, «CI паралельно»), групи сценаріїв перерозподілено. Очікувано ~8 хв; поміряти на першому деплої.
+- **Хвилини GitHub.** Кожна машина рахується окремо. Деплой зі змінами в API займає ~7 машин × ~5 хв. «Тести+» додають ще ~6 машин × ~4 хв. Розкладку тому немає в `quality.yml` на кожен пуш.
+
+#### Скіли QA
+
+Скіли, що стосуються тестування, мають префікс `qa-`:
+
+| Скіл | Де | Про що |
+|---|---|---|
+| `qa-ui-layout` | `pulsar-kids/.claude/skills/qa-ui-layout/` | Як перевіряти розкладку на телефонах, планшеті й десктопах і як читати результат |
+| `qa-run-tests` | `pulsar-kids/.claude/skills/qa-run-tests/` | Які перевірки запускати після якої зміни, тут чи на GitHub, як читати результат (`scripts/test.sh`) |
+| `qa-archunit-rules` | `WonderKids/.agents/skills/qa-archunit-rules/` (сторонній, з `loiane/sdd-spring-angular-example`) | Як записувати правила архітектури в ArchUnit |
+
+Поруч є скіли, які стосуються тестування, але префікса не мають, і так задумано:
+- `pulsar-ui-rules` — правила того, **як має бути** інтерфейс; перевірка `qa-ui-layout` міряє саме їх. Це правила дизайну, а не тестування.
+- `ux-research-*` (у маркетинговому репозиторії) — дослідження UX: ШІ проходить сайт як конкретна людина. Це дослідження продукту, а не QA. Крім того, на ці назви спирається код порталу (`smm-webportal/tools/ux-research/`), і перейменування його зламає.
+- `inbox-processor`, `game-implementation` — процес розробки, у якому тести є кроком.
+
+Новий скіл про тестування називається `qa-<що>`.
+
+
+## 📄 docs/testing/business-specs-and-code.md
+
+### Перевірки: бізнес-специфікації, архітектура, мутації
+
+Навіщо: вимоги бізнесу мають перевірятися не тестами, які той самий агент дописав під власний код, а окремим документом, який власник погодив заздалегідь. Звідси три рівні (RFC-001, п. 4, 10, 12):
+
+1. **Бізнес-специфікація** — `docs/specs/features/*.feature` (Gherkin українською). Пишеться й погоджується **до** коду.
+2. **Її виконання** — ті самі `.feature` на двох рівнях: API (Cucumber) і браузер (Playwright-BDD).
+3. **Запобіжники коду** — ArchUnit (форма коду API) і PITest (чи тести справді ловлять зламану логіку).
+
+Поряд лишаються наявні тести: `npm test` (сайт, гра, пакети, `node:test`), `npm run check:content`, `mvn test` (`ApiTest` — усе API по HTTP), і ручні тест-кейси `docs/test-cases/`.
+
+#### Gherkin: `docs/specs/features/`
+
+- Мова — українська (`# language: uk`: `Функціонал`, `Rule`, `Сценарій`, `Структура сценарію`, `Приклади`, `Припустимо`, `Коли`, `Тоді`, `І`).
+- Кожен сценарій має тег рівня: `@api` — виконує Cucumber, `@ui` — Playwright-BDD; обидва теги — обидва рівні. Тег `@stripe` — сценарій оплати: плани живуть лише в Stripe (власник, 2026-11-24), тож він іде проти **пісочниці Stripe** і пропускається, коли її ключа немає (нижче).
+- Мова бізнесу: ні SQL, ні JSON, ні CSS-селекторів, ні HTTP-кодів. Граничні значення — `Структура сценарію` + `Приклади`.
+- «Припустимо …» описує стан (його кроки ідемпотентні), «Коли» — дію, «Тоді» — результат.
+- Перший файл — `promo-codes.feature` (промокоди партнерів — промокоди Stripe). Формат і правила — `docs/specs/README.md`.
+
+#### Рівень API: Cucumber (`api/`)
+
+| Що | Де |
+|---|---|
+| Запуск | `BddTest` (JUnit Platform Suite, рушій `cucumber`), бере `../docs/specs/features`, фільтр `@api and not @wip` — у `junit-platform.properties`, тож частину сценаріїв вибирає `mvn test -Dtest=BddTest "-Dcucumber.filter.tags=@api and not @stripe and not @wip"` (секунди); іде в `mvn test` / `mvn verify`, тож тримає кожен деплой |
+| Кроки | `api/src/test/java/com/pulsarkids/api/bdd/*Steps.java` — лише через адреси API (як клієнт), ніколи через внутрішні класи |
+| Контекст | `SpringContext`: увесь сервіс на випадковому порту (`@SpringBootTest`), один на всі сценарії |
+| База | `support/TestEnv`: PostgreSQL із jar (`embedded-postgres`), без Docker і ніколи не продакшн; зовнішні сервіси вимкнено |
+| Версії | Cucumber 7.34 (8.x вимагає JUnit 6), JUnit 5.14 (`junit-jupiter.version` у `pom.xml`: Cucumber 7.34 потребує Platform 1.13+) |
+
+**Сценарії й тести оплати — на пісочниці Stripe.** Ключ — `support/StripeSandbox`:
+- береться змінна `STRIPE_SANDBOX_KEY`, а якщо її немає — `STRIPE_SECRET_KEY` з `game/.env.local`;
+- приймається лише ключ пісочниці (`sk_test_` / `rk_test_`).
+
+Як це влаштовано:
+- **BDD:** хук `bdd/StripeHooks` для `@stripe` дає сервісу цей ключ. Без ключа він пропускає сценарій через assumption — це не помилка.
+- **`ApiTest`:** тести оплати (`paying…`, `aCodeFreeForEver…`, `aFounder…`) працюють так само через `inSandbox`.
+- **Прибирання:** усе, що тест створив у Stripe, він прибирає. Акаунти видаляються через видалення акаунта, а з ними клієнти й підписки. Коди вимикаються, тимчасові купони видаляються.
+- **CI:** секрет `STRIPE_SANDBOX_KEY` (кладе `scripts/aws/github-ci-setup.sh stripe`); без нього ці тести там пропускаються з попередженням, а `deploy.sh` тоді сам ганяє всі тести API локально.
+- **CI паралельно:** сценарій оплати — це ~11 с запитів до пісочниці, тож у `.github/workflows/tests.yml` (його кличе `deploy.yml`) сценарії `@stripe` поділено за файлами на три job-и `api-tests (scenarios of paying 1/2/3)` (вибір — `-Dtest=BddTest -Dcontract.skip=true -Dcucumber.features=…`). Новий `.feature` з `@stripe` треба дописати в один зі списків `features` і в рядок `all` кроку-перевірки, інакше job падає. **Кожен сценарій має йти один раз**: до 2026-12-11 з `-Dcucumber.features` сценарії запускали два рушії JUnit (сам Cucumber і набір `BddTest`), а з `-Dtest` ще й окремий запуск surefire `contract` ганяв ті самі тести вдруге. Тепер `api/pom.xml` лишає лише рушії `junit-jupiter` і `junit-platform-suite`, а `contract` завжди ганяє тільки `ContractSnapshotTest` (`-Dcontract.skip=true` його вимикає). `promo-codes.feature` має фіксовані тексти кодів — він завжди цілий в одному job-і.
+
+Відхилення від RFC: замість Testcontainers — вбудований PostgreSQL, як у наявних тестах. Ефект той самий (справжня база для кожного прогону), а Docker не потрібен ні локально, ні в CI.
+
+#### Рівень браузера: Playwright-BDD (`game/`)
+
+| Що | Де |
+|---|---|
+| Запуск | `npm run e2e -w @pulsar/game` (з `pulsar-kids/`) або `scripts/test.sh here e2e`; у CI — `tests.yml` на двох машинах (`--shard`), його кличуть `quality.yml` і деплой з «Тести+» |
+| Конфіг | `game/playwright.config.ts`: фічі з `../docs/specs/features` (і вкладених папок, `games/`), фільтр `@ui and not @wip` (`… and not @stripe`, доки не дано `STRIPE_SANDBOX_KEY` — тоді й `E2eServer` бере цей ключ), телефон (Pixel 7) |
+| Сервери | сам піднімає **справжній** API на одноразовому PostgreSQL (`mvn -Pe2e test-compile exec:java` → `api/…/support/E2eServer`, порт 4390) і dev-сервер гри (4391, `/api` → 4390). Нічого не підмінюється |
+| Page Object Model | `game/e2e/pages/` — сторінки, знайдені лише за роллю й текстом (`getByRole`, `getByLabel`, `getByTestId`) |
+| Кроки | `game/e2e/steps/*.steps.ts`; фікстури — `game/e2e/fixtures.ts`; «Припустимо» власника — `e2e/support/OwnerApi.ts` (через API, не через екран; промокоди — прямо в пісочниці Stripe) |
+| Згенероване | `.features-gen/`, `test-results/`, `playwright-report/` — поза git |
+| Версії | `@playwright/test` 1.65.0, `playwright-bdd` 9.2.1; браузер — `npm run e2e:install -w @pulsar/game` |
+
+На dev-сервері всі сторінки лежать у корені (`core/app/portal.ts` → `'dev'`), тож сторінка входу батьків там — `/parent-login`, а на pulsarkids.com — `/parents/parent-login`.
+
+#### ArchUnit (`api/…/architecture/ArchitectureTest.java`)
+
+Іде в `mvn test`. Правила:
+
+| Правило | Стан на 2026-12-09 |
+|---|---|
+| Лише конструкторна ін'єкція (без `@Autowired` на полях) | 1 давнє порушення заморожено |
+| Без `System.out` / `System.err` | чисто (`Env`, `GeoIp` пишуть через SLF4J з 2026-12-09) |
+| Без java.util.logging | чисто |
+| Модулі (`com.pulsarkids.api.*` — шари `web`, `service`, `core`, `data`, `model`, `common`, `http`, `config`, `aspect` і модулі `mail`, `site`, `referral`, `promo`, `asyncjobs`) без циклів | чисто |
+| `@RestController` — лише в пакетах `..web..` | чисто |
+| `..data..` не залежить від `..web..` / `..service..` | чисто, заморожене правило |
+| `@Service` не залежить від контролерів | чисто, заморожене правило |
+| `..model..` не залежить від `..web..` / `..service..` / `..data..` | чисто, заморожене правило |
+| Кожен `@Scheduled` — це `@Job` (`aspect/JobAspect`) | чисто |
+| Кожен `Admin*Controller` позначено `@AdminOnly` | чисто |
+| `SchemaService` викликає лише `aspect/SchemaAspect` | чисто |
+| Ніхто не залежить від `aspect/` | чисто |
+
+`FreezingArchRule`: давні порушення записано в `api/src/test/resources/archunit_store/` (у git), падає лише **нове** порушення; виправлене старе зникає зі сховища саме.
+
+**Обережно з правилом циклів між модулями** (`modulesFreeOfCycles`). Цикл записано в сховище цілим текстом, разом з усіма залежностями. Тому нова залежність у звичному напрямку (`web → service`, `mail → service`) усередині вже записаного циклу змінює його текст. ArchUnit тоді вважає старий запис «виправленим» і видаляє його зі сховища (файл змінюється сам), а цикл називає «новим». Що робити:
+1. Порівняти **шляхи** циклів («Slice mail -> Slice service -> Slice mail») у звіті `target/surefire-reports/…ArchitectureTest.txt` і в сховищі з git. Новий шлях — це справжній новий цикл, його треба прибрати з коду (наприклад, подією Spring замість прямого виклику, як `BillingLetter`).
+2. Якщо нових шляхів немає: `git checkout -- api/src/test/resources/archunit_store`, потім один раз `mvn test -Dtest=ArchitectureTest -Darchunit.freeze.refreeze=true` і закомітити сховище разом із кодом. Правила шарів `domain`/`infrastructure` з RFC не взято. З 2026-12-09 угорі шари (`web`, `service`, `core`, `data`, `model`), а в кожному — домени (`account`, `billing`, `child`…); модулі `mail`, `promo`, `referral`, `site` — окремі зрізи (`code-guide/api.md`).
+
+#### PITest (мутаційне тестування)
+
+- `mvn -Ppitest test-compile org.pitest:pitest-maven:mutationCoverage` (з `api/`); у CI — `quality.yml` (через `tests.yml`). Звіт — `api/target/pit-reports/index.html`.
+- Мутує класи, правила яких закріплені модульними тестами (`core.Pauses`, `Reading`, `ScreenTime`, `RateWindow`, `FeedbackRules`, `Emails`, `Analytics`, `MetaConversions`, `Secrets`, `mail.core.*`), а не Spring-контекст: так прогін займає ~20 с.
+- Базовий рівень 2026-11-23: 506 мутантів, знищено 73%, сила тестів 84%. 2026-12-09: 907 мутантів, знищено 84% (модульні тести `mail/core`: `ProgrammesRulesTest`, `DiscoverRulesTest`, `RhythmRulesTest`). Поріг — 80% (`mutationThreshold` у `pom.xml`): нижче — збірка падає. Піднімати разом із тестами; новий клас із модульними тестами додавати в `targetClasses`.
+
+#### Цикл нової фічі чи гри (Spec-First)
+
+1. Бізнес-специфікація `docs/specs/features/<фіча>.feature` з вимог із `docs/inbox/` → **зупинка до погодження власника**.
+2. Код API + кроки Cucumber (`@api`) → `mvn test` (з ArchUnit), PITest для нових правил.
+3. Код гри / сайту + кроки Playwright-BDD (`@ui`) → `npm run e2e -w @pulsar/game`.
+4. Усі сценарії зелені на обох рівнях → документи по місцях, оригінали в `docs/archive/<дата>/` (скіл `inbox-processor`).
+
+#### Знімок обличчя API (`ContractSnapshotTest`) і покриття (JaCoCo)
+
+Страховка для переміщень і рефакторингу, де поведінка не має змінитися (з 2026-12-09). `ContractSnapshotTest` записує у `api/src/test/resources/contract/`:
+
+- `routes.txt` — кожна адреса з методом і обробником (`Клас#метод`, без пакета);
+- `answers.txt` — що кожна адреса відповідає незнайомцю, батькам, дитині й власникові (статус + JSON; мінливе — токени, дати, ідентифікатори — замінено на `<v>`);
+- `texts.txt` — кожен текст кожною мовою так, як його віддає `MessageSource`.
+
+Він іде окремим запуском surefire (`<execution id="contract">`) у власній JVM і без лінивих бінів: інші тести змінюють `Env` для всієї JVM, а бін, що не створюється, має впасти тут, а не на першому запиті в проді. Якщо попередній запуск `mvn test` упав, цей не стартує — тоді його звіт у `target/` старий.
+
+Свідома зміна обличчя (нова адреса, новий текст): `mvn test-compile surefire:test@contract -Dsnapshot.update=true` у `api/`, переглянути diff файлів у git і закомітити разом із кодом. Diff, якого ти не чекав, — це помилка, а не привід оновити знімок.
+
+JaCoCo пише звіт після `mvn test`: `api/target/site/jacoco/index.html` (без порогу). На 2026-12-09: рядки 70 %, гілки 55 %; найслабше — `service/billing/subscription/` (17 %), листи `ProgrammeLetters`, `RhythmLetters`, `DiscoverLetters` (< 10 %). Великий рефакторинг такого класу — лише після тестів на нього.
+
+
+## 📄 docs/testing/research-tools.md
+
+### Дослідження: інструменти й скіли для перевірки розкладки (2026-12-11)
+
+Питання власника: чи є готові інструменти або скіли, які перевіряють, що сторінка правильно виглядає на різних екранах і що елементи (поля, кнопки) стоять де треба.
+
+Коротка відповідь: одного готового інструмента, який робить усе, немає. Є три види інструментів, і кожен закриває свою частину. Ми взяли по одному з кожного виду, а геометричні правила написали самі.
+
+#### Три види інструментів
+
+| Вид | Що робить | Приклади | Слабке місце |
+|---|---|---|---|
+| **Правила геометрії** | Перевіряє положення елементів одне відносно одного: «ці поля на одній лінії», «між ними 8 px», «на телефоні — одне під одним» | Galen Framework (Java + Selenium, власна мова специфікацій `aligned horizontally`) | Galen практично не розвивається (свіжих випусків не видно), потребує Selenium і окремих специфікацій на кожну сторінку |
+| **Порівняння знімків** | Знімає сторінку і порівнює з еталоном попіксельно; будь-яка зміна вигляду — сигнал | Playwright `toHaveScreenshot` (вбудовано, безкоштовно), BackstopJS, Argos, Percy, Applitools, Chromatic | Ловить **зміну**, а не **помилку**: якщо поле криве з самого початку, еталон теж кривий. Потрібна людина, що затвердить еталон |
+| **Доступність** | Перевіряє стандарти WCAG: контраст, назви кнопок, підписи полів, розмір цілей | axe-core (Deque), Lighthouse, Pa11y | Не перевіряє вирівнювання й вигляд |
+
+#### Скіли для Claude Code, які знайшлися
+
+| Скіл | Що робить | Висновок |
+|---|---|---|
+| `design-review` (OneRedOak/claude-code-workflows) | Агент через Playwright MCP проходить сторінку на 1440 / 768 / 375 px. Чеклист: потоки, стани кнопок, адаптивність (без горизонтальної прокрутки й накладань), вирівнювання й відступи, типографіка, WCAG 2.1 AA, порожні стани й помилки, консоль | Взяли **набір ширин і чеклист** (`ui-layout.md`, «Огляд дизайну»). Сам агент оцінює «на око» зі скриншотів: результат щоразу інший, а нам потрібна відтворювана перевірка |
+| `design-review-skill` (AslanMazhidov, MIT) | Знімки 1440×900, 768×1024, 375×812; типографіка, контраст, ритм, ієрархія, цілі < 44 px; пропонує CSS | Те саме: оцінка зі скриншотів. Один коміт, мало користувачів |
+| `web-design-reviewer` (practicalswan/agent-skills) | Візуальний QA запущеної сторінки, накладання й вихід за край на кількох ширинах, виправлення в CSS | Ідея правил «вихід за край» і «накладання» — взяли в `scan.ts` |
+| `visual-regression-tester`, `visual-regression-testing` (кілька авторів) | Обгортки над `toHaveScreenshot` | Playwright робить це сам, обгортка не потрібна |
+
+Сторонні скіли ми не ставили. Їхній код не перевірений, вони оцінюють «на око», а наш проєкт має правило відкривати картинки лише на прохання власника (`CLAUDE.md`, «Working economically»).
+
+#### Що взяли і чому
+
+| Частина | Інструмент | Чому |
+|---|---|---|
+| Пристрої й браузери | Playwright (уже є, 1.65): 8 профілів, Chromium + WebKit + Firefox | Безкоштовно, вже в проєкті, WebKit = Safari на iPhone |
+| Геометрія | Власний `game/e2e/layout/scan.ts` (ідеї Galen + правила з дизайн-оглядів) | Готового живого інструмента немає. Правила прості й однакові для будь-якого дизайну, тож їх не треба описувати для кожної сторінки окремо |
+| Доступність | `@axe-core/playwright` 4.14.1 (публічний npm) | Стандарт галузі, підтримується, має WCAG 2.2 (`target-size`) |
+| Вигляд | Playwright `toHaveScreenshot`, еталони локально на Mac (поза git, ~50 МБ) | Безкоштовно, без зовнішнього сервісу; затверджує власник |
+
+#### Що лишили на потім
+
+- **Хмарні ферми справжніх пристроїв** (BrowserStack, LambdaTest/TestMu, Sauce Labs). Справжні iPhone і Android, а не імітація. Платні. Варто, коли з'явиться скарга «на моєму телефоні не так», якої Playwright не відтворює.
+- **Сервіс перегляду знімків** (Argos, Percy). Зручне затвердження змін у pull request. Зараз власник дивиться звіт Playwright, і цього досить.
+- **Lighthouse** — швидкість сторінок на слабкому телефоні (імітація повільного процесора й мережі). Окрема тема (`ui-layout.md`, «Залізо»).
+
+#### Джерела
+
+- Galen Framework: https://github.com/galenframework/galen ; стаття автора: https://smashingmagazine.com/2016/06/the-art-of-layout-testing-with-galen-framework
+- OneRedOak design-review agent: https://raw.githubusercontent.com/OneRedOak/claude-code-workflows/main/design-review/design-review-agent.md
+- design-review-skill: https://github.com/AslanMazhidov/design-review-skill
+- web-design-reviewer: https://skills.sh/practicalswan/agent-skills/web-design-reviewer
+- Огляд інструментів порівняння знімків (від Argos, тож рейтинг упереджений): https://argos-ci.com/blog/best-visual-regression-testing-tools
+- Огляд інструментів візуального тестування (BrowserStack): https://www.browserstack.com/guide/top-visual-ui-testing-tools
+- Правило axe `target-size` (WCAG 2.2, 2.5.8): https://dequeuniversity.com/rules/axe/4.9/target-size
+
+
+## 📄 docs/testing/ui-layout.md
+
+### Розкладка на телефонах, планшеті й десктопах
+
+Перевірка, що сторінки для батьків і відвідувачів не «їдуть» на різних екранах і в різних браузерах. Порядок дій для Claude — скіл `qa-ui-layout`; правила того, як має бути, — скіл `pulsar-ui-rules`, розділ 8 «Розкладка».
+
+#### Що запускається
+
+```bash
+./scripts/test.sh here layout -y              # з pulsar-kids/: усі сторінки × усі пристрої (або npm run e2e:layout -w @pulsar/game)
+node e2e/layout/summary.mjs                   # з game/: зведення проблем
+npx playwright show-report playwright-report/layout   # з game/: звіт зі знімками (для власника)
+```
+
+| Файл | Що в ньому |
+|---|---|
+| `game/playwright.layout.config.ts` | Пристрої, сервери (API 4393, гра 4394, сайт 4392 — окремо від BDD-сценаріїв), налаштування знімків |
+| `game/e2e/layout/pages.ts` | Сторінки, які перевіряються, і як до кожної дійти |
+| `game/e2e/layout/scan.ts` | Геометричні правила (виконуються в браузері) |
+| `game/e2e/layout/layout.spec.ts` | На кожній сторінці: геометрія → axe-core → знімок |
+| `game/e2e/layout/summary.mjs` | Зведення результатів: кожна проблема один раз і на яких пристроях |
+| `game/e2e/layout/snapshots/<пристрій>/<сторінка>.png` | Еталонні знімки, поза git (~50 МБ: сторінки сайту до 10 000 px завдовжки); живуть на Mac власника |
+
+Як і BDD-сценарії, перевірка працює проти **справжнього** API на одноразовій базі PostgreSQL. Сторінки кабінету відкриваються після реєстрації нового акаунта (у тестах без Auth0).
+
+#### Пристрої
+
+| Назва | Екран, px | Рушій | Чому саме він |
+|---|---|---|---|
+| `iphone-se` | 375 × 667 | WebKit (Safari) | Найвужчий iPhone, який ще продається |
+| `iphone-15` | 393 × 659 | WebKit | Звичайний сучасний iPhone |
+| `galaxy-s8` | 360 × 740 | Chromium | 360 px — найвужчий поширений Android |
+| `pixel-7` | 412 × 839 | Chromium | Звичайний сучасний Android (на ньому йдуть BDD-сценарії) |
+| `ipad-mini` | 768 × 1024 | WebKit | Планшет; на iPad теж лише WebKit |
+| `desktop-chrome` | 1440 × 900 | Chromium | Звичайний ноутбук або монітор |
+| `desktop-safari` | 1440 × 900 | WebKit | Mac |
+| `desktop-firefox` | 1280 × 800 | Firefox | Третій рушій; менший ноутбук |
+
+На iPhone і iPad **кожен** браузер (навіть Chrome) працює на WebKit, тому телефони Apple перевіряються саме в ньому. Набір ширин 375 / 768 / 1440 — той самий, що в поширених дизайн-оглядах (`research-tools.md`).
+
+#### Сторінки
+
+| id | Що |
+|---|---|
+| `site-home`, `site-pricing`, `site-games` | Головна сайту, ціни, каталог ігор (українською) |
+| `parents-login`, `parents-signup` | Вхід батьків і реєстрація |
+| `parents-cabinet-first` | Кабінет одразу після реєстрації, без дітей |
+| `parents-child-form` | Вікно «Нова дитина» |
+| `parents-cabinet-child` | Кабінет з однією дитиною: усі групи налаштувань |
+| `parents-subscription` | Сторінка плану й підписки |
+
+Нова сторінка для батьків чи відвідувачів додається в `pages.ts` у тому ж завданні.
+
+#### Звідки відомо, «як має бути»
+
+Перевірка спирається на чотири джерела, від найсуворішого до найм'якшого.
+
+**1. Правила, які тримаються за будь-якого дизайну (інваріанти).** Не треба знати задум дизайнера, щоб сказати, що це помилка:
+- сторінка не гортається вбік на телефоні (WCAG 1.4.10 «Reflow»);
+- поля, що стоять поруч, мають однаковий верх і висоту (інакше око бачить «сходинку»);
+- кнопки поруч в одному ряду однакової висоти;
+- дві кнопки чи поля не лежать одне на одному;
+- текст не обрізаний рамкою без «…»;
+- ціль для пальця не менша за 24 px, якщо поруч є інша ціль (WCAG 2.5.8, рівень AA).
+
+Порушення будь-якого з них — **помилка**, і тест падає. Ці правила міряє `scan.ts`.
+
+**2. Стандарти.** WCAG 2.2 AA (W3C) через axe-core: контраст тексту 4.5 : 1, назви кнопок, підписи полів, розмір цілей. Apple Human Interface Guidelines (ціль 44 pt) і Material Design 3 (48 dp) — зручний розмір цілі для дорослих. Для дитини — 56 px (`CLAUDE.md`, «Conventions»). Порушення AA рівня `serious`/`critical` — помилка; менше за зручний розмір — попередження.
+
+**3. Правила власника.** Те, що власник уже виправляв на скриншотах (скіл `pulsar-ui-rules`): поля поруч у два стовпці, пояснення під «?», до трьох карток в один ряд тощо. Розділ 8 цього скіла описує розкладку загалом (підпис над полем, один стовпець на телефоні, ширина поля за довжиною відповіді). Це правила для того, хто **пише** інтерфейс. Ті з них, що міряються, перевірка ловить через правила з пункту 1.
+
+**4. Затверджений вигляд.** Знімок кожної сторінки на кожному пристрої, який власник подивився й затвердив. Далі будь-яка зміна вигляду понад 1 % пікселів — сигнал: або це помилка, або свідома зміна, і тоді знімок оновлюється з дозволу власника. Знімок ловить **зміну**, а не помилку, тому він останній у списку: кривий з самого початку знімок не допоможе, а правила з пункту 1 допоможуть.
+
+Чого не може жодне з джерел: сказати, що дизайн **гарний**. Це вирішує власник, переглядаючи знімки.
+
+#### Правила `scan.ts` докладно
+
+| Правило | Рівень | Як міряється | Допуск |
+|---|---|---|---|
+| `page-overflow` | помилка | ширина документа більша за екран; називає найзовнішні елементи, що виходять за правий край (крім тих, що всередині свідомої прокрутки чи обрізання) | 1 px |
+| `field-row` | помилка | кожна пара полів (`input`, `select`, `textarea`, `[role=combobox]`), що стоять поруч по горизонталі: різниця верху або висоти | 1 px |
+| `button-row` | помилка | кожна пара кнопок з одним батьком, що стоять поруч: різниця верху або висоти | 1 px |
+| `overlap` | помилка | перетин двох цілей (посилання, кнопки, поля) більший за 2 × 2 px, коли жодна не всередині іншої. Не рахуються: поле в одному `label` з іншою ціллю; плаваюча (`fixed`/`sticky`) ціль над звичайною | 2 px |
+| `clipped-text` | помилка | у блока з власним текстом `overflow: hidden`, а текст ширший або вищий за блок, і немає «…» чи `line-clamp` | 1 px |
+| `tap-target` | помилка / попередження | лише на сенсорних екранах: < 24 px і сусід ближче за 12 px від центру — помилка; < 44 px (дорослі) чи 56 px (дитина) — попередження. Посилання в реченні не рахуються (виняток WCAG) | — |
+
+Коли відкрите вікно (`role=dialog`), перевіряється лише воно: те, що під ним, людина не бачить.
+
+#### Перший прогін (2026-12-11)
+
+9 сторінок × 8 пристроїв = 72 прогони, 31–33 різні проблеми (від прогону до прогону трохи різниться: футер на межі допуску). Головне:
+
+| Де | Що | Пристрої | Причина |
+|---|---|---|---|
+| Кабінет з дитиною, «Профіль» | **Поле «Ім'я дитини» на 3 px вище, ніж «Нік» і «PIN» поруч** (`field-row`) | десктопи Chrome, Firefox | У підписах «Нік» і «PIN» є кнопка «?» (20 px), у підпису «Ім'я» — немає, тож їхній рядок підпису вищий. Саме такі «інпути не в одну лінію» помітив власник |
+| Кабінет з дитиною | Кнопка «Видалити Оля» (×) лежить на кнопці «Редагувати Оля» (`overlap`, 30 × 30 px) | десктопи, Android | Значок видалення на кутку картки, яка сама є кнопкою |
+| Кабінет з дитиною | Недостатній контраст тексту (axe `color-contrast`, 5 місць: `activeTag`, `glow`, активна вкладка) | усі | Світлий текст на світлому/яскравому тлі |
+| Кабінет з дитиною | Видима назва картки дитини не входить у її назву для читача екрана (axe `label-content-name-mismatch`) | усі | `aria-label` «Редагувати Оля» замість видимого тексту |
+| Кабінет (усі стани) | «Політика конфіденційності», «Умови користування», «Видалити акаунт» у футері — 21 px заввишки і близько одне до одного (`tap-target`, axe `target-size`) | телефони | Дрібні посилання без відступів |
+| Кабінет | Кнопка «?» — 20 × 20 px (`tap-target`) | телефони | Розмір значка «?» |
+| Сайт (усі сторінки) | «Контакти», «Ціни» у футері — 15–16 px заввишки (`tap-target`, axe `target-size`) | телефони | Те саме |
+| Сайт (усі сторінки) | Кнопка мов має `aria-label` «Мова сайту», а видно «🌐 UK» (axe `label-content-name-mismatch`) | усі | Назва для читача екрана не містить видимого тексту |
+| Сайт, ціни | Перемикачі планів 22 × 22 px (`tap-target`) | телефони | Розмір радіокнопки |
+
+Чого **не** знайшлося на жодному пристрої: горизонтальної прокрутки, обрізаного тексту, кнопок різної висоти в одному ряду.
+
+Знімки першого прогону записані як кандидати в `game/e2e/layout/snapshots/` і чекають, поки власник їх подивиться. Зміни, щоб виправити знайдене, ще не внесено.
+
+#### Залізо
+
+Playwright імітує пристрій: розмір екрана, щільність пікселів (2× / 3×), дотик замість миші, рядок браузера, рушій (WebKit, Chromium, Firefox). Для **розкладки** цього досить: верстка залежить саме від цього.
+
+Чого імітація не дає:
+- **швидкість слабкого телефона.** Chromium вміє сповільнити процесор (у 4–6 разів) і мережу, і так можна поміряти час до першої дії на «бюджетному Android». Це окрема перевірка швидкості, не розкладки (Lighthouse або Playwright з CDP), її ще немає;
+- **справжній Safari на справжньому iPhone**: WebKit у Playwright близький, але не ідентичний (системні шрифти, клавіатура, що наїжджає на поле, «чубчик», жести). Справжні пристрої дають хмарні ферми (BrowserStack, LambdaTest/TestMu, Sauce Labs), вони платні;
+- **графіка WebGL** (шлях дитини, хаб) на слабкій відеокарті.
+
+#### Що далі
+
+1. Власник дивиться знімки першого прогону → вони стають еталоном. Якщо еталон треба ділити між комп'ютерами, тоді Git LFS.
+2. Виправити знайдене (таблиця вище) → перевірка стає зеленою, тоді будь-яка нова помилка розкладки валить тест.
+3. ~~Додати перевірку в CI~~ — зроблено 2026-12-11: `tests.yml`, 4 машини за групами пристроїв + зведення в Summary; запускається `scripts/test.sh github layout` або «Тести+» у деплої. Знімки в CI не порівнюються (Linux малює шрифти інакше), лише геометрія й axe.
+4. Дитячі екрани (хаб, гра, шлях, «Мій світ») — з порогом цілі 56 px. Потрібен спосіб увійти дитиною в тесті.
+5. Інші мови: польські тексти найдовші, а переповнення найчастіше дає саме довге слово. Параметр мови для прогону.
+6. Перевірка швидкості на «слабкому Android» (див. «Залізо»).
 

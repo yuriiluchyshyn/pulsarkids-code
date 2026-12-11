@@ -107,7 +107,7 @@ description: Як Pulsar Kids (WonderKids) опрацьовує нові док�
 
 - Роби все погоджене за один прохід, не зупиняючись між пунктами.
 - Дотримуйся `CLAUDE.md`. Тексти — трьома мовами.
-- **Spec-first:** нова фіча чи гра — спершу `.feature` у `docs/specs/features/` і зупинка до approve власника; потім код і кроки (`@api` — `api/…/bdd/*Steps.java`, `@ui` — `game/e2e/steps/`), `docs/architecture/testing.md`.
+- **Spec-first:** нова фіча чи гра — спершу `.feature` у `docs/specs/features/` і зупинка до approve власника; потім код і кроки (`@api` — `api/…/bdd/*Steps.java`, `@ui` — `game/e2e/steps/`), `docs/testing/business-specs-and-code.md`.
 - Перевірка (з `pulsar-kids/`): `npm run build`, `npm test`, `npm run check:content` (ігри), `(cd api && mvn test)` (API + `@api` + ArchUnit), `npm run e2e -w @pulsar/game` (`@ui`), `(cd game && npm run catalog)` (картка гри чи її завдання); нове правило в класі з модульними тестами — PITest (`testing.md`).
 - Тест не проходить — виправ або чесно скажи з виводом.
 - **Не деплой і не комітить** без окремого прохання.

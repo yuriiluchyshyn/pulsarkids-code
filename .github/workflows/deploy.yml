@@ -13,8 +13,9 @@
 # A push whose head commit says «Deploy: dev» (scripts/deploy.sh, «dev» chosen) is only checked — what
 # changed in it — and deployed nowhere; «Deploy: prod» or «Deploy: dev, prod», or no such line, deploys.
 # A part is deployed only when its checks passed; the API goes first, so the front ends never call an endpoint
-# that is not there yet. The tests and the builds run side by side (web-tests, web, api, api-tests), each a job of
-# its own; scripts/deploy.sh shows them live with the time left (scripts/aws/run-progress.mjs). The server's variables (/etc/pulsar/api*.env) and the Caddyfile are not touched here.
+# that is not there yet. The tests and the builds run side by side (web, api, and the checks of tests.yml — each a job
+# of its own); a head commit's «Checks: e2e layout» line (scripts/deploy.sh, «Тести+») adds the browser checks to
+# what the deploy waits for; scripts/deploy.sh shows them live with the time left (scripts/aws/run-progress.mjs). The server's variables (/etc/pulsar/api*.env) and the Caddyfile are not touched here.
 #
 # Settings (repository → Settings → Secrets and variables → Actions):
 #   secret   DEPLOY_SSH_KEY        private key of the server's user ubuntu (made for GitHub only)
@@ -40,6 +41,10 @@ on:
         description: Що — auto (що змінилось з останнього деплою) або site game api через пробіл
         type: string
         default: auto
+      checks:
+        description: Ще перевірки, на які деплой чекає — e2e layout (порожньо — лише звичайні)
+        type: string
+        default: ''
 
 concurrency:
   group: >-
@@ -64,6 +69,7 @@ jobs:
       game: ${{ steps.plan.outputs.game }}
       api: ${{ steps.plan.outputs.api }}
       deploy: ${{ steps.plan.outputs.deploy }}
+      suites: ${{ steps.plan.outputs.suites }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -85,6 +91,7 @@ jobs:
           HEAD_MESSAGE: ${{ github.event.head_commit.message }}
           IN_ENV: ${{ inputs.environment }}
           IN_PARTS: ${{ inputs.parts }}
+          IN_CHECKS: ${{ inputs.checks }}
           HOST: ${{ vars.DEPLOY_HOST }}
         run: |
           # The parts changed between a commit and HEAD; an unknown commit (none, «local», lost) — all of them.
@@ -134,7 +141,18 @@ jobs:
           else
             parts=" $mode "
           fi
+          # The checks (tests.yml): unit for the site and the game, api for the API, and what the head commit's
+          # «Checks: e2e layout» line (scripts/deploy.sh, «Тести+») or the dispatch's `checks` asks for on top.
+          if [ "$EVENT" = workflow_dispatch ]; then extra="$IN_CHECKS"
+          else extra="$(grep -iE '^checks:' <<<"$HEAD_MESSAGE" | tail -1 | cut -d: -f2- || true)"; fi
+          suites=""
+          case "$parts" in *" site "*|*" game "*) suites="unit" ;; esac
+          case "$parts" in *" api "*) suites="$suites api" ;; esac
+          for x in $extra; do case " e2e layout pitest content types " in *" $x "*) suites="$suites $x" ;; esac; done
+          suites="${suites# }"
+          [ -z "$extra" ] || echo "Extra checks asked for: $extra"
           {
+            echo "suites=$suites"
             echo "env=$env"
             echo "deploy=$deploy"
             echo "site_url=$site_url"
@@ -143,23 +161,6 @@ jobs:
               case "$parts" in *" $p "*) echo "$p=true" ;; *) echo "$p=false" ;; esac
             done
           } | tee -a "$GITHUB_OUTPUT"
-
-  web-tests:
-    needs: plan
-    if: needs.plan.outputs.site == 'true' || needs.plan.outputs.game == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      # The tests of the site read the pages' dates from git as the build does.
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm test
 
   web:
     needs: plan
@@ -217,9 +218,10 @@ jobs:
           java-version: 21
           cache: maven
       # The tests start a PostgreSQL of their own (embedded), never a real database. Those that ask Stripe's
-      # sandbox are the long ones: api-tests, beside this job.
+      # sandbox are the long ones: tests.yml's api-tests, in the checks job beside this one. The contract snapshot
+      # runs in its own surefire execution (api/pom.xml), so the default one leaves it out.
       - name: Quick tests, the jar
-        run: mvn -B -q verify '-Dtest=!ApiTest' '-Dcucumber.filter.tags=@api and not @stripe and not @wip'
+        run: mvn -B -q verify '-Dtest=!ApiTest,!ContractSnapshotTest' '-Dcucumber.filter.tags=@api and not @stripe and not @wip' -Dsurefire.failIfNoSpecifiedTests=false
         working-directory: api
       - uses: actions/upload-artifact@v4
         with:
@@ -227,62 +229,19 @@ jobs:
           path: api/target/pulsar-api.jar
           retention-days: 3
 
-  # What asks Stripe's sandbox. Each job has a database of its own and makes (and deletes) its own customers. A scenario
-  # of paying spends ~11 s on sandbox round trips, so they are split by feature file into three jobs (~20 scenarios,
-  # ~2–3 requests a second each — four jobs stay far below the sandbox's 25). promo-codes.feature uses fixed code
-  # texts: it stays whole in one job. Every feature file with @stripe must be in one `features` list — the guard fails.
-  api-tests:
+  # Every test a deploy waits for, each job on a machine of its own (tests.yml): unit (site, game), api (ApiTest and
+  # the scenarios of paying; its quick tests are the api job's, beside), and what «Checks:» asks for on top.
+  checks:
     needs: plan
-    if: needs.plan.outputs.api == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: ApiTest
-            args: -Dtest=ApiTest
-          - name: scenarios of paying 1
-            features: showcase-offers engagement-letters plan-offer funnel-events
-          - name: scenarios of paying 2
-            features: admin-gift subscription-cancel four-plans
-          - name: scenarios of paying 3
-            features: plan-change promo-codes email-demo-access subscription-withdrawal founders
-    name: api-tests (${{ matrix.name }})
-    env:
-      STRIPE_SANDBOX_KEY: ${{ secrets.STRIPE_SANDBOX_KEY }}
-    steps:
-      - if: env.STRIPE_SANDBOX_KEY == ''
-        run: echo "::warning::STRIPE_SANDBOX_KEY is not set — the tests of paying are passed over (scripts/aws/github-ci-setup.sh stripe)"
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-          cache: maven
-      - name: Every feature file of paying is in a job
-        if: matrix.features
-        run: |
-          all=" showcase-offers engagement-letters plan-offer funnel-events admin-gift subscription-cancel four-plans plan-change promo-codes email-demo-access subscription-withdrawal founders "
-          missing=0
-          for f in $(grep -l '@stripe' docs/specs/features/*.feature); do
-            name=$(basename "$f" .feature)
-            case "$all" in *" $name "*) ;; *) echo "::error::$f has @stripe scenarios but is in no 'scenarios of paying' job (deploy.yml)"; missing=1 ;; esac
-          done
-          exit $missing
-      - name: ${{ matrix.name }}
-        if: matrix.args
-        run: mvn -B -q test ${{ matrix.args }}
-        working-directory: api
-      - name: ${{ matrix.name }}
-        if: matrix.features
-        run: |
-          list=$(for f in ${{ matrix.features }}; do printf '../docs/specs/features/%s.feature,' "$f"; done)
-          mvn -B -q test -Dtest=BddTest "-Dcucumber.filter.tags=@api and @stripe and not @wip" "-Dcucumber.features=${list%,}"
-        working-directory: api
+    if: needs.plan.outputs.suites != ''
+    uses: ./.github/workflows/tests.yml
+    with:
+      suites: ${{ needs.plan.outputs.suites }}
+      api_quick: 'no'
+    secrets: inherit
 
   deploy:
-    needs: [plan, web-tests, web, api, api-tests]
+    needs: [plan, web, api, checks]
     # Skipped checks (a part that did not change) are fine; failed ones stop everything.
     if: >-
       always() && needs.plan.result == 'success' && needs.plan.outputs.deploy == 'true'

@@ -29,27 +29,56 @@
   stroke-dasharray: 3 7;
 }
 
+.across,
+.upDown {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: 1s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate both;
+}
+
+.across {
+  animation-name: across;
+}
+
+.upDown {
+  animation-name: up-down;
+}
+
 .planet {
   position: absolute;
   left: 0;
   top: 0;
   display: block;
-  offset-rotate: 0deg;
-  offset-anchor: center;
-  animation: orbit linear infinite;
+  translate: -50% -50%;
 }
 
-@keyframes orbit {
+/* A sine glide each way: together a turn along the ellipse, moving only `translate`. */
+@keyframes across {
   from {
-    offset-distance: 0%;
+    translate: calc(var(--rx) * -1) 0;
   }
   to {
-    offset-distance: 100%;
+    translate: var(--rx) 0;
+  }
+}
+
+@keyframes up-down {
+  from {
+    translate: 0 calc(var(--ry) * -1);
+  }
+  to {
+    translate: 0 var(--ry);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .planet {
+  .across,
+  .upDown {
     animation: none;
+  }
+
+  .across {
+    translate: calc(var(--rx) * -1) 0;
   }
 }

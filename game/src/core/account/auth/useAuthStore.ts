@@ -22,7 +22,31 @@ import { isStale, markAuth, wipeDevice } from './wipe';
  * overwrite each other (the cabinet's «Відкрити гру дитини» hands a child's session to the game's tab).
  */
 const AUTH_STORAGE_KEYS = { kid: 'wonderkids-auth-kid-v1', other: 'wonderkids-auth-v1' } as const;
-const AUTH_STORAGE_KEY = getPortal() === 'kid' ? AUTH_STORAGE_KEYS.kid : AUTH_STORAGE_KEYS.other;
+/** The fragment the parent cabinet opens the child portal with: `#child=<token>`. */
+export const CHILD_HANDOFF = '#child=';
+
+/** A tab of a developer's machine that plays as a child (sessionStorage: kept over reloads, never shared by tabs). */
+const KID_TAB = 'wonderkids-kid-tab';
+
+/**
+ * Where this tab keeps its session. On a developer's machine both portals are one origin and one app, so a tab
+ * opened to play as a child (`#child=` from the cabinet, or a demo handed over outside `/parent`) keeps its session
+ * in the child portal's key, as it would on `/play`: the cabinet's session in another tab stays the parents'.
+ */
+function storageKeyOfTab(): string {
+  const portal = getPortal();
+  if (portal === 'kid') return AUTH_STORAGE_KEYS.kid;
+  if (portal !== 'dev' || typeof window === 'undefined') return AUTH_STORAGE_KEYS.other;
+  try {
+    const { hash, pathname } = window.location;
+    if (hash.startsWith(CHILD_HANDOFF) || (hash.startsWith(DEMO_HANDOFF) && !pathname.startsWith('/parent'))) sessionStorage.setItem(KID_TAB, '1');
+    return sessionStorage.getItem(KID_TAB) ? AUTH_STORAGE_KEYS.kid : AUTH_STORAGE_KEYS.other;
+  } catch {
+    return AUTH_STORAGE_KEYS.other;
+  }
+}
+
+const AUTH_STORAGE_KEY = storageKeyOfTab();
 
 /** The accounts whose sessions this device keeps — of either portal (they share one origin). */
 function storedAccounts(): number[] {
@@ -316,8 +340,24 @@ export function watchSession(): void {
   });
 }
 
-/** The fragment the parent cabinet opens the child portal with: `#child=<token>`. */
-export const CHILD_HANDOFF = '#child=';
+/**
+ * The parents' session of this device: this tab's own when it is a parent's, otherwise the one the cabinet keeps in
+ * its own key on the same origin (a child's session opens no other profile without its code). Null when there is none.
+ */
+export function parentsToken(): string | null {
+  const { token, childId, user } = useAuthStore.getState();
+  if (token && childId === null) return token;
+  try {
+    const saved = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEYS.other) ?? 'null')?.state as
+      | { token?: unknown; childId?: unknown; user?: { id?: unknown } }
+      | undefined;
+    if (typeof saved?.token !== 'string' || saved.childId) return null;
+    return user?.id === undefined || saved.user?.id === user.id ? saved.token : null;
+  } catch {
+    return null;
+  }
+}
+
 
 /**
  * A parent opened this tab from the cabinet to play as one of their children
@@ -404,7 +444,7 @@ export function adoptDemoHandoff(): void {
  * session, on the child's portal, stays. Answers the demo's address, to fill in on Auth0's form.
  */
 export function letParentsSessionGo(): string {
-  if (getPortal() !== 'kid') {
+  if (AUTH_STORAGE_KEY !== AUTH_STORAGE_KEYS.kid) {
     const email = useAuthStore.getState().user?.email ?? '';
     useAuthStore.getState().expire();
     return email;

@@ -1,0 +1,21 @@
+import type { PathLayoutInput, PathNodeLayout } from '@/core/child/progress/pathLayout';
+import type { ResidentDef } from '@/core/child/world/world';
+import type { PathViewConfig } from '@/core/app/hub/pathConfig';
+
+/** What the star path takes (`StarPathMap`). */
+export interface StarPathMapProps {
+  input: Omit<PathLayoutInput, 'viewportWidth'>;
+  /** The resident this game brings (of its kind, from the child's planet). */
+  resident?: ResidentDef;
+  selected: number;
+  onSelect: (step: number) => void;
+  /** The words for a star, read by a screen reader. */
+  labelOf: (node: PathNodeLayout) => string;
+}
+
+/** The left edge of the screen's column, where the corner buttons on the left stand (a full-width page: the screen's corner). */
+export const cornerOf = (view: PathViewConfig) =>
+  view.page.maxWidth ? `max(14px, calc((100vw - ${view.page.maxWidth}px) / 2 + 14px))` : 'max(14px, env(safe-area-inset-left))';
+
+/** The four-pointed sparkle (viewBox 0 0 24 24). */
+export const SPARKLE_D = 'M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z';

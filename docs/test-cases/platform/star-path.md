@@ -1,7 +1,7 @@
 # Зоряна стежка гри
 
 Область: platform
-Код: `game/src/pages/child/PathPage.tsx`, `game/src/components/hub/StarPathMap.tsx`, `game/src/components/hub/PathNode.tsx`, `game/src/core/child/progress/pathLayout.ts`
+Код: `game/src/pages/child/PathPage.tsx`, `game/src/components/hub/StarPathMap.tsx`, `game/src/components/hub/pathGL/`, `game/src/core/child/progress/pathLayout.ts`
 Опис: `docs/architecture/star-path.md`
 
 ## TC-PATH-001 — шлях відкривається на весь екран
@@ -68,3 +68,18 @@
   - Прокрутка плавна, без «дірок».
   - Зліва внизу з'являється міні-аватар зі стрілкою; дотик плавно повертає до поточної зірки.
 - **Автоматизація:** `game/tests/pathLayout.test.ts` (вікно сходинок)
+
+## TC-PATH-006 — стежка на відеокарті: плавна прокрутка на телефоні
+
+- **Пріоритет:** P1
+- **Тип:** manual
+- **Мова:** усі
+- **Кроки:**
+  1. Відкрити шлях гри на iPhone (Safari і вбудований браузер Instagram) та на Android (Samsung).
+  2. Швидко гортати стежку вгору й униз, з інерцією.
+- **Очікування:**
+  - Прокрутка плавна, стежка йде за пальцем без смикання; дорога світиться м'якими нерівними краями, без сходинок і складок на вигинах.
+  - Зірки з цифрами, нагороди, аватар і перспектива на місці; дотик до пройденої зірки ставить білу обвідку, зірка під пальцем трохи меншає.
+  - Після згортання браузера на кілька хвилин і повернення стежка на місці (WebGL відновився).
+- **Автоматизація:** `game/tests/pathSprites.test.ts` (порядок і вигляд спрайтів)
+

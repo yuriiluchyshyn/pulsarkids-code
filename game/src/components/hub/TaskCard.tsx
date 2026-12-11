@@ -144,7 +144,7 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
 
       {!free && !journal && !locked && (
         <span className={styles.progress} aria-hidden>
-          <span className={styles.progressFill} style={{ width: `${(share * 100).toFixed(1)}%` }} />
+          <span className={styles.progressFill} style={{ transform: `scaleX(${share.toFixed(3)})` }} />
         </span>
       )}
 

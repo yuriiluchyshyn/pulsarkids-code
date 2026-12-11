@@ -384,9 +384,8 @@ async function pull() {
   return got;
 }
 
-// ---------- push: docs/ and .claude/ → Drive ----------
+// ---------- push: the Gemini notebooks → Drive ----------
 
-/** Shows how far a long job is: done / all, per cent and about how long is left. One line, redrawn on a terminal. */
 // One live line for scripts/deploy.sh (PULSAR_LIVE_PROGRESS=1): what every part of the push is on, «▶ …», printed at
 // most every 0.7 s; deploy.sh shows the last such line of its log beside the step's time.
 const LIVE = process.env.PULSAR_LIVE_PROGRESS === '1';

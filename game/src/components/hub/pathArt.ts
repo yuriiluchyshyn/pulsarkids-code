@@ -3,7 +3,8 @@ import { gameFile } from '@/core/app/portal';
 /**
  * Drawn pictures of the star path (`public/path/<id>.webp`, transparent): the stars and what waits beside them.
  * Made in Kling as one 3×3 sheet on chroma green, keyed out and cut by `scripts/card-art/cut-sheet.mjs`.
- * A picture not in `ART` yet is drawn in code instead (`PathNode`, `StarPathMap`, `PathPage`).
+ * The path's pictures go into the WebGL atlas (`pathGL/atlas.ts`); a picture not in `ART` is left out there.
+ * `play` is the round play button of `PathPage` (drawn in code until it is cut).
  */
 export type PathArtId =
   | 'star' // a passed step: glossy gold

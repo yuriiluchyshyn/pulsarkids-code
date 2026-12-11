@@ -67,7 +67,7 @@
 | Логи API | `./scripts/aws/deploy-prod.sh logs` (dev: `deploy-dev.sh logs`) |
 | Зайти на сервер | `./scripts/aws/deploy.sh prod ssh` або Session Manager з дашборду |
 | База | на сервері: `sudo -u postgres psql pulsar` |
-| Бізнес-специфікації в браузері, мутаційні тести | GitHub → Actions → Quality (`quality.yml`); локально `npm run e2e -w @pulsar/game`, `mvn -Ppitest …` ([`testing.md`](testing.md)) |
+| Бізнес-специфікації в браузері, мутаційні тести | GitHub → Actions → Quality (`quality.yml`); локально `npm run e2e -w @pulsar/game`, `mvn -Ppitest …` ([`testing/business-specs-and-code.md`](../testing/business-specs-and-code.md)) |
 | Бекапи бази | GitHub → Actions → Database backup; `node scripts/docs-sync.mjs backup-list` ([`backups.md`](backups.md)) |
 | Результат деплою з Actions | GitHub → репозиторій `yuriiluchyshyn/wonderkids` (локально `pulsar-kids/`) → Actions → Deploy |
 | Оплата | Stripe Dashboard; адмінка → Billing (`GET /api/admin/billing`) |

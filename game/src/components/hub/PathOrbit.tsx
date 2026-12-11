@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { usePathView } from '@/core/app/hub/usePathView';
 import styles from './PathOrbit.module.css';
 
 /**
  * A faint orbit on the sky of the path screen, with a little planet going round it (`orbit` of `pathConfig.ts`). It stands
- * still while the path scrolls. The planet runs along the ellipse by `offset-path`; where a browser lacks it, the
- * planet simply rests on the orbit.
+ * still while the path scrolls. The planet runs along the ellipse by two compositor-only moves: a sine glide
+ * across (rx) and one up and down (ry) a quarter turn later.
  */
 export function PathOrbit() {
   const view = usePathView();
@@ -77,13 +77,19 @@ export function PathOrbit() {
         )}
         {planet.show && (
           <span
+            className={styles.across}
+            style={{ '--rx': `${rx}px`, animationDuration: `${planet.secondsPerTurn / 2}s` } as CSSProperties}
+          >
+           <span
+            className={styles.upDown}
+            style={{ '--ry': `${ry}px`, animationDuration: `${planet.secondsPerTurn / 2}s`, animationDelay: `${-planet.secondsPerTurn / 4}s` } as CSSProperties}
+           >
+           <span
             className={styles.planet}
             style={{
               width: planet.size,
               height: planet.size,
               opacity: planet.opacity,
-              offsetPath: `path('${ellipse}')`,
-              animationDuration: `${planet.secondsPerTurn}s`,
             }}
           >
             <svg viewBox="0 0 40 40" width="100%" height="100%">
@@ -98,6 +104,8 @@ export function PathOrbit() {
               <circle cx="20" cy="20" r="11" fill="url(#path-orbit-planet)" />
               <ellipse cx="20" cy="21" rx="18" ry="4.5" fill="none" stroke="#fde8b0" strokeWidth="1.6" opacity="0.8" transform="rotate(-18 20 21)" />
             </svg>
+          </span>
+           </span>
           </span>
         )}
       </div>
