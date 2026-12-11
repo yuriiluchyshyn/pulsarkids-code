@@ -1,0 +1,51 @@
+# docs/ and .claude/skills/ → the team repository yuriiluchyshyn/pulsar-team (projects/project_docs, projects/project_skills)
+# on every push to main that touches them (scripts/team-docs-sync.sh, docs/architecture/docs-sync.md).
+#
+# Secret TEAM_REPO_DEPLOY_KEY: the private half of a deploy key of pulsar-team with write access — it can write
+# to that one repository and nothing else. Without it the run says so and does nothing.
+name: Docs to the team repository
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - '.claude/skills/**'
+      - 'scripts/team-docs-sync.sh'
+  workflow_dispatch:
+
+concurrency:
+  group: team-docs
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy key present?
+        id: key
+        env:
+          KEY: ${{ secrets.TEAM_REPO_DEPLOY_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::warning::TEAM_REPO_DEPLOY_KEY is not set — nothing copied."; echo "ok=false" >> "$GITHUB_OUTPUT"; else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.ok == 'true'
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.ok == 'true'
+        with:
+          repository: yuriiluchyshyn/pulsar-team
+          ssh-key: ${{ secrets.TEAM_REPO_DEPLOY_KEY }}
+          path: team
+      - name: Copy and commit
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          scripts/team-docs-sync.sh team
+          cd team
+          git add -A projects
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898699+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "projects: docs and skills from wonderkids ${GITHUB_SHA::7}"
+          git push
