@@ -90,6 +90,9 @@ node tools/contact-sheet.mjs out <id1> … <id9>    # out/contact.jpg
 - Ті самі аркуші дають і значки інтерфейсу: `game/public/icons/<id>.webp` (до 256 px). 2026-12-11 — `ufo`
   (вхід у «Мій світ», екрани входу), `key` (ключі знань), `star` (артефакт теми «Галактика»), `resident`
   (лічильник мешканців у хабі).
+- Ключ `icons/key.webp` — не з аркуша: простий золотий ключ (кільце з дірою, стрижень, два зубці), намальований
+  вручну в `scripts/card-art/key.svg` (власник забракував «замковий» ключ з аркуша, 2026-12-11). Змінити →
+  правиш SVG, потім `rsvg-convert -w 256 -h 256 key.svg -o key.png && cwebp -q 92 key.png -o game/public/icons/key.webp`.
 - Показує їх `game/src/components/art/ArtIcon.tsx`: `<ArtIcon id="key" />` (розмір = 1em тексту) і
   `<ArtifactIcon artifact={theme.artifact} />` — картинка, якщо в темі є `artifact.icon`, інакше емодзі. Новий
   значок = файл + id у `ArtIconId` (`core/theme/theme.types.ts`) + рядок у `FILES`.

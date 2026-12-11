@@ -1,7 +1,7 @@
 import { ArtifactIcon } from '@/components/art/ArtIcon';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSound } from '@/core/audio/useSound';
 import { useGameLang, useT, type T } from '@/core/translator';
@@ -19,6 +19,7 @@ import { PlanetArt } from '@/components/templates/PlanetArt';
 import { Globe } from './Globe';
 import { ThingArt } from './art/WorldArt';
 import { SolarSystem } from './SolarSystem';
+import { giftsOf } from '@/core/child/world/friendGifts';
 import { RAD, itemPlace, type Place } from './places';
 import { useGestures } from './useGestures';
 import styles from './PlanetView.module.css';
@@ -81,6 +82,8 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
   const [view, setView] = useState({ yaw: 0, pitch: 12 * RAD });
   const [zoom, setZoom] = useState(1);
   const [full, setFull] = useState(false);
+  // The chip of the shelf the child went to last.
+  const [shelf, setShelf] = useState<'building' | 'decor' | 'gifts'>('building');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [justBuilt, setJustBuilt] = useState<string | null>(null);
   // The "what this planet asks for" sheet, raised by tapping a planet of the system.
@@ -328,6 +331,11 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
       act: play_,
     },
   ];
+  const shelves = [
+    { id: 'building' as const, icon: '🏗️', label: t('world.shop.buildings'), count: items.filter((s) => s.item.kind === 'building').length, anchor: 'world-buildings' },
+    { id: 'decor' as const, icon: '🌷', label: t('world.shop.decor'), count: items.filter((s) => s.item.kind === 'decor').length, anchor: 'world-decor' },
+    { id: 'gifts' as const, icon: '🎁', label: t('world.shop.gifts'), count: giftsOf(world.planet, gameLang).length, anchor: 'friend-gifts' },
+  ];
   const need = needChips.find((c) => c.id === needId) ?? null;
   const needsTitle = !world.open
     ? t('world.needs.first', { planet: gate.name })
@@ -343,29 +351,41 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
   const hintText = hint(t, world);
 
   return (
+    <>
     <section className={styles.card}>
+      {/* The planet being looked at: its picture, its name, where it is on the way to the Sun. */}
       <header className={styles.head}>
+        <span className={styles.thumb} aria-hidden>
+          <PlanetArt id={world.planetId} />
+        </span>
         <h2 className={styles.title}>
-          <span className="emoji" aria-hidden>
-            {theme.icon}
-          </span>{' '}
           {world.planetName}
-          <small className={styles.where}>{galaxyName(gameLang)}</small>
+          <small className={styles.where}>
+            {galaxyName(gameLang)} • {t('world.planet.ordinal', { n: world.planet, total: PLANET_COUNT })}
+          </small>
         </h2>
-        <span className={styles.purse} aria-label={t('world.purse', { balance })}>
+        <span className={styles.badge}>
           <span className="emoji" aria-hidden>
-            <ArtifactIcon artifact={theme.artifact} />
+            ✨
           </span>{' '}
-          {balance}
+          {t('world.planet.badge', { n: world.planet })}
         </span>
       </header>
 
       {/* The solar system: eight planets on the way to the Sun. */}
       <div className={styles.system} role="group" aria-label={t('world.system.label')}>
-        {world.system.map((p) => (
+        {/* The orbit the planets sit on, with a faint one either side of it. */}
+        <svg className={styles.orbit} viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden>
+          <path d="M-10 30 Q200 -6 410 30" />
+          <path className={styles.orbitMain} d="M-10 58 Q200 22 410 58" />
+          <path d="M-10 88 Q200 52 410 88" />
+        </svg>
+        {world.system.map((p, i) => (
           <button
             key={p.id}
             type="button"
+            // A gentle arc: the middle of the row rides a little higher.
+            style={{ '--arc': `${(((i + 0.5) / (world.system.length + 1)) * 2 - 1) ** 2 * 14}px` } as CSSProperties}
             className={cn(styles.systemPlanet, p.planet === world.planet && styles.systemHere, !p.open && styles.systemClosed)}
             aria-label={t(p.done ? 'world.planet.ariaDone' : p.open ? 'world.planet.ariaOpen' : 'world.planet.ariaClosed', { name: p.name })}
             aria-current={p.planet === world.planet}
@@ -394,6 +414,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
         ))}
         <button
           type="button"
+          style={{ '--arc': '14px' } as CSSProperties}
           className={cn(styles.systemPlanet, styles.systemSun, !world.sunReached && styles.systemClosed)}
           aria-label={t('world.sun.name')}
           onClick={() => {
@@ -407,6 +428,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
         </button>
       </div>
 
+      <div className={styles.stage}>
       <div className={styles.viewport} ref={viewport} {...handlers} onWheel={(e) => zoomBy(e.deltaY < 0 ? 1.08 : 0.93)}>
         {size && (
           <>
@@ -433,6 +455,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
         )}
       </div>
 
+      {/* Over the bottom of the window, in a glass pill — it sits below the globe, never on a plot. */}
       <div className={styles.controls}>
         <button type="button" onClick={() => spin(1)} aria-label={t('world.planet.spinLeft')}>
           ↺
@@ -460,6 +483,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
           ⛶
         </button>
       </div>
+      </div>
 
       {/* What to do next — tap to hear it; the name leads straight to the thing. */}
       <p
@@ -472,6 +496,9 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
           tell(hint);
         }}
       >
+        <span className="emoji" aria-hidden>
+          ✨
+        </span>{' '}
         {world.open && suggestion ? (
           <>
             {t('world.hint.canBuildLead')}{' '}
@@ -669,43 +696,103 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
         )}
       </AnimatePresence>
 
-      {/* The same things as a list: what is built, what can be added next. */}
+      {full && <SolarSystem world={world} onClose={() => setFull(false)} />}
+    </section>
+
+    {/* ---- «Будівлі та прикраси»: the same things as cards — what is built, what can be added next ---- */}
+    <section className={styles.shop} id="world-shop">
+      <header className={styles.shopHead}>
+        <h2 className={styles.shopTitle}>
+          <span className="emoji" aria-hidden>
+            🏗️
+          </span>{' '}
+          {t('world.shop.title')}
+          <small className={styles.where}>{world.planetName}</small>
+        </h2>
+        <span className={styles.purse} aria-label={t('world.purse', { balance })}>
+          <ArtifactIcon artifact={theme.artifact} />
+          {balance}
+        </span>
+      </header>
+
+      {/* Chips that glide to their shelf. */}
+      <nav className={styles.chips} aria-label={t('world.shop.title')}>
+        {shelves.map((chip) => (
+          <button
+            key={chip.id}
+            type="button"
+            className={cn(styles.chip, shelf === chip.id && styles.chipOn)}
+            aria-pressed={shelf === chip.id}
+            onClick={() => {
+              play('tap');
+              setShelf(chip.id);
+              scrollTo(chip.anchor);
+            }}
+          >
+            <span className="emoji" aria-hidden>
+              {chip.icon}
+            </span>
+            {chip.label} <span className={styles.chipCount}>({chip.count})</span>
+          </button>
+        ))}
+      </nav>
+
       {(['building', 'decor'] as const).map((kind) => (
-        <div key={kind} className={styles.shelf} id={kind === 'building' ? 'world-buildings' : undefined}>
-          <h3 className={styles.shelfTitle}>{kind === 'building' ? t('world.shelf.buildings') : t('world.shelf.decor')}</h3>
+        <div key={kind} className={styles.shelf} id={kind === 'building' ? 'world-buildings' : 'world-decor'}>
+          <h3 className={styles.shelfTitle}>
+            <span className="emoji" aria-hidden>
+              {kind === 'building' ? '🏡' : '🌷'}
+            </span>{' '}
+            {kind === 'building' ? t('world.shop.buildings') : t('world.shop.decor')}
+          </h3>
           <ul className={styles.items}>
             {items
               .filter((s) => s.item.kind === kind)
-              .map((state) => (
-                <li key={state.item.id}>
-                  <button
-                    type="button"
-                    className={cn(
-                      styles.item,
-                      state.status === 'owned' && styles.itemOwned,
-                      world.open && state.status === 'affordable' && styles.itemReady,
-                      (!world.open || state.status === 'saving' || state.status === 'locked') && styles.itemFar,
-                      selectedId === state.item.id && styles.itemSelected,
-                    )}
-                    onClick={() => select(state)}
-                  >
-                    <ThingArt shape={state.item.shape} planet={state.item.planet} className={styles.itemEmoji} />
-                    {showText && <span className={styles.itemName}>{state.item.name}</span>}
-                    <span className={styles.itemPrice}>
-                      {state.status === 'owned' ? '✓' : state.status === 'locked' || !world.open ? null : (
-                        <>
-                          {state.item.cost} <ArtifactIcon artifact={theme.artifact} />
-                        </>
+              .map((state) => {
+                const shut = !world.open || state.status === 'locked';
+                return (
+                  <li key={state.item.id}>
+                    <button
+                      type="button"
+                      className={cn(
+                        styles.item,
+                        state.status === 'owned' && styles.itemOwned,
+                        world.open && state.status === 'affordable' && styles.itemReady,
+                        shut && state.status !== 'owned' && styles.itemShut,
+                        selectedId === state.item.id && styles.itemSelected,
                       )}
-                    </span>
-                  </button>
-                </li>
-              ))}
+                      onClick={() => select(state)}
+                    >
+                      <ThingArt shape={state.item.shape} planet={state.item.planet} className={styles.itemEmoji} />
+                      {showText && <span className={styles.itemName}>{state.item.name}</span>}
+                      {state.status === 'owned' ? (
+                        <span className={styles.itemBuilt}>
+                          <span className={styles.itemBuiltWord}>{t('world.shelf.built')} ✓</span>
+                          <span className={styles.itemBuiltPrice}>
+                            {state.item.cost} <ArtifactIcon artifact={theme.artifact} />
+                          </span>
+                        </span>
+                      ) : shut ? (
+                        <span className={styles.itemLocked}>
+                          <span className="emoji" aria-hidden>
+                            🔒
+                          </span>{' '}
+                          {state.item.cost} <ArtifactIcon artifact={theme.artifact} />
+                        </span>
+                      ) : (
+                        <span className={styles.itemPrice}>
+                          {state.item.cost} <ArtifactIcon artifact={theme.artifact} />
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
           </ul>
         </div>
       ))}
-
-      {full && <SolarSystem world={world} onClose={() => setFull(false)} />}
     </section>
+    </>
   );
 }
+

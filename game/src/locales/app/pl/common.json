@@ -622,7 +622,9 @@
       "done": "{name}. Tu już wszystko zbudowano!",
       "number": "{name}. Planeta numer {n} z {total} w drodze do Słońca.",
       "spinLeft": "Obróć planetę w lewo",
-      "spinRight": "Obróć planetę w prawo"
+      "spinRight": "Obróć planetę w prawo",
+      "ordinal": "planeta {n} z {total}",
+      "badge": "Świat {n}"
     },
     "fly": {
       "say": "Lecimy! Następna planeta to {planet}.",
@@ -647,7 +649,14 @@
     },
     "shelf": {
       "buildings": "🏗️ Budowle",
-      "decor": "🌷 Ozdoby"
+      "decor": "🌷 Ozdoby",
+      "built": "Zbudowane"
+    },
+    "shop": {
+      "title": "Budynki i ozdoby",
+      "buildings": "Budynki",
+      "decor": "Ozdoby",
+      "gifts": "Prezenty"
     }
   },
   "treasure": {

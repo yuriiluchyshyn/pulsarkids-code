@@ -16,10 +16,12 @@ interface SubPageHeaderProps {
   backLabel?: string;
   /** A control at the right end of the header (the cabinet's way into the child's game). */
   action?: ReactNode;
+  /** Keep the action on the title's line on a phone too (a small counter, not a wide button). */
+  actionInline?: boolean;
 }
 
 /** Section header with an optional back arrow. */
-export function SubPageHeader({ title, icon, backTo = '/', onBack, backLabel, action }: SubPageHeaderProps) {
+export function SubPageHeader({ title, icon, backTo = '/', onBack, backLabel, action, actionInline }: SubPageHeaderProps) {
   const t = useT();
   const navigate = useNavigate();
   return (
@@ -39,7 +41,7 @@ export function SubPageHeader({ title, icon, backTo = '/', onBack, backLabel, ac
         )}{' '}
         {title}
       </h1>
-      {action && <div className={styles.action}>{action}</div>}
+      {action && <div className={actionInline ? `${styles.action} ${styles.inline}` : styles.action}>{action}</div>}
     </div>
   );
 }

@@ -27,7 +27,7 @@
   inset: -38%;
   z-index: -1;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--pulsar-sun, #fde047) 60%, transparent) 0%, color-mix(in srgb, var(--pulsar-sun, #fde047) 22%, transparent) 38%, transparent 68%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--pulsar-star, #efca86) 60%, transparent) 0%, color-mix(in srgb, var(--pulsar-star, #efca86) 22%, transparent) 38%, transparent 68%);
   pointer-events: none;
   animation: breathe 2.6s ease-in-out infinite;
 }

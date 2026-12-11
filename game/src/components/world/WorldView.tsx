@@ -1,4 +1,4 @@
-import { ArtIcon } from '@/components/art/ArtIcon';
+import { ArtIcon, ArtifactIcon } from '@/components/art/ArtIcon';
 import confetti from 'canvas-confetti';
 import { useState } from 'react';
 import { useShowText } from '@/core/app/ui/useUiPrefs';
@@ -13,6 +13,7 @@ import { useTell } from './useTell';
 import { SpeakButton } from '@/components/templates/SpeakButton';
 import { useSound } from '@/core/audio/useSound';
 import { ThingArt } from './art/WorldArt';
+import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { ResidentArt } from './art/ResidentArt';
 import styles from './WorldView.module.css';
 
@@ -120,6 +121,21 @@ function Stations({ world }: { world: World }) {
         })}
       </ul>
     </section>
+  );
+}
+
+/** What the child can spend on the world right now — the glowing counter at the right of the page's header. */
+export function WorldPurse() {
+  const { balance } = useWorld();
+  const theme = useActiveTheme();
+  const t = useT();
+  return (
+    <span className={styles.purse} aria-label={t('world.purse', { balance })}>
+      <span className="emoji" aria-hidden>
+        <ArtifactIcon artifact={theme.artifact} />
+      </span>
+      {balance}
+    </span>
   );
 }
 

@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { cn } from '@/core/utils/cn';
 import type { CreatureLook, FolkDef } from '@/core/child/world/world';
 import { CreatureArt } from './WorldArt';
-import { residentArt } from './residentArt';
+import { residentArt } from './residentLooks';
 import styles from './ResidentArt.module.css';
 
 /** What a lively resident does now and then. */

@@ -596,7 +596,9 @@
       "done": "{name}. Everything is already built here!",
       "number": "{name}. Planet number {n} of {total} on the way to the Sun.",
       "spinLeft": "Turn the planet to the left",
-      "spinRight": "Turn the planet to the right"
+      "spinRight": "Turn the planet to the right",
+      "ordinal": "planet {n} of {total}",
+      "badge": "World {n}"
     },
     "fly": {
       "say": "Off we fly! The next planet is {planet}.",
@@ -621,7 +623,14 @@
     },
     "shelf": {
       "buildings": "🏗️ Buildings",
-      "decor": "🌷 Decorations"
+      "decor": "🌷 Decorations",
+      "built": "Built"
+    },
+    "shop": {
+      "title": "Buildings and decorations",
+      "buildings": "Buildings",
+      "decor": "Decorations",
+      "gifts": "Gifts"
     }
   },
   "treasure": {

@@ -19,6 +19,9 @@
   );
   box-shadow: 0 -10px 30px color-mix(in srgb, var(--bg-1) 70%, transparent);
   --edge-color: color-mix(in srgb, var(--text) 34%, var(--primary));
+  /* The stars' gold (`--pulsar-star`): the runner on the edge, the tab's arrow and its glow. */
+  --sheet-gold: var(--pulsar-star, #efca86);
+  --sheet-gold-hot: var(--pulsar-star-hot, #fff0c1);
 }
 
 /* The panel's sides: straight lines below the top corners, which `GoldEdge` draws (no tapering CSS corner). */
@@ -109,7 +112,7 @@
   padding: 0 0 4px;
   border: none;
   background: none;
-  color: var(--pulsar-sun, #fde047);
+  color: var(--sheet-gold);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -123,14 +126,14 @@
   stroke-width: 3.2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--pulsar-sun, #fde047) 60%, transparent));
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--sheet-gold) 60%, transparent));
   animation: nudge 1.6s ease-in-out infinite;
   transition: transform 0.3s ease;
 }
 
 /* The arrow lights up as the runner's light comes near it (`--near`, set by `GoldEdge`). */
 .chevronHot {
-  stroke: color-mix(in srgb, var(--pulsar-sun, #fde047) 45%, white);
+  stroke: var(--sheet-gold-hot);
   opacity: var(--near, 0);
 }
 
@@ -144,17 +147,17 @@
   /* A bell-shaped falloff in many steps: the light fades out with no visible ring. */
   background: radial-gradient(
     circle closest-side,
-    color-mix(in srgb, var(--pulsar-sun, #fde047) 55.0%, transparent) 0%,
-    color-mix(in srgb, var(--pulsar-sun, #fde047) 47.3%, transparent) 10%,
-    color-mix(in srgb, var(--pulsar-sun, #fde047) 36.8%, transparent) 20%,
-    color-mix(in srgb, var(--pulsar-sun, #fde047) 25.7%, transparent) 30%,
-    color-mix(in srgb, var(--pulsar-sun, #fde047) 16.1%, transparent) 40%,
-    color-mix(in srgb, var(--pulsar-sun, #fde047) 8.9%, transparent) 50%,
-    color-mix(in srgb, var(--pulsar-sun, #fde047) 4.4%, transparent) 60%,
-    color-mix(in srgb, var(--pulsar-sun, #fde047) 1.8%, transparent) 70%,
-    color-mix(in srgb, var(--pulsar-sun, #fde047) 0.6%, transparent) 80%,
-    color-mix(in srgb, var(--pulsar-sun, #fde047) 0.1%, transparent) 90%,
-    color-mix(in srgb, var(--pulsar-sun, #fde047) 0.0%, transparent) 100%
+    color-mix(in srgb, var(--sheet-gold) 55.0%, transparent) 0%,
+    color-mix(in srgb, var(--sheet-gold) 47.3%, transparent) 10%,
+    color-mix(in srgb, var(--sheet-gold) 36.8%, transparent) 20%,
+    color-mix(in srgb, var(--sheet-gold) 25.7%, transparent) 30%,
+    color-mix(in srgb, var(--sheet-gold) 16.1%, transparent) 40%,
+    color-mix(in srgb, var(--sheet-gold) 8.9%, transparent) 50%,
+    color-mix(in srgb, var(--sheet-gold) 4.4%, transparent) 60%,
+    color-mix(in srgb, var(--sheet-gold) 1.8%, transparent) 70%,
+    color-mix(in srgb, var(--sheet-gold) 0.6%, transparent) 80%,
+    color-mix(in srgb, var(--sheet-gold) 0.1%, transparent) 90%,
+    color-mix(in srgb, var(--sheet-gold) 0.0%, transparent) 100%
   );
   opacity: var(--near, 0);
   pointer-events: none;

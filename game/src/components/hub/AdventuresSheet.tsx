@@ -285,9 +285,9 @@ const BUMP_SLOPE = 62;
 const CORNER = 28;
 /** Room for the runner's glow above the bump. */
 const PAD = 6;
-/** The runner's gold, and the near-white of its very centre (as CSS: an SVG attribute does not take `var()`). */
-const SUN = 'var(--pulsar-sun, #fde047)';
-const HOT = 'color-mix(in srgb, var(--pulsar-sun, #fde047) 65%, white)';
+/** The runner's warm gold and the pale gold of its very centre (`--sheet-gold`, `--sheet-gold-hot` of `.sheet`; as CSS: an SVG attribute does not take `var()`). */
+const SUN = 'var(--sheet-gold)';
+const HOT = 'var(--sheet-gold-hot)';
 /** How the runner's light falls off from its centre (0) to its end (1): a bell, like a candle's light in the dark. */
 const FALLOFF = Array.from({ length: 13 }, (_, i) => {
   const t = i / 12;

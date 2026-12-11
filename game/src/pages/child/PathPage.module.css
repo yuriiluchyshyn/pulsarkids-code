@@ -72,7 +72,7 @@
 
 .helloStar {
   flex: 0 0 auto;
-  fill: var(--pulsar-sun);
+  fill: var(--pulsar-star);
 }
 
 /* Start the game: round, in the bottom-right corner, above the path — as far from the bottom as from the side. */

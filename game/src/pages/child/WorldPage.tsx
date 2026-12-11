@@ -4,7 +4,7 @@ import { useT } from '@/core/translator';
 import { AnalyticsEvent, useTrackOpen } from '@/core/app/analytics';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { SubPageHeader } from '@/components/layout/SubPageHeader';
-import { WorldView } from '@/components/world/WorldView';
+import { WorldPurse, WorldView } from '@/components/world/WorldView';
 
 /** «Мій світ» — the town, stations of knowledge and residents the child has earned. */
 export function WorldPage() {
@@ -20,7 +20,7 @@ export function WorldPage() {
   }, [target]);
   return (
     <div className="page stack">
-      <SubPageHeader title={t('page.world')} icon="🌍" />
+      <SubPageHeader title={t('page.world')} icon="🌍" action={<WorldPurse />} actionInline />
       <WorldView />
     </div>
   );

@@ -9,7 +9,7 @@
   /* Star colour that works on any theme: follows the text colour (light on
      dark worlds, deep on pastel ones), tinted with the theme's lilac. */
   --star: color-mix(in srgb, var(--text) 85%, var(--primary));
-  --gold: var(--pulsar-sun, #fde047);
+  --gold: var(--pulsar-star, #efca86);
 }
 
 /* A soft lilac glow over the night, from the ACTIVE THEME's main colour:

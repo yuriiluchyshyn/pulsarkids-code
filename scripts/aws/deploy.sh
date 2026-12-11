@@ -618,6 +618,12 @@ step_game() {
   # has no API: the cabinet then shows only «Упс!». Never ship such a build.
   grep -qF "$API_URL" "$APP"/game/dist/assets/index-*.js \
     || { echo "✗ game/dist зібрано не для $API_URL — збери гру заново (build_game)"; return 1; }
+  # A failed or skipped build leaves the previous game/dist in place: never ship a build older than the code.
+  local newer
+  # Source only: game/public holds files the build itself rewrites (the web manifests).
+  newer="$(find "$APP/game/src" "$APP/game/index.html" "$APP"/packages/*/src "$APP/pulsar-kids-ui/src" \
+    -type f -newer "$APP/game/dist/index.html" -print 2>/dev/null | head -3)"
+  [ -z "$newer" ] || { printf '✗ game/dist старіший за код (напр. %s) — гру не зібрано, збери заново (build_game)\n' "${newer//$'\n'/, }"; return 1; }
   push "$APP/game/dist/" "ubuntu@$HOST:$SRV/game/"
   mark game
   ok "гра → $SITE_URL/play, /parents"
@@ -697,9 +703,14 @@ commit_and_push() (
         { staged diff --cached --stat=120; echo; staged diff --cached --no-color -- . ':(exclude)**/package-lock.json' ':(exclude)package-lock.json'; } \
           | head -c 150000 > "$tmp/diff" || true
         # shellcheck disable=SC2059
-        claude -p --tools "" --no-session-persistence --strict-mcp-config --output-format text \
-            "$(printf "$AI_PROMPT" "$WHERE")" < "$tmp/diff" 2>/dev/null \
-          | sed -e '/^```/d' | awk 'NF { body = 1 } body' > "$tmp/message" || true
+        if claude -p --tools "" --no-session-persistence --strict-mcp-config --output-format text \
+            "$(printf "$AI_PROMPT" "$WHERE")" < "$tmp/diff" > "$tmp/answer" 2>/dev/null; then
+          sed -e '/^```/d' "$tmp/answer" | awk 'NF { body = 1 } body' > "$tmp/message"
+        fi
+        # Claude out of its limit (or failing) answers with a notice, not a message: «You've hit your 5-hour
+        # limit…» once became a commit's subject. Only a conventional first line is taken.
+        head -1 "$tmp/message" 2>/dev/null | grep -qE '^(feat|fix|refactor|style|perf|docs|test|chore)(\([^)]*\))?!?: ' \
+          || : > "$tmp/message"
       fi
       [ -s "$tmp/message" ] || staged diff --cached --name-status | fallback_message > "$tmp/message"
     fi
@@ -1052,11 +1063,14 @@ fi
 # The first environment's build (the API, the game) only makes files here, so it starts now, side by side with
 # the notebooks, Drive and Terraform; it is waited for under «Деплой у …». An error before that kills it.
 build_for() { # « steps » → the build: «key|label|function», or nothing
-  case "$1" in
-    *" api "*" game "*|*" game "*" api "*) echo "збірка API і гри (разом)|build_side_by_side" ;;
-    *" api "*)  echo "збірка API|build_api" ;;
-    *" game "*) echo "збірка гри|build_game" ;;
-  esac
+  # Each word checked on its own: in « game api » the space between them is shared, so a pattern like
+  # *" game "*" api "* never matches and the game silently went unbuilt.
+  local api=0 game=0
+  case "$1" in *" api "*) api=1 ;; esac
+  case "$1" in *" game "*) game=1 ;; esac
+  if [ "$api$game" = 11 ]; then echo "збірка API і гри (разом)|build_side_by_side"
+  elif [ "$api" = 1 ]; then echo "збірка API|build_api"
+  elif [ "$game" = 1 ]; then echo "збірка гри|build_game"; fi
 }
 # With a PR the branch changes before the deploy: the build waits for it.
 for e in $ENVS_HERE; do

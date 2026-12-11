@@ -180,3 +180,25 @@
   font-weight: 700;
   line-height: 1.15;
 }
+
+/* ---- The purse in the page's header: a warm glowing pill ---- */
+.purse {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 4px 18px 4px 12px;
+  border: 2px solid rgba(252, 211, 77, 0.75);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(120, 82, 30, 0.85), rgba(70, 44, 20, 0.9));
+  color: #fde68a;
+  font-size: 1.4rem;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 0 16px rgba(252, 211, 77, 0.45);
+  white-space: nowrap;
+}
+
+.purse .emoji {
+  font-size: 1.6rem;
+}
