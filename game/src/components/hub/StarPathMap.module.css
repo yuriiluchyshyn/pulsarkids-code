@@ -10,10 +10,16 @@
   pointer-events: none;
 }
 
-/* The path, fixed to the screen over the sky and under the page's header; only its stars take taps. */
+/* The path, fixed to the screen over the sky and under the page's header; only its stars take taps.
+   As tall as the screen with the browser's bars hidden (`lvh`): the bars coming and going while the child scrolls
+   do not change its height — the drawing is not made anew and the far part does not jump (`pathGL/StarPathGL.tsx`). */
 .layer {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100lvh;
   z-index: 1;
   overflow: hidden;
   pointer-events: none;

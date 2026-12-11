@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-11 16:30 | `496d6491ccb1` | +2: `.claude/skills/qa-handoff/SKILL.md`, `.claude/skills/qa-handoff/template.md`; змінено 3: `.claude/skills/card-art/SKILL.md`, `.claude/skills/pulsar-ui-rules/references/billing-ui.md`, `wonderkids-marketing-handoff/.claude/skills/ux-research-persona/SKILL.md` | ✓ 2026-12-11 16:33 |
 | 2026-12-11 11:53 | `770905ad95cf` | +1: `.claude/skills/qa-run-tests/SKILL.md`; змінено 1: `.claude/skills/qa-ui-layout/SKILL.md` | ✓ 2026-12-11 11:55 |
 | 2026-12-11 10:39 | `51f20b4f1a4f` | +1: `.claude/skills/qa-ui-layout/SKILL.md`; змінено 3: `.claude/skills/game-implementation/SKILL.md`, `.claude/skills/inbox-processor/SKILL.md`, `.claude/skills/pulsar-ui-rules/SKILL.md` | ✓ 2026-12-11 10:41 |
 | 2026-12-10 11:52 | `8785c183f46a` | +1: `.claude/skills/card-art/SKILL.md`; змінено 1: `.claude/skills/inbox-processor/SKILL.md` | ✓ 2026-12-10 11:52 |

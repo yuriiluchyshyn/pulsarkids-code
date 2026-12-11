@@ -428,6 +428,35 @@
       "few": "{count} tematy",
       "many": "{count} tematów",
       "other": "{count} tematu"
+    },
+    "upsell": {
+      "limitFree": "Osiągnięto limit planu darmowego!",
+      "limit": "Osiągnięto limit planu „{name}”!",
+      "inPlan": "To jest w planie „{paid}”",
+      "title": {
+        "plan": "Przejdź na plan „{paid}”, aby uczyć się bez limitów",
+        "children": "Przejdź na plan „{paid}”, aby dodać kolejne dziecko",
+        "goals": "Przejdź na plan „{paid}”, aby wyznaczać dzieciom rodzinne cele",
+        "time": "Przejdź na plan „{paid}”, aby samodzielnie ustawiać czas ekranowy",
+        "progress": "Przejdź na plan „{paid}”, aby widzieć postępy dziecka",
+        "level": "Przejdź na plan „{paid}”, aby wybierać poziom startowy gier"
+      },
+      "then": "potem {price}",
+      "cancel": "Anuluj w dowolnej chwili",
+      "tryFree": "Wypróbuj „{paid}” za darmo",
+      "move": "Przejdź na „{paid}”",
+      "noteTrial": "Bez ryzyka • {days} • Pierwsza płatność dopiero po okresie próbnym",
+      "note": "Kwotę do zapłaty zobaczysz przed potwierdzeniem",
+      "seat": {
+        "badge": "Wszystkie miejsca w planie są zajęte: {kids}",
+        "title": "Dodaj miejsce dla {nth} dziecka",
+        "price": "+{price} za miejsce",
+        "line1": "Własny profil dziecka, nick i PIN do logowania",
+        "line2": "Własna podróż: planety, nagrody i klucze wiedzy",
+        "line3": "Osobne postępy w panelu rodzica",
+        "go": "Dodaj miejsce",
+        "note": "Kwotę do zapłaty zobaczysz i potwierdzisz w następnym kroku"
+      }
     }
   }
 }

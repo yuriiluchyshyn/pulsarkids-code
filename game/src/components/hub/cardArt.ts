@@ -15,6 +15,22 @@ const ART: ReadonlySet<string> = new Set<string>([
   'math:balance',
   'math:geometry',
   'math:maze',
+  'math:star_path',
+  'math:shop',
+  'math:compare',
+  'math:word_problems',
+  'astronomy:planets',
+  'astronomy:constellations',
+  'observation:weather',
+  'geography:flags',
+  'geography:continents',
+  'geography:biomes',
+  'geography:oceans',
+  'geography:capitals',
+  'history:dinosaurs',
+  'history:epochs',
+  'history:world_figures',
+  'history:inventions',
 ]);
 
 export const cardArt = (gameId: string): string | null =>

@@ -109,6 +109,7 @@
 | Скіл | Де | Про що |
 |---|---|---|
 | `qa-ui-layout` | `pulsar-kids/.claude/skills/qa-ui-layout/` | Як перевіряти розкладку на телефонах, планшеті й десктопах і як читати результат |
+| `qa-handoff` | `pulsar-kids/.claude/skills/qa-handoff/` | Документ для QA після кожної видимої зміни (feature / fix / improvement) у `pulsar-team/qa/workflow-cycle/1-ready-for-qa/` (публікує `../pulsar-team/scripts/dev-push.sh` прямо в `main`; листи — Action `qa-notify` у `pulsar-team`), робота за знахідками з `qa/workflow-cycle/3-ready-for-development/`: бізнес-ціль, що зроблено, де й як тестувати, критерії `AC-n` |
 | `qa-run-tests` | `pulsar-kids/.claude/skills/qa-run-tests/` | Які перевірки запускати після якої зміни, тут чи на GitHub, як читати результат (`scripts/test.sh`) |
 | `qa-archunit-rules` | `WonderKids/.agents/skills/qa-archunit-rules/` (сторонній, з `loiane/sdd-spring-angular-example`) | Як записувати правила архітектури в ArchUnit |
 

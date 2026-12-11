@@ -6,6 +6,7 @@ import { usePlan, usePlanOfferDue } from '@/core/account/billing/usePlan';
 import { dropOffer, pendingOffer } from '@/core/app/offer';
 import { dropGames, pendingGames } from '@/core/app/closedGames';
 import { Paywall } from './Paywall';
+import { UpsellDialog } from './UpsellDialog';
 
 /**
  * When the paywall opens by itself, on the parents' portal once the parent is
@@ -108,5 +109,10 @@ export function PaywallGate({ remind = false }: { remind?: boolean }) {
     return () => document.removeEventListener('visibilitychange', recheck);
   }, [token, childId, load]);
 
-  return <Paywall />;
+  return (
+    <>
+      <Paywall />
+      <UpsellDialog />
+    </>
+  );
 }

@@ -15,7 +15,7 @@ const INERT = { 'aria-hidden': true, inert: '' } as unknown as HTMLAttributes<HT
 export function PlanLock({ perk, children }: { perk: Exclude<Perk, 'children'>; children?: ReactNode }) {
   const t = useT();
   const lang = useLang();
-  const { catalog, open } = usePlan();
+  const { catalog, ask } = usePlan();
   const paid = catalog ? paidPlan(catalog) : undefined;
   const own = usePlan((p) => p.state?.allowance?.rights?.dailyMinutes);
   const minutes = own ?? 15;
@@ -26,7 +26,7 @@ export function PlanLock({ perk, children }: { perk: Exclude<Perk, 'children'>; 
           <FeatureIcon id="lock" className={styles.lockIcon} />
           <span>{perk !== 'time' ? t(`billing.lock.${perk}` as const, { paid: paid ? planName(paid, lang) : '' }) : t('billing.lock.time', { minutes: t('parent.time.minutes', { n: minutes }), paid: paid ? planName(paid, lang) : '' })}</span>
         </p>
-        <button type="button" className={styles.primary} onClick={() => open({ reason: 'upgrade', step: 'plans', view: null, perk })}>
+        <button type="button" className={styles.primary} onClick={() => ask({ kind: 'upgrade', perk })}>
           {t('billing.lock.see')}
         </button>
       </div>
