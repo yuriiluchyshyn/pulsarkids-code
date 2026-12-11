@@ -6,7 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
-| 2026-12-11 18:16 | `2204267fbbf7` | змінено 3: `architecture/demo-access.md`, `architecture/star-path.md`, `specs/features/email-demo-access.feature` | — |
+| 2026-12-11 18:16 | `2204267fbbf7` | змінено 3: `architecture/demo-access.md`, `architecture/star-path.md`, `specs/features/email-demo-access.feature` | ✓ 2026-12-11 18:23 |
 | 2026-12-11 16:30 | `c75eba1b3f2f` | змінено 4: `architecture/hub-scene.md`, `architecture/star-path.md`, `test-cases/parents/plans.md`, `testing/README.md` | ✓ 2026-12-11 16:33 |
 | 2026-12-11 15:25 | `c872a37c3e02` | змінено 2: `architecture/docs-sync.md`, `testing/README.md` | — |
 | 2026-12-11 12:07 | `31f3b14a9c1d` | змінено 1: `architecture/code-guide/workspace-commands-hosting.md` | ✓ 2026-12-11 12:09 |

@@ -27,6 +27,8 @@ import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { IconTitle } from '@/components/ui/IconTitle';
 import { ParentsIcon } from '@/components/ui/ParentsIcon';
 
+/** Theme picker is parked for later (owner 2026-12-11) — see docs/future/to_do.md «Теми світу». */
+const SHOW_THEMES = false;
 
 interface ChildDrawerProps {
   open: boolean;
@@ -197,10 +199,14 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
               })}
             </div>
 
-            <h3 className={styles.sectionTitle}>
-              <IconTitle icon="palette">{t('drawer.theme')}</IconTitle>
-            </h3>
-            <ThemeGrid />
+            {SHOW_THEMES && (
+              <>
+                <h3 className={styles.sectionTitle}>
+                  <IconTitle icon="palette">{t('drawer.theme')}</IconTitle>
+                </h3>
+                <ThemeGrid />
+              </>
+            )}
 
             <h3 className={styles.sectionTitle}>
               <IconTitle icon="voice">{t('drawer.sound')}</IconTitle>
