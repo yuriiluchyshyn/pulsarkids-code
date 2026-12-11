@@ -21,7 +21,7 @@ description: Як Pulsar Kids додає гру — від документа г
 
 ## Етап 0а. Бізнес-специфікація гри — до коду
 
-Перш ніж переносити вміст, опиши, **як гра поводиться з дитиною**, у `docs/specs/features/games/<gameId>.feature` (правила — `docs/specs/README.md`, як влаштовано — `docs/architecture/testing.md`) і **зупинись для approve власника**. Код — лише після «так».
+Перш ніж переносити вміст, опиши, **як гра поводиться з дитиною**, у `docs/specs/features/games/<gameId>.feature` (правила — `docs/specs/README.md`, як влаштовано — `docs/testing/business-specs-and-code.md`) і **зупинись для approve власника**. Код — лише після «так».
 
 Що описати (мовою дитини й батьків, без назв класів і селекторів):
 

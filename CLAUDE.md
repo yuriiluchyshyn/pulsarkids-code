@@ -21,11 +21,11 @@ Pulsar Kids (pulsarkids.com; formerly WonderKids / ДивоСвіт — folder, 
 | `infra/` | Terraform, `import` only | — |
 
 - Paths starting with `src/`, `tests/`, `public/` are inside `game/`. A Java class named without a folder is under `api/src/main/java/com/pulsarkids/api/`.
-- `docs/`: `product/` (start `00-business-overview.md`), `architecture/` (incl. `code-guide/`, `*-code-implementation/`), `games/implemented/`, `test-cases/` (change with behaviour), `specs/features/*.feature`, `rfc/`, `inbox/` (skill `inbox-processor`), `future/`, `archive/`. `docs/*gemini-notebook*.md` are generated — never edit.
+- `docs/`: `product/` (start `00-business-overview.md`), `architecture/` (incl. `code-guide/`, `*-code-implementation/`), `games/implemented/`, `testing/` (all about testing; QA skills are named `qa-*`), `test-cases/` (change with behaviour), `specs/features/*.feature`, `rfc/`, `inbox/` (skill `inbox-processor`), `future/`, `archive/`. `docs/*gemini-notebook*.md` are generated — never edit.
 - Skills: `.claude/skills/<name>/` (ours, flat — nested folders are invisible); third-party in `../.agents/skills/`. Marketing: `../wonderkids-marketing-handoff/` (own `CLAUDE.md`).
 - Full layout, packages, workspace details: `code-guide/workspace-commands-hosting.md`.
 
-**Spec-first (RFC-001):** a new feature/game starts with `docs/specs/features/<feature>.feature` → **stop for the owner's approval** → API + Cucumber `@api` (`mvn test`, with ArchUnit) → game/site + Playwright-BDD `@ui` → docs. Details: `docs/architecture/testing.md`, `docs/specs/README.md`.
+**Spec-first (RFC-001):** a new feature/game starts with `docs/specs/features/<feature>.feature` → **stop for the owner's approval** → API + Cucumber `@api` (`mvn test`, with ArchUnit) → game/site + Playwright-BDD `@ui` → docs. Details: `docs/testing/business-specs-and-code.md`, `docs/specs/README.md`.
 
 ## Commands
 
@@ -38,6 +38,7 @@ cd game && node --test tests/engine.test.ts   # one test file
 npm run check:content   # plays every generator at every step
 (cd game && npm run catalog)                  # after changing a game's card or tasks
 npm run e2e -w @pulsar/game                   # @ui specs (Playwright-BDD)
+npm run e2e:layout -w @pulsar/game            # layout on 8 devices + axe (skill qa-ui-layout)
 (cd api && mvn test)                          # ApiTest, @api specs, ArchUnit
 scripts/deploy.sh                             # deploy — only when the owner asks
 ```

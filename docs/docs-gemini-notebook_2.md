@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `0bc34abfb093` · Оновлено: 2026-12-10 11:52 UTC.
+- Версія вмісту: `759f24050f33` · Оновлено: 2026-12-11 10:39 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -33,7 +33,7 @@
 
 - `docs/games/implemented/ПРАВИЛА_ІГОР.md` — **Базові правила ігор Pulsar Kids**: Ці правила стосуються кожної гри — наявної, розширеної чи нової. Паспорт гри (<gameId>.md, скіл
 
-### 4. Архітектура: технічні рішення — 31 · ч. 1
+### 4. Архітектура: технічні рішення — 30 · ч. 1
 
 - `docs/architecture/README.md` — **docs/architecture — високорівнева архітектура**: Огляд для людей: з чого складається Pulsar Kids і де він працює. Деталі тут не повторюються — кожен розділ посилається на документ, де вони описані.
 - `docs/architecture/account-erasure.md` — **Видалення акаунта**: Видалити акаунт означає прибрати родину звідусіль, де вона є: у Stripe, в Auth0, у наших розсилках і в базі. Акаунт видаляють двома шляхами:
@@ -62,7 +62,6 @@
 - `docs/architecture/showcase-themes-and-offers.md` — **Вітрина: теми оформлення, промо-стрічка, офери й розклад акцій**: Рішення власника 2026-11-26 (docs/archive/2026-11-26/[PK] ARCHSiteThemesAndOfferManagerv1). Бізнес-специфікація —…
 - `docs/architecture/speech-reading.md` — **Читання вголос: мікрофон, розпізнавання, оцінка**: Як гра слухає дитину («Читайко», Game Spec & Speech Architecture v1.0). Опис гри — docs/games/implemented/читайко/.
 - `docs/architecture/star-path.md` — **Зоряна стежка гри (екран шляху)**: Статус: зроблено 2026-12-09 (код), картинки з Kling нарізані того ж дня (перший аркуш, чекає оцінки власника). Джерело: docs/archive/2026-12-09/[PK]…
-- `docs/architecture/testing.md` — **Перевірки: бізнес-специфікації, архітектура, мутації**: Навіщо: вимоги бізнесу мають перевірятися не тестами, які той самий агент дописав під власний код, а окремим документом, який власник погодив…
 - `docs/architecture/timeline.md` — **Часова лінія — дошка UICHRONOSEQUENCE**: Усе, де дитина розставляє речі по порядку — епохи, винаходи, місяці й пори року, ріст рослини, планети від Сонця чи за розміром, слова в реченні, —…
 - `docs/architecture/versions.md` — **Версії**: Кожна частина, що йде в продакшн, має свою семантичну версію major.minor.patch. Деплой (scripts/deploy.sh) підіймає її сам, скрипт…
 - `docs/architecture/voice-ui.md` — **Озвучення інтерфейсу: два стани тексту**: Стандарт для всього дитячого інтерфейсу (play.; хаб, гра, «Мій світ», сховище). На сторінках дорослих (кабінет, адмінка, входи, /parent/mail) його…
@@ -247,7 +246,7 @@
 
 - `docs/rfc/RFC-001-ai-driven-document-driven-development.md` — **RFC-001: Перехід монорепозиторію на AI-Driven Document-Driven Development**: Статус: Ready for Execution (AI-Agent Prompt & Spec)
 
-### 13. Інші документи — 61 · ч. 3
+### 13. Інші документи — 65 · ч. 3
 
 - `docs/games/talk/README.md` — **Розмова з дитиною — що батьки бачать у тижневому листі**: Згенеровано npm run talk (game/scripts/talk.mjs) з game/src/games/<галактика>/talk.ts — не редагувати руками.
 - `docs/games/talk/art-colors.md` — **Вивчаємо кольори — розмова з дитиною**: Гра art:colors; рівнів — 25, блоків по 5 — 5. Джерело: game/src/games/art/talk.ts.
@@ -310,6 +309,10 @@
 - `docs/legal/data-retention-policy.md` — **Children's data retention policy (COPPA, 16 CFR § 312.10)**: Draft — in force once adopted by the operator. Adopted on: · by: · next review: (at least once a year).
 - `docs/legal/how-to-adopt.md` — **Як «підписати» документи**: Нікуди нічого надсилати чи реєструвати не треба. Закон США про дитячі дані (COPPA) вимагає, щоб у Pulsar Kids були два письмові документи, які…
 - `docs/legal/information-security-program.md` — **Information security program for children's data (COPPA, 16 CFR § 312.8(b))**: Draft — in force once adopted by the operator. Adopted on: · by: · next review: (at least once a year).
+- `docs/testing/README.md` — **Тестування Pulsar Kids**: Усе про те, як ми перевіряємо застосунок: що перевіряє кожен рівень, як його запустити, коли запускати і які скіли QA для цього є.
+- `docs/testing/business-specs-and-code.md` — **Перевірки: бізнес-специфікації, архітектура, мутації**: Навіщо: вимоги бізнесу мають перевірятися не тестами, які той самий агент дописав під власний код, а окремим документом, який власник погодив…
+- `docs/testing/research-tools.md` — **Дослідження: інструменти й скіли для перевірки розкладки (2026-12-11)**: Питання власника: чи є готові інструменти або скіли, які перевіряють, що сторінка правильно виглядає на різних екранах і що елементи (поля, кнопки)…
+- `docs/testing/ui-layout.md` — **Розкладка на телефонах, планшеті й десктопах**: Перевірка, що сторінки для батьків і відвідувачів не «їдуть» на різних екранах і в різних браузерах. Порядок дій для Claude — скіл qa-ui-layout;…
 
 
 # Ігри
@@ -7343,10 +7346,10 @@ L = 200, нових на рівень 3 (рівень — 5 лабіринтів
 
 - `@api` — Cucumber проти справжнього API й PostgreSQL (`api/…/bdd/BddTest`, у кожному `mvn test`);
 - `@ui` — Playwright-BDD у браузері: гра + справжній API (`npm run e2e -w @pulsar/game`);
-- `@stripe` — разом з `@api` чи `@ui`: сценарій оплати, іде проти пісочниці Stripe і пропускається без її ключа (`docs/architecture/testing.md`).
+- `@stripe` — разом з `@api` чи `@ui`: сценарій оплати, іде проти пісочниці Stripe і пропускається без її ключа (`docs/testing/business-specs-and-code.md`).
 - `@wip` — сценарій погоджено, а кроків ще немає: не виконується (`@ui and not @wip`). Що його тим часом перевіряє — у шапці файлу.
 
-Як усе влаштовано — `docs/architecture/testing.md`.
+Як усе влаштовано — `docs/testing/business-specs-and-code.md`.
 
 #### Як писати
 

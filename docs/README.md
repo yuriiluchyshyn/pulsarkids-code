@@ -14,8 +14,9 @@
 | `architecture/game-code-implementation/` | **Код гри**: архітектура гри, гайд гри, рівні, ігри-журнали, «Мій світ», браузери й анімація | так |
 | `architecture/website-code-implementation/` | **Код сайту**: будова сайту, аналітика, аудит видимості в LLM | так |
 | `games/implemented/` | **Живий опис кожної гри** (`<гра>/README.md`), `ПРАВИЛА_ІГОР.md` — правила всіх ігор; пакети вмісту, з яких скрипти гри імпортують завдання (`pack/`, `build/`, `*.md` з `<!-- game-task-pack v1 -->`) | так |
+| `testing/` | **Усе про тестування**: рівні перевірок і команди (`testing/README.md`), бізнес-специфікації й запобіжники коду, розкладка на телефонах/планшеті/десктопах, дослідження інструментів, скіли `qa-*` | так |
 | `test-cases/` | Тест-кейси застосунку в Markdown (формат — `test-cases/README.md`) | так |
-| `specs/` | **Виконувані бізнес-специфікації**: `features/*.feature` (Gherkin українською). Пишуться й погоджуються до коду; їх виконують Cucumber (`@api`) і Playwright-BDD (`@ui`) — `specs/README.md`, `architecture/testing.md` | так |
+| `specs/` | **Виконувані бізнес-специфікації**: `features/*.feature` (Gherkin українською). Пишуться й погоджуються до коду; їх виконують Cucumber (`@api`) і Playwright-BDD (`@ui`) — `specs/README.md`, `testing/business-specs-and-code.md` | так |
 | `legal/` | Юридичні документи: політика зберігання й програма захисту даних дітей (COPPA) | так |
 | `rfc/` | Технічні специфікації великих змін (RFC) з рішеннями власника | так |
 | `inbox/` | **Вхідні документи** (PRD, TRS, оновлення ігор, баги). «Переглянь нові документи» → скіл `inbox-processor`. Затверджене в Gemini приходить сюди з Google Диска сам. Після прогону порожня | у черзі |
@@ -29,7 +30,7 @@
 | Рівень | Де | Що |
 | --- | --- | --- |
 | 1. Загальні | `WonderKids/.agents/skills/` (+ ярлики в `WonderKids/.claude/skills/`) | Сторонні скіли для всіх проєктів: SEO, тексти, екрани, вимірювання, Stripe, React |
-| 2. Pulsar Kids | `pulsar-kids/.claude/skills/` (у git) | `game-task-pack`, `game-implementation`, `architecture-docs`, `pulsar-ui-rules`, `inbox-processor`, `pulsar-voice` |
+| 2. Pulsar Kids | `pulsar-kids/.claude/skills/` (у git) | `game-task-pack`, `game-implementation`, `architecture-docs`, `pulsar-ui-rules`, `inbox-processor`, `pulsar-voice`; тестування — `qa-*` (`testing/README.md`) |
 | 2. Маркетинг | `wonderkids-marketing-handoff/projects/pulsar-kids/.claude/skills/` | Соцмережі, пости, картинки, відео, реклама Meta |
 
 Щоб кожну сесію Claude Code бачила всі рівні, `../scripts/skills-sync.sh` (SessionStart hook) робить ярлики на скіли проєктів у `WonderKids/.claude/skills/` і `.kiro/skills/`. Справжня папка скіла — одна. Куди класти новий скіл — `WonderKids/.claude/skills/README.md`.

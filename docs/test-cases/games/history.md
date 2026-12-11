@@ -1,7 +1,7 @@
 # Історія: контрольні рівні, фігурні пазли, детективна валіза, ігри країни дитини
 
 Область: games
-Код: `game/src/games/history/` (`config.ts`, `tasks.ts`, `boards.ts`), `game/src/core/game/engine/recall.ts`, `game/src/components/hub/PathNode.tsx`, `game/src/core/child/store/useGameStore.ts`, `game/src/components/templates/TilePuzzleLayout.tsx`, `game/src/components/templates/MysteryCaseLayout.tsx`
+Код: `game/src/games/history/` (`config.ts`, `tasks.ts`, `boards.ts`), `game/src/core/game/engine/recall.ts`, `game/src/components/hub/pathGL/sprites.ts`, `game/src/core/child/store/useGameStore.ts`, `game/src/components/templates/TilePuzzleLayout.tsx`, `game/src/components/templates/MysteryCaseLayout.tsx`
 Опис: `docs/games/implemented/історія/README.md`, `docs/architecture/checkpoint-review-levels.md`, `docs/architecture/child-country-game-filtering.md`, `docs/architecture/history-interactive-boards.md`, `docs/specs/features/games/history_250_upgrade.feature`
 
 ## TC-HIST-001 — Чотири ігри-шляхи і довжина їхніх шляхів

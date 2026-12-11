@@ -103,7 +103,7 @@
       <scope>test</scope>
     </dependency>
     <!-- Business specifications (docs/specs/features/*.feature, the scenarios tagged @api) run against the real
-         service and PostgreSQL: BddTest (docs/architecture/testing.md). -->
+         service and PostgreSQL: BddTest (docs/testing/business-specs-and-code.md). -->
     <dependency>
       <groupId>io.cucumber</groupId>
       <artifactId>cucumber-java</artifactId>
@@ -243,7 +243,7 @@
     </profile>
     <!-- Mutation testing: mvn -Ppitest test-compile org.pitest:pitest-maven:mutationCoverage. Mutates the classes
          whose rules unit tests pin down and fails when fewer mutants than the threshold are killed
-         (docs/architecture/testing.md). -->
+         (docs/testing/business-specs-and-code.md). -->
     <profile>
       <id>pitest</id>
       <build>

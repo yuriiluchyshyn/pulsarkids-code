@@ -50,6 +50,8 @@ yarn-error.log*
 .features-gen/
 test-results/
 playwright-report/
+# The layout check's approved pictures (game/e2e/layout/snapshots): ~50 MB, compared on macOS only — kept on the owner's machine.
+game/e2e/layout/snapshots/
 
 # Terraform (infra/): ids of real resources, providers cache, plans — never in git; the state lives in WonderKids/.secrets/terraform
 infra/**/ids.auto.tfvars

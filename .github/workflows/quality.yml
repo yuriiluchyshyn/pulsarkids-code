@@ -1,4 +1,4 @@
-# The checks that are too slow or too broad for every deploy (docs/architecture/testing.md):
+# The checks that are too slow or too broad for every deploy (docs/testing/business-specs-and-code.md):
 #
 #   e2e        the business specifications tagged @ui (docs/specs/features/*.feature) in a real browser —
 #              Playwright-BDD, the game's dev server and the real API on a throwaway PostgreSQL
