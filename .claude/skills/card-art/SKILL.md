@@ -52,11 +52,12 @@ description: Як у Pulsar Kids робляться картинки для ка
 
 ## Як нарізати
 
-У тимчасовій папці: `npm i sharp`, потім
+У тимчасовій папці: `npm i sharp`, скопіюй туди обидва скрипти (`scripts/card-art/*.mjs` → `tools/`; ESM шукає
+sharp біля скрипта, а не в поточній папці), створи `out/` (сам скрипт її не робить), потім
 
 ```bash
-NO_GREEN=1 COLS=3 ROWS=3 node <repo>/scripts/card-art/cut-sheet.mjs sheet.png out <id1> … <id9>
-node <repo>/scripts/card-art/contact-sheet.mjs out <id1> … <id9>    # out/contact.jpg
+NO_GREEN=1 COLS=3 ROWS=3 node tools/cut-sheet.mjs sheet.png out <id1> … <id9>
+node tools/contact-sheet.mjs out <id1> … <id9>    # out/contact.jpg
 ```
 
 - Імена — `<module>-<sub>` (як `math-add`), у порядку клітинок зліва направо, згори вниз.
@@ -72,6 +73,8 @@ node <repo>/scripts/card-art/contact-sheet.mjs out <id1> … <id9>    # out/cont
 - Той самий стиль: глянцева куля з одним нахиленим кільцем світлішого тону й великим білим чи золотим символом
   предмета. Зелень тут потрібна (Екологія, Природа), тож тло **пурпурне `#FF00FF`** (у запиті: «NO pink and NO
   magenta on the objects»), нарізка з `KEY=magenta` замість `NO_GREEN=1`.
+- Планету можна дати й клітинкою аркуша карток на зеленому тлі, якщо в ній нема зеленого (Спостереження й Музика,
+  2026-12-11).
 - Готовий аркуш — `reference/approved-sheet-planets.jpg`; файли → `game/public/scenes/<тема>/planets/<galaxyId>.webp`,
   шлях → поле `images` у файлі планети `game/src/core/app/hub/planets/<galaxyId>.json` (`{ "galaxy": "scenes/galaxy/planets/<galaxyId>.webp" }`).
 

@@ -4,7 +4,7 @@
   "name": { "uk": "Спостереження", "en": "Observation", "pl": "Obserwacje" },
   "say": { "uk": "Планета Спостереження", "en": "Planet Observation", "pl": "Planeta Obserwacje" },
   "onSelect": "adventures",
-  "images": {},
+  "images": { "galaxy": "scenes/galaxy/planets/observation.webp" },
   "scale": 1,
   "visible": true
 }

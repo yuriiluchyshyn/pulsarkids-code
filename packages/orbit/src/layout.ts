@@ -367,5 +367,11 @@ export function angleFor(index: number, count: number, from = 0): number {
   return base + Math.round((from - base) / TAU) * TAU;
 }
 
-/** How much a swipe of `dx` px along the front of the orbit turns it (a finger drags the front thing along). */
-export const swipeAngle = (geo: OrbitGeometry, dx: number): number => -dx / (geo.space.a * geo.zoom);
+/**
+ * How far a finger travels for the orbit to turn as if it dragged the front thing: 0.7 — 30 % less than the thing
+ * itself moves, so a short swipe on a phone is enough to bring the neighbour to the front.
+ */
+export const SWIPE_TRAVEL = 0.7;
+
+/** How much a swipe of `dx` px along the front of the orbit turns it (the front thing runs a bit ahead of the finger). */
+export const swipeAngle = (geo: OrbitGeometry, dx: number): number => -dx / (geo.space.a * geo.zoom * SWIPE_TRAVEL);

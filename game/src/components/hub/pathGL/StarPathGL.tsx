@@ -48,6 +48,9 @@ export function StarPathGL({ input, resident, selected, onSelect, labelOf, onBac
   const t = useT();
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const layer = useRef<HTMLDivElement>(null);
+  /** The layer's height: the screen with the browser's bars hidden — the same while they come and go on a scroll. */
+  const screenH = useRef(0);
   const scene = useRef<PathScene | null>(null);
   const [width, setWidth] = useState(0);
   const screenBottom = useScreenBottom();
@@ -154,7 +157,7 @@ export function StarPathGL({ input, resident, selected, onSelect, labelOf, onBac
       if (!model || !box) return;
       const rect = box.getBoundingClientRect();
       const vw = window.innerWidth;
-      const vh = window.innerHeight;
+      const vh = screenH.current || window.innerHeight;
       const { from: farFrom, scale: farScale, fade: farFade } = view.distance;
       const cx = model.width / 2;
       const y0 = vh * (1 - farFrom);
@@ -208,11 +211,19 @@ export function StarPathGL({ input, resident, selected, onSelect, labelOf, onBac
       dirty = true;
       if (!frame) frame = requestAnimationFrame(tick);
     };
+    // The height is read only when the layer itself changes (a turn of the phone), never on a scroll frame.
+    const measure = () => {
+      screenH.current = layer.current?.clientHeight ?? 0;
+      wake();
+    };
+    const seen = new ResizeObserver(measure);
+    if (layer.current) seen.observe(layer.current);
     kick.current = wake;
-    wake();
+    measure();
     window.addEventListener('scroll', wake, { passive: true });
     window.addEventListener('resize', wake);
     return () => {
+      seen.disconnect();
       window.removeEventListener('scroll', wake);
       window.removeEventListener('resize', wake);
       if (frame) cancelAnimationFrame(frame);
@@ -244,7 +255,7 @@ export function StarPathGL({ input, resident, selected, onSelect, labelOf, onBac
   return (
     <div ref={root} className={styles.map} style={{ height: model?.totalHeight ?? '100dvh' }}>
       {createPortal(
-        <div className={styles.layer} style={looks.artLook}>
+        <div ref={layer} className={styles.layer} style={looks.artLook}>
           <canvas ref={canvas} className={styles.canvas} aria-hidden />
 
           {/* Residents in their capsules: drawn in HTML (`CreatureArt`), over the canvas. */}

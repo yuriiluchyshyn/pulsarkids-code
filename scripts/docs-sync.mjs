@@ -560,6 +560,17 @@ async function backupFolder() {
   return folder(BACKUP_FOLDER, 'root');
 }
 
+/** One request with the file's metadata and its bytes (Drive's multipart upload, up to 5 MB). */
+function multipart(meta, buf, type) {
+  const b = `pulsar${Date.now().toString(36)}`;
+  const body = Buffer.concat([
+    Buffer.from(`--${b}\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\ncontent-type: ${type}\r\n\r\n`),
+    buf,
+    Buffer.from(`\r\n--${b}--`),
+  ]);
+  return { body, headers: { 'content-type': `multipart/related; boundary=${b}` } };
+}
+
 /** A big file in one go would not do (multipart stops at 5 MB): a resumable upload, the whole file in one PUT. */
 async function uploadResumable(file, parent) {
   const buf = fs.readFileSync(file);

@@ -37,6 +37,13 @@ export interface Paywall {
 export type Perk = 'goals' | 'time' | 'children' | 'progress' | 'level';
 
 /**
+ * A step the parent's plan does not cover, asked about in a small window before the payment opens (`UpsellDialog`):
+ * `upgrade` — a perk of a higher plan (the window leads to its payment); `seat` — every place of the paid plan is
+ * taken (`nth` — the place the new child would take; `go` — what opens on «Додати місце»).
+ */
+export type Upsell = { kind: 'upgrade'; perk?: Perk } | { kind: 'seat'; nth: number; go: () => void };
+
+/**
  * What the plan holds back from the parents, as the server holds it (`SubscriptionService.allowanceOf`) — the cabinet
  * asks the same to offer the plans in place of a control. Nothing is held back while the paid mode is off.
  */
@@ -79,6 +86,9 @@ interface PlanStore {
   load: (token: string) => Promise<PlanState | null>;
   setState: (state: PlanState) => void;
   open: (paywall: Paywall) => void;
+  /** The window before the payment (`UpsellDialog`); null — it is closed. */
+  upsell: Upsell | null;
+  ask: (upsell: Upsell | null) => void;
   update: (patch: Partial<Paywall>) => void;
   close: () => void;
 }
@@ -87,6 +97,11 @@ export const usePlan = create<PlanStore>((set, get) => ({
   state: null,
   catalog: null,
   paywall: null,
+  upsell: null,
+  ask: (upsell) => {
+    set({ upsell });
+    if (upsell) track(AnalyticsEvent.PaywallView, { [AnalyticsParam.Reason]: upsell.kind === 'seat' ? 'upsell_seat' : `upsell_${upsell.perk ?? 'plan'}` });
+  },
   giveUp: false,
   offerSettledFor: settledFor(),
   settleOffer: (since) => {

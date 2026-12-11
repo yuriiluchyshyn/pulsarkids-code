@@ -94,7 +94,7 @@ export function ChildManager({
   // With the paid mode on, a child beyond the plan is the plan's to give (the server holds the same limit: a save that adds
   // one is refused). No plan and the free plan are the same: one child — the offer shows the plans. Family has as many
   // as it has places — when they are full the parent chooses how many to add, and pays the difference.
-  const { state: plan, catalog, open: openPaywall, setState: setPlanState } = usePlan();
+  const { state: plan, catalog, ask, setState: setPlanState } = usePlan();
   const { children: room, goals: noGoals } = useAllowance();
   const restricted = plan?.access !== 'family';
 
@@ -108,8 +108,12 @@ export function ChildManager({
 
   const openAdd = () => {
     if (room !== null && children.length >= room) {
-      if (restricted) openPaywall({ reason: 'upgrade', step: 'plans', view: null, perk: 'children' });
-      else if (plan?.plan) setToppingUp(plan.plan.children ?? room);
+      // First the window of what the step gives (`UpsellDialog`), then the payment or the window of more places.
+      if (restricted) ask({ kind: 'upgrade', perk: 'children' });
+      else if (plan?.plan) {
+        const places = plan.plan.children ?? room;
+        ask({ kind: 'seat', nth: children.length + 1, go: () => setToppingUp(places) });
+      }
       return;
     }
     startAdd();

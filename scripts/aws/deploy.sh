@@ -76,7 +76,7 @@
 #       --no-ai            do not send the diff to Claude: the folder list only
 #       --no-commit        deploy only, commit and push nothing
 #       --local-checks     all the tests here too, before anything goes out
-#       --skip-checks      no tests here even with --no-commit to production
+#       --skip-checks      no tests here at all (the same as unticking «Тести» in the menu)
 #       --from local|github  where the checks and the production deploy run (asked in a menu without it; the last
 #                          choice is remembered in .deploy-from). local — everything on this Mac: the tests here, prod
 #                          and dev deployed from here, the live checks (tests/smoke/) here, and the commit carries
@@ -319,7 +319,7 @@ if [ -z "$STEPS_CHOSEN" ]; then
   printf '\n%sПеревіряю, що змінилось і що чекає перенесення:%s\n' "$C_B" "$C_OFF" >/dev/tty
   dry_runs
   rm -rf "$DRY_DIR"
-  DEFAULTS="site game api smoke drive"
+  DEFAULTS="site game api checks smoke drive"
   # Stripe is ticked when something waits there and production is deployed; the plan is printed and applied.
   [ "$WHERE" = dev ] || [ "${STRIPE_PENDING:-0}" = 0 ] || DEFAULTS="$DEFAULTS stripe"
   [ "$WHERE" = dev ] || [ "${TEMPLATES_PENDING:-0}" = 0 ] || DEFAULTS="$DEFAULTS templates"
@@ -331,6 +331,7 @@ if [ -z "$STEPS_CHOSEN" ]; then
     "site|Сайт        — website → pulsarkids.com  $(changes_of website packages pulsar-kids-ui)" \
     "game|Гра         — game → pulsarkids.com/play, /parents  $(changes_of game packages pulsar-kids-ui pulsar-kids-mail-templates)" \
     "api|API         — api → api.  $(changes_of api)" \
+    "checks|Тести        — npm test / mvn test того, що йде, тут перед деплоєм (зняти — деплой зовсім без тестів)" \
     "tests|Тести+       — браузерні сценарії й розкладка на 8 пристроях; деплой чекає на них ($([ "$WHERE" = dev ] && echo "тут, ~10 хв" || echo "на GitHub, паралельно"))" \
     "smoke|Живі перевірки — після деплою на GitHub: API і WEB паралельно, тестова родина (tests/smoke/)" \
     "drive|Документи    — Gemini-блокноти → Google Диск  $(changes_of docs .claude)" \
@@ -346,6 +347,8 @@ fi
 STEPS_CHOSEN=" ${STEPS_CHOSEN//all/api site game} "
 CODE=""; for p in api site game; do case "$STEPS_CHOSEN" in *" $p "*) CODE="$CODE $p" ;; esac; done; CODE="${CODE# }"
 has_step() { case "$STEPS_CHOSEN" in *" $1 "*) return 0 ;; esac; return 1; }
+# «Тести» unticked in the menu: no tests here at all, the same as --skip-checks.
+[ "$MENU_SHOWN" = 1 ] && ! has_step checks && SKIP_CHECKS=1
 # The live checks after GitHub's deploy (deploy.yml «smoke») go unless unticked in the menu: then «Skip: smoke».
 SKIP_LINE=""; [ "$MENU_SHOWN" = 1 ] && ! has_step smoke && SKIP_LINE="Skip: smoke"
 # Deployed from here: the push must start nothing on GitHub (GitHub skips a push whose head commit says so).
@@ -413,7 +416,7 @@ case "$WHERE" in dev) ENVS_HERE=dev ;; both) ENVS_HERE="dev prod" ;; prod) ENVS_
 steps_for() { # env → the steps this machine runs there
   local s="$STEPS_CHOSEN"
   # Not per environment: run once, before the rest (below).
-  s="${s// drive / }"; s="${s// infra / }"; s="${s// stripe / }"; s="${s// templates / }"; s="${s// tests / }"
+  s="${s// drive / }"; s="${s// infra / }"; s="${s// stripe / }"; s="${s// templates / }"; s="${s// tests / }"; s="${s// checks / }"
   if [ "$1" = prod ] && [ "$PROD_BY_GITHUB" = 1 ]; then s="${s// api / }"; s="${s// site / }"; s="${s// game / }"; fi
   # One Caddyfile serves both: once is enough.
   if [ "$1" = prod ] && [ "$WHERE" = both ]; then s="${s// caddy / }"; fi
@@ -423,7 +426,7 @@ steps_for() { # env → the steps this machine runs there
 # Before anything is deployed the keys are copied, encrypted, to this Mac (scripts/secrets-backup.sh); looking at logs
 # or the server changes nothing and needs no copy.
 KEYS_COPY=0
-for s in $STEPS_CHOSEN; do case "$s" in logs|ssh) ;; *) KEYS_COPY=1 ;; esac; done
+for s in $STEPS_CHOSEN; do case "$s" in logs|ssh|checks|tests|smoke) ;; *) KEYS_COPY=1 ;; esac; done
 if [ "$KEYS_COPY" = 1 ] && ! "$ROOT/scripts/secrets-backup.sh" --has-pass; then
   # Only the first time, and before the last Enter: after it nothing more is asked.
   { : </dev/tty; } 2>/dev/null || { fail "Немає пароля копії ключів. Один раз: scripts/secrets-backup.sh --set-pass"; exit 1; }
@@ -457,6 +460,7 @@ if [ "$TESTS_HERE" = 1 ]; then
   # With both, they run side by side: the API's (the longer) is the time.
   if in_code api; then plan_key test.api; elif in_code site || in_code game; then plan_key test.web; fi
 fi
+if [ "$SKIP_CHECKS" = 1 ] && [ -n "$CODE" ] && [ "$TESTS_ON_GITHUB" = 0 ]; then note "Тести вимкнено — деплой без жодних тестів"; fi
 if [ "$TESTS_PLUS_HERE" = 1 ]; then plan_add "Тести+ тут (scripts/test.sh): $(plus_here_suites) — червоне зупиняє деплой"; plan_key tests.plus; fi
 if [ "$COMMIT" != 0 ] || has_step drive; then plan_add "Gemini-блокноти: перезібрати з docs/ і .claude/"; plan_key notebooks; fi
 ! has_step drive || { plan_add "Gemini-блокноти → Google Диск (лише змінені частини)"; plan_key drive; }
