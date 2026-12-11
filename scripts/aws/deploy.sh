@@ -763,6 +763,62 @@ pr_state() { # PR number → approved | merged | closed | waiting
   fi
   echo "$s"
 }
+# A PR GitHub cannot merge is caught before the wait for the approval and again right before the merge: the files
+# are named and the owner is asked whether to fix it here — origin/$BRANCH is merged into $PR_FROM, Claude resolves
+# the conflicting files (Read/Edit only), no conflict marker may remain, the merge commit is pushed to the PR.
+pr_mergeable() { # PR number → MERGEABLE | CONFLICTING | UNKNOWN (GitHub works it out lazily: asked a few times)
+  local m="" i
+  for i in 1 2 3 4 5 6 7 8; do
+    m="$(gh pr view "$1" -R "$REPO" --json mergeable --jq .mergeable 2>/dev/null || true)"
+    [ -z "$m" ] || [ "$m" = UNKNOWN ] || break
+    sleep 3
+  done
+  echo "${m:-UNKNOWN}"
+}
+pr_conflict_files() { # the files HEAD and origin/$BRANCH both changed in clashing ways
+  git -C "$ROOT" fetch -q origin "$BRANCH"
+  git -C "$ROOT" merge-tree --write-tree --name-only --no-messages HEAD "origin/$BRANCH" 2>/dev/null | tail -n +2 | sed '/^$/d'
+}
+fix_pr_conflicts() { # PR number, url
+  local n="$1" url="$2" files ans left prompt
+  files="$(pr_conflict_files)"
+  if [ -z "$files" ] && [ "$(pr_mergeable "$n")" != CONFLICTING ]; then ok "PR #$n без конфліктів із $BRANCH"; return 0; fi
+  warn "PR #$n має конфлікти з $BRANCH — GitHub його не змерджить. Файли:"
+  printf '%s\n' "${files:-(GitHub не назвав — гляньте PR)}" | sed 's/^/      • /'
+  if [ "$ASSUME_YES" = 1 ] || ! { : </dev/tty; } 2>/dev/null; then
+    fail "Конфлікти PR #$n не розв’язано (з -y чи без термінала не питаю) — $url. Нічого не задеплоєно"; exit 1
+  fi
+  printf '\n  %sВиправити автоматично? Enter / y — так (злию %s у %s, конфлікти розв’яже Claude, коміт і пуш у PR); n — зупинити деплой%s\n  > ' \
+    "$C_B" "origin/$BRANCH" "$PR_FROM" "$C_OFF" >/dev/tty
+  read -r ans </dev/tty || ans=n
+  case "$ans" in ""|y|Y|yes|так|Так|т|ok|ок) ;;
+    *) fail "Зупинено: розв’яжи конфлікти PR #$n — $url (cd pulsar-kids && git merge origin/$BRANCH). Нічого не задеплоєно"; exit 1 ;;
+  esac
+  command -v claude >/dev/null 2>&1 || { fail "Немає claude CLI — розв’яжи конфлікти вручну: $url. Нічого не задеплоєно"; exit 1; }
+  if ! git -C "$ROOT" -c user.name="$GIT_NAME" -c user.email="$GIT_EMAIL" merge -q --no-ff --no-commit "origin/$BRANCH" >/dev/null 2>&1; then
+    files="$(git -C "$ROOT" diff --name-only --diff-filter=U)"
+    info "Claude розв’язує конфлікти: $(echo $files)"
+    prompt="You are resolving git merge conflicts in this repository (Pulsar Kids). Branch $PR_FROM is being merged with origin/$BRANCH.
+Conflicting files:
+$files
+For each file: read it, understand what each side changed (git conflict markers <<<<<<< ======= >>>>>>>), and edit it so BOTH sides' intent is kept; when they truly contradict, prefer $PR_FROM (ours, the newer work). Remove every conflict marker. Change nothing outside the conflicting hunks. Answer with one short line per file: what you kept."
+    (cd "$ROOT" && claude -p --tools "Read,Edit" --allowedTools "Read,Edit" --permission-mode acceptEdits \
+        --no-session-persistence --strict-mcp-config --output-format text "$prompt") \
+      || { git -C "$ROOT" merge --abort; fail "Claude не розв’язав конфлікти (вивід вище) — злиття скасовано, $url. Нічого не задеплоєно"; exit 1; }
+    left="$(cd "$ROOT" && grep -lE '^(<<<<<<<|>>>>>>>)( |$)' $files 2>/dev/null || true)"
+    if [ -n "$left" ]; then
+      git -C "$ROOT" merge --abort
+      fail "У файлах лишились маркери конфлікту: $(echo $left) — злиття скасовано, $url. Нічого не задеплоєно"; exit 1
+    fi
+    (cd "$ROOT" && git add -- $files)
+  fi
+  git -C "$ROOT" -c user.name="$GIT_NAME" -c user.email="$GIT_EMAIL" commit -q \
+    -m "Merge origin/$BRANCH into $PR_FROM (conflicts resolved by deploy.sh)" -m "Deploy: checks only" \
+    || { git -C "$ROOT" merge --abort 2>/dev/null; fail "Коміт злиття не вдався (вивід вище) — $url. Нічого не задеплоєно"; exit 1; }
+  git -C "$ROOT" push -q origin "HEAD:$PR_FROM" || { fail "Пуш злиття не вдався — коміт лишився тут; $url. Нічого не задеплоєно"; exit 1; }
+  ok "конфлікти розв’язано ($(git -C "$ROOT" log -1 --format=%h)) і запушено в $PR_FROM — GitHub перевірить PR ще раз"
+  [ "$(pr_mergeable "$n")" != CONFLICTING ] || { fail "GitHub досі бачить конфлікт у PR #$n — $url. Нічого не задеплоєно"; exit 1; }
+}
 pull_request_flow() {
   local n url state sha by_hand=0 how
   [ "$BRANCH" != main ] || by_hand=1
@@ -791,6 +847,7 @@ pull_request_flow() {
     ok "PR #$n створено"
   fi
   info "$url"
+  fix_pr_conflicts "$n" "$url"
   command -v open >/dev/null 2>&1 && open "$url" >/dev/null 2>&1 || true
   if [ "$by_hand" = 1 ]; then info "Чекаю, поки ти змерджиш PR у main на GitHub"
   else info "Чекаю на твій апрув: Approve, коментар «ок» / «так» / «approve» чи 👍 під PR"; fi
@@ -806,6 +863,7 @@ pull_request_flow() {
   done
   if [ "$state" = approved ]; then
     ok "PR #$n апрувнуто — мерджу"
+    fix_pr_conflicts "$n" "$url" # $BRANCH may have moved while the PR waited
     # The merge commit's last line tells GitHub's deploy.yml where this push goes (as a deploy commit does).
     gh pr merge "$n" -R "$REPO" --merge --subject "Merge #$n: $PR_FROM → $BRANCH" --body "$DEPLOY_LINE${CHECKS_LINE:+
 $CHECKS_LINE}" \
