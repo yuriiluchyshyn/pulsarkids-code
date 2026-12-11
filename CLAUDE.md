@@ -39,6 +39,7 @@ npm run check:content   # plays every generator at every step
 (cd game && npm run catalog)                  # after changing a game's card or tasks
 npm run e2e -w @pulsar/game                   # @ui specs (Playwright-BDD)
 npm run e2e:layout -w @pulsar/game            # layout on 8 devices + axe (skill qa-ui-layout)
+scripts/test.sh                               # any checks, side by side, here or on GitHub (skill qa-run-tests)
 (cd api && mvn test)                          # ApiTest, @api specs, ArchUnit
 scripts/deploy.sh                             # deploy — only when the owner asks
 ```

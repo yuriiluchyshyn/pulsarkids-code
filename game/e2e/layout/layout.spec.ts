@@ -10,11 +10,11 @@ import { SCAN_DEFAULTS, scanLayout, type Violation } from './scan';
  *   1. geometry  — scan.ts: overflow, fields and buttons on one line, overlaps, clipped text, finger targets;
  *   2. access    — axe-core, WCAG 2.2 A/AA (contrast, names, labels, target size);
  *   3. picture   — a full-page screenshot against the owner-approved one (`layout.spec.ts-snapshots/`).
- * Text results go to test-results/layout/<page>.<device>.json (what Claude reads); pictures — to the HTML report
+ * Text results go to test-results-layout/json/<page>.<device>.json (what Claude reads); pictures — to the HTML report
  * (what the owner looks at).
  */
 const BASE = { site: `http://localhost:${SITE_PORT}`, game: `http://localhost:${GAME_PORT}` };
-const OUT = 'test-results/layout';
+const OUT = 'test-results-layout/json';
 
 for (const p of LAYOUT_PAGES) {
   test(p.id, async ({ page }, info) => {

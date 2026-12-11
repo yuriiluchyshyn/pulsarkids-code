@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `759f24050f33` · Оновлено: 2026-12-11 10:39 UTC.
+- Версія вмісту: `f689730742df` · Оновлено: 2026-12-11 11:59 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -9510,13 +9510,66 @@ Before a provider receives children's data: its written assurance of confidentia
 | 10 | Типи | Помилки типів у грі й на сайті | `tsc -b` | `npm run build` | Перед кожним комітом коду фронтенду |
 | 11 | Ручні тест-кейси | Те, що ще не автоматизовано | `docs/test-cases/` | вручну | Пишуться разом зі зміною поведінки |
 
-**Принцип:** після кожної правки запускається лише те, що вона зачепила (один файл, один пристрій, одна сторінка). Повний набір (`npm test` + `mvn test` + `e2e` + `e2e:layout`) — наприкінці задачі й перед деплоєм.
+**Принцип:** після кожної правки запускається лише те, що вона зачепила (один файл, один пристрій, одна сторінка). Повний набір — наприкінці задачі й перед деплоєм.
+
+#### Запуск: `scripts/test.sh`
+
+Один скрипт для всіх рівнів, зроблений як `deploy.sh`: питає один раз, потім усе йде саме.
+
+```bash
+./scripts/test.sh                                 # меню: де (тут / GitHub) → що → на яких пристроях → Enter
+./scripts/test.sh here unit api -y                # без меню
+./scripts/test.sh here layout --layout quick -y   # розкладка лише на iPhone SE + десктоп Chrome
+./scripts/test.sh github e2e layout               # на GitHub: багато машин паралельно, Mac вільний
+```
+
+| Набір | Що | Рівень з таблиці вище |
+|---|---|---|
+| `types` | `tsc -b` гри й сайту | 10 |
+| `unit` | `npm test` | 1 |
+| `content` | `npm run check:content` | 2 |
+| `api` | `mvn test`: HTTP, сценарії `@api`, ArchUnit, знімок API | 3, 4, 7, 8 |
+| `pitest` | мутації | 9 |
+| `e2e` | сценарії `@ui` у браузері | 5 |
+| `layout` | розкладка на пристроях + axe | 6 |
+
+У меню вже позначено те, чого торкались зміни гілки (порівняно з `origin/<гілка>` і незакоміченим).
+
+**Тут (на Mac)** перевіряється робоча тека як є, разом із незакоміченим. Порядок задає Maven:
+- `types`, `unit`, `content` стартують одразу;
+- `api` (`mvn test`) один раз збирає API;
+- після нього з тих самих класів піднімаються два одноразові API: 4390 для `e2e`, 4393 для `layout`;
+- `pitest` і `e2e` ідуть поруч, `layout` після `e2e`: два браузерні прогони на одному Mac заважають один одному і дають хибне червоне.
+
+На кожну перевірку живий рядок (що робить, скільки минуло, скільки лишилось). Логи: `.test-runs/last/<набір>.log`. Час кожного набору скрипт запам'ятовує в `.test-times`, щоб оцінка «скільки лишилось» була точною.
+
+**На GitHub** перевіряється **останній пуш** гілки: незакомічене туди не потрапляє, скрипт про це попереджає. Запускається `tests.yml` («Run workflow»), і скрипт стежить за ним так само, як `deploy.sh` за деплоєм. Перший запуск можливий лише після того, як `tests.yml` потрапить у `main`: так GitHub дозволяє запускати вручну лише workflow з головної гілки.
+
+#### Тести під час деплою: «Тести+»
+
+У меню `deploy.sh` є пункт **«Тести+»** (за замовчуванням вимкнений): браузерні сценарії і розкладка на 8 пристроях, і деплой **чекає** на них.
+
+| Куди деплой | Де йдуть «Тести+» | Як |
+|---|---|---|
+| dev | тут, перед збіркою | `scripts/test.sh here e2e layout` (+ `unit`/`api` того, що йде); червоне зупиняє деплой |
+| prod | на GitHub, паралельно зі звичайними перевірками | рядок `Checks: e2e layout` у коміті → `deploy.yml` передає його в `tests.yml`; продакшн не деплоїться, поки вони не зелені |
+| dev + prod | на GitHub для продакшну | dev іде звідси без них, як і раніше (це копія розробника) |
+
+**Поки розкладка червона (31 проблема, `ui-layout.md`), «Тести+» не пропустять деплой.** Спершу виправити знайдене.
 
 #### CI (GitHub Actions)
 
-- `deploy.yml` — тести API (разом зі сценаріями оплати, розбитими на три паралельні job-и) перед кожним деплоєм.
-- `quality.yml` — повільніші перевірки: Playwright-BDD і PITest.
-- Перевірки розкладки (`e2e:layout`) у CI поки немає. Що треба, щоб вона там з'явилася, — `ui-layout.md`, «Що далі».
+| Workflow | Коли | Що |
+|---|---|---|
+| `tests.yml` | кличуть інші; або «Run workflow» / `scripts/test.sh github` | Усі набори, кожен на своїй машині: `types`, `unit`, `content`, `api-quick`, `api-tests` ×4 (ApiTest і три групи сценаріїв оплати), `pitest`, `e2e` ×2 (`--shard`), `layout` ×4 (групи пристроїв за рушієм) + `layout-summary` (зведення в Summary запуску) |
+| `deploy.yml` | кожен пуш | `plan` → поруч: `web` (збірка), `api` (швидкі тести + jar), `checks` (= `tests.yml`: `unit` для сайту й гри, `api` для API, плюс `Checks:`) → `deploy`, лише коли все зелене |
+| `quality.yml` | пуш у `main`/`development`, PR | `tests.yml` з `e2e pitest`; лише звітує, деплой не тримає |
+
+Як зроблено, щоб не чекати:
+- **Усе паралельно.** Кожен набір на окремій машині. Браузерні тести поділені: `e2e` на 2 машини, `layout` на 4 (одна машина ставить лише один браузер).
+- **Кеші.** npm і Maven (`setup-node`, `setup-java`); браузери Playwright (`actions/cache`, `~/.cache/ms-playwright`).
+- **Без повторів.** До 2026-12-11 сценарії оплати в CI йшли 2–4 рази поспіль (два рушії JUnit плюс зайвий запуск surefire `contract`). Через це деплой у прод тривав ~23 хв, з них одна задача ~21 хв. Виправлено в `api/pom.xml` (`business-specs-and-code.md`, «CI паралельно»), групи сценаріїв перерозподілено. Очікувано ~8 хв; поміряти на першому деплої.
+- **Хвилини GitHub.** Кожна машина рахується окремо. Деплой зі змінами в API займає ~7 машин × ~5 хв. «Тести+» додають ще ~6 машин × ~4 хв. Розкладку тому немає в `quality.yml` на кожен пуш.
 
 #### Скіли QA
 
@@ -9525,6 +9578,7 @@ Before a provider receives children's data: its written assurance of confidentia
 | Скіл | Де | Про що |
 |---|---|---|
 | `qa-ui-layout` | `pulsar-kids/.claude/skills/qa-ui-layout/` | Як перевіряти розкладку на телефонах, планшеті й десктопах і як читати результат |
+| `qa-run-tests` | `pulsar-kids/.claude/skills/qa-run-tests/` | Які перевірки запускати після якої зміни, тут чи на GitHub, як читати результат (`scripts/test.sh`) |
 | `qa-archunit-rules` | `WonderKids/.agents/skills/qa-archunit-rules/` (сторонній, з `loiane/sdd-spring-angular-example`) | Як записувати правила архітектури в ArchUnit |
 
 Поруч є скіли, які стосуються тестування, але префікса не мають, і так задумано:
@@ -9574,7 +9628,7 @@ Before a provider receives children's data: its written assurance of confidentia
 - **`ApiTest`:** тести оплати (`paying…`, `aCodeFreeForEver…`, `aFounder…`) працюють так само через `inSandbox`.
 - **Прибирання:** усе, що тест створив у Stripe, він прибирає. Акаунти видаляються через видалення акаунта, а з ними клієнти й підписки. Коди вимикаються, тимчасові купони видаляються.
 - **CI:** секрет `STRIPE_SANDBOX_KEY` (кладе `scripts/aws/github-ci-setup.sh stripe`); без нього ці тести там пропускаються з попередженням, а `deploy.sh` тоді сам ганяє всі тести API локально.
-- **CI паралельно:** сценарій оплати — це ~11 с запитів до пісочниці, тож у `.github/workflows/deploy.yml` сценарії `@stripe` поділено за файлами на три job-и `api-tests (scenarios of paying 1/2/3)` (~20 сценаріїв, ~5 хв кожен; вибір — `-Dcucumber.features=…`). Новий `.feature` з `@stripe` треба дописати в один зі списків `features` і в рядок `all` кроку-перевірки, інакше job падає. `promo-codes.feature` має фіксовані тексти кодів — він завжди цілий в одному job-і.
+- **CI паралельно:** сценарій оплати — це ~11 с запитів до пісочниці, тож у `.github/workflows/tests.yml` (його кличе `deploy.yml`) сценарії `@stripe` поділено за файлами на три job-и `api-tests (scenarios of paying 1/2/3)` (вибір — `-Dtest=BddTest -Dcontract.skip=true -Dcucumber.features=…`). Новий `.feature` з `@stripe` треба дописати в один зі списків `features` і в рядок `all` кроку-перевірки, інакше job падає. **Кожен сценарій має йти один раз**: до 2026-12-11 з `-Dcucumber.features` сценарії запускали два рушії JUnit (сам Cucumber і набір `BddTest`), а з `-Dtest` ще й окремий запуск surefire `contract` ганяв ті самі тести вдруге. Тепер `api/pom.xml` лишає лише рушії `junit-jupiter` і `junit-platform-suite`, а `contract` завжди ганяє тільки `ContractSnapshotTest` (`-Dcontract.skip=true` його вимикає). `promo-codes.feature` має фіксовані тексти кодів — він завжди цілий в одному job-і.
 
 Відхилення від RFC: замість Testcontainers — вбудований PostgreSQL, як у наявних тестах. Ефект той самий (справжня база для кожного прогону), а Docker не потрібен ні локально, ні в CI.
 
@@ -9582,7 +9636,7 @@ Before a provider receives children's data: its written assurance of confidentia
 
 | Що | Де |
 |---|---|
-| Запуск | `npm run e2e -w @pulsar/game` (з `pulsar-kids/`); у CI — `.github/workflows/quality.yml` |
+| Запуск | `npm run e2e -w @pulsar/game` (з `pulsar-kids/`) або `scripts/test.sh here e2e`; у CI — `tests.yml` на двох машинах (`--shard`), його кличуть `quality.yml` і деплой з «Тести+» |
 | Конфіг | `game/playwright.config.ts`: фічі з `../docs/specs/features` (і вкладених папок, `games/`), фільтр `@ui and not @wip` (`… and not @stripe`, доки не дано `STRIPE_SANDBOX_KEY` — тоді й `E2eServer` бере цей ключ), телефон (Pixel 7) |
 | Сервери | сам піднімає **справжній** API на одноразовому PostgreSQL (`mvn -Pe2e test-compile exec:java` → `api/…/support/E2eServer`, порт 4390) і dev-сервер гри (4391, `/api` → 4390). Нічого не підмінюється |
 | Page Object Model | `game/e2e/pages/` — сторінки, знайдені лише за роллю й текстом (`getByRole`, `getByLabel`, `getByTestId`) |
@@ -9619,7 +9673,7 @@ Before a provider receives children's data: its written assurance of confidentia
 
 #### PITest (мутаційне тестування)
 
-- `mvn -Ppitest test-compile org.pitest:pitest-maven:mutationCoverage` (з `api/`); у CI — `quality.yml`. Звіт — `api/target/pit-reports/index.html`.
+- `mvn -Ppitest test-compile org.pitest:pitest-maven:mutationCoverage` (з `api/`); у CI — `quality.yml` (через `tests.yml`). Звіт — `api/target/pit-reports/index.html`.
 - Мутує класи, правила яких закріплені модульними тестами (`core.Pauses`, `Reading`, `ScreenTime`, `RateWindow`, `FeedbackRules`, `Emails`, `Analytics`, `MetaConversions`, `Secrets`, `mail.core.*`), а не Spring-контекст: так прогін займає ~20 с.
 - Базовий рівень 2026-11-23: 506 мутантів, знищено 73%, сила тестів 84%. 2026-12-09: 907 мутантів, знищено 84% (модульні тести `mail/core`: `ProgrammesRulesTest`, `DiscoverRulesTest`, `RhythmRulesTest`). Поріг — 80% (`mutationThreshold` у `pom.xml`): нижче — збірка падає. Піднімати разом із тестами; новий клас із модульними тестами додавати в `targetClasses`.
 
@@ -9707,14 +9761,14 @@ JaCoCo пише звіт після `mvn test`: `api/target/site/jacoco/index.ht
 #### Що запускається
 
 ```bash
-npm run e2e:layout -w @pulsar/game            # з pulsar-kids/: усі сторінки × усі пристрої
+./scripts/test.sh here layout -y              # з pulsar-kids/: усі сторінки × усі пристрої (або npm run e2e:layout -w @pulsar/game)
 node e2e/layout/summary.mjs                   # з game/: зведення проблем
 npx playwright show-report playwright-report/layout   # з game/: звіт зі знімками (для власника)
 ```
 
 | Файл | Що в ньому |
 |---|---|
-| `game/playwright.layout.config.ts` | Пристрої, сервери (API 4390, гра 4391, сайт 4392), налаштування знімків |
+| `game/playwright.layout.config.ts` | Пристрої, сервери (API 4393, гра 4394, сайт 4392 — окремо від BDD-сценаріїв), налаштування знімків |
 | `game/e2e/layout/pages.ts` | Сторінки, які перевіряються, і як до кожної дійти |
 | `game/e2e/layout/scan.ts` | Геометричні правила (виконуються в браузері) |
 | `game/e2e/layout/layout.spec.ts` | На кожній сторінці: геометрія → axe-core → знімок |
@@ -9819,7 +9873,7 @@ Playwright імітує пристрій: розмір екрана, щільн�
 
 1. Власник дивиться знімки першого прогону → вони стають еталоном. Якщо еталон треба ділити між комп'ютерами, тоді Git LFS.
 2. Виправити знайдене (таблиця вище) → перевірка стає зеленою, тоді будь-яка нова помилка розкладки валить тест.
-3. Додати перевірку в CI (`quality.yml`): потрібні `npx playwright install --with-deps chromium webkit firefox` і окремий job. Знімки в CI не порівнюються (Linux малює шрифти інакше), лише геометрія й axe.
+3. ~~Додати перевірку в CI~~ — зроблено 2026-12-11: `tests.yml`, 4 машини за групами пристроїв + зведення в Summary; запускається `scripts/test.sh github layout` або «Тести+» у деплої. Знімки в CI не порівнюються (Linux малює шрифти інакше), лише геометрія й axe.
 4. Дитячі екрани (хаб, гра, шлях, «Мій світ») — з порогом цілі 56 px. Потрібен спосіб увійти дитиною в тесті.
 5. Інші мови: польські тексти найдовші, а переповнення найчастіше дає саме довге слово. Параметр мови для прогону.
 6. Перевірка швидкості на «слабкому Android» (див. «Залізо»).

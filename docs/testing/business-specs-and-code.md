@@ -35,7 +35,7 @@
 - **`ApiTest`:** тести оплати (`paying…`, `aCodeFreeForEver…`, `aFounder…`) працюють так само через `inSandbox`.
 - **Прибирання:** усе, що тест створив у Stripe, він прибирає. Акаунти видаляються через видалення акаунта, а з ними клієнти й підписки. Коди вимикаються, тимчасові купони видаляються.
 - **CI:** секрет `STRIPE_SANDBOX_KEY` (кладе `scripts/aws/github-ci-setup.sh stripe`); без нього ці тести там пропускаються з попередженням, а `deploy.sh` тоді сам ганяє всі тести API локально.
-- **CI паралельно:** сценарій оплати — це ~11 с запитів до пісочниці, тож у `.github/workflows/deploy.yml` сценарії `@stripe` поділено за файлами на три job-и `api-tests (scenarios of paying 1/2/3)` (~20 сценаріїв, ~5 хв кожен; вибір — `-Dcucumber.features=…`). Новий `.feature` з `@stripe` треба дописати в один зі списків `features` і в рядок `all` кроку-перевірки, інакше job падає. `promo-codes.feature` має фіксовані тексти кодів — він завжди цілий в одному job-і.
+- **CI паралельно:** сценарій оплати — це ~11 с запитів до пісочниці, тож у `.github/workflows/tests.yml` (його кличе `deploy.yml`) сценарії `@stripe` поділено за файлами на три job-и `api-tests (scenarios of paying 1/2/3)` (вибір — `-Dtest=BddTest -Dcontract.skip=true -Dcucumber.features=…`). Новий `.feature` з `@stripe` треба дописати в один зі списків `features` і в рядок `all` кроку-перевірки, інакше job падає. **Кожен сценарій має йти один раз**: до 2026-12-11 з `-Dcucumber.features` сценарії запускали два рушії JUnit (сам Cucumber і набір `BddTest`), а з `-Dtest` ще й окремий запуск surefire `contract` ганяв ті самі тести вдруге. Тепер `api/pom.xml` лишає лише рушії `junit-jupiter` і `junit-platform-suite`, а `contract` завжди ганяє тільки `ContractSnapshotTest` (`-Dcontract.skip=true` його вимикає). `promo-codes.feature` має фіксовані тексти кодів — він завжди цілий в одному job-і.
 
 Відхилення від RFC: замість Testcontainers — вбудований PostgreSQL, як у наявних тестах. Ефект той самий (справжня база для кожного прогону), а Docker не потрібен ні локально, ні в CI.
 
@@ -43,7 +43,7 @@
 
 | Що | Де |
 |---|---|
-| Запуск | `npm run e2e -w @pulsar/game` (з `pulsar-kids/`); у CI — `.github/workflows/quality.yml` |
+| Запуск | `npm run e2e -w @pulsar/game` (з `pulsar-kids/`) або `scripts/test.sh here e2e`; у CI — `tests.yml` на двох машинах (`--shard`), його кличуть `quality.yml` і деплой з «Тести+» |
 | Конфіг | `game/playwright.config.ts`: фічі з `../docs/specs/features` (і вкладених папок, `games/`), фільтр `@ui and not @wip` (`… and not @stripe`, доки не дано `STRIPE_SANDBOX_KEY` — тоді й `E2eServer` бере цей ключ), телефон (Pixel 7) |
 | Сервери | сам піднімає **справжній** API на одноразовому PostgreSQL (`mvn -Pe2e test-compile exec:java` → `api/…/support/E2eServer`, порт 4390) і dev-сервер гри (4391, `/api` → 4390). Нічого не підмінюється |
 | Page Object Model | `game/e2e/pages/` — сторінки, знайдені лише за роллю й текстом (`getByRole`, `getByLabel`, `getByTestId`) |
@@ -80,7 +80,7 @@
 
 ## PITest (мутаційне тестування)
 
-- `mvn -Ppitest test-compile org.pitest:pitest-maven:mutationCoverage` (з `api/`); у CI — `quality.yml`. Звіт — `api/target/pit-reports/index.html`.
+- `mvn -Ppitest test-compile org.pitest:pitest-maven:mutationCoverage` (з `api/`); у CI — `quality.yml` (через `tests.yml`). Звіт — `api/target/pit-reports/index.html`.
 - Мутує класи, правила яких закріплені модульними тестами (`core.Pauses`, `Reading`, `ScreenTime`, `RateWindow`, `FeedbackRules`, `Emails`, `Analytics`, `MetaConversions`, `Secrets`, `mail.core.*`), а не Spring-контекст: так прогін займає ~20 с.
 - Базовий рівень 2026-11-23: 506 мутантів, знищено 73%, сила тестів 84%. 2026-12-09: 907 мутантів, знищено 84% (модульні тести `mail/core`: `ProgrammesRulesTest`, `DiscoverRulesTest`, `RhythmRulesTest`). Поріг — 80% (`mutationThreshold` у `pom.xml`): нижче — збірка падає. Піднімати разом із тестами; новий клас із модульними тестами додавати в `targetClasses`.
 

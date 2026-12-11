@@ -9,15 +9,20 @@ import { defineConfig, devices } from '@playwright/test';
  *   npm run e2e:layout -w @pulsar/game -- --project=iphone-se  # one device
  *   npm run e2e:layout -w @pulsar/game -- -g site-home          # one page
  *
- * The real API on a throwaway PostgreSQL, the game's and the site's dev servers — on their own ports.
+ * The real API on a throwaway PostgreSQL (4393), the game's (4394) and the site's (4392) dev servers — on their own ports.
  */
-export const API_PORT = 4390;
-export const GAME_PORT = 4391;
+// Their own ports, apart from the business scenarios' (4390, 4391): scripts/test.sh runs both side by side, each
+// against its own throwaway API.
+export const API_PORT = Number(process.env.LAYOUT_API_PORT ?? 4393);
+export const GAME_PORT = 4394;
 export const SITE_PORT = 4392;
 
 export default defineConfig({
   testDir: 'e2e/layout',
   testMatch: '*.spec.ts',
+  // Apart from the business scenarios' test-results/: Playwright empties its output folder when it starts, and
+  // scripts/test.sh runs both side by side.
+  outputDir: 'test-results-layout/run',
   timeout: 60_000,
   fullyParallel: true,
   retries: 0,

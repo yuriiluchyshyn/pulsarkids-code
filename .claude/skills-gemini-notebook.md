@@ -8,7 +8,7 @@
 - Сторонні скіли (встановлені `npx skills`, у `.agents/skills/`) сюди не входять: вони не наші.
 - Щоб змінити скіл, опишіть зміну в документі й покладіть його в `Pulsar Kids/inbox_NotebookLM` на Диску.
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `51f20b4f1a4f` · Оновлено: 2026-12-11 10:39 UTC.
+- Версія вмісту: `770905ad95cf` · Оновлено: 2026-12-11 11:53 UTC.
 
 
 ## 🧭 Мапа навігації
@@ -20,7 +20,7 @@
 
 - `.claude/skills/README.md` — **Де який скіл**: Читай це перед тим, як додати, перенести чи встановити скіл. Покрокові команди — скіл pulsar-skills. Один скіл живе в одному місці; копій і дзеркал…
 
-### 2. Pulsar Kids: сайт, гра, документація — 34
+### 2. Pulsar Kids: сайт, гра, документація — 35
 
 - `pulsar-kids/.claude/skills/add-language/SKILL.md` — **add-language**: Як додати в Pulsar Kids нову мову (зараз uk, en, pl) — повний перелік місць, де потрібні тексти й код, у правильному порядку — гра, сайт, API, листи…
 - `pulsar-kids/.claude/skills/architecture-docs/SKILL.md` — **architecture-docs**: Як у Pulsar Kids пишуться архітектурні документи — документ технічного рішення (docs/architecture/тема.md, роль ADR), RFC великої зміни (docs/rfc/),…
@@ -53,6 +53,7 @@
 - `pulsar-kids/.claude/skills/pulsar-ui-rules/references/billing-ui.md` — **4ґ. План, оплата, підписка (власник, 2026-11-24, 2026-11-25)**: Картка плану: намальований значок (PlanBadge), назва й стан на одному рядку, під назвою — усі повідомлення про план (тріал, неоплачене поновлення,…
 - `pulsar-kids/.claude/skills/pulsar-ui-rules/references/waiting.md` — **5а. Очікування бекенду: лоадер завжди, але двох видів (власник, 2026-11-25)**: Будь-яка кнопка, після якої людина чекає відповіді сервера, показує, що йде робота, і не дає натиснути щось іще. Не вирішуй це в кожному компоненті…
 - `pulsar-kids/.claude/skills/pulsar-voice/SKILL.md` — **pulsar-voice**: Як голоси Pulsar Kids читають текст — паузи на кожному розділовому знаку й правильний наголос, у грі (Google TTS) і в роликах (ElevenLabs). Паузи й…
+- `pulsar-kids/.claude/skills/qa-run-tests/SKILL.md` — **qa-run-tests**: Як у Pulsar Kids запускати тести — scripts/test.sh (тут на Mac або на GitHub, паралельно), які набори брати після якої зміни (types, unit, content,…
 - `pulsar-kids/.claude/skills/qa-ui-layout/SKILL.md` — **qa-ui-layout**: QA — як перевіряти розкладку сторінок Pulsar Kids на різних екранах і в різних браузерах. Вісім пристроїв (iPhone SE і iPhone 15 у Safari, Galaxy S8…
 - `pulsar-kids/.claude/skills/showcase-campaigns/SKILL.md` — **showcase-campaigns**: Як у Pulsar Kids завести сезонну акцію чи новий офер (знижка на старт, купон Stripe) і нову тему оформлення сайту та вікна планів (Classic, Black…
 - `pulsar-kids/.claude/skills/stripe-changes/SKILL.md` — **stripe-changes**: Як Pulsar Kids змінює Stripe — будь-яка зміна (продукт, ціна, рядок «що входить», купон, промокод, портал, ціна Basic) робиться ЛИШЕ в пісочниці…
@@ -2597,6 +2598,60 @@ description: Як голоси Pulsar Kids читають текст — пау�
 **Нова мова.** Обери їй голос Wavenet/Standard, а не Chirp, якщо Chirp не тримає паузи для цієї мови. Додай мову в `Lang.java` і в `core/language/<код>/`. Паузи сервер поставить сам.
 
 
+## 📄 pulsar-kids/.claude/skills/qa-run-tests/SKILL.md
+
+---
+name: qa-run-tests
+description: Як у Pulsar Kids запускати тести — scripts/test.sh (тут на Mac або на GitHub, паралельно), які набори брати після якої зміни (types, unit, content, api, pitest, e2e, layout), як читати червоне (.test-runs/last/, звіти Playwright, Summary на GitHub) і що робить «Тести+» у deploy.sh. Використовувати, коли треба «прогнати тести», «перевірити перед деплоєм», «чому впав тест на GitHub», «запусти e2e / розкладку», або наприкінці задачі перед звітом власнику.
+---
+
+### Запуск тестів
+
+Усе про рівні тестів: `docs/testing/README.md`. Цей скіл про те, **що запускати й де**.
+
+#### Правило власника: тестується лише змінене
+
+- **Скрізь — лише те, що зачепила зміна**: на Mac, на кожен push і pull request на GitHub (`quality.yml`, `tests.yml` — фільтри `paths` / вибір наборів за зміненими файлами), і при звичайному деплої. PR лише з `docs/`, `.claude/` чи скриптами документації — без важких наборів (`api`, `e2e`, `pitest`, `layout`).
+- **Повний прогін усіх наборів — лише при деплої на прод і лише з галочкою «Тести+»** у `deploy.sh`. Без галочки — лише змінене, навіть на прод.
+- Новий набір чи workflow одразу отримує правило «що його зачіпає» (шляхи), інакше він ламає це правило.
+
+#### Після правки: лише те, що вона зачепила
+
+| Змінив | Запусти (з `pulsar-kids/`) |
+|---|---|
+| Один файл гри чи сайту | `npx vitest run <файл.test.ts>` у `game/` чи `website/` |
+| Типи, пропси | `scripts/test.sh here types -y` |
+| Тексти, ігровий контент | `scripts/test.sh here content -y` |
+| Java в `api/` | `cd api && mvn -q test -Dtest=<Клас> -Dcontract.skip=true` |
+| Сценарій `.feature` (`@api`) | `cd api && mvn -q test -Dtest=BddTest -Dcontract.skip=true -Dcucumber.features=../docs/specs/features/<x>.feature` |
+| Вигляд сторінки, поля, кнопки | `scripts/test.sh here layout --layout quick -y` (скіл `qa-ui-layout`) |
+| Те, що бачить людина в браузері (`@ui`) | `scripts/test.sh here e2e -y` |
+
+`-Dcontract.skip=true` потрібен, бо без нього `mvn test` щоразу перевіряє ще й знімок API (`ContractSnapshotTest`). Тест знімка падає, щойно відповідь API змінилась: тоді або оновити `api/src/test/resources/contract/answers.txt` (якщо зміна навмисна, і сказати власнику), або виправити код.
+
+#### Наприкінці задачі: все, чого торкались
+
+`scripts/test.sh here <набори> -y`. Набори за замовчуванням (без аргументів, у меню) — ті, що зачепили зміни гілки. Усе йде паралельно; `layout` — після `e2e`, бо два браузерні прогони на одному Mac дають хибне червоне.
+
+Довгі прогони (повний `layout` на 8 пристроях, `pitest`, усе разом) краще на GitHub: `scripts/test.sh github <набори>`. Там перевіряється **запушене**, тому спершу коміт і пуш (лише коли власник просив).
+
+#### Читати червоне
+
+- Тут: `.test-runs/last/<набір>.log`; звіти `cd game && npx playwright show-report` (e2e) і `… show-report playwright-report/layout`; розкладка одним списком: `cd game && node e2e/layout/summary.mjs`.
+- GitHub: `gh run view <id> -R yuriiluchyshyn/wonderkids --log-failed`; розкладка — у Summary запуску (job `layout-summary`); звіти Playwright — артефакти `e2e-report-*`, `layout-report-*`.
+- Таймаут на першому кроці в браузері, коли поруч ішов інший браузерний прогін або місця на диску мало (`df -h`) — це перевантаження, не баг: повторити окремо.
+
+#### Деплой
+
+У `deploy.sh` пункт «Тести+» (вимкнений за замовчуванням) додає `e2e layout`, і деплой чекає на них. Для dev вони йдуть тут перед збіркою, для prod — на GitHub (рядок `Checks: e2e layout` у коміті). Без «Тести+» деплой у prod усе одно чекає на `unit` і `api` в `tests.yml`. Деплої запускає власник.
+
+#### Не робити
+
+- Не оновлювати знімки (`--update-snapshots`, `answers.txt`) без розуміння, що змінилось.
+- Не вимикати тест, щоб стало зелене.
+- Не відкривати знімки екрана самому (лише на прохання, через `scripts/img-preview.sh`).
+
+
 ## 📄 pulsar-kids/.claude/skills/qa-ui-layout/SKILL.md
 
 ---
@@ -2620,6 +2675,7 @@ description: QA — як перевіряти розкладку сторіно�
 
 ```bash
 npm run e2e:layout                                   # усі сторінки × усі пристрої (~3 хв, 4 потоки)
+# або з pulsar-kids/: scripts/test.sh here layout -y  (на GitHub, 4 машини: scripts/test.sh github layout; скіл qa-run-tests)
 npm run e2e:layout -- --project=iphone-se            # один пристрій
 npm run e2e:layout -- -g parents-cabinet-child       # одна сторінка
 node e2e/layout/summary.mjs                          # зведення: кожна проблема один раз + на яких пристроях
@@ -2632,7 +2688,7 @@ node e2e/layout/summary.mjs --all                    # разом із попе�
 
 #### Як читати результат
 
-Claude читає **текст**: `summary.mjs` і `test-results/layout/<сторінка>.<пристрій>.json`. Знімки екрана Claude **не відкриває**. Їх дивиться власник у звіті `npx playwright show-report playwright-report/layout`. Якщо власник просить показати картинку, тоді лише прев'ю через `scripts/img-preview.sh`.
+Claude читає **текст**: `summary.mjs` і `test-results-layout/json/<сторінка>.<пристрій>.json`. Знімки екрана Claude **не відкриває**. Їх дивиться власник у звіті `npx playwright show-report playwright-report/layout`. Якщо власник просить показати картинку, тоді лише прев'ю через `scripts/img-preview.sh`.
 
 | Правило | Що означає | Як зазвичай виправити |
 |---|---|---|

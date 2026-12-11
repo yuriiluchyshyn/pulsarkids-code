@@ -6,14 +6,11 @@
 // On Drive everything lives in ONE folder (DRIVE_ROOT, the owner's «Pulsar Kids» folder):
 //   Docs Gemini Notebook   Google Docs built from docs/docs-gemini-notebook.md (+ _2, _3… when it outgrows one
 //   Skills Gemini Notebook   Google Doc) and .claude/skills-gemini-notebook.md — the sources of the Gemini notebook
-//   docs/                  the mirror of docs/: every text document of the project (.md → Google Doc, .svg),
-//                          history and plans included, without env-aws-prod/ (server addresses, account numbers)
-//                          and inbox/; tool folders (.venv, node_modules) never
 //   inbox/                   Gemini → docs/inbox/; what was taken is moved into inbox/synced/
 //
 //   pull   Drive inbox/ → docs/inbox/  (a Google Doc is exported as .md, a Sheet as .csv)
-//   push   the notebooks are rebuilt (scripts/docs-notebook.mjs) and sent, one Google Doc per file; then
-//          docs/ → Drive docs/. One way; only changed files are sent; files gone from docs/ are removed on Drive.
+//   push   the notebooks are rebuilt (scripts/docs-notebook.mjs) and sent, one Google Doc per changed part.
+//          Nothing else: docs/ and .claude/ are not mirrored to Drive (2026-12-11).
 //   login  once: sign in with the owner's Google account (the browser opens)
 //   share <email>   another Google account (Gemini's): reads the folder, writes into inbox/
 //   status          signed in?, the folder's link
@@ -54,14 +51,6 @@ const LOG_FILE = path.join(ROOT, 'scripts', 'docs-sync.log');
 
 // The owner's folder for every document of the project.
 const DRIVE_ROOT = process.env.GDRIVE_ROOT_FOLDER_ID || '1J5ntE2C1pUOdKjh9zO65WhTQ7asHkIgM';
-// What is mirrored to Drive: each a folder of the repository → a folder of the same name in DRIVE_ROOT.
-const MIRRORS = [
-  // docs/: without env-aws-prod/ (server addresses, account numbers) and inbox/ (comes FROM Drive), and without the
-  // notebook files at its root (they go to Drive as Google Docs of their own).
-  { key: 'mirror', name: 'docs', dir: path.join(ROOT, 'docs'), excludeTop: new Set(['env-aws-prod', 'inbox']) },
-  // .claude/: the project's skills (and the skills notebook beside them, sent as its own Google Doc).
-  { key: 'claude', name: '.claude', dir: path.join(ROOT, '.claude'), excludeTop: new Set() },
-];
 const NOTEBOOK_FILE = /gemini-notebook(_\d+)?\.md$/;
 const NEW_NAME = 'inbox';
 const SYNCED_NAME = 'synced';
@@ -70,23 +59,6 @@ const SYNCED_NAME = 'synced';
 // account cannot see it, let alone delete it — and the original goes into inbox_NotebookLM/taken/.
 const SHARED_INBOX_NAME = 'inbox_NotebookLM';
 const TAKEN_NAME = 'taken';
-const SKIP_DIRS = new Set(['.venv', 'node_modules', '__pycache__', 'dist']); // at any depth
-const MIRROR_EXT = new Set(['.md', '.svg', '.feature', '.txt', '.json']);
-const MIRROR_PARALLEL = 6; // uploads at a time
-const TREE_PARALLEL = 8; // folders listed at a time when reading what Drive has
-// Characters a text may have to become a Google Doc. A Doc holds about 1 020 000, but Google converts one of
-// 700 000 for minutes or never answers (2026-11-25: the history packs hung the deploy) — a bigger text stays a file.
-const DOC_MAX = 300_000;
-// Drive keeps an app property only while its key and value are at most 124 bytes of UTF-8.
-const PROP_MAX = 124;
-
-async function inParallel(items, width, work) {
-  let next = 0;
-  await Promise.all(Array.from({ length: Math.min(width, items.length) }, async () => {
-    while (next < items.length) await work(items[next++]);
-  }));
-}
-
 const SCOPE = 'https://www.googleapis.com/auth/drive';
 const API = 'https://www.googleapis.com/drive/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
@@ -275,15 +247,12 @@ async function folders() {
     changed = true;
     return state[key];
   }
-  const mirrors = {};
-  for (const m of MIRRORS) mirrors[m.key] = await ensure(m.key, m.name, DRIVE_ROOT);
-  const mirror = mirrors.mirror;
   const inbox = await ensure('inbox', NEW_NAME, DRIVE_ROOT);
   const synced = await ensure('synced', SYNCED_NAME, inbox);
   const shared = await ensure('shared', SHARED_INBOX_NAME, DRIVE_ROOT);
   const taken = await ensure('taken', TAKEN_NAME, shared);
   if (changed && !DRY) writeJson(STATE_FILE, state);
-  return { root: DRIVE_ROOT, mirror, mirrors, inbox, synced, shared, taken };
+  return { root: DRIVE_ROOT, inbox, synced, shared, taken };
 }
 
 const link = (id) => `https://drive.google.com/drive/folders/${id}`;
@@ -410,9 +379,8 @@ async function pull() {
   return got;
 }
 
-// ---------- push: docs/ and .claude/ → Drive ----------
+// ---------- push: the Gemini notebooks → Drive ----------
 
-/** Shows how far a long job is: done / all, per cent and about how long is left. One line, redrawn on a terminal. */
 // One live line for scripts/deploy.sh (PULSAR_LIVE_PROGRESS=1): what every part of the push is on, «▶ …», printed at
 // most every 0.7 s; deploy.sh shows the last such line of its log beside the step's time.
 const LIVE = process.env.PULSAR_LIVE_PROGRESS === '1';
@@ -421,7 +389,6 @@ const many = (n, [one, few, lots]) => {
   const m10 = n % 10, m100 = n % 100;
   return `${n} ${m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : lots}`;
 };
-const FILES = ['файл', 'файли', 'файлів'], FOLDERS = ['папка', 'папки', 'папок'];
 const liveParts = new Map();
 let liveShown = 0, liveTimer = null;
 function live(key, text) {
@@ -433,101 +400,10 @@ function live(key, text) {
   else if (!liveTimer) { liveTimer = setTimeout(print, wait); liveTimer.unref(); }
 }
 
-class Progress {
-  constructor(label, total) {
-    this.label = label;
-    this.total = total;
-    this.done = 0;
-    this.start = Date.now();
-    this.shown = 0;
-    this.tty = Boolean(process.stdout.isTTY);
-  }
-  tick() {
-    this.done++;
-    const now = Date.now();
-    // On a terminal every file; in a log (GitHub Actions, the session hook) at most every 10 s.
-    if (this.tty || now - this.shown >= 10_000 || this.done === this.total) this.show(now);
-  }
-  show(now = Date.now()) {
-    if (this.total) live(this.label.trim(), `${this.label.trim()}: ${this.done} з ${many(this.total, FILES)}`);
-    if (HOOK || !this.total) return;
-    this.shown = now;
-    const pct = Math.floor((this.done / this.total) * 100);
-    const left = this.done ? ((now - this.start) / this.done) * (this.total - this.done) : 0;
-    const eta = this.done === this.total ? `за ${clock(now - this.start)}` : this.done ? `лишилось ~${clock(left)}` : 'рахую…';
-    const line = `${this.label}: ${this.done}/${this.total} (${pct}%) · ${eta}`;
-    if (this.tty) process.stdout.write(`\r${line.padEnd(78)}${this.done === this.total ? '\n' : ''}`);
-    else console.log(line);
-  }
-}
 const clock = (ms) => {
   const s = Math.round(ms / 1000);
   return s < 60 ? `${s} с` : `${Math.floor(s / 60)} хв ${String(s % 60).padStart(2, '0')} с`;
 };
-
-/** The files of one mirror: relative path → content and md5. A file that cannot be read is told, not skipped silently. */
-function localFiles(mirror, unreadable) {
-  const out = new Map();
-  if (!fs.existsSync(mirror.dir)) return out;
-  (function walk(dir, rel) {
-    let entries;
-    try {
-      entries = fs.readdirSync(dir, { withFileTypes: true });
-    } catch (e) {
-      unreadable.push(`${mirror.name}/${rel || '.'}: папка не читається (${e.code ?? e.message})`);
-      return;
-    }
-    for (const e of entries) {
-      if (e.name.startsWith('.') && e.name !== '.claude') continue;
-      const r = rel ? `${rel}/${e.name}` : e.name;
-      if (e.isDirectory()) {
-        if ((!rel && mirror.excludeTop.has(e.name)) || SKIP_DIRS.has(e.name)) continue;
-        walk(path.join(dir, e.name), r);
-      } else if (e.isFile() && MIRROR_EXT.has(path.extname(e.name).toLowerCase()) && !(rel === '' && NOTEBOOK_FILE.test(e.name))) {
-        try {
-          const buf = fs.readFileSync(path.join(dir, e.name));
-          out.set(r, { buf, md5: createHash('md5').update(buf).digest('hex') });
-        } catch (err) {
-          unreadable.push(`${mirror.name}/${r}: немає доступу до файла на диску (${err.code ?? err.message})`);
-        }
-      }
-    }
-  })(mirror.dir, '');
-  return out;
-}
-
-// Remote tree: rel path of the source file → Drive file; folders by rel path.
-async function remoteTree(rootId, name = '') {
-  const files = new Map();
-  const dirs = new Map([['', rootId]]);
-  // Level by level: the folders of one level are listed TREE_PARALLEL at a time, then read in the same order a
-  // one-by-one walk would read them — the maps (and which copy of a duplicate is «#dup») come out the same.
-  let level = [['', rootId]];
-  while (level.length) {
-    const listed = new Array(level.length);
-    await inParallel(level.map((entry, i) => [entry, i]), TREE_PARALLEL, async ([[, id], i]) => { listed[i] = await children(id); });
-    const next = [];
-    level.forEach(([rel], i) => walkFolder(rel, listed[i], next));
-    level = next;
-    live(`tree:${name}`, `«${name}»: читаю Диск — ${many(dirs.size, FOLDERS)}, ${many(files.size, FILES)}${level.length ? '…' : ''}`);
-  }
-  return { files, dirs };
-
-  function walkFolder(rel, list, queue) {
-    for (const f of list) {
-      if (f.mimeType === FOLDER) {
-        const r = rel ? `${rel}/${f.name}` : f.name;
-        dirs.set(r, f.id);
-        queue.push([r, f.id]);
-      } else {
-        // No `src` (a path too long to keep): the folder and the name — a Google Doc made of .md lost its extension.
-        const name = f.mimeType === GDOC && !f.appProperties?.src && !/\.feature$/i.test(f.name) ? `${f.name}.md` : f.name;
-        const src = f.appProperties?.src ?? (rel ? `${rel}/${name}` : name);
-        if (files.has(src)) files.set(`${src}#dup:${f.id}`, f); else files.set(src, f);
-      }
-    }
-  }
-}
 
 function multipart(meta, buf, type) {
   const b = `pulsar${Date.now().toString(36)}`;
@@ -539,122 +415,14 @@ function multipart(meta, buf, type) {
   return { body, headers: { 'content-type': `multipart/related; boundary=${b}` } };
 }
 
-const TYPES = { '.md': 'text/markdown', '.feature': 'text/plain', '.txt': 'text/plain', '.json': 'application/json', '.svg': 'image/svg+xml' };
-
-/** One mirror: what changed goes up, what is gone comes down. Returns the problems it met. */
-async function pushMirror(mirror, folderId) {
-  const problems = [];
-  const local = localFiles(mirror, problems);
-  if (!HOOK) console.log(`Google Drive «${mirror.name}»: ${local.size} файлів тут, дивлюся, що вже є на Диску…`);
-  const remote = DRY && folderId.startsWith('dry:') ? { files: new Map(), dirs: new Map([['', folderId]]) } : await remoteTree(folderId, mirror.name);
-  let created = 0, updated = 0, removed = 0, same = 0;
-
-  async function dirId(rel) {
-    if (remote.dirs.has(rel)) return remote.dirs.get(rel);
-    const parent = await dirId(path.posix.dirname(rel) === '.' ? '' : path.posix.dirname(rel));
-    const id = await folder(path.posix.basename(rel), parent);
-    remote.dirs.set(rel, id);
-    return id;
-  }
-
-  // Folders first, one by one (two uploads must not make one folder twice); then the files, a few at a time.
-  const todo = [];
-  for (const [rel, { buf, md5 }] of local) {
-    const have = remote.files.get(rel);
-    // Unchanged since it was sent (same md5 as the copy on Drive): not sent again.
-    if (have?.appProperties?.md5 === md5) { same++; continue; }
-    if (DRY) { have ? updated++ : created++; continue; }
-    const dir = path.posix.dirname(rel) === '.' ? '' : path.posix.dirname(rel);
-    try {
-      todo.push({ rel, buf, md5, have, parent: have ? null : await dirId(dir) });
-    } catch (e) {
-      problems.push(`${mirror.name}/${rel}: ${e.message.split('\n')[0]}`);
-    }
-  }
-  const gone = [...remote.files].filter(([rel]) => !local.has(rel));
-  live(`tree:${mirror.name}`, `«${mirror.name}»: ${many(local.size, FILES)}, ${same} без змін`);
-  const progress = new Progress(`  «${mirror.name}» на Диск`, todo.length + gone.length);
-  progress.show();
-
-  await inParallel(todo, MIRROR_PARALLEL, async ({ rel, buf, md5, have, parent }) => { // have/parent are reassigned below
-    const ext = path.extname(rel).toLowerCase();
-    const text = ext === '.md' || ext === '.feature';
-    // A Google Doc holds about a million characters: a bigger text (a game's whole task pack) stays a file.
-    const asDoc = text && buf.toString('utf8').length <= DOC_MAX;
-    const type = TYPES[ext] ?? 'application/octet-stream';
-    const props = Buffer.byteLength(`src${rel}`) <= PROP_MAX ? { src: rel, md5 } : { md5 };
-    try {
-      // A text that was a Google Doc and is now too big for one: the Doc goes, the file is made anew.
-      if (have && have.mimeType === GDOC && !asDoc) {
-        await drive('DELETE', `${API}/files/${have.id}`);
-        have = null;
-        parent = await dirId(path.posix.dirname(rel) === '.' ? '' : path.posix.dirname(rel));
-      }
-      if (have) {
-        const { body, headers } = multipart({ appProperties: props }, buf, type);
-        await drive('PATCH', `${UPLOAD}/files/${have.id}`, { query: { uploadType: 'multipart', fields: 'id' }, body, headers, label: `${mirror.name}/${rel}` });
-        updated++;
-      } else {
-        const name = asDoc ? path.posix.basename(rel).replace(/\.md$/i, '') : path.posix.basename(rel);
-        const meta = { name, parents: [parent], appProperties: props, ...(asDoc ? { mimeType: GDOC } : {}) };
-        const { body, headers } = multipart(meta, buf, type);
-        await drive('POST', `${UPLOAD}/files`, { query: { uploadType: 'multipart', fields: 'id' }, body, headers, label: `${mirror.name}/${rel}` });
-        created++;
-      }
-    } catch (e) {
-      if (e instanceof NoLogin) throw e;
-      problems.push(`${mirror.name}/${rel}: ${e.message.split('\n')[0]}`);
-    }
-    progress.tick();
-  });
-
-  for (const [rel, f] of gone) {
-    try {
-      if (!DRY) await drive('DELETE', `${API}/files/${f.id}`);
-      removed++;
-    } catch (e) {
-      if (e instanceof NoLogin) throw e;
-      problems.push(`${mirror.name}/${rel} (видалення): ${e.message.split('\n')[0]}`);
-    }
-    progress.tick();
-  }
-  // Folders left empty (longest path first).
-  if (!DRY) {
-    const keep = new Set(['']);
-    for (const rel of local.keys()) for (let d = path.posix.dirname(rel); d !== '.'; d = path.posix.dirname(d)) keep.add(d);
-    for (const rel of [...remote.dirs.keys()].sort((a, b) => b.length - a.length)) {
-      if (keep.has(rel)) continue;
-      try {
-        if ((await children(remote.dirs.get(rel))).length === 0) await drive('DELETE', `${API}/files/${remote.dirs.get(rel)}`);
-      } catch (e) {
-        problems.push(`${mirror.name}/${rel}/ (порожня папка): ${e.message.split('\n')[0]}`);
-      }
-    }
-  }
-  if (created + updated + removed || !HOOK) {
-    console.log(`Google Drive «${mirror.name}»${DRY ? ' (dry run)' : ''}: ${created} нових, ${updated} змінених, ${removed} видалених, ${same} без змін — не надсилались (${local.size} файлів у дзеркалі).`);
-  }
-  return problems;
-}
-
 async function push() {
-  const { root, mirrors } = await folders();
-  const problems = [];
-  // The notebooks (a few big Docs Google converts slowly) go side by side with the mirrors (many small files).
-  const notebooks = pushNotebooks(root).then(() => [], (e) => {
+  const { root } = await folders();
+  // Only the Gemini notebooks: docs/ and .claude/ are not mirrored to Drive any more (2026-12-11).
+  try {
+    await pushNotebooks(root);
+  } catch (e) {
     if (e instanceof NoLogin) throw e;
-    return [`Gemini notebooks: ${e.message.split('\n')[0]}`];
-  });
-  const mirrored = (async () => {
-    const out = [];
-    for (const m of MIRRORS) out.push(...(await pushMirror(m, mirrors[m.key])));
-    return out;
-  })();
-  const [fromNotebooks, fromMirrors] = await Promise.all([notebooks, mirrored]);
-  problems.push(...fromNotebooks, ...fromMirrors);
-  if (problems.length) {
-    console.log(`\n⚠️  Не надіслано на Диск: ${problems.length}`);
-    for (const p of problems) console.log(`   • ${p}`);
+    console.log(`\n⚠️  Не надіслано на Диск: Gemini notebooks: ${e.message.split('\n')[0]}`);
     if (!HOOK) process.exitCode = 1;
   }
 }
@@ -854,7 +622,7 @@ async function backupList() {
 
 async function share(email) {
   if (!/^[^@\s]+@[^@\s]+$/.test(email ?? '')) throw new Error('Usage: node scripts/docs-sync.mjs share <google-account-email>');
-  // Reads everything (the notebooks, the mirrors); adds only to the shared inbox — never to the private inbox/.
+  // Reads everything (the notebooks); adds only to the shared inbox — never to the private inbox/.
   const { root, shared } = await folders();
   for (const [id, role] of [[root, 'reader'], [shared, 'writer']]) {
     await drive('POST', `${API}/files/${id}/permissions`, {
@@ -866,9 +634,8 @@ async function share(email) {
 }
 
 async function status() {
-  const { root, mirrors, inbox, shared } = await folders();
-  console.log(`Signed in to Google Drive.\n  Pulsar Kids (Gemini notebooks + docs/ + .claude/ + inbox/): ${link(root)}`);
-  for (const m of MIRRORS) console.log(`  ${m.name}/ (mirror of pulsar-kids/${m.name}/): ${link(mirrors[m.key])}`);
+  const { root, inbox, shared } = await folders();
+  console.log(`Signed in to Google Drive.\n  Pulsar Kids (Gemini notebooks + inbox/): ${link(root)}`);
   console.log(`  inbox/ (the owner's own, → docs/inbox): ${link(inbox)}`);
   console.log(`  ${SHARED_INBOX_NAME}/ (the second account adds here → copied into inbox/): ${link(shared)}`);
 }

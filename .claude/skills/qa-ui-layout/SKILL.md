@@ -19,6 +19,7 @@ description: QA — як перевіряти розкладку сторіно�
 
 ```bash
 npm run e2e:layout                                   # усі сторінки × усі пристрої (~3 хв, 4 потоки)
+# або з pulsar-kids/: scripts/test.sh here layout -y  (на GitHub, 4 машини: scripts/test.sh github layout; скіл qa-run-tests)
 npm run e2e:layout -- --project=iphone-se            # один пристрій
 npm run e2e:layout -- -g parents-cabinet-child       # одна сторінка
 node e2e/layout/summary.mjs                          # зведення: кожна проблема один раз + на яких пристроях
@@ -31,7 +32,7 @@ node e2e/layout/summary.mjs --all                    # разом із попе�
 
 ## Як читати результат
 
-Claude читає **текст**: `summary.mjs` і `test-results/layout/<сторінка>.<пристрій>.json`. Знімки екрана Claude **не відкриває**. Їх дивиться власник у звіті `npx playwright show-report playwright-report/layout`. Якщо власник просить показати картинку, тоді лише прев'ю через `scripts/img-preview.sh`.
+Claude читає **текст**: `summary.mjs` і `test-results-layout/json/<сторінка>.<пристрій>.json`. Знімки екрана Claude **не відкриває**. Їх дивиться власник у звіті `npx playwright show-report playwright-report/layout`. Якщо власник просить показати картинку, тоді лише прев'ю через `scripts/img-preview.sh`.
 
 | Правило | Що означає | Як зазвичай виправити |
 |---|---|---|

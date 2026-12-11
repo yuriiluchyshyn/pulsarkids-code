@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * One table out of the layout check's results (test-results/layout/*.json): every problem once, with the
+ * One table out of the layout check's results (test-results-layout/json/*.json): every problem once, with the
  * devices it shows on — the text Claude reads after `npm run e2e:layout` (skill qa-ui-layout).
  *
  *   node e2e/layout/summary.mjs            # errors + axe serious/critical
@@ -8,7 +8,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 
-const DIR = 'test-results/layout';
+const DIR = 'test-results-layout/json';
 const all = process.argv.includes('--all');
 const rows = new Map();
 let files = [];

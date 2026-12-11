@@ -19,6 +19,7 @@
   <description>The API of Pulsar Kids: one Spring Boot service behind /api, deployed apart from the game and the site</description>
 
   <properties>
+    <contract.skip>false</contract.skip>
     <java.version>21</java.version>
     <!-- 7.x: 8.x needs JUnit 6, Spring Boot 3.5 brings JUnit 5. -->
     <cucumber.version>7.34.9</cucumber.version>
@@ -182,6 +183,12 @@
           <excludes>
             <exclude>**/ContractSnapshotTest.java</exclude>
           </excludes>
+          <!-- Cucumber runs inside the BddTest suite only. With -Dcucumber.features the cucumber engine also discovers
+               the features on its own, and every scenario ran twice (docs/testing/README.md, «CI»). -->
+          <includeJUnit5Engines>
+            <includeJUnit5Engine>junit-jupiter</includeJUnit5Engine>
+            <includeJUnit5Engine>junit-platform-suite</includeJUnit5Engine>
+          </includeJUnit5Engines>
         </configuration>
         <executions>
           <execution>
@@ -189,7 +196,11 @@
             <goals>
               <goal>test</goal>
             </goals>
+            <!-- Always this one test, whatever -Dtest asks of the default run (a -Dtest here ran the asked tests a
+                 second time); -Dcontract.skip=true leaves it out (the CI jobs that run only scenarios). -->
             <configuration>
+              <skip>${contract.skip}</skip>
+              <test>ContractSnapshotTest</test>
               <excludes combine.self="override"/>
               <includes>
                 <include>**/ContractSnapshotTest.java</include>
