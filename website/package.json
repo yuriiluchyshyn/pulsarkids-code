@@ -1,7 +1,7 @@
 {
   "name": "@pulsar/site",
   "private": true,
-  "version": "1.1.2",
+  "version": "1.2.0",
   "type": "module",
   "description": "Pulsar Kids — the public site: a static page per language",
   "engines": {
