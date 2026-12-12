@@ -84,8 +84,8 @@ function ViewportStars() {
 
 /** Where the eight planets stand on the road, in % of the strip: left to right, up and down. */
 const ROAD: readonly { x: number; y: number }[] = [
-  { x: 10, y: 50 }, { x: 22, y: 68 }, { x: 34, y: 38 }, { x: 46, y: 30 },
-  { x: 58, y: 64 }, { x: 70, y: 70 }, { x: 81, y: 40 }, { x: 91, y: 62 },
+  { x: 9, y: 50 }, { x: 21, y: 66 }, { x: 33, y: 38 }, { x: 45, y: 32 },
+  { x: 57, y: 64 }, { x: 69, y: 68 }, { x: 81, y: 40 }, { x: 92, y: 60 },
 ];
 
 /** A smooth curve through the road's points from the first to point `last` (Catmull-Rom as cubic Béziers). */
@@ -516,6 +516,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
             <LivingGlobe
               spin={spun}
               quietUntil={quietUntil}
+              box={viewport}
               onMoon={(m) => {
                 if (wasDrag()) return;
                 tellMoon(m);

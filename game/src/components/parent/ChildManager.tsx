@@ -256,7 +256,7 @@ export function ChildManager({
               type="button"
               className={styles.childPick}
               onClick={() => setActiveChild(c.id)}
-              aria-label={t('cm.edit', { name: c.profile.name })}
+              title={t('cm.edit', { name: c.profile.name })}
             >
               <GenderIcon gender={c.profile.gender} className={styles.childAvatar} />
               <span className={styles.childName}>{c.profile.name}</span>

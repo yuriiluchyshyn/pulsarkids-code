@@ -301,6 +301,9 @@ footer {
   color: var(--soft);
   font-weight: 400;
   font-family: inherit;
+  /* A finger finds it: the line plus padding is at least 24 px tall (WCAG 2.5.8). */
+  display: inline-block;
+  padding: 4px 0;
 }
 /* On a phone the line wraps, and a dot left at the start of a line reads as rubbish: the heading takes its own line, and the links are parted by space, not dots. */
 @media (max-width: 640px) {

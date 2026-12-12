@@ -6,6 +6,8 @@ import styles from './AdventuresSheet.module.css';
 import { HUB_SHEET } from '@/core/app/hub/sheetConfig';
 import { HUB_EDGE_BORDER, HUB_EDGE_RUN } from '@/core/app/hub/edgeRunConfig';
 import { useScreenMode } from '@/core/app/hub/screenMode';
+import { frameDue } from '@/core/app/motion';
+import { useFrameGap } from '@/core/app/useFrameGap';
 
 interface Props {
   /** How many adventures the chosen planet has (for the screen reader). */
@@ -350,6 +352,11 @@ function GoldEdge({ bump, arrow }: { bump: boolean; arrow: RefObject<HTMLButtonE
   const rightGlow = useRef<SVGLinearGradientElement>(null);
   const still = useReducedMotion();
   const flare = useRef<SVGEllipseElement>(null);
+  // Runs only while someone may be watching it, and less often once the screen has not been touched a while.
+  const gap = useFrameGap(ref);
+  const gapNow = useRef(gap);
+  gapNow.current = gap;
+  const asleep = gap === null;
   useEffect(() => {
     const place = (p: number) => {
       // How close the lights are to the middle: 1 when they meet there, fading as they part.
@@ -369,18 +376,22 @@ function GoldEdge({ bump, arrow }: { bump: boolean; arrow: RefObject<HTMLButtonE
       place(0);
       return;
     }
+    if (asleep) return;
     let frame = 0;
+    let last = 0;
     const start = performance.now();
     const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      if (!frameDue(now, last, gapNow.current ?? 0)) return;
+      last = now;
       // Out and back in 2 × seconds: slowing to a stop at the far end, but meeting in the middle at full
       // speed and bouncing off each other there.
       const cycle = ((now - start) / 1000 / (2 * run.seconds)) % 1;
       place(travel * Math.sin(Math.PI * cycle));
-      frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [still, travel, spread, arrow, run.seconds, run.flash, run.arrowGlow, run.arrowGlowRadius]);
+  }, [still, asleep, travel, spread, arrow, run.seconds, run.flash, run.arrowGlow, run.arrowGlowRadius]);
 
   // A gradient centred on the middle of the panel, reaching `spread` to each side; moved by its transform.
   const gradient = (id: string, ref: typeof leftGrad, hot: boolean) => (

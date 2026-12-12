@@ -5,6 +5,9 @@ import { EARTH_KM, clipRing, project, viewOn, waterAt, type GlobeView, type LonL
 import { ICE, LAKE, LOWLAND, MOUNTAIN, MOUNTAIN_EDGE, PLATEAU } from './palette';
 import type { EarthGlobeProps } from './types';
 import styles from './EarthGlobe.module.css';
+import { CANVAS_PIXEL_RATIO, pixelRatio } from '@/core/app/platform';
+import { frameDue } from '@/core/app/motion';
+import { useFrameGap } from '@/core/app/useFrameGap';
 
 const MIN_ZOOM = 1;
 /** Close enough for a lake of one country (Svitiaz, Morskie Oko) to be seen. */
@@ -69,7 +72,7 @@ export function EarthGlobeV1({
     if (!c || !art) return;
     const ctx = c.getContext('2d');
     if (!ctx) return;
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = pixelRatio(CANVAS_PIXEL_RATIO);
     const size = c.clientWidth;
     // Not laid out yet (or hidden): nothing to draw, and a negative radius would throw.
     if (size < 16) return;
@@ -278,14 +281,18 @@ export function EarthGlobeV1({
     }
   };
 
-  // Redraw on every change; keep drawing while something breathes or moves.
-  const moving = animate || glows.some((g) => g.pulse);
+  // Redraw on every change; keep drawing while something breathes or moves — and someone watches (`motion.ts`).
+  const gap = useFrameGap(canvas);
+  const moving = (animate || glows.some((g) => g.pulse)) && gap !== null;
   useEffect(() => {
     draw();
     if (!moving) return;
+    let drawn = 0;
     const tick = (now: number) => {
-      draw(now);
       frame.current = requestAnimationFrame(tick);
+      if (!frameDue(now, drawn, gap ?? 0)) return;
+      drawn = now;
+      draw(now);
     };
     frame.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame.current);

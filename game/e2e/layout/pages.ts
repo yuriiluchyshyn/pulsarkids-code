@@ -46,7 +46,9 @@ const withChild = async (page: Page, base: string): Promise<void> => {
   await pick(page, 'Рік народження', '2020');
   await page.getByRole('button', { name: 'Дівчинка' }).click();
   await page.getByRole('button', { name: 'Створити профіль' }).click();
-  await expect(page.getByRole('button', { name: 'Створити профіль' })).toHaveCount(0);
+  // The button turns into «saving…» while the server answers, and the window then fades out:
+  // wait for the form itself to be gone, or it is scanned half-transparent (low contrast).
+  await expect(page.getByPlaceholder('напр. Марко')).toHaveCount(0, { timeout: 20_000 });
 };
 
 export const LAYOUT_PAGES: LayoutPage[] = [

@@ -80,6 +80,15 @@ export const perf = {
   particles: (wanted: number): number => (tier === 'lite' ? Math.ceil(wanted / 2) : wanted),
 } as const;
 
+/**
+ * The most device pixels one CSS pixel gets in a scene drawn frame by frame. A WebGL scene: 1.5 — as sharp
+ * to the eye on a phone, and about half the work of 2× (a 3× iPhone screen at full density would be four
+ * times as much). A 2D canvas with written names: 2, so the letters stay crisp.
+ */
+export const GL_PIXEL_RATIO = 1.5;
+export const CANVAS_PIXEL_RATIO = 2;
+export const pixelRatio = (max: number): number => Math.min(typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1, max);
+
 /** Tells the stylesheets what the device is. Called once, before the first render. */
 export function markPlatform(): void {
   const root = document.documentElement;

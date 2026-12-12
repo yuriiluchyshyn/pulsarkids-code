@@ -1,9 +1,10 @@
 import { useT } from '@/core/translator';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { voice } from '@/core/audio/voice';
 import { perf } from '@/core/app/platform';
+import { motion as pace } from '@/core/app/motion';
 import styles from './Modal.module.css';
 
 interface ModalProps {
@@ -49,20 +50,12 @@ const SHEET = perf.lite
       transition: { type: 'spring', stiffness: 320, damping: 26 },
     };
 
-/** How many sheets are open: the page under them rests while there is one (`global.css`). */
-let openSheets = 0;
-
-function useRestingPage(open: boolean): void {
+/** While a sheet is open, the page under it rests: its CSS animations (`global.css`) and its scenes (`motion.ts`). */
+function useRestingPage(open: boolean, layer: RefObject<HTMLDivElement | null>): void {
   useEffect(() => {
     if (!open) return;
-    const root = document.documentElement;
-    openSheets += 1;
-    root.dataset.modal = 'open';
-    return () => {
-      openSheets -= 1;
-      if (openSheets === 0) delete root.dataset.modal;
-    };
-  }, [open]);
+    return pace.cover(() => layer.current);
+  }, [open, layer]);
 }
 
 /** Spring-animated bottom-safe modal sheet. */
@@ -77,7 +70,8 @@ export function Modal({ open, onClose, title, icon, children, dismissible = true
     setWasOpen(open);
     setLeaving(!open);
   }
-  useRestingPage(open || leaving);
+  const layer = useRef<HTMLDivElement>(null);
+  useRestingPage(open || leaving, layer);
   // Escape puts a sheet away as ✕ does — only one that can be put away.
   useEffect(() => {
     if (!open || !dismissible || !onClose) return;
@@ -103,6 +97,7 @@ export function Modal({ open, onClose, title, icon, children, dismissible = true
     <AnimatePresence onExitComplete={() => setLeaving(false)}>
       {open && (
         <motion.div
+          ref={layer}
           className={`${styles.overlay} ${raised ? styles.raised : ''} modal-layer`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

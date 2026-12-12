@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentProps, type MutableRefObject, type ReactNode } from 'react';
+import { memo, useEffect, useRef, useState, type ComponentProps, type MutableRefObject, type ReactNode, type RefObject } from 'react';
 import { ArtIcon } from '@/components/art/ArtIcon';
 import type { ArtIconId } from '@/core/theme/theme.types';
 import { gameFile } from '@/core/app/portal';
@@ -6,6 +6,8 @@ import { moonsOf, type Moon } from '@/core/child/world/moons';
 import type { WorldPlanetId } from '@/core/child/world/world';
 import { cn } from '@/core/utils/cn';
 import { useGameLang } from '@/core/translator';
+import { frameDue } from '@/core/app/motion';
+import { useFrameGap } from '@/core/app/useFrameGap';
 import { Globe, placedAt } from './Globe';
 import styles from './LivingGlobe.module.css';
 
@@ -68,8 +70,11 @@ function orbitPoint(a: number, orbit: number, lean: number, yaw: number, pitch: 
   return { x: xt, y: y * Math.cos(pitch) - zt * Math.sin(pitch), depth: y * Math.sin(pitch) + zt * Math.cos(pitch) };
 }
 
-/** How a flyer or moon is layered: behind the ball, in front of it but over its face (see-through, so the
- * buildings stay visible), or in front beside it. */
+/** Behind the ball and inside its outline (with a little of its glow): not drawn at all. */
+const hidden = (p: { x: number; y: number; depth: number }, size: number) => p.depth < 0 && Math.hypot(p.x, p.y) < 1 + size * 0.35;
+
+/** How a flyer or moon is layered: behind the ball beside it (paler), in front of it but over its face
+ * (see-through, so the buildings stay visible), or in front beside it. */
 function layerOf(p: { x: number; y: number; depth: number }) {
   if (p.depth < 0) return styles.far;
   return Math.hypot(p.x, p.y) < 1 ? cn(styles.near, styles.over) : styles.near;
@@ -77,12 +82,17 @@ function layerOf(p: { x: number; y: number; depth: number }) {
 
 type GlobeProps = ComponentProps<typeof Globe>;
 
+/** The ball with everything on it is drawn again only when it has turned, not on every frame of the sky. */
+const SameGlobe = memo(Globe);
+
 interface LivingGlobeProps extends GlobeProps {
   planetId: WorldPlanetId;
   /** Turned by itself so far, in radians, on top of `yaw` — the parent folds it in when the child takes over. */
   spin: MutableRefObject<number>;
   /** Until when it holds still (a touch, a glide, something chosen). */
   quietUntil: MutableRefObject<number>;
+  /** The box the planet is shown in: off the screen or under a window, nothing moves. */
+  box: RefObject<Element | null>;
   /** Also drawn before and after the globe. */
   behind?: ReactNode;
   front?: ReactNode;
@@ -95,24 +105,30 @@ interface LivingGlobeProps extends GlobeProps {
  * after every touch) and its own sky goes round it — clouds, winds, a little
  * ship. Only this part is redrawn every frame, not the whole page.
  */
-export function LivingGlobe({ spin, quietUntil, behind, front, onMoon, ...globe }: LivingGlobeProps) {
+export function LivingGlobe({ spin, quietUntil, box, behind, front, onMoon, ...globe }: LivingGlobeProps) {
   const [time, setTime] = useState(0);
   const lang = useGameLang();
   const still = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  // 60 frames a second only under a finger; 30 or 15 otherwise, none when nobody watches (`motion.ts`).
+  const gap = useFrameGap(box);
+  const gapNow = useRef(gap);
+  gapNow.current = gap;
+  const asleep = gap === null;
   useEffect(() => {
-    if (still) return;
+    if (still || asleep) return;
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      raf = requestAnimationFrame(tick);
+      if (!frameDue(now, last, gapNow.current ?? 0)) return;
+      const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       if (now > quietUntil.current) spin.current += SPIN * dt;
       setTime((t) => t + dt);
-      raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [still, spin, quietUntil]);
+  }, [still, asleep, spin, quietUntil]);
 
   const { cx, cy, radius, pitch } = globe;
   const yaw = globe.yaw + spin.current;
@@ -126,6 +142,7 @@ export function LivingGlobe({ spin, quietUntil, behind, front, onMoon, ...globe 
         const p = orbitPoint(a, f.orbit, lean, yaw, pitch);
         const ahead = orbitPoint(a + 0.02 * Math.sign(f.speed), f.orbit, lean, yaw, pitch);
         const size = f.size * radius * 2 * (0.8 + 0.2 * Math.max(-1, Math.min(1, p.depth / f.orbit)));
+        if (hidden(p, size / radius)) return null;
         // It faces the way it flies on screen.
         const left = ahead.x < p.x;
         return (
@@ -142,6 +159,7 @@ export function LivingGlobe({ spin, quietUntil, behind, front, onMoon, ...globe 
         const orbit = 1.42 + i * 0.07;
         const p = orbitPoint(a, orbit, 0.22 + i * 0.12, yaw, pitch);
         const size = Math.max(14, radius * 0.24 * m.size * (0.8 + 0.2 * Math.max(-1, Math.min(1, p.depth / orbit))));
+        if (hidden(p, size / radius)) return null;
         return (
           <button
             key={m.id}
@@ -155,7 +173,7 @@ export function LivingGlobe({ spin, quietUntil, behind, front, onMoon, ...globe 
           </button>
         );
       })}
-      <Globe {...globe} yaw={yaw} sphere />
+      <SameGlobe {...globe} yaw={yaw} sphere />
       {front}
     </>
   );

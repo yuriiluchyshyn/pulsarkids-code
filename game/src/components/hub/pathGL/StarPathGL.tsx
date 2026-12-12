@@ -8,7 +8,9 @@ import type { PathViewConfig } from '@/core/app/hub/pathConfig';
 import { usePathView } from '@/core/app/hub/usePathView';
 import { ResidentArt } from '@/components/world/art/ResidentArt';
 import { ChildAvatar } from '@/components/avatar/ChildAvatar';
-import { perf } from '@/core/app/platform';
+import { GL_PIXEL_RATIO, perf, pixelRatio } from '@/core/app/platform';
+import { frameDue } from '@/core/app/motion';
+import { useFrameGap } from '@/core/app/useFrameGap';
 import { useScreenBottom } from '../useScreenBottom';
 import { bottomOf, cornerOf, type StarPathMapProps } from '../pathShared';
 import { pathAtlas, type PathAtlas } from './atlas';
@@ -188,7 +190,7 @@ export function StarPathGL({ input, residentAt, selected, onSelect, labelOf, onB
       }
 
       if (s) {
-        s.setSize(vw, vh, Math.min(window.devicePixelRatio || 1, perf.lite ? 1.5 : 2));
+        s.setSize(vw, vh, pixelRatio(GL_PIXEL_RATIO));
         s.render({ left: rect.left, top: rect.top, width: vw, height: vh }, animate ? now : 0);
       }
 
@@ -203,7 +205,12 @@ export function StarPathGL({ input, residentAt, selected, onSelect, labelOf, onB
   // After every render (a new window of steps, new pictures) — before the frame is shown.
   useLayoutEffect(() => paint(performance.now()));
 
-  // A frame on every scroll and resize; while things move, ~30 frames a second besides.
+  // A frame on every scroll and resize; while things move, ~30 frames a second besides — 15 once the
+  // child has not touched the screen for a while, none under a window or long untouched (`motion.ts`).
+  const gap = useFrameGap(layer);
+  const running = animate && gap !== null;
+  const gapNow = useRef(gap);
+  gapNow.current = gap;
   const kick = useRef(() => {});
   useEffect(() => {
     let frame = 0;
@@ -211,12 +218,12 @@ export function StarPathGL({ input, residentAt, selected, onSelect, labelOf, onB
     let dirty = true;
     const tick = (now: number) => {
       frame = 0;
-      if (dirty || now - last >= 32) {
+      if (dirty || frameDue(now, last, Math.max(32, gapNow.current ?? 0))) {
         dirty = false;
         last = now;
         paint(now);
       }
-      if (animate) frame = requestAnimationFrame(tick);
+      if (running) frame = requestAnimationFrame(tick);
     };
     const wake = () => {
       dirty = true;
@@ -239,7 +246,7 @@ export function StarPathGL({ input, residentAt, selected, onSelect, labelOf, onB
       window.removeEventListener('resize', wake);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [paint, animate]);
+  }, [paint, running]);
 
   const press = (step: number) => {
     scene.current?.setPressed(step);

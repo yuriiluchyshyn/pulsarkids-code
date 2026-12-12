@@ -272,7 +272,7 @@ start_lane() {
   PID[i]=$!
 }
 now_of() { # the last line a lane said, without colours
-  tail -c 3000 "$LOGS/$1.log" 2>/dev/null | LC_ALL=C tr '\r' '\n' | sed $'s/\x1b\\[[0-9;?]*[A-Za-z]//g' | grep -v '^[[:space:]]*$' | tail -1 | sed -e 's/^[[:space:]]*//' -e 's/^\[INFO\] //' || true
+  tail -c 3000 "$LOGS/$1.log" 2>/dev/null | LC_ALL=C tr '\r' '\n' | LC_ALL=C sed $'s/\x1b\\[[0-9;?]*[A-Za-z]//g' | LC_ALL=C grep -v '^[[:space:]]*$' | tail -1 | LC_ALL=C sed -e 's/^[[:space:]]*//' -e 's/^\[INFO\] //' || true
 }
 COLS="$(stty size </dev/tty 2>/dev/null | cut -d' ' -f2 || true)"; [ "${COLS:-0}" -ge 40 ] || COLS=110
 LIVE=0; [ -t 1 ] && LIVE=1

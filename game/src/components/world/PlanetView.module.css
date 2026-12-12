@@ -297,6 +297,14 @@
   line-height: 1;
 }
 
+/* On a wide screen the cards are wide too: the picture grows with them, so it isn't a dot in a big card. */
+@media (min-width: 900px) {
+  .itemArt,
+  .itemEmoji {
+    font-size: clamp(4.5rem, 6vw, 7rem);
+  }
+}
+
 /* Small enough for «першопрохідців» to fit a third of a 360 px phone; a longer word breaks with a hyphen. */
 .itemName {
   display: flex;
@@ -510,8 +518,8 @@
 .system {
   position: relative;
   /* A winding road: the planets stand at points of the strip, a curve joins them. */
-  height: clamp(96px, 28vw, 132px);
-  margin: 2px 0 10px;
+  height: clamp(58px, 16vw, 76px);
+  margin: 0 0 8px;
   overflow: visible;
 }
 
@@ -548,8 +556,8 @@
   position: absolute;
   display: grid;
   place-items: center;
-  width: clamp(30px, 9vw, 48px);
-  height: clamp(30px, 9vw, 48px);
+  width: clamp(24px, 6.8vw, 34px);
+  height: clamp(24px, 6.8vw, 34px);
   padding: 0;
   border: 2px solid transparent;
   border-radius: 50%;
@@ -571,9 +579,9 @@
 }
 
 .systemHere {
-  width: clamp(48px, 15vw, 72px);
-  height: clamp(48px, 15vw, 72px);
-  border: 3px solid #fcd34d;
+  width: clamp(36px, 10.5vw, 50px);
+  height: clamp(36px, 10.5vw, 50px);
+  border: 2.5px solid #fcd34d;
   box-shadow: 0 0 18px rgba(252, 211, 77, 0.6), inset 0 0 10px rgba(252, 211, 77, 0.35);
   z-index: 1;
 }

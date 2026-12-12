@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { gameFile } from '@/core/app/portal';
-import { perf } from '@/core/app/platform';
+import { GL_PIXEL_RATIO } from '@/core/app/platform';
 import type { WorldPlanetId } from '@/core/child/world/world';
 import { SphereGL, SPHERE_REACH } from './sphereGL';
 import { SPHERE_LOOKS } from './looks';
@@ -56,7 +56,7 @@ export function PlanetSphere({ planetId, radius, yaw, pitch, dim = false, classN
       onFail();
       return;
     }
-    made.resize(latest.current.side, perf.lite ? 1.5 : 2);
+    made.resize(latest.current.side, GL_PIXEL_RATIO);
     gl.current = made;
     const lost = (e: Event) => {
       e.preventDefault();
@@ -75,7 +75,7 @@ export function PlanetSphere({ planetId, radius, yaw, pitch, dim = false, classN
   useLayoutEffect(() => {
     const g = gl.current;
     if (!g) return;
-    g.resize(side, perf.lite ? 1.5 : 2);
+    g.resize(side, GL_PIXEL_RATIO);
     g.draw(yaw, pitch, dim);
   }, [side, yaw, pitch, dim]);
 
