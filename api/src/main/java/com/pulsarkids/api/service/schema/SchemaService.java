@@ -10,6 +10,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.locks.ReentrantLock;
 import javax.sql.DataSource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -43,6 +44,9 @@ public class SchemaService {
   private static final String SCHEMA = "/db/schema.sql";
 
   private final DataSource dataSource;
+  /** A lock, not `synchronized`: a virtual thread waiting on a monitor holds its carrier (Java 21), and with two
+   *  carriers the first requests after a start then hung the whole API. */
+  private final ReentrantLock lock = new ReentrantLock();
   private volatile boolean ready;
 
   /** Whether this instance has applied the schema already (no lock: asked before every connection). */
@@ -50,7 +54,17 @@ public class SchemaService {
     return ready;
   }
 
-  public synchronized void ensure() {
+  public void ensure() {
+    if (ready) return;
+    lock.lock();
+    try {
+      apply();
+    } finally {
+      lock.unlock();
+    }
+  }
+
+  private void apply() {
     if (ready) return;
     String ddl;
     try (InputStream in = SchemaService.class.getResourceAsStream(SCHEMA)) {

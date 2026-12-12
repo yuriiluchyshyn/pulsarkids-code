@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import type { ReactNode } from 'react';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -18,6 +19,7 @@ import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { cn } from '@/core/utils/cn';
 import { GiftArt } from './art/WorldArt';
+import { CountChips } from './CountChips';
 import styles from './FriendGifts.module.css';
 
 const BADGE: Record<GiftState, ReactNode> = { locked: '', invite_sent: '🕊️✉️', ready: '🎁✨', placed: '' };
@@ -198,7 +200,7 @@ function GiftWindow({ gift, view, childName, childId, onClose, onChanged }: {
 
   const sending = step === 'send';
   return (
-    <Modal open onClose={onClose} title={t('gifts.title')} icon="🎁">
+    <Modal open onClose={onClose} title={t('gifts.title')} icon={<ArtIcon id="gift" />}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={sending ? step : 'child'}
@@ -211,11 +213,11 @@ function GiftWindow({ gift, view, childName, childId, onClose, onChanged }: {
         >
           {!sending && (
             <div className={styles.step}>
-              <GiftArt shape={gift.shape} planet={gift.planetId} className={cn(styles.big, state !== 'ready' && state !== 'placed' && styles.dim)} />
+              <GiftArt shape={gift.shape} planet={gift.planetId} slot={gift.slot} className={cn(styles.big, state !== 'ready' && state !== 'placed' && styles.dim)} />
               <p className={styles.giftName}>{gift.name}</p>
               <p className={styles.lead}>{childText}</p>
               {step === 'ready' ? (
-                <Button size="lg" block icon="🎁" onClick={() => void open()}>
+                <Button size="lg" block icon={<ArtIcon id="gift" />} onClick={() => void open()}>
                   {t('gifts.open')}
                 </Button>
               ) : (
@@ -270,6 +272,8 @@ export function FriendGifts({ world }: { world: World }) {
   if (!token || !childId) return null;
   const gifts = giftsOf(world.planet, lang);
   const viewOf = (gift: FriendGift) => views.find((v) => v.planet === gift.planet && v.slot === gift.slot);
+  /** Gifts already opened and standing on the planet. */
+  const placed = gifts.filter((gift) => viewOf(gift)?.state === 'placed').length;
 
   const tap = (gift: FriendGift) => {
     const state = viewOf(gift)?.state ?? 'locked';
@@ -288,9 +292,21 @@ export function FriendGifts({ world }: { world: World }) {
     <section className={styles.card} id="friend-gifts">
       <h2 className={styles.title}>
         <span className="emoji" aria-hidden>
-          🎁
+          <ArtIcon id="gift" />
         </span>{' '}
         {t('gifts.title')}
+        <CountChips
+          className={styles.titleChips}
+          chips={[
+            {
+              kind: 'gifts',
+              value: placed,
+              label: t('gifts.have', { count: placed }),
+              icon: <GiftArt shape={gifts[0].shape} planet={gifts[0].planetId} slot={gifts[0].slot} />,
+              onTap: () => speak(vt('gifts.have', { count: placed }), voiceLang),
+            },
+          ]}
+        />
       </h2>
       <ul className={styles.row}>
         {gifts.map((gift) => {
@@ -298,7 +314,7 @@ export function FriendGifts({ world }: { world: World }) {
           return (
             <li key={gift.slot}>
               <button type="button" className={cn(styles.gift, styles[state], wiggle === gift.slot && styles.wiggle)} aria-label={`${gift.name} — ${t(`gifts.state.${state}`)}`} onClick={() => tap(gift)}>
-                <GiftArt shape={gift.shape} planet={gift.planetId} className={cn(styles.art, state === 'ready' && 'loop-breathe')} />
+                <GiftArt shape={gift.shape} planet={gift.planetId} slot={gift.slot} className={cn(styles.art, state === 'ready' && 'loop-breathe')} />
                 {BADGE[state] && (
                   <span className={cn(styles.badge, 'emoji', state === 'invite_sent' && 'loop-bob')} aria-hidden>
                     {BADGE[state]}

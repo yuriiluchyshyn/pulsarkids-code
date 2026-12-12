@@ -22,7 +22,7 @@ export const THEMES: Record<ThemeId, ThemeSpec> = {
     icon: '🌌',
     mascot: { emoji: '🚀', faces: 'right', tilt: 45 },
     goal: { emoji: '🪐' },
-    artifact: { emoji: '⭐' },
+    artifact: { emoji: '⭐', icon: 'star' },
     timeToken: { emoji: '🔮' },
     celebrationEmojis: ['⭐', '🌟', '✨', '🪐', '🚀', '☄️'],
     pathIcons: ['⭐', '🪐', '☄️', '🌙', '🛸'],

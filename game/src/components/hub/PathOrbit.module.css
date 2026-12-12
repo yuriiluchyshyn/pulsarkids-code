@@ -1,0 +1,84 @@
+/* The orbit on the sky of the path screen (`PathOrbit.tsx`): fixed, over the stars and under the path. */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.centre {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  overflow: visible;
+}
+
+.line path {
+  fill: none;
+  stroke: var(--pulsar-ink);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 7;
+}
+
+.across,
+.upDown {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: 1s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate both;
+}
+
+.across {
+  animation-name: across;
+}
+
+.upDown {
+  animation-name: up-down;
+}
+
+.planet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  translate: -50% -50%;
+}
+
+/* A sine glide each way: together a turn along the ellipse, moving only `translate`. */
+@keyframes across {
+  from {
+    translate: calc(var(--rx) * -1) 0;
+  }
+  to {
+    translate: var(--rx) 0;
+  }
+}
+
+@keyframes up-down {
+  from {
+    translate: 0 calc(var(--ry) * -1);
+  }
+  to {
+    translate: 0 var(--ry);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .across,
+  .upDown {
+    animation: none;
+  }
+
+  .across {
+    translate: calc(var(--rx) * -1) 0;
+  }
+}

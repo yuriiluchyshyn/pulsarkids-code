@@ -1,5 +1,5 @@
 /**
- * The game shell — one level of a game, from its intro to its win screen.
+ * The game shell — one level of a game, from its first task to its win screen (no card before play: the path's ▶ starts it).
  * `GameScreen.tsx` puts it together; each of its parts keeps one concern:
  *
  *   GameHeader      home, name, purse, the race track and its task segments

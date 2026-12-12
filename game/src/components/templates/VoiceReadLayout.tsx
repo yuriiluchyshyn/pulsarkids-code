@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { useT } from '@/core/translator';
 import { motion } from 'framer-motion';
@@ -158,7 +159,7 @@ export function VoiceReadLayout({ payload, callbacks, hintActive }: LayoutProps<
       {!solved && (
         <div className={styles.controls}>
           {phase === 'recording' ? (
-            <Button size="lg" icon="✅" block onClick={() => recording.current?.stop()}>
+            <Button size="lg" icon={<ArtIcon id="check" />} block onClick={() => recording.current?.stop()}>
               {tr('voiceRead.done')}
             </Button>
           ) : (
@@ -179,7 +180,7 @@ export function VoiceReadLayout({ payload, callbacks, hintActive }: LayoutProps<
         </div>
       )}
 
-      <Modal open={gate} onClose={() => setGate(false)} title={t('voiceRead.gate.title')} icon="🎙️">
+      <Modal open={gate} onClose={() => setGate(false)} title={t('voiceRead.gate.title')} icon={<ArtIcon id="mic" />}>
         <div className={styles.gate}>
           <p className={styles.gateChild}>{t('voiceRead.gate.child')}</p>
           {/* For the parent: read with the eyes, never aloud. */}

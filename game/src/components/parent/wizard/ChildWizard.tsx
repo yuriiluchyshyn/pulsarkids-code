@@ -73,7 +73,7 @@ export function ChildWizard({ open, onClose, onCreated }: {
   const { play } = useSound();
   const screen = useVisibleScreen(open);
   const sheet = useRef<HTMLDivElement>(null);
-  useRestingPage(open);
+  useRestingPage(open, sheet);
 
   // Every opening starts afresh.
   useEffect(() => {

@@ -29,9 +29,6 @@
   width: 28px;
   height: 28px;
   margin-top: -3px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--primary) 22%, transparent);
-  color: var(--primary);
 }
 
 /* On its own, beside the help's label: still small, but a finger's worth of room around it. */
@@ -45,7 +42,8 @@
 }
 
 /* The line being said: its speaker lit and blinking (opacity only — `../docs/architecture/game-code-implementation/browser-support.md`). */
-.saying {
+/* Doubled class: wins over the shared disc whatever order the sheets load in. */
+.speaker.saying {
   background: var(--primary);
   color: var(--primary-ink);
   animation: hint-blink 0.9s ease-in-out infinite;

@@ -10,6 +10,8 @@
 | [`environment.md`](environment.md) | Середовища (prod, dev, локальне), сервер, зовнішні сервіси, деплой і як перевірити, що все працює |
 | [`progress-and-rewards.md`](progress-and-rewards.md) | Прогрес дитини: кроки, нагорода кроку — один раз (повтор без артефактів, подарунка й скрині), серії `streak` для завдань, відкритих знанням |
 | [`timeline.md`](timeline.md) | Часова лінія — дошка всіх завдань на порядок: вісь, місця, лоток, два режими перевірки |
+| [`hub-scene.md`](hub-scene.md) | Головна сторінка дитини: планети на орбіті (розрахунок `orbitLayout`, сцена `GalaxyOrbitScene`) і вигляд хабу за темою дитини (`sceneFor`); плашка профілю з мешканцями |
+| [`star-path.md`](star-path.md) | Екран шляху гри: сторінка `/path/…`, зоряна стежка (`pathLayout`, `StarPathMap`), аватар, нагороди, кнопка ▶, картинки `pathArt` |
 | [`game-screen.md`](game-screen.md) | Екран гри: підказки інтерфейсу (вимкнені, перемикач у кабінеті), нове завдання завжди в кадрі |
 | [`speech-reading.md`](speech-reading.md) | Читання вголос: запис голосу, розпізнавання Google, оцінка прочитаного, дозвіл батьків на мікрофон і приватність |
 | [`globe.md`](globe.md) | 3D-глобус: проєкція без бібліотек, дотик до води, підказки на глобусі, дані Natural Earth |
@@ -24,7 +26,7 @@
 | [`demo-access.md`](demo-access.md) | Демо за email: акаунт без підтвердження, сесії у фрагменті `#demo=`, Auth0 лише перед оплатою, один лист, видалення через 30 днів |
 | [`emails.md`](emails.md) | Модуль листів: черга в базі → Resend, щотижневий дайджест у п'ятницю ввечері, «Розсилка» й відписка, SPF/DKIM/DMARC, логотип відправника (акаунт Google на `hello@`; BIMI — ні) |
 | [`referrals.md`](referrals.md) | «Подарунки друзів»: 3 подарунки на кожній планеті за запрошення іншої родини, перевірка для дорослого, листи, QR, SMS, адмінка запрошень |
-| [`testing.md`](testing.md) | Перевірки: бізнес-специфікації Gherkin (`docs/specs/features`) на двох рівнях — Cucumber (API) і Playwright-BDD (браузер), ArchUnit, PITest, цикл Spec-First |
+| [`../testing/`](../testing/README.md) | Усе про тестування — окрема папка `docs/testing/` (рівні, команди, розкладка на пристроях, скіли QA) |
 | [`backups.md`](backups.md) | Бекапи бази: щоночі GitHub Actions, `pg_dump` по SSH, шифрування паролем власника, приватна папка «Pulsar Kids Backups» на Google Диску, 14 днів; як відновити |
 | [`versions.md`](versions.md) | Версії частин (API, гра, сайт, шаблони листів, інфраструктура): де живуть, як `scripts/version.mjs` визначає major/minor/patch, що робить деплой, де видно в продакшні |
 | [`infrastructure.md`](infrastructure.md) | Terraform для того, що вже є в AWS: `import`, локальний стан поза git, `scripts/terraform.sh` |

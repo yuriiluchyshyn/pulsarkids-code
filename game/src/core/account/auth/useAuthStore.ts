@@ -366,6 +366,25 @@ export function watchSession(): void {
 }
 
 /**
+ * The parents' session of this device: this tab's own when it is a parent's, otherwise the one the cabinet keeps in
+ * its own key on the same origin (a child's session opens no other profile without its code). Null when there is none.
+ */
+export function parentsToken(): string | null {
+  const { token, childId, user } = useAuthStore.getState();
+  if (token && childId === null) return token;
+  try {
+    const saved = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEYS.other) ?? 'null')?.state as
+      | { token?: unknown; childId?: unknown; user?: { id?: unknown } }
+      | undefined;
+    if (typeof saved?.token !== 'string' || saved.childId) return null;
+    return user?.id === undefined || saved.user?.id === user.id ? saved.token : null;
+  } catch {
+    return null;
+  }
+}
+
+
+/**
  * A parent opened this tab from the cabinet to play as one of their children
  * (see `ParentDashboard`): take the child session from the URL fragment — which
  * never reaches a server — and wipe it from the address bar and history.
@@ -479,7 +498,7 @@ export function adoptDemoHandoff(): void {
  * session, on the child's portal, stays. Answers the demo's address, to fill in on Auth0's form.
  */
 export function letParentsSessionGo(): string {
-  if (getPortal() !== 'kid') {
+  if (AUTH_STORAGE_KEY !== AUTH_STORAGE_KEYS.kid) {
     const email = useAuthStore.getState().user?.email ?? '';
     useAuthStore.getState().expire();
     return email;

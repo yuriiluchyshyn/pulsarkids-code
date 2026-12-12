@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useT } from '@/core/translator';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { SubPageHeader } from '@/components/layout/SubPageHeader';
@@ -9,7 +10,7 @@ export function VaultPage() {
   usePageMeta({ title: t('page.vault') });
   return (
     <div className="page stack">
-      <SubPageHeader title={t('page.vault')} icon="💎" />
+      <SubPageHeader title={t('page.vault')} icon={<ArtIcon id="gem" />} />
       <TreasureVault />
     </div>
   );

@@ -52,8 +52,10 @@ fi
 # Repositories managed by this project.
 REPOS=("$ROOT")
 
-# The Gemini notebooks are rebuilt before every commit (scripts/docs-notebook.mjs); an error stops the push.
-node "$ROOT/scripts/docs-notebook.mjs" || { echo "❌  Gemini-блокноти не зібрано (вивід вище) — нічого не закомічено"; exit 1; }
+# The Gemini notebooks are rebuilt only for a push to main — that is a production deploy; other branches skip them.
+if [ "$(git -C "$ROOT" rev-parse --abbrev-ref HEAD)" = main ]; then
+  node "$ROOT/scripts/docs-notebook.mjs" || { echo "❌  Gemini-блокноти не зібрано (вивід вище) — нічого не закомічено"; exit 1; }
+fi
 
 pushed_any=0
 for repo in "${REPOS[@]}"; do

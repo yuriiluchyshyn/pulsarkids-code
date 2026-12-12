@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useT } from '@/core/translator';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
@@ -92,7 +93,7 @@ export function PiePaintLayout({ payload, callbacks, hintRung = -1 }: LayoutProp
           <Glyphs glyphs={[{ n: painted.size, d: denom }]} />
         </p>
       )}
-      <Button size="lg" icon="✅" block onClick={check} ariaLabel={t('tpl.checkPie')}>
+      <Button size="lg" icon={<ArtIcon id="check" />} block onClick={check} ariaLabel={t('tpl.checkPie')}>
         {t('common.done')}
       </Button>
     </div>

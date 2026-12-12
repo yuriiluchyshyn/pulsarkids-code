@@ -15,6 +15,7 @@ import { SortTable, type Column } from './Table';
 import { channelName, channelOf } from './SourcesPage';
 import { AdminIcon, type AdminIconId } from './AdminIcon';
 import { PageHead } from './PageHead';
+import { accountKind } from './accountKind';
 import { MailTimeline } from './MailTimeline';
 import styles from './Admin.module.css';
 import detail from './AccountDetail.module.css';
@@ -135,6 +136,42 @@ function RowButton({ icon, label, on, danger, busy, onClick }: { icon: AdminIcon
 }
 
 /** When any child of the account last played; 0 — never. */
+/** Whole days left until a moment, at least one while it lasts; 0 — it has passed. */
+const daysLeft = (iso: string) => {
+  const ms = new Date(iso).getTime() - Date.now();
+  return ms <= 0 ? 0 : Math.max(1, Math.ceil(ms / 86_400_000));
+};
+
+/** The demo's every-game week: until when, or that it is over (then only the free plan's games are open). */
+function demoWeekText(account: AdminAccount): string | null {
+  const end = account.demoWeekEndsAt;
+  if (!end) return null;
+  const left = daysLeft(end);
+  return left > 0 ? `усі ігри до ${formatDate(end)} (ще ${left} дн.)` : `тиждень усіх ігор скінчився ${formatDate(end)} — зараз базові ігри`;
+}
+
+/** How the account began, for its details: a demo with when its week and the demo itself end, a demo that was confirmed, or a sign-up. */
+function demoFact(account: AdminAccount): ReactNode {
+  const kind = accountKind(account);
+  if (kind === 'demo') {
+    const week = demoWeekText(account);
+    return (
+      <>
+        Демо, пошту ще не підтвердили
+        {week && <><br />Демо-тиждень: {week}</>}
+        {account.demoEndsAt && (
+          <>
+            <br />
+            Видалиться {formatDate(account.demoEndsAt)} (через {daysLeft(account.demoEndsAt)} дн.), якщо ніхто не зайде; кожен візит відсуває на 30 днів
+          </>
+        )}
+      </>
+    );
+  }
+  if (kind === 'demoConfirmed') return `Почали з демо · пошту підтвердили ${formatDate(account.confirmedAt ?? null)}`;
+  return 'Реєстрація одразу акаунтом';
+}
+
 const lastPlayed = (account: AdminAccount) => Math.max(0, ...account.children.map((c) => c.lastPlayedAt ?? 0));
 /** When the account was last here at all — seen, or a child playing; 0 — never. */
 const lastActive = (account: AdminAccount) => Math.max(lastPlayed(account), account.lastSeenAt ? new Date(account.lastSeenAt).getTime() : 0);
@@ -337,6 +374,11 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
           <span className={styles.accountCell}>
             <strong className={styles.cellCut} title={a.email}>{a.email}</strong>
             {a.disabled && <span className={styles.pillOff}>вимкнено</span>}
+            {accountKind(a) === 'demo' && (
+              <span className={styles.pillDemo} title={`Демо: пошту ще не підтвердили. ${demoWeekText(a) ?? ''}`}>
+                {a.demoWeekEndsAt && daysLeft(a.demoWeekEndsAt) > 0 ? `демо · до ${formatDate(a.demoWeekEndsAt)}` : 'демо · базові'}
+              </span>
+            )}
             {(a.duplicateMailbox || lookalikes(a, accounts).length > 0) && <span title={a.duplicateMailbox ? 'Дублікат поштової скриньки' : 'Схожий на інший акаунт'}>⚠️</span>}
           </span>
           <span className={`${styles.cellSub} ${styles.cellCut}`}>
@@ -394,6 +436,8 @@ export function AccountsPage({ adminKey }: { adminKey: string }) {
           <dl className={detail.facts}>
             <dt>Створено</dt>
             <dd>{formatDate(account.createdAt)}</dd>
+            <dt>Тип</dt>
+            <dd>{demoFact(account)}</dd>
             <dt>Джерело</dt>
             <dd>{signup ? [channelName(channelOf(account)), signup.medium, signup.campaign].filter(Boolean).join(' · ') : 'без мітки'}</dd>
             {signup?.link && (

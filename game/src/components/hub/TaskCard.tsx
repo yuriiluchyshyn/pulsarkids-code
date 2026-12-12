@@ -1,22 +1,19 @@
-import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { useLang, useT } from '@/core/translator';
 import { useSayT } from '@/core/audio/useSpeech';
-import { forwardRef, useState, type CSSProperties } from 'react';
+import { forwardRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { motion } from 'framer-motion';
-import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { useShowText } from '@/core/app/ui/useUiPrefs';
 import { useVoiceSpeak } from '@/core/audio/useSpeech';
 import { childCountryOf, useGameStore } from '@/core/child/store/useGameStore';
-import { subSteps, pathKey } from '@/core/child/progress/path';
+import { pathShare, subSteps } from '@/core/child/progress/path';
 import { gameStatus, isFreePlay, isJournal } from '@/core/game/kernel/gameConfig';
 import { journalKey } from '@/core/game/journal/journal';
 import { useGameClosed } from '@/core/account/billing/useLimits';
 import { gameOpens, gameState, openingDay, useAvailability } from '@/core/app/availability';
-import { Button } from '@/components/ui/Button';
 import { GameIcon } from '@/components/ui/GameIcon';
-import { ProgressBar } from '@/components/ui/ProgressBar';
 import { cn } from '@/core/utils/cn';
 import { ClosedGameModal } from './ClosedGameModal';
+import { cardArt } from './cardArt';
 import type { CatalogEntry } from './catalog';
 import styles from './TaskCard.module.css';
 
@@ -24,25 +21,19 @@ interface TaskCardProps {
   entry: CatalogEntry;
   /** Opens the learning-path map for this card. */
   onStart: (entry: CatalogEntry) => void;
-  /** Outside the chosen star filter: quieter, but still fully playable. */
-  dimmed?: boolean;
 }
 
-/** Catalog card: subject icon, path progress, and a button to open the path. */
+/** Catalog card: the game's name on top, its picture below. A tap on the name reads it; a tap anywhere else reads it and opens the game. */
 // forwardRef: AnimatePresence (popLayout) measures the card as it leaves.
-export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard({ entry, onStart, dimmed = false }, ref) {
+export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard({ entry, onStart }, ref) {
   const t = useT();
   const lang = useLang();
   const say = useSayT('selections', lang);
-  const theme = useActiveTheme();
   const showText = useShowText();
   const announce = useVoiceSpeak('selections');
   const { module, sub } = entry;
-
-  // The path of the child's country, where the game's content differs by country (`SubCategory.stepsFor`).
-  const totalSteps = subSteps(sub, useGameStore(childCountryOf));
-  // Clamped: a saved step may exceed a path that was shortened in a release.
-  const step = Math.min(useGameStore((s) => s.progress[pathKey(module.id, sub.id)] ?? 1), totalSteps);
+  const gameId = `${module.id}:${sub.id}`;
+  const art = cardArt(gameId);
 
   // Publication status comes from the game's publish date (PRD v4.0 §1.2) —
   // unless the owner has marked the game «soon» here (`/admin/settings/plans`).
@@ -53,14 +44,15 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
   const status = heldBack ? 'soon' : gameStatus(sub);
   const locked = status === 'soon';
   // Closed in the family's plan: a lock, and a window that says so kindly.
-  const closed = useGameClosed(`${module.id}:${sub.id}`) && !locked;
+  const closed = useGameClosed(gameId) && !locked;
   const [closedOpen, setClosedOpen] = useState(false);
-  // Free play: no ladder to show — the card opens straight into the game.
   const free = isFreePlay(sub);
-  const taskCount = free ? (module.taskCount?.(sub.id) ?? 0) : 0;
   // A journal: how many days the child has noted.
   const journal = isJournal(sub);
   const daysNoted = useGameStore((s) => Object.keys(s.journals[journalKey(module.id, sub.id)] ?? {}).length);
+  // A path game: how much of its path is walked, shown as a small bar without numbers.
+  const country = useGameStore(childCountryOf);
+  const share = useGameStore((s) => (free || journal ? 0 : pathShare(s.progress, module.id, sub.id, subSteps(sub, country))));
 
   const start = () => {
     if (locked) {
@@ -77,104 +69,91 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
     onStart(entry);
   };
 
+  const onKey = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      start();
+    }
+  };
+
+  const label = closed
+    ? t('hub.closed.label', { name: sub.label })
+    : locked
+      ? opensText
+        ? t('hub.card.opensLabel', { name: sub.label, date: opensText })
+        : t('hub.card.soonLabel', { name: sub.label })
+      : journal
+        ? t('hub.card.observeLabel', { name: sub.label })
+        : free
+          ? t('hub.card.playLabel', { name: sub.label })
+          : t('hub.card.pathLabel', { name: sub.label });
+
   return (
     <motion.article
       ref={ref}
-      data-game={`${entry.module.id}:${sub.id}`}
-      className={cn(styles.card, !showText && styles.compact, locked && styles.locked, closed && styles.closed, dimmed && styles.dimmed)}
+      data-game={gameId}
+      role="button"
+      tabIndex={0}
+      aria-label={label}
       aria-disabled={locked}
-      // A closed game is opened by a tap anywhere on its card — the window, which is drawn elsewhere, not counted.
-      onClick={closed ? (e) => e.currentTarget.contains(e.target as Node) && setClosedOpen(true) : undefined}
+      className={cn(styles.card, !showText && styles.compact, locked && styles.locked, closed && styles.closed, !free && !journal && !locked && styles.withProgress)}
+      // The window of a closed game is drawn elsewhere: taps inside it are not the card's.
+      onClick={(e) => e.currentTarget.contains(e.target as Node) && start()}
+      onKeyDown={onKey}
       // Only the place glides, never the size: a card that grew (a font that
       // arrived late, a longer title) used to be stretched into its new shape.
       layout="position"
       initial={{ opacity: 0, y: 20, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9 }}
-      // The entrance may spring; a card changing places (the star filter
-      // re-sorts the grid) glides instead — a spring made it leap up the page.
+      whileTap={{ scale: 0.97 }}
+      // The entrance may spring; a card changing places glides instead — a
+      // spring made it leap up the page.
       transition={{ type: 'spring', stiffness: 260, damping: 22, layout: { duration: 0.6, ease: [0.3, 0, 0.2, 1] } }}
     >
-      {closed && <FeatureIcon id="lock" className={styles.closedMark} />}
       {status === 'new' && !closed && (
         <span className={styles.badgeNew} aria-label={t('hub.card.newLabel')}>
           {t('hub.card.new')}
         </span>
       )}
-      {locked && <span className={styles.badgeSoon}>{opensText ? t('hub.card.opens', { date: opensText }) : t('common.soon')}</span>}
+      {locked && <span className={styles.badgeSoon}>{opensText ?? t('common.soon')}</span>}
 
-      <div className={styles.top}>
-        {/* A card under a filter (locked, toned down) keeps its pictogram
-            still: a filter is worked out again on every frame of what moves
-            inside it. */}
-        <span
-          className={cn(styles.icon, !locked && !dimmed && !closed && 'loop-sway')}
-          style={{ '--loop': '3.4s', '--loop-y': '-3px', '--loop-rot': '5deg' } as CSSProperties}
-          aria-hidden
+      {/* The title only says the name (Tap-to-Read); the rest of the card opens the game. */}
+      {showText && (
+        <h3
+          className={styles.title}
+          onClick={(e) => {
+            e.stopPropagation();
+            announce(sub.label, lang);
+          }}
         >
-          <GameIcon emoji={sub.icon} flag={sub.group?.icon} />
-        </span>
-        {showText && (
-          <div className={styles.titleBlock}>
-            <h3 className={styles.title}>{sub.label}</h3>
-          </div>
-        )}
-      </div>
-
-      {journal ? (
-        <p className={styles.freeNote}>
-          <span className="emoji" aria-hidden>
-            📒
-          </span>
-          {showText && ` ${daysNoted > 0 ? t('hub.card.journalDays', { count: daysNoted }) : t('hub.card.journal')}`}
-          {!showText && daysNoted > 0 && ` ${daysNoted}`}
-        </p>
-      ) : free ? (
-        <p className={styles.freeNote} data-read={taskCount > 0 ? t('hub.card.freeCountSaid', { count: taskCount }) : undefined}>
-          <span className="emoji" aria-hidden>
-            ♾️
-          </span>
-          {showText && ` ${taskCount > 0 ? t('hub.card.freeCount', { count: taskCount }) : t('hub.card.free')}`}
-          {!showText && taskCount > 0 && ` ${taskCount}`}
-        </p>
-      ) : (
-      <div className={styles.pathRow}>
-        <span className={`${styles.pathMascot} emoji`} aria-hidden>
-          {theme.mascot.emoji}
-        </span>
-        <div className={styles.pathBar}>
-          <ProgressBar
-            value={step / totalSteps}
-          />
-        </div>
-      </div>
+          {sub.label}
+        </h3>
       )}
 
-      {closed ? (
-        <Button icon={<FeatureIcon id="lock" />} variant="ghost" block onClick={start} ariaLabel={t('hub.closed.label', { name: sub.label })}>
-          {showText ? t('hub.closed.short') : ''}
-        </Button>
-      ) : locked ? (
-        <Button
-          icon={<FeatureIcon id={opensText ? 'calendar' : 'lock'} />}
-          variant="ghost"
-          block
-          onClick={start}
-          ariaLabel={opensText ? t('hub.card.opensLabel', { name: sub.label, date: opensText }) : t('hub.card.soonLabel', { name: sub.label })}
-        >
-          {showText ? (opensText ?? t('common.soon')) : ''}
-        </Button>
-      ) : (
-        <Button
-          icon={journal ? '🔍' : free ? '▶️' : undefined}
-          block
-          onClick={start}
-          ariaLabel={journal ? t('hub.card.observeLabel', { name: sub.label }) : free ? t('hub.card.playLabel', { name: sub.label }) : t('hub.card.pathLabel', { name: sub.label })}
-        >
-          {showText ? (journal ? t('hub.card.observe') : free ? t('common.play') : t('hub.card.myPath')) : ''}
-        </Button>
+      {/* A card under a filter (locked, closed) keeps its picture still:
+          a filter is worked out again on every frame of what moves inside it. */}
+      <span
+        className={cn(styles.picture, !locked && !closed && 'loop-sway')}
+        style={{ '--loop': '3.4s', '--loop-y': '-3px', '--loop-rot': '2deg' } as CSSProperties}
+        aria-hidden
+      >
+        {art ? <img src={art} alt="" draggable={false} loading="lazy" /> : <GameIcon emoji={sub.icon} flag={sub.group?.icon} />}
+      </span>
+
+      {!free && !journal && !locked && (
+        <span className={styles.progress} aria-hidden>
+          <span className={styles.progressFill} style={{ transform: `scaleX(${share.toFixed(3)})` }} />
+        </span>
       )}
-      <ClosedGameModal gameId={`${module.id}:${sub.id}`} open={closedOpen} onClose={() => setClosedOpen(false)} />
+
+      {journal && daysNoted > 0 && (
+        <span className={styles.note} aria-hidden>
+          📒 {daysNoted}
+        </span>
+      )}
+      <ClosedGameModal gameId={gameId} open={closedOpen} onClose={() => setClosedOpen(false)} />
     </motion.article>
   );
 });

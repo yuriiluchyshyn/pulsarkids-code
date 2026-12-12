@@ -27,7 +27,9 @@ import {
   clampPlanet,
   itemCost,
   planetConfig,
+  planetFolk,
   planetResidents,
+  type FolkDef,
   type PlanetId,
   type ResidentDef,
   type ResidentKind,
@@ -35,8 +37,8 @@ import {
 } from './planetWorlds.ts';
 import TEXTS from '../../../locales/app/uk/world.json' with { type: 'json' };
 
-export { GRAND_ID, SPACEPORT_ID, itemCost, planetConfig, planetItems, planetResidents, residentKindOf } from './planetWorlds.ts';
-export type { ArtShape, CreatureLook, ItemKind, PlanetId, ResidentDef, ResidentKind, ShopItem } from './planetWorlds.ts';
+export { GRAND_ID, SPACEPORT_ID, itemCost, planetConfig, planetFolk, planetItems, planetResidents, residentKindOf } from './planetWorlds.ts';
+export type { ArtShape, CreatureLook, FolkDef, ItemKind, PlanetId, ResidentDef, ResidentKind, ShopItem } from './planetWorlds.ts';
 
 const J = TEXTS.world;
 
@@ -312,6 +314,59 @@ export function residentsOn(progress: Readonly<Record<string, number>>, planet: 
 /** How many residents live on planet `planet`. */
 export function residentCount(progress: Readonly<Record<string, number>>, planet: number): number {
   return RESIDENT_KINDS.reduce((sum, kind) => sum + Math.max(0, progress[residentKey(planet, kind)] ?? 0) + Math.max(0, progress[residentKey(planet, kind, true)] ?? 0), 0);
+}
+
+/**
+ * The planet's folk as the child has it: the first `count` residents to arrive
+ * are there (the n-th resident brought is always the n-th face of
+ * `planetFolk`), the rest still wait. More residents than faces (a child who
+ * stays on a planet) are `extra`. The grown ones arrive late on a path, so the
+ * last ones here wear the crown.
+ */
+export interface FolkState {
+  here: { resident: FolkDef; big: boolean }[];
+  waiting: FolkDef[];
+  extra: number;
+}
+
+export function folkOn(progress: Readonly<Record<string, number>>, planet: number, lang?: LangCode): FolkState {
+  const folk = planetFolk(planet, lang);
+  const count = residentCount(progress, planet);
+  const big = RESIDENT_KINDS.reduce((sum, kind) => sum + Math.max(0, Math.floor(progress[residentKey(planet, kind, true)] ?? 0)), 0);
+  const shown = Math.min(count, folk.length);
+  return {
+    here: folk.slice(0, shown).map((resident, i) => ({ resident, big: i >= shown - Math.min(big, shown) })),
+    waiting: folk.slice(shown),
+    extra: Math.max(0, count - folk.length),
+  };
+}
+
+/**
+ * Who a resident step ahead on a path would bring: the faces planet `planet`
+ * still needs, handed out in path order (`ahead` = resident steps between the
+ * child and this one). None once the planet has everyone it asks for — a path
+ * never shows a face twice.
+ */
+export function nextFolk(progress: Readonly<Record<string, number>>, planet: number, lang?: LangCode, ahead = 0): FolkDef | undefined {
+  return planetFolk(planet, lang)[residentCount(progress, planet) + ahead];
+}
+
+/** Whether planet `planet` still waits for residents: only then a step or a free game brings one. */
+export const folkWanted = (progress: Readonly<Record<string, number>>, planet: number): boolean =>
+  residentCount(progress, planet) < planetFolk(planet).length;
+
+/**
+ * Where a resident was found: `res:at:<game>:<step>` holds `planet × 100 + order`,
+ * so a passed step of a path keeps showing the very face it brought.
+ */
+export const residentAtKey = (game: string, step: number): string => `${RESIDENT_PREFIX}at:${game}:${step}`;
+export const residentAtValue = (planet: number, order: number): number => clampPlanet(planet) * 100 + order;
+
+/** The face found on step `step` of path `game`, if the child's save remembers it. */
+export function residentFoundAt(progress: Readonly<Record<string, number>>, game: string, step: number, lang?: LangCode): FolkDef | undefined {
+  const value = Math.floor(progress[residentAtKey(game, step)] ?? 0);
+  if (value < 100) return undefined;
+  return planetFolk(Math.floor(value / 100), lang)[(value % 100) - 1];
 }
 
 /** Residents planet `planet` asks for before the child may fly on (`galaxies/`). */

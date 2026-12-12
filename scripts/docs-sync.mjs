@@ -14,7 +14,7 @@
 //   login  once: sign in with the owner's Google account (the browser opens)
 //   share <email>   another Google account (Gemini's): reads the folder, writes into inbox/
 //   status          signed in?, the folder's link
-//   hook            what the SessionStart hook runs: pull, then push in the background;
+//   hook            what the SessionStart hook runs: pull only (push is a production deploy's job);
 //                   silent and harmless without login or network
 //
 // The owner's own sign-in (OAuth), not a service account: a service account has no space
@@ -384,9 +384,8 @@ async function pull() {
   return got;
 }
 
-// ---------- push: docs/ and .claude/ → Drive ----------
+// ---------- push: the Gemini notebooks → Drive ----------
 
-/** Shows how far a long job is: done / all, per cent and about how long is left. One line, redrawn on a terminal. */
 // One live line for scripts/deploy.sh (PULSAR_LIVE_PROGRESS=1): what every part of the push is on, «▶ …», printed at
 // most every 0.7 s; deploy.sh shows the last such line of its log beside the step's time.
 const LIVE = process.env.PULSAR_LIVE_PROGRESS === '1';
@@ -561,6 +560,17 @@ async function backupFolder() {
   return folder(BACKUP_FOLDER, 'root');
 }
 
+/** One request with the file's metadata and its bytes (Drive's multipart upload, up to 5 MB). */
+function multipart(meta, buf, type) {
+  const b = `pulsar${Date.now().toString(36)}`;
+  const body = Buffer.concat([
+    Buffer.from(`--${b}\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\ncontent-type: ${type}\r\n\r\n`),
+    buf,
+    Buffer.from(`\r\n--${b}--`),
+  ]);
+  return { body, headers: { 'content-type': `multipart/related; boundary=${b}` } };
+}
+
 /** A big file in one go would not do (multipart stops at 5 MB): a resumable upload, the whole file in one PUT. */
 async function uploadResumable(file, parent) {
   const buf = fs.readFileSync(file);
@@ -645,10 +655,7 @@ async function hook() {
     /* no gh, no network, workflow not on main yet: the session starts anyway */
   }
   await pull();
-  // push can take a while on a big change: in the background, output to scripts/docs-sync.log
-  const out = fs.openSync(LOG_FILE, 'a');
-  fs.writeSync(out, `\n[${new Date().toISOString()}] push\n`);
-  spawn(process.execPath, [fileURLToPath(import.meta.url), 'push'], { detached: true, stdio: ['ignore', out, out] }).unref();
+  // No push here: the documents are built and sent to Drive only by a production deploy (scripts/deploy.sh).
 }
 
 const commands = { login, intake, pull, push, share: () => share(args[1]), status, hook, 'backup-upload': () => backupUpload(args[1]), 'backup-list': backupList };

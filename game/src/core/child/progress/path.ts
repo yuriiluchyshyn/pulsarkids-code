@@ -80,6 +80,16 @@ export function reachedStep(progress: Readonly<Record<string, number>>, moduleId
   return Math.max(progress[pathKey(moduleId, subCategoryId)] ?? 1, progress[bestKey(moduleId, subCategoryId)] ?? 0);
 }
 
+/**
+ * How much of the path is walked, 0…1: the steps passed out of all of them; the whole path walked — 1.
+ * Drawn as the small bar under a game's card in the hub (`TaskCard`).
+ */
+export function pathShare(progress: Readonly<Record<string, number>>, moduleId: string, subCategoryId: string, totalSteps: number): number {
+  if (totalSteps <= 0) return 0;
+  if (progress[doneKey(moduleId, subCategoryId)]) return 1;
+  return Math.min(1, Math.max(0, (reachedStep(progress, moduleId, subCategoryId) - 1) / totalSteps));
+}
+
 export function clampStep(step: number, max: number = MAX_STEPS): number {
   return Math.min(max, Math.max(1, Math.round(step || 1)));
 }

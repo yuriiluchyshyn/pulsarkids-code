@@ -1,7 +1,8 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
+import { CountChips, useWorldChips } from './CountChips';
 import confetti from 'canvas-confetti';
 import { useState } from 'react';
 import { useShowText } from '@/core/app/ui/useUiPrefs';
-import { KEY } from '@/core/child/world/stations';
 import { PlanetView } from './PlanetView';
 import { FriendGifts } from './FriendGifts';
 import { useWorld, type StationState, type World } from '@/core/child/world/useWorld';
@@ -12,7 +13,8 @@ import { useT, type T } from '@/core/translator';
 import { useTell } from './useTell';
 import { SpeakButton } from '@/components/templates/SpeakButton';
 import { useSound } from '@/core/audio/useSound';
-import { CreatureArt, ThingArt } from './art/WorldArt';
+import { ThingArt } from './art/WorldArt';
+import { ResidentArt } from './art/ResidentArt';
 import styles from './WorldView.module.css';
 
 /**
@@ -27,7 +29,8 @@ function Stations({ world }: { world: World }) {
   const { play } = useSound();
   const open = useGameStore((s) => s.openStation);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const { stations, keys, needs } = world;
+  const { stations } = world;
+  const chips = useWorldChips(world);
 
   /** What is read out about a station — made from the voice's own words (see `useTell`). */
   const describe = (state: StationState) => (vt: T, said: World): string => {
@@ -59,26 +62,10 @@ function Stations({ world }: { world: World }) {
     <section className={styles.card} id="world-stations">
       <h2 className={styles.title}>
         <span className="emoji" aria-hidden>
-          🛰️
+          <ArtIcon id="satellite" />
         </span>{' '}
         {t('world.stations.title')}
-        <span className={styles.count}>
-          {needs.stations.have} / {needs.stations.need}
-        </span>
-        <button
-          type="button"
-          className={styles.keys}
-          aria-label={t('world.keys.label', { count: keys })}
-          onClick={() => {
-            play('tap');
-            tell((vt) => vt('world.keys.about', { count: keys }));
-          }}
-        >
-          <span className="emoji" aria-hidden>
-            {KEY}
-          </span>{' '}
-          {keys}
-        </button>
+        <CountChips className={styles.titleChips} chips={[chips.keys]} />
       </h2>
       <ul className={styles.stations}>
         {stations.map((state) => {
@@ -87,16 +74,20 @@ function Stations({ world }: { world: World }) {
           return (
             <li key={station.id} className={cn(styles.station, status === 'open' && styles.built, status !== 'open' && !ready && styles.locked, ready && styles.ready)}>
               <button type="button" className={styles.stationFace} aria-label={station.name} onClick={() => select(state)}>
-                <ThingArt shape="station" planet={station.planet} glyph={station.glyph} className={styles.stationEmoji} />
+                <ThingArt shape="station" id={station.id} planet={station.planet} glyph={station.glyph} className={styles.stationEmoji} />
                 {showText && <span className={styles.stationName}>{station.name}</span>}
-                <span className={styles.stationPrice}>{status === 'open' ? '✓' : !world.open ? null : `${cost} ${KEY}`}</span>
+                <span className={styles.stationPrice}>{status === 'open' ? '✓' : !world.open ? null : (
+                    <>
+                      {cost} <ArtIcon id="key" />
+                    </>
+                  )}</span>
               </button>
               {ready && selectedId === station.id && (
                 // The price is on the card just above: with words the button says only «Open» and its 🔊 (no 🗝 —
                 // it pushed the speaker out of the button on a phone); without words it is the price itself.
                 <button type="button" className={styles.stationOpen} onClick={() => unlock(state)}>
                   <span className="emoji" aria-hidden>
-                    🔓
+                    <ArtIcon id="unlock" />
                   </span>
                   {showText ? (
                     <>
@@ -105,7 +96,7 @@ function Stations({ world }: { world: World }) {
                     </>
                   ) : (
                     <span>
-                      {cost} {KEY}
+                      {cost} <ArtIcon id="key" />
                     </span>
                   )}
                 </button>
@@ -116,6 +107,12 @@ function Stations({ world }: { world: World }) {
       </ul>
     </section>
   );
+}
+
+/** The three counters at the right of the page's header, as on the hub: keys, artifacts, residents. */
+export function WorldCounters() {
+  const chips = useWorldChips(useWorld());
+  return <CountChips chips={[chips.keys, chips.artifacts, chips.residents]} />;
 }
 
 /**
@@ -130,7 +127,8 @@ export function WorldView() {
   // The planet being looked at; by default the furthest one reached.
   const [planet, setPlanet] = useState<number | undefined>(undefined);
   const world = useWorld(planet);
-  const { residents, residentKinds } = world;
+  const { residents } = world;
+  const chips = useWorldChips(world);
   const t = useT();
   const { tell } = useTell(world.planet);
   const { play } = useSound();
@@ -139,7 +137,6 @@ export function WorldView() {
     play('tap');
     tell(make);
   };
-  const missingKinds = residentKinds.filter((kind) => !residents.some((group) => group.resident.kind === kind.kind)).length;
 
   return (
     <div className="stack">
@@ -156,41 +153,39 @@ export function WorldView() {
       <section className={styles.card}>
         <h2 className={styles.title}>
           <span className="emoji" aria-hidden>
-            🏡
+            <ArtIcon id="cottage" />
           </span>{' '}
           {t('world.residents.title')}
-          <span className={styles.count}>{world.residentCount}</span>
+          <CountChips className={styles.titleChips} chips={[chips.residents]} />
         </h2>
         <ul className={styles.residents}>
-          {residents.map((group) => {
-            const id = `${group.resident.kind}${group.big ? ':big' : ''}`;
+          {/* Everyone who lives here, each a face of its own: alive — hopping, spinning, waving. */}
+          {residents.here.map(({ resident, big }) => {
             const named = (vt: T, said: World) => {
-              const name = said.residents.find((other) => other.resident.kind === group.resident.kind)?.resident.name ?? group.resident.name;
-              return vt(group.big ? 'world.residents.sayBig' : 'world.residents.say', { name, count: group.count });
+              const name = said.residents.here.find((other) => other.resident.id === resident.id)?.resident.name ?? resident.name;
+              return vt(big ? 'world.residents.sayBig' : 'world.residents.say', { name });
             };
             return (
-              <li key={id} className={styles.resident} aria-label={named(t, world)} role="button" tabIndex={0} onClick={say(named)}>
-                <CreatureArt look={group.resident.look} big={group.big} className={styles.residentEmoji} />
-                <span className={styles.residentCount}>×{group.count}</span>
-                {showText && <span className={styles.residentName}>{group.resident.name}</span>}
+              <li key={resident.id} className={styles.resident} aria-label={named(t, world)} role="button" tabIndex={0} onClick={say(named)}>
+                <ResidentArt resident={resident} big={big} lively seed={resident.order} className={styles.residentEmoji} />
+                {showText && <span className={styles.residentName}>{resident.name}</span>}
               </li>
             );
           })}
-          {/* Who else may come is a surprise: one mystery guest stands for every kind not here yet. */}
-          {missingKinds > 0 && (
+          {/* Who else may come is a surprise: a shadow for every face still on the way. */}
+          {residents.waiting.map((resident) => (
             <li
-              className={cn(styles.resident, styles.locked)}
+              key={resident.id}
+              className={cn(styles.resident, styles.waiting)}
               aria-label={t('world.residents.coming')}
               role="button"
               tabIndex={0}
               onClick={say((vt) => vt('world.residents.comingSay'))}
             >
-              <span className={cn(styles.residentEmoji, 'emoji')} aria-hidden>
-                ❔
-              </span>
-              {showText && <span className={styles.residentName}>…</span>}
+              <ResidentArt resident={resident} className={styles.residentEmoji} />
+              {showText && <span className={styles.residentName}>?</span>}
             </li>
-          )}
+          ))}
         </ul>
       </section>
     </div>

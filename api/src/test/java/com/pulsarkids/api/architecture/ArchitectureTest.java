@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The shape of the API's code, checked on every build (docs/architecture/testing.md). A rule wrapped in
+ * The shape of the API's code, checked on every build (docs/testing/business-specs-and-code.md). A rule wrapped in
  * {@link FreezingArchRule} accepts what broke it on the day it came in (recorded in src/test/resources/archunit_store,
  * kept in git) and fails on every NEW break — so old code is fixed when it is touched, and new code is clean from the
  * first day. Fixing an old break shrinks the store by itself.

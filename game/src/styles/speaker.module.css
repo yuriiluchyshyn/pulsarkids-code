@@ -1,0 +1,12 @@
+/* The one look of a tap-to-hear speaker everywhere: a frosted lilac disc with a light rim and a lilac glyph. */
+.speakerDisc {
+  border-radius: 50%;
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--primary) 46%, transparent),
+    color-mix(in srgb, var(--primary) 24%, transparent)
+  );
+  border: 1.5px solid color-mix(in srgb, var(--text) 24%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 28%, transparent);
+  color: color-mix(in srgb, var(--primary) 35%, var(--text));
+}

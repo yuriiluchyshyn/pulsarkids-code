@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { Rich, useT } from '@/core/translator';
 import { usePublicPageMeta } from '@/core/app/seo/usePageMeta';
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
@@ -101,7 +102,7 @@ export function LoginPage() {
               animationDelay: `${d.delay}s`,
             }}
           >
-            {d.e}
+            {d.e === '🛸' ? <ArtIcon id="ufo" /> : d.e}
           </span>
         ))}
       </div>

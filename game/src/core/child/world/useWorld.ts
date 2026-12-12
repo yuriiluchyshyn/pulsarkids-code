@@ -10,17 +10,15 @@ import {
   planetName,
   WORLD_PLANETS,
   balanceOf,
-  planetResidents,
+  folkOn,
   residentCount,
-  residentsOn,
   shopState,
   spentOn,
   stationCost,
   stationKey,
+  type FolkState,
   type ItemState,
   type PlanetNeeds,
-  type ResidentDef,
-  type ResidentGroup,
   type WorldPlanetId,
 } from './world';
 
@@ -48,8 +46,8 @@ export interface SystemPlanet {
   needs: PlanetNeeds;
   /** Every buildable item of this planet with its status for this child. */
   items: ItemState[];
-  /** Who lives there. */
-  residents: ResidentGroup[];
+  /** Who lives there, face by face, and who still waits. */
+  residents: FolkState;
 }
 
 export interface World {
@@ -78,12 +76,10 @@ export interface World {
   stations: StationState[];
   /** Keys of knowledge the child can exchange now (earned − spent on stations). */
   keys: number;
-  /** Who lives on the planet being looked at, kind by kind. */
-  residents: ResidentGroup[];
+  /** Who lives on the planet being looked at, face by face, and who still waits. */
+  residents: FolkState;
   /** How many live there. */
   residentCount: number;
-  /** The four kinds of folk this planet has. */
-  residentKinds: ResidentDef[];
 }
 
 /**
@@ -123,7 +119,7 @@ export function useWorld(viewPlanet?: number, lang?: LangCode): World {
       done: p.needs.done || p.planet < frontier,
       needs: p.needs,
       items: shopState(p.items, p.owned, balance),
-      residents: residentsOn(progress, p.planet, words),
+      residents: folkOn(progress, p.planet, words),
     }));
     const here = system[shown.planet - 1];
     const buildings = here.items.filter((i) => i.item.kind === 'building');
@@ -145,7 +141,6 @@ export function useWorld(viewPlanet?: number, lang?: LangCode): World {
       keys,
       residents: here.residents,
       residentCount: residentCount(progress, shown.planet),
-      residentKinds: planetResidents(shown.planet, words),
     };
   }, [artifacts, progress, treasures, viewPlanet, words, country]);
 }

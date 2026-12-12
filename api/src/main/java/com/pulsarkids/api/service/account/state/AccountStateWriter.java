@@ -338,6 +338,7 @@ public class AccountStateWriter {
 
   /** A child's play, as a save carries it (theme aside): stars, progress, treasures, journals. `keepFlags`: the parents' treasure flags stay the server's. */
   private void writePlay(String id, JsonNode c, boolean keepFlags) {
+    children.lock(id); // two saves of one child at once (two tabs, a save and its retry) take turns
     ChildStats stats = statsRepo.findById(id).orElseGet(() -> {
       ChildStats made = new ChildStats();
       made.setChildId(id);

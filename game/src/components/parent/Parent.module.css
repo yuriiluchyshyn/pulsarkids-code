@@ -359,6 +359,8 @@
   font-weight: 700;
   color: var(--text-soft);
   margin: 4px 0 6px 4px;
+  /* Tall enough for the «?» circle: a title with it stands as high as one without, so fields in a row line up. */
+  line-height: 24px;
 }
 
 .accountWho {
@@ -434,6 +436,9 @@
 
 .childCard {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--ring) 12%, var(--surface));
   border: 2px solid transparent;
@@ -450,7 +455,7 @@
   align-items: center;
   gap: 2px;
   width: 100%;
-  padding: 14px 8px 12px;
+  padding: 14px 8px 4px;
   color: var(--surface-ink);
 }
 
@@ -477,15 +482,15 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.4px;
-  color: var(--primary);
+  /* The brand's violet, lifted toward the card's ink, so the small word is read (AA). */
+  color: color-mix(in srgb, var(--primary) 55%, var(--surface-ink));
 }
 
 .childRemove {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 30px;
-  height: 30px;
+  /* Under the child's name, its own place: never over the card's button. */
+  width: 32px;
+  height: 32px;
+  margin: 0 0 8px;
   border-radius: 50%;
   font-size: 0.9rem;
   background: color-mix(in srgb, var(--surface) 80%, transparent);
@@ -707,7 +712,8 @@
 }
 
 .footerLink {
-  padding: 2px 0;
+  min-height: 24px;
+  padding: 3px 0;
 }
 
 /* A button under lines of text keeps its distance. */

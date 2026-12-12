@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useState } from 'react';
 import type { GameGroup } from '@/core/game/kernel/types';
 import { useSayT, useVoiceSpeak } from '@/core/audio/useSpeech';
@@ -52,12 +53,12 @@ export function GroupFilter({ groups, value, onChange }: GroupFilterProps) {
         <span aria-hidden>▾</span>
       </button>
 
-      <Modal open={open} onClose={() => setOpen(false)} title={t('hub.groups.title')} icon="🌍">
+      <Modal open={open} onClose={() => setOpen(false)} title={t('hub.groups.title')} icon={<ArtIcon id="earth" />}>
         <div className={styles.sheet}>
           {/* No checkboxes: a chosen row is simply outlined and tinted. */}
           <button type="button" className={cn(styles.option, chosen.length === 0 && styles.picked)} aria-pressed={chosen.length === 0} onClick={showAll}>
             <span className={cn(styles.flag, 'emoji')} aria-hidden>
-              🌍
+              <ArtIcon id="earth" />
             </span>
             {t('hub.filter.allGames')}
           </button>
@@ -72,7 +73,7 @@ export function GroupFilter({ groups, value, onChange }: GroupFilterProps) {
               </button>
             );
           })}
-          <Button block icon="✅" onClick={() => setOpen(false)}>
+          <Button block icon={<ArtIcon id="check" />} onClick={() => setOpen(false)}>
             {t('common.done')}
           </Button>
         </div>

@@ -1,0 +1,225 @@
+/* The star path (`StarPathMap.tsx`, `pathGL/`, `docs/architecture/star-path.md`): the path is drawn on a WebGL canvas;
+   over it stand only a few HTML things — invisible buttons on the stars, residents in capsules, the haze over the
+   far part, the child's avatar and «back to me». Each stands at its point by `transform` (set on every frame) and is
+   centred on it by `translate`. No `filter` and no shadows (`browser-support.md`). */
+
+.map {
+  position: relative;
+  width: 100%;
+  /* Only room to scroll: the path is drawn on `.layer`. */
+  pointer-events: none;
+}
+
+/* The path, fixed to the screen over the sky and under the page's header; only its stars take taps.
+   As tall as the screen with the browser's bars hidden (`lvh`): the bars coming and going while the child scrolls
+   do not change its height — the drawing is not made anew and the far part does not jump (`pathGL/StarPathGL.tsx`). */
+.layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100lvh;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.layer button {
+  pointer-events: auto;
+}
+
+/* The WebGL canvas the path is drawn on (`pathGL/scene.ts`), under the HTML over it. */
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.at {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  /* Far things paler (`--near`, set on every frame by the map); near ones full. */
+  opacity: var(--near, 1);
+}
+
+.at > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+}
+
+/* The light haze over the far part of the path (`PATH_VIEW.distance.mist`): over the path, under the page's header. */
+.mist {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+/* ── The tap target of a star (the star itself is on the canvas): as big as the star, nothing painted ── */
+
+.hit {
+  width: calc(58px * var(--star-k, 1));
+  height: calc(58px * var(--star-k, 1));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hit:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+.special {
+  width: calc(64px * var(--star-k, 1));
+  height: calc(64px * var(--star-k, 1));
+}
+
+.future {
+  width: calc(44px * var(--star-k, 1));
+  height: calc(44px * var(--star-k, 1));
+  cursor: not-allowed;
+}
+
+.future.special {
+  width: calc(50px * var(--star-k, 1));
+  height: calc(50px * var(--star-k, 1));
+}
+
+.current {
+  width: calc(74px * var(--star-k, 1));
+  height: calc(74px * var(--star-k, 1));
+}
+
+.current.special {
+  width: calc(80px * var(--star-k, 1));
+  height: calc(80px * var(--star-k, 1));
+}
+
+/* ── A resident beside a star, in a clear space-helmet capsule ── */
+
+.thing {
+  pointer-events: none;
+  /* Solid even far away (the mist over it pales it). */
+  opacity: 1;
+}
+
+.thingBox {
+  display: grid;
+  place-items: center;
+}
+
+/* Picked up already: it stays to show where it was, quieter. */
+.collected {
+  opacity: calc(0.38 * var(--near, 1));
+}
+
+.capsule {
+  width: calc(54px * var(--thing-k, 1));
+  height: calc(54px * var(--thing-k, 1));
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.75) 0 7%, transparent 9%),
+    radial-gradient(circle at 50% 50%, rgb(173 216 255 / 0.12) 55%, rgb(196 181 253 / 0.55) 100%);
+  outline: 2px solid rgb(226 232 255 / 0.55);
+  outline-offset: -2px;
+  /* Breathes like the pictures on the canvas (`PATH_VIEW.art.pulse`), in its own beat by its step (`--beat`). */
+  animation: art-pulse var(--art-beat, 2.4s) ease-in-out infinite;
+  animation-delay: calc(var(--beat, 0) * -0.37s);
+}
+
+.capsule svg {
+  width: 42px;
+  height: 42px;
+}
+
+@keyframes art-pulse {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: var(--art-pulse, 1.06);
+  }
+}
+
+/* ── The child on the path ── */
+
+.avatar {
+  --loop: 2.6s;
+  display: block;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #fff3b0, #facc15 45%, #d97706);
+  padding: 3px;
+}
+
+.avatarImg {
+  display: block;
+}
+
+/* A little tail pointing at the star the child is on. */
+.pointer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pointer::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -9px;
+  width: 0;
+  height: 0;
+  translate: 0 -50%;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 11px solid #facc15;
+}
+
+/* Back to the child's own star, after scrolling far from it. */
+.backToMe {
+  position: fixed;
+  /* `left` comes from the map: the corner of the page's column. */
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px 4px 4px;
+  min-height: 56px;
+  border: 0;
+  border-radius: 999px;
+  color: #1e1045;
+  background: linear-gradient(160deg, #fff3b0, #facc15);
+}
+
+.down {
+  rotate: 180deg;
+}
+
+:global(:root[data-perf='lite']) .capsule {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capsule {
+    animation: none;
+  }
+}

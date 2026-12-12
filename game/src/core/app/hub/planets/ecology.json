@@ -1,0 +1,10 @@
+{
+  "galaxy": "ecology",
+  "order": 3,
+  "name": { "uk": "Екологія", "en": "Ecology", "pl": "Ekologia" },
+  "say": { "uk": "Планета Екологія", "en": "Planet Ecology", "pl": "Planeta Ekologia" },
+  "onSelect": "adventures",
+  "images": { "galaxy": "scenes/galaxy/planets/ecology.webp" },
+  "scale": 1,
+  "visible": true
+}

@@ -1,3 +1,4 @@
+import { ArtIcon, ArtifactIcon } from '@/components/art/ArtIcon';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -15,9 +16,13 @@ import { cn } from '@/core/utils/cn';
 import type { World } from '@/core/child/world/useWorld';
 import { GRAND_ID, PLANET_COUNT, SPACEPORT_ID, galaxyName, sellPrice, type ItemState, type Need } from '@/core/child/world/world';
 import { PlanetArt } from '@/components/templates/PlanetArt';
-import { Globe } from './Globe';
+import { LivingGlobe, QUIET_MS } from './LivingGlobe';
+import type { Moon } from '@/core/child/world/moons';
+import { gameFile } from '@/core/app/portal';
 import { ThingArt } from './art/WorldArt';
+import { ThingLife, swayOf } from './art/ThingLife';
 import { SolarSystem } from './SolarSystem';
+import { CountChips, useWorldChips } from './CountChips';
 import { RAD, itemPlace, type Place } from './places';
 import { useGestures } from './useGestures';
 import styles from './PlanetView.module.css';
@@ -44,6 +49,58 @@ interface NeedChip {
   act: () => void;
 }
 
+/** The window's own sky: small coloured stars and a few golden sparkles that twinkle. */
+const STARS = [
+  [8, 14, 0.23, '#fff'], [22, 8, 0.18, '#a5c8ff'], [36, 20, 0.16, '#fff'], [62, 10, 0.2, '#fde68a'], [78, 18, 0.18, '#fff'], [92, 8, 0.23, '#a5c8ff'],
+  [12, 40, 0.16, '#c4b5fd'], [88, 42, 0.2, '#fff'], [6, 64, 0.18, '#a5c8ff'], [94, 66, 0.16, '#fde68a'], [16, 86, 0.2, '#fff'], [30, 94, 0.16, '#c4b5fd'],
+  [70, 92, 0.18, '#fff'], [84, 84, 0.23, '#a5c8ff'], [48, 4, 0.16, '#fff'], [54, 96, 0.18, '#fde68a'],
+] as const;
+const SPARKS = [
+  [82, 22, 1.43, 0],
+  [14, 78, 1.32, 1.3],
+  [26, 30, 0.77, 0.6],
+  [74, 50, 0.88, 2],
+  [90, 76, 0.66, 0.9],
+] as const;
+function ViewportStars() {
+  return (
+    <svg className={styles.stars} viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      {STARS.map(([x, y, r, c], i) => (
+        <circle key={i} cx={x} cy={y} r={r} fill={c} opacity={0.75} className={i % 3 === 0 ? styles.twinkle : undefined} style={{ animationDelay: `${-i * 0.6}s` }} />
+      ))}
+      {SPARKS.map(([x, y, s, d], i) => (
+        <path
+          key={i}
+          d={`M${x} ${y - s}L${x + s * 0.22} ${y - s * 0.22}L${x + s} ${y}L${x + s * 0.22} ${y + s * 0.22}L${x} ${y + s}L${x - s * 0.22} ${y + s * 0.22}L${x - s} ${y}L${x - s * 0.22} ${y - s * 0.22}Z`}
+          fill={i % 2 ? '#a5c8ff' : '#f6d98b'}
+          opacity={0.7}
+          className={styles.twinkle}
+          style={{ animationDelay: `${-d}s` }}
+        />
+      ))}
+    </svg>
+  );
+}
+
+/** Where the eight planets stand on the road, in % of the strip: left to right, up and down. */
+const ROAD: readonly { x: number; y: number }[] = [
+  { x: 9, y: 50 }, { x: 21, y: 66 }, { x: 33, y: 38 }, { x: 45, y: 32 },
+  { x: 57, y: 64 }, { x: 69, y: 68 }, { x: 81, y: 40 }, { x: 92, y: 60 },
+];
+
+/** A smooth curve through the road's points from the first to point `last` (Catmull-Rom as cubic Béziers). */
+const roadUpTo = (last: number): string => {
+  const end = Math.max(0, Math.min(last, ROAD.length - 1));
+  if (end < 1) return '';
+  let d = `M${ROAD[0].x} ${ROAD[0].y}`;
+  for (let i = 0; i < end; i++) {
+    const a = ROAD[Math.max(0, i - 1)], b = ROAD[i], c = ROAD[i + 1], e = ROAD[Math.min(ROAD.length - 1, i + 2)];
+    d += ` C${b.x + (c.x - a.x) / 6} ${b.y + (c.y - a.y) / 6} ${c.x - (e.x - b.x) / 6} ${c.y - (e.y - b.y) / 6} ${c.x} ${c.y}`;
+  }
+  return d;
+};
+const ROAD_PATH = roadUpTo(ROAD.length - 1);
+
 interface PlanetViewProps {
   world: World;
   /** The child chose another planet of the system to look at. */
@@ -57,8 +114,8 @@ interface PlanetViewProps {
  * list below it, built or not — turns the planet to its place, reads out what
  * it is and what it costs, and brings up a bar at the bottom of the screen
  * with the button to build or sell it when that is possible.
- * Tapping a planet of the system shows that planet — a closed one under a
- * lock — and what it asks for. ⛶ opens the whole solar system.
+ * Tapping a planet of the road shows that planet — one still ahead dimmed —
+ * and what it asks for. ⛶ opens the whole solar system.
  */
 export function PlanetView({ world, onPlanet }: PlanetViewProps) {
   useVoiceStopsOnLeave();
@@ -67,7 +124,8 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
   const { play } = useSound();
   const t = useT();
   const gameLang = useGameLang();
-  const { tell } = useTell(world.planet);
+  const { tell, lang: voiceLang } = useTell(world.planet);
+  const chips = useWorldChips(world);
   /** A thing's name as the voice says it: the same thing in the voice's world. */
   const saidName = (said: World, state: ItemState) => said.items.find((other) => other.item.id === state.item.id)?.item.name ?? state.item.name;
   const buy = useGameStore((s) => s.buyWorldItem);
@@ -80,6 +138,9 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
   const [view, setView] = useState({ yaw: 0, pitch: 12 * RAD });
   const [zoom, setZoom] = useState(1);
   const [full, setFull] = useState(false);
+  // The moon that is telling about itself, and the fact it tells; each moon goes on to its next fact.
+  const [moonTold, setMoonTold] = useState<{ moon: Moon; fact: number } | null>(null);
+  const moonFacts = useRef<Record<string, number>>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [justBuilt, setJustBuilt] = useState<string | null>(null);
   // The "what this planet asks for" sheet, raised by tapping a planet of the system.
@@ -109,8 +170,21 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
 
   const viewNow = useRef(view);
   viewNow.current = view;
+  // The planet turns by itself (`LivingGlobe`): how far so far, and until when it holds still.
+  const spun = useRef(0);
+  const quietUntil = useRef(0);
+  /** A touch or a glide takes over: what it turned by itself becomes the view's own, and it holds still a while. */
+  const hold = useCallback(() => {
+    quietUntil.current = performance.now() + QUIET_MS;
+    const turned = spun.current;
+    if (!turned) return;
+    spun.current = 0;
+    viewNow.current = { ...viewNow.current, yaw: viewNow.current.yaw + turned };
+    setView((v) => ({ ...v, yaw: v.yaw + turned }));
+  }, []);
   const turnTo = useCallback(([lat, lon]: Place) => {
     cancelAnimationFrame(glide.current);
+    hold();
     const started = performance.now();
     const from = viewNow.current;
     // The short way round.
@@ -123,13 +197,17 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
       if (t < 1) glide.current = requestAnimationFrame(frame);
     };
     glide.current = requestAnimationFrame(frame);
-  }, []);
+  }, [hold]);
   useEffect(() => () => cancelAnimationFrame(glide.current), []);
 
   const zoomBy = (factor: number) => setZoom((z) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z * factor)));
   const { handlers, wasDrag } = useGestures({
-    onStart: () => cancelAnimationFrame(glide.current),
+    onStart: () => {
+      cancelAnimationFrame(glide.current);
+      hold();
+    },
     onDrag: (dx, dy) => {
+      hold();
       if (radius === 0) return;
       setView((v) => ({ yaw: v.yaw + dx / radius, pitch: Math.max(-MAX_PITCH, Math.min(MAX_PITCH, v.pitch + dy / radius)) }));
     },
@@ -138,8 +216,11 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
 
   const { items, balance } = world;
   const selected = items.find((s) => s.item.id === selectedId) ?? null;
-  // Suggest something to do: the first thing the child can afford right now.
-  const suggestion = items.find((s) => s.status === 'affordable');
+  // While a thing is chosen the planet keeps it in view.
+  useEffect(() => {
+    if (selectedId) quietUntil.current = Infinity;
+    else if (quietUntil.current === Infinity) quietUntil.current = performance.now() + QUIET_MS;
+  }, [selectedId]);
   // The family goal the child is closest to: buying moves it further away.
   const nextGoal = [...milestones].sort((a, b) => a.amount - b.amount).find((m) => m.reward.trim());
 
@@ -234,7 +315,28 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
     select(state);
   }, [pending, world.planet, world.open]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** A moon names itself and tells its next fact — read out in the voice's language, written in the screen's. */
+  const tellMoon = (m: Moon) => {
+    play('tap');
+    hold();
+    deselect();
+    setNeedsOpen(false);
+    const n = moonFacts.current[m.id] ?? 0;
+    moonFacts.current[m.id] = n + 1;
+    const said = m.words[voiceLang];
+    const fact = n % said.facts.length;
+    setMoonTold({ moon: m, fact });
+    tell(() => `${said.name}, ${said.of}. ${said.facts[fact]}`);
+  };
+  // The story leaves by itself once it has been read out.
+  useEffect(() => {
+    if (!moonTold) return;
+    const timer = window.setTimeout(() => setMoonTold(null), NOTICE_MS);
+    return () => window.clearTimeout(timer);
+  }, [moonTold]);
+
   const spin = (direction: 1 | -1) => {
+    hold();
     play('tap');
     cancelAnimationFrame(glide.current);
     setView((v) => ({ ...v, yaw: v.yaw + direction * 40 * RAD }));
@@ -336,36 +438,49 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
         ? t('world.needs.to', { planet: next.name })
         : t('world.needs.toSun');
 
-  /** The line under the planet: what can be done now — shown, and read out when tapped. */
-  const hint = (vt: T, said: World): string =>
-    !world.open ? vt('world.hint.closed') : suggestion ? vt('world.hint.canBuild', { name: saidName(said, suggestion) }) : vt('world.hint.tap');
-  const hintText = hint(t, world);
 
   return (
+    <>
     <section className={styles.card}>
+      {/* The planet being looked at: its picture, its name, where it is on the way to the Sun. */}
       <header className={styles.head}>
+        <span className={styles.thumb} aria-hidden>
+          <PlanetArt id={world.planetId} />
+        </span>
         <h2 className={styles.title}>
-          <span className="emoji" aria-hidden>
-            {theme.icon}
-          </span>{' '}
           {world.planetName}
-          <small className={styles.where}>{galaxyName(gameLang)}</small>
+          {/* The galaxy: tap to hear where the child is. */}
+          <button
+            type="button"
+            className={styles.where}
+            onClick={() => {
+              play('tap');
+              tell((vt) => vt('world.galaxy.say', { galaxy: galaxyName(voiceLang) }));
+            }}
+          >
+            {galaxyName(gameLang)}
+          </button>
         </h2>
-        <span className={styles.purse} aria-label={t('world.purse', { balance })}>
+        <span className={styles.badge}>
           <span className="emoji" aria-hidden>
-            {theme.artifact.emoji}
+            <ArtIcon id="sparkles" />
           </span>{' '}
-          {balance}
+          {t('world.planet.badge', { n: world.planet })}
         </span>
       </header>
 
-      {/* The solar system: eight planets on the way to the Sun. */}
+      {/* The solar system: a winding road of eight planets; planets ahead are dimmed. */}
       <div className={styles.system} role="group" aria-label={t('world.system.label')}>
-        {world.system.map((p) => (
+        <svg className={styles.road} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+          <path className={styles.roadAhead} d={ROAD_PATH} vectorEffect="non-scaling-stroke" />
+          <path className={styles.roadDone} d={roadUpTo(world.frontier - 1)} vectorEffect="non-scaling-stroke" />
+        </svg>
+        {world.system.map((p, i) => (
           <button
             key={p.id}
             type="button"
             className={cn(styles.systemPlanet, p.planet === world.planet && styles.systemHere, !p.open && styles.systemClosed)}
+            style={{ left: `${ROAD[i].x}%`, top: `${ROAD[i].y}%` }}
             aria-label={t(p.done ? 'world.planet.ariaDone' : p.open ? 'world.planet.ariaOpen' : 'world.planet.ariaClosed', { name: p.name })}
             aria-current={p.planet === world.planet}
             onClick={() => {
@@ -384,33 +499,28 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
             }}
           >
             <PlanetArt id={p.id} turned={0} />
-            {p.done && (
+            {p.done && p.planet !== world.planet && (
               <span className={styles.systemLock} aria-hidden>
-                ✅
+                <ArtIcon id="check" />
               </span>
             )}
           </button>
         ))}
-        <button
-          type="button"
-          className={cn(styles.systemPlanet, styles.systemSun, !world.sunReached && styles.systemClosed)}
-          aria-label={t('world.sun.name')}
-          onClick={() => {
-            play('tap');
-            tell((vt) => vt(world.sunReached ? 'world.sun.reachedNext' : 'world.sun.goal'));
-          }}
-        >
-          <span className="emoji" aria-hidden>
-            ☀️
-          </span>
-        </button>
       </div>
 
+      <div className={styles.stage}>
       <div className={styles.viewport} ref={viewport} {...handlers} onWheel={(e) => zoomBy(e.deltaY < 0 ? 1.08 : 0.93)}>
         {size && (
           <>
             <div className={styles.halo} style={{ left: cx, top: cy, width: radius * 2.5, height: radius * 2.5 }} aria-hidden />
-            <Globe
+            <LivingGlobe
+              spin={spun}
+              quietUntil={quietUntil}
+              box={viewport}
+              onMoon={(m) => {
+                if (wasDrag()) return;
+                tellMoon(m);
+              }}
               planetId={world.planetId}
               cx={cx}
               cy={cy}
@@ -418,7 +528,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
               yaw={view.yaw}
               pitch={view.pitch}
               items={items}
-              residents={world.open ? world.residents : []}
+              residents={world.open ? world.residents : undefined}
               level={world.planet}
               locked={!world.open}
               selectedId={selectedId}
@@ -430,8 +540,10 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
             />
           </>
         )}
+        <ViewportStars />
       </div>
 
+      {/* Under the window, in a glass pill. */}
       <div className={styles.controls}>
         <button type="button" onClick={() => spin(1)} aria-label={t('world.planet.spinLeft')}>
           ↺
@@ -459,36 +571,42 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
           ⛶
         </button>
       </div>
+      </div>
 
-      {/* What to do next — tap to hear it; the name leads straight to the thing. */}
-      <p
-        className={styles.hint}
-        role="button"
-        tabIndex={0}
-        onClick={() => {
-          play('tap');
-          if (!world.open) setNeedsOpen(true);
-          tell(hint);
-        }}
-      >
-        {world.open && suggestion ? (
-          <>
-            {t('world.hint.canBuildLead')}{' '}
+
+      {/* What a moon tells about itself. */}
+      <AnimatePresence>
+        {moonTold && !selected && (
+          <motion.div
+            key={`moon-${moonTold.moon.id}-${moonTold.fact}`}
+            className={styles.bar}
+            role="status"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            onClick={() => tellMoon(moonTold.moon)}
+          >
+            <img className={styles.moonPic} src={gameFile(`world/moons/${moonTold.moon.id}.webp`)} alt="" />
+            <div className={styles.sheetText}>
+              <strong>{moonTold.moon.words[gameLang].name}</strong>
+              <span className={styles.where}>{moonTold.moon.words[gameLang].of}</span>
+              {showText && <span>{moonTold.moon.words[gameLang].facts[moonTold.fact % moonTold.moon.words[gameLang].facts.length]}</span>}
+            </div>
             <button
               type="button"
-              className={styles.hintLink}
+              className={styles.barClose}
               onClick={(e) => {
                 e.stopPropagation();
-                select(suggestion);
+                voice.stop();
+                setMoonTold(null);
               }}
+              aria-label={t('common.close')}
             >
-              <ThingArt shape={suggestion.item.shape} planet={suggestion.item.planet} className={styles.inlineArt} /> {suggestion.item.name}
+              ✕
             </button>
-          </>
-        ) : (
-          hintText
+          </motion.div>
         )}
-      </p>
+      </AnimatePresence>
 
       {/* What the planet asks for — raised by tapping a planet of the system. */}
       <AnimatePresence>
@@ -582,7 +700,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
             // Tap the bar to hear it again.
             onClick={() => tell(describe(selected))}
           >
-            <ThingArt shape={selected.item.shape} planet={selected.item.planet} className={styles.sheetEmoji} />
+            <ThingArt id={selected.item.id} shape={selected.item.shape} planet={selected.item.planet} className={styles.sheetEmoji} />
             <div className={styles.sheetText}>
               <strong>{selected.item.name}</strong>
               <span>
@@ -607,7 +725,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
                       ? t('world.bar.goalEnough')
                       : t('world.bar.goalShortAfter', { n: nextGoal.amount - (balance - selected.item.cost) })
                     : t('world.bar.goalShort', { now: nextGoal.amount - balance, after: nextGoal.amount - balance + selected.item.cost })}{' '}
-                  {theme.artifact.emoji}
+                  <ArtifactIcon artifact={theme.artifact} />
                 </span>
               )}
               {selected.status === 'owned' && selling === selected.item.id && (
@@ -619,13 +737,13 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
             <div className={styles.barActions} onClick={(e) => e.stopPropagation()}>
               {selected.status === 'affordable' && (
                 <motion.button type="button" className={styles.buy} whileTap={{ scale: 0.93 }} onClick={() => build(selected)}>
-                  <FeatureIcon id="build" className={styles.buyIcon} /> {showText ? t('world.bar.build') : ''} {selected.item.cost} {theme.artifact.emoji}
+                  <FeatureIcon id="build" className={styles.buyIcon} /> {showText ? t('world.bar.build') : ''} {selected.item.cost} <ArtifactIcon artifact={theme.artifact} />
                   {showText && <SpeakButton text={t('world.bar.build')} />}
                 </motion.button>
               )}
               {selected.status === 'saving' && (
                 <button type="button" className={styles.buy} onClick={() => navigate('/')}>
-                  <FeatureIcon id="gamepad" className={styles.buyIcon} /> {showText ? t('world.bar.play') : ''} {theme.artifact.emoji}
+                  <FeatureIcon id="gamepad" className={styles.buyIcon} /> {showText ? t('world.bar.play') : ''} <ArtifactIcon artifact={theme.artifact} />
                   {showText && <SpeakButton text={t('world.bar.play')} />}
                 </button>
               )}
@@ -648,7 +766,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
                     onClick={() => askToSell(selected)}
                     aria-label={`${t('world.bar.sellFor')} ${sellPrice(selected.item.id, world.planet)}`}
                   >
-                    <FeatureIcon id="sell" className={styles.sellIcon} /> {sellPrice(selected.item.id, world.planet)} {theme.artifact.emoji}
+                    <FeatureIcon id="sell" className={styles.sellIcon} /> {sellPrice(selected.item.id, world.planet)} <ArtifactIcon artifact={theme.artifact} />
                     <SpeakButton text={`${t('world.bar.sellFor')} ${sellPrice(selected.item.id, world.planet)}`} />
                   </button>
                 ))}
@@ -668,39 +786,77 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
         )}
       </AnimatePresence>
 
-      {/* The same things as a list: what is built, what can be added next. */}
+      {full && <SolarSystem world={world} onClose={() => setFull(false)} />}
+    </section>
+
+    {/* ---- «Будівлі та прикраси»: the same things as cards — what is built, what can be added next ---- */}
+    <section className={styles.shop} id="world-shop" aria-label={t('world.shop.title')}>
+
+
       {(['building', 'decor'] as const).map((kind) => (
-        <div key={kind} className={styles.shelf} id={kind === 'building' ? 'world-buildings' : undefined}>
-          <h3 className={styles.shelfTitle}>{kind === 'building' ? t('world.shelf.buildings') : t('world.shelf.decor')}</h3>
+        <div key={kind} className={styles.shelf} id={kind === 'building' ? 'world-buildings' : 'world-decor'}>
+          <h3 className={styles.shelfTitle}>
+            <span className="emoji" aria-hidden>
+              {kind === 'building' ? '🏡' : '🌷'}
+            </span>{' '}
+            {kind === 'building' ? t('world.shop.buildings') : t('world.shop.decor')}
+            <CountChips className={styles.shelfChips} chips={[chips.artifacts]} />
+          </h3>
           <ul className={styles.items}>
             {items
               .filter((s) => s.item.kind === kind)
-              .map((state) => (
-                <li key={state.item.id}>
-                  <button
-                    type="button"
-                    className={cn(
-                      styles.item,
-                      state.status === 'owned' && styles.itemOwned,
-                      world.open && state.status === 'affordable' && styles.itemReady,
-                      (!world.open || state.status === 'saving' || state.status === 'locked') && styles.itemFar,
-                      selectedId === state.item.id && styles.itemSelected,
-                    )}
-                    onClick={() => select(state)}
-                  >
-                    <ThingArt shape={state.item.shape} planet={state.item.planet} className={styles.itemEmoji} />
-                    {showText && <span className={styles.itemName}>{state.item.name}</span>}
-                    <span className={styles.itemPrice}>
-                      {state.status === 'owned' ? '✓' : state.status === 'locked' || !world.open ? null : `${state.item.cost} ${theme.artifact.emoji}`}
-                    </span>
-                  </button>
-                </li>
-              ))}
+              .map((state) => {
+                const shut = !world.open || state.status === 'locked';
+                return (
+                  <li key={state.item.id}>
+                    <button
+                      type="button"
+                      className={cn(
+                        styles.item,
+                        state.status === 'owned' && styles.itemOwned,
+                        world.open && state.status === 'affordable' && styles.itemReady,
+                        shut && state.status !== 'owned' && styles.itemShut,
+                        selectedId === state.item.id && styles.itemSelected,
+                      )}
+                      onClick={() => select(state)}
+                    >
+                      {/* The picture, alive: smoke, a beam, waves… (a thing not reached yet stays still). */}
+                      <span className={cn(styles.itemArt, !shut && swayOf(state.item.shape))}>
+                        <ThingArt id={state.item.id} shape={state.item.shape} planet={state.item.planet} className={styles.itemEmoji} />
+                        {!shut && <ThingLife shape={state.item.shape} />}
+                      </span>
+                      {showText && <span className={styles.itemName}>{state.item.name}</span>}
+                      {state.status === 'owned' ? (
+                        <span className={styles.itemBuilt}>
+                          {/* Bought: a tick, no words — the teal card says it too. */}
+                          <svg className={styles.itemBuiltTick} viewBox="0 0 24 24" aria-label={t('world.shelf.built')} role="img">
+                            <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                          <span className={styles.itemBuiltPrice}>
+                            {state.item.cost} <ArtifactIcon artifact={theme.artifact} />
+                          </span>
+                        </span>
+                      ) : shut ? (
+                        <span className={styles.itemLocked}>
+                          <span className="emoji" aria-hidden>
+                            <ArtIcon id="lock" />
+                          </span>{' '}
+                          {state.item.cost} <ArtifactIcon artifact={theme.artifact} />
+                        </span>
+                      ) : (
+                        <span className={styles.itemPrice}>
+                          {state.item.cost} <ArtifactIcon artifact={theme.artifact} />
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
           </ul>
         </div>
       ))}
-
-      {full && <SolarSystem world={world} onClose={() => setFull(false)} />}
     </section>
+    </>
   );
 }
+

@@ -1,14 +1,14 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useGameLang, useT } from "@/core/translator";
 import { motion } from "framer-motion";
 import type { GiftTier } from "@/core/child/progress/pathStops";
-import { KEY } from "@/core/child/world/stations";
 import {
+  planetFolk,
   planetName,
-  planetResidents,
   WORLD_PLANETS,
 } from "@/core/child/world/world";
 import type { Arrival } from "@/core/child/store/useGameStore";
-import { CreatureArt } from "@/components/world/art/WorldArt";
+import { ResidentArt } from "@/components/world/art/ResidentArt";
 import { finishDemo } from "@/core/app/demo";
 import { useActiveTheme } from "@/core/theme/useActiveTheme";
 import type { Treasure } from "@/core/theme/theme.types";
@@ -71,10 +71,13 @@ export function WinSummary({
   const theme = useActiveTheme();
   const lang = useGameLang();
   const resident = arrived
-    ? planetResidents(arrived.planet, lang).find((r) => r.kind === arrived.kind)
+    ? (() => {
+        const folk = planetFolk(arrived.planet, lang);
+        return folk[Math.min(folk.length, Math.max(1, arrived.order)) - 1];
+      })()
     : undefined;
   return (
-    <Modal open={open} dismissible={false} title={title} icon="🏆">
+    <Modal open={open} dismissible={false} title={title} icon={<ArtIcon id="trophy" />}>
       <div className={styles.summary}>
         {gift ? (
           <motion.div
@@ -110,9 +113,11 @@ export function WinSummary({
               damping: 12,
             }}
           >
-            <CreatureArt
-              look={resident.look}
+            <ResidentArt
+              resident={resident}
               big={arrived.big}
+              lively
+              seed={0}
               className={styles.residentArt}
             />
             <span>
@@ -131,7 +136,7 @@ export function WinSummary({
             {keysWon > 0 && (
               <>
                 {" "}
-                +{keysWon} {KEY}
+                +{keysWon} <ArtIcon id="key" />
               </>
             )}
           </p>
@@ -150,20 +155,20 @@ export function WinSummary({
         </p>
         <div className={styles.summaryActions}>
           {trial ? (
-            <Button size="lg" icon="▶️" block onClick={finishDemo}>
+            <Button size="lg" icon={<ArtIcon id="play" />} block onClick={finishDemo}>
               {t("demo.next")}
             </Button>
           ) : hasNext ? (
-            <Button size="lg" icon="▶️" block onClick={onContinue}>
+            <Button size="lg" icon={<ArtIcon id="play" />} block onClick={onContinue}>
               {t("game.win.next")}
             </Button>
           ) : (
-            <Button size="lg" icon="🔁" block onClick={onPlayAgain}>
+            <Button size="lg" icon={<ArtIcon id="repeat" />} block onClick={onPlayAgain}>
               {t("game.win.again")}
             </Button>
           )}
           {!trial && (
-            <Button size="lg" variant="ghost" icon="🏠" block onClick={onExit}>
+            <Button size="lg" variant="ghost" icon={<ArtIcon id="home" />} block onClick={onExit}>
               {t("game.win.exit")}
             </Button>
           )}

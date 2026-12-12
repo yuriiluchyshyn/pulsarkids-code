@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useT } from '@/core/translator';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
@@ -81,7 +82,7 @@ export function GridAreaLayout({ payload, callbacks, hintActive }: LayoutProps<G
           )}
         </p>
       )}
-      <Button size="lg" icon="✅" block onClick={check} ariaLabel={t('tpl.checkArea')}>
+      <Button size="lg" icon={<ArtIcon id="check" />} block onClick={check} ariaLabel={t('tpl.checkArea')}>
         {t('common.done')}
       </Button>
     </div>

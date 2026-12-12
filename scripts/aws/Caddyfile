@@ -160,7 +160,7 @@
 	redir /parents/login /parents/parent-login{?query} permanent
 	redir /play/parent-login /parents/parent-login{?query} 302
 	# What is personal says so in a header too; the two logins are the portals' public pages.
-	@gamePrivate path_regexp gamePrivate ^/(play/(play/.*|parent.*|admin.*|world|vault|who|try)|parents/(parent|parent/.*|admin.*))$
+	@gamePrivate path_regexp gamePrivate ^/(play/(play/.*|path/.*|parent.*|admin.*|world|vault|who|try)|parents/(parent|parent/.*|admin.*))$
 	header @gamePrivate X-Robots-Tag "noindex, nofollow"
 	handle_path /app/* {
 		root * {args[1]}/game

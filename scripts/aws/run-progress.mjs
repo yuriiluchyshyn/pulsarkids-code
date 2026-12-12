@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Follows one run of .github/workflows/deploy.yml in the terminal: every job, the step it is on, and how long is left.
-//   node scripts/aws/run-progress.mjs <owner/repo> <run id> [--parts "site game api"] [--no-deploy]
+// Follows one run of .github/workflows/deploy.yml (or, with --workflow, another — tests.yml) in the terminal: every job,
+// the step it is on, and how long is left.
+//   node scripts/aws/run-progress.mjs <owner/repo> <run id> [--parts "site game api"] [--no-deploy] [--workflow tests.yml]
 // How long is left is told by the medians of the last successful runs; a job with no history counts as DEFAULT_S.
 // Exit: 0 — succeeded, 1 — failed or cancelled, 2 — GitHub did not answer. Needs `gh` with GH_TOKEN set.
 import { execFile } from 'node:child_process';
@@ -10,11 +11,13 @@ const DEFAULT_S = 150;
 const DEPLOY_DEFAULT_S = 50;
 const POLL_MS = 8000;
 
-/** plan → checks and builds side by side → deploy. */
-export const stageOf = (name) => (name === 'plan' ? 0 : name === 'deploy' ? 2 : 1);
-/** The jobs of a part: «web…» — the site and the game, «api…» — the API. */
+/** plan → checks and builds side by side → deploy (and the live checks after it). */
+export const stageOf = (name) => (name === 'plan' ? 0 : name === 'deploy' || name.startsWith('smoke') ? 2 : 1);
+/** A job of a called workflow is listed as «caller / job» (deploy.yml's «checks / api-tests (ApiTest)»): its own name. */
+export const own = (name) => name.replace(/^.* \/ /, '');
+/** The jobs of a part: «web…», «unit» — the site and the game, «api…» — the API. */
 export const wanted = (name, parts) =>
-  stageOf(name) !== 1 || (name.startsWith('api') ? parts.includes('api') : parts.includes('site') || parts.includes('game'));
+  stageOf(name) !== 1 || (own(name).startsWith('api') ? parts.includes('api') : parts.includes('site') || parts.includes('game'));
 
 export function duration(seconds) {
   const s = Math.max(0, Math.round(seconds));
@@ -39,9 +42,10 @@ export function left(job, past, now) {
 }
 
 /** Seconds the whole run has still to go: the longest job of each stage, the stages one after another. */
-export function runLeft(jobs, past, now, { parts = [], deploys = true } = {}) {
+export function runLeft(jobs, past, now, { parts = [], deploys = true, planned = true } = {}) {
   let sum = 0;
   for (const stage of [0, 1, 2]) {
+    if (stage === 0 && !planned) continue;
     if (stage === 2 && !deploys) continue;
     const listed = jobs.filter((job) => stageOf(job.name) === stage);
     // GitHub lists a job only once the ones it waits for are over: until then the history says what will come.
@@ -80,6 +84,10 @@ async function main() {
   if (!repo || !id) { console.error('run-progress.mjs <owner/repo> <run id>'); process.exit(2); }
   const parts = (rest.includes('--parts') ? rest[rest.indexOf('--parts') + 1] : 'site game api').split(/\s+/);
   const deploys = !rest.includes('--no-deploy');
+  const workflow = rest.includes('--workflow') ? rest[rest.indexOf('--workflow') + 1] : 'deploy.yml';
+  // Only deploy.yml has a plan before its checks.
+  const planned = workflow === 'deploy.yml';
+  const parts2 = workflow === 'deploy.yml' ? parts : ['site', 'game', 'api'];
   const tty = process.stdout.isTTY;
   const paint = (color, text) => (tty && !process.env.NO_COLOR ? `\x1b[${COLORS[color]}m${text}\x1b[0m` : text);
   const gh = (path) => new Promise((done, failed) => execFile('gh', ['api', path], { maxBuffer: 1 << 25, timeout: 30_000 }, (err, out) => {
@@ -90,7 +98,7 @@ async function main() {
 
   let past = {};
   try {
-    const { workflow_runs: runs } = await gh(`repos/${repo}/actions/workflows/deploy.yml/runs?status=success&per_page=5`);
+    const { workflow_runs: runs } = await gh(`repos/${repo}/actions/workflows/${workflow}/runs?status=success&per_page=5`);
     past = medians(await Promise.all(runs.map((run) => jobsOf(run.id))));
   } catch { /* no history: the defaults */ }
 
@@ -99,7 +107,7 @@ async function main() {
   const draw = () => {
     const now = Date.now();
     const over = run?.status === 'completed';
-    const head = over ? `  GitHub · ${duration((now - t0) / 1000)}` : `  ⏳ GitHub · ${duration((now - t0) / 1000)} · до кінця ~${duration(runLeft(jobs, past, now, { parts, deploys }))}`;
+    const head = over ? `  GitHub · ${duration((now - t0) / 1000)}` : `  ⏳ GitHub · ${duration((now - t0) / 1000)} · до кінця ~${duration(runLeft(jobs, past, now, { parts: parts2, deploys, planned }))}`;
     const rows = [['bold', head], ...jobs.map((job) => line(job, past, now))];
     if (tty) {
       const width = (process.stdout.columns || 100) - 1;

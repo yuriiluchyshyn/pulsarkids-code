@@ -6,10 +6,16 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
-| 2026-12-10 18:35 | `e7428574bff3` | змінено 4: `architecture/demo-access.md`, `architecture/emails.md`, `specs/features/email-demo-access.feature`, `specs/features/first-child-wizard.feature` | ✓ 2026-12-10 18:37 |
-| 2026-12-10 17:09 | `876f57dd77be` | змінено 4: `architecture/code-guide/analytics.md`, `architecture/code-guide/workspace-commands-hosting.md`, `specs/features/email-demo-access.feature`, `specs/features/first-child-wizard.feature` | ✓ 2026-12-10 17:10 |
-| 2026-12-10 14:59 | `7df3da3516c7` | +1: `specs/features/activation-letters.feature`; змінено 6: `architecture/emails.md`, `architecture/code-guide/pricing-and-stripe.md`, `specs/README.md`, `specs/features/first-child-wizard.feature`, `test-cases/parents/cabinet.md` та ще 1 | ✓ 2026-12-10 15:01 |
-| 2026-12-10 13:33 | `a91b36c4f607` | змінено 2: `architecture/plans.md`, `specs/features/plan-welcome-letter.feature` | ✓ 2026-12-10 13:35 |
+| 2026-12-12 13:56 | `75a04dba5964` | змінено 2: `architecture/game-code-implementation/browser-support.md`, `architecture/code-guide/childs-world.md` | — |
+| 2026-12-11 20:41 | `aa21aa669f99` | змінено 3: `architecture/referrals.md`, `architecture/code-guide/childs-world.md`, `test-cases/platform/friend-gifts.md` | — |
+| 2026-12-11 18:16 | `2204267fbbf7` | змінено 3: `architecture/demo-access.md`, `architecture/star-path.md`, `specs/features/email-demo-access.feature` | ✓ 2026-12-11 18:23 |
+| 2026-12-11 16:30 | `c75eba1b3f2f` | змінено 4: `architecture/hub-scene.md`, `architecture/star-path.md`, `test-cases/parents/plans.md`, `testing/README.md` | ✓ 2026-12-11 16:33 |
+| 2026-12-11 15:25 | `c872a37c3e02` | змінено 2: `architecture/docs-sync.md`, `testing/README.md` | — |
+| 2026-12-11 12:07 | `31f3b14a9c1d` | змінено 1: `architecture/code-guide/workspace-commands-hosting.md` | ✓ 2026-12-11 12:09 |
+| 2026-12-11 11:59 | `f689730742df` | змінено 1: `architecture/docs-sync.md` | ✓ 2026-12-11 12:03 |
+| 2026-12-11 11:53 | `21fb1e45bcd2` | змінено 5: `architecture/code-guide/workspace-commands-hosting.md`, `specs/features/hub-orbit.feature`, `testing/README.md`, `testing/business-specs-and-code.md`, `testing/ui-layout.md` | ✓ 2026-12-11 11:54 |
+| 2026-12-11 10:39 | `759f24050f33` | +4: `testing/README.md`, `testing/business-specs-and-code.md`, `testing/research-tools.md`, `testing/ui-layout.md`; змінено 12: `README.md`, `architecture/README.md`, `architecture/checkpoint-review-levels.md`, `architecture/environment.md`, `architecture/star-path.md` та ще 7; −1: `architecture/testing.md` | ✓ 2026-12-11 10:40 |
+| 2026-12-10 11:52 | `0bc34abfb093` | +4: `architecture/hub-scene.md`, `architecture/star-path.md`, `specs/features/hub-orbit.feature`, `test-cases/platform/star-path.md`; змінено 17: `architecture/README.md`, `architecture/checkpoint-review-levels.md`, `architecture/docs-sync.md`, `architecture/path-length.md`, `architecture/game-code-implementation/browser-support.md` та ще 12 | ✓ 2026-12-10 11:54 |
 | 2026-12-09 18:45 | `f77f6e9b8e19` | змінено 1: `architecture/testing.md` | ✓ 2026-12-09 18:48 |
 | 2026-12-09 17:59 | `7a0a93a04896` | змінено 3: `architecture/emails.md`, `architecture/code-guide/admin-area.md`, `legal/data-retention-policy.md` | ✓ 2026-12-09 18:00 |
 | 2026-12-09 17:51 | `81b682e4d8fd` | змінено 1: `specs/features/plan-welcome-letter.feature` | ✓ 2026-12-09 17:53 |

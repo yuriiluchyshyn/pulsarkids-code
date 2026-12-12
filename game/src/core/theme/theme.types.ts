@@ -1,3 +1,8 @@
+/** Drawn icons in the card-art style (`public/icons/<id>.webp`) that stand in for emoji (`components/art/ArtIcon`). */
+/** Drawn icons (`public/icons/<id>.webp`): the first four, then the 9×9 sheet of 2026-12-11 (skill card-art). */
+export type ArtIconId = 'ufo' | 'key' | 'star' | 'resident'
+  | 'sky-cloud' | 'sky-cloud-ice' | 'sky-cloud-storm' | 'sky-cloud-dust' | 'sky-cloud-gold' | 'sky-wind' | 'sky-ship' | 'sky-ufo' | 'sky-balloon' | 'sky-comet' | 'sky-bolt' | 'sky-snow' | 'cottage' | 'tulip' | 'gift' | 'satellite' | 'crane' | 'lock' | 'unlock' | 'gem' | 'earth' | 'rocket' | 'sparkles' | 'moon' | 'sun' | 'sunrise' | 'galaxy' | 'ringed-planet' | 'telescope' | 'fog' | 'trophy' | 'party' | 'shooting-star' | 'bow' | 'target' | 'bulb' | 'thumbs-up' | 'speaker' | 'question' | 'plus' | 'play' | 'check' | 'refresh' | 'repeat' | 'point-up' | 'puzzle' | 'mic' | 'journal' | 'basket' | 'fuel' | 'battery' | 'flame' | 'envelope' | 'letter' | 'phone' | 'link' | 'trash' | 'calendar' | 'clock' | 'crystal-ball' | 'egg' | 'bubbles' | 'mushroom' | 'clapper' | 'receipt' | 'log' | 'pencil' | 'door' | 'home' | 'warning' | 'runner' | 'sleep' | 'dove' | 'racecar' | 'unicorn' | 'lamb' | 'chick' | 'hug' | 'monkey' | 'sad-cat' | 'rainbow';
+
 /** A single distinct collectible the child can find hidden in path chests. */
 export interface Treasure {
   id: string;
@@ -28,7 +33,8 @@ export interface ThemeSpec {
    * `counted` — the name after a number, lower-case: one, two–four, five and
    * more («цеглинка», «цеглинки», «цеглинок»). Read out on the win screen.
    */
-  artifact: { emoji: string };
+  /** `icon` — its drawn picture (`components/art/ArtIcon`), shown instead of the emoji where it is not inside a text. */
+  artifact: { emoji: string; icon?: ArtIconId };
   /**
    * The "play-time" token shown in the always-visible time header: a row of
    * them drains one-by-one as the session burns down — a wordless clock. It is
@@ -94,7 +100,7 @@ export interface Theme {
    * `counted` — the name after a number, lower-case: one, two–four, five and
    * more («цеглинка», «цеглинки», «цеглинок»). Read out on the win screen.
    */
-  artifact: { name: string; emoji: string; count: (n: number) => string };
+  artifact: { name: string; emoji: string; icon?: ArtIconId; count: (n: number) => string };
   /**
    * The "play-time" token shown in the always-visible time header: a row of
    * them drains one-by-one as the session burns down — a wordless clock. It is

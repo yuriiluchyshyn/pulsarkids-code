@@ -15,6 +15,9 @@ export const PULSAR = {
   accent: '#35d6e8',
   /** The yellow of «Kids», of the sun and of rewards. */
   sun: '#fde047',
+  /** The soft champagne gold of every star (owner's reference, 2026-12-11), and the near-white gold of a star's hot centre. */
+  star: '#efca86',
+  starHot: '#fff0c1',
   /** The deep purple sky of the public site and the letters (the ad pictures' sky), top and bottom of its gradient. */
   sky1: '#1e0a45',
   sky2: '#4c1d95',

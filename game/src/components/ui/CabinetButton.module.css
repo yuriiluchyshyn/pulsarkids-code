@@ -37,7 +37,7 @@
 }
 
 .open {
-  background: var(--primary);
+  background: var(--primary-fill, var(--primary));
   color: var(--primary-ink);
 }
 
@@ -58,7 +58,7 @@
 
 /* The one thing to press next: a ring of light that breathes (`opacity` only) and a gentle swell. */
 .glow {
-  background: var(--primary);
+  background: var(--primary-fill, var(--primary));
   color: var(--primary-ink, #fff);
   box-shadow: none;
   animation: cab-swell 1.6s ease-in-out infinite;

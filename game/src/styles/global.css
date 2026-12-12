@@ -323,12 +323,13 @@ span.loop-breathe {
   backdrop-filter: none !important;
 }
 
-/* …and under an open sheet the page rests: whatever sways or twinkles there is
-   only seen through the dim, yet it would be drawn again on every frame —
-   together with the sheet above it. `modal-layer` is the sheet's own overlay. */
-:root[data-perf='lite'][data-modal='open'] *:not(.modal-layer, .modal-layer *),
-:root[data-perf='lite'][data-modal='open'] *:not(.modal-layer, .modal-layer *)::before,
-:root[data-perf='lite'][data-modal='open'] *:not(.modal-layer, .modal-layer *)::after {
+/* Under an open sheet (or the solar system) the page rests, on every device:
+   whatever sways or twinkles there is only seen through the dim, yet it would
+   be drawn again on every frame — together with the sheet above it, and the
+   phone gets hot. `modal-layer` is the sheet's own overlay (`core/app/motion.ts`). */
+:root[data-modal='open'] *:not(.modal-layer, .modal-layer *),
+:root[data-modal='open'] *:not(.modal-layer, .modal-layer *)::before,
+:root[data-modal='open'] *:not(.modal-layer, .modal-layer *)::after {
   animation-play-state: paused !important;
 }
 

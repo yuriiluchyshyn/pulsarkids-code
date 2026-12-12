@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useT } from '@/core/translator';
 import { motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
@@ -195,7 +196,7 @@ function GlitterButton({ glitter, chosen, onTap, disabled, lit, faded, ghost }: 
     >
       {ghost && (
         <span className={styles.ghost} aria-hidden>
-          ✨
+          <ArtIcon id="sparkles" />
         </span>
       )}
       <span className={styles.glitterDot} aria-hidden>
@@ -329,7 +330,7 @@ export function ColorMixLayout({ payload, callbacks, hintActive, hintRung }: Lay
           {glitterMissing && (
             <span className={styles.wayInner}>
               <span className="emoji" aria-hidden>
-                ✨
+                <ArtIcon id="sparkles" />
               </span>
             </span>
           )}

@@ -1,3 +1,4 @@
+import { ArtIcon, ArtifactIcon } from '@/components/art/ArtIcon';
 import { useState } from 'react';
 import { ChildIcon } from '@/components/ui/ChildIcon';
 import { Modal } from '@/components/ui/Modal';
@@ -26,6 +27,8 @@ import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { IconTitle } from '@/components/ui/IconTitle';
 import { ParentsIcon } from '@/components/ui/ParentsIcon';
 
+/** Theme picker is parked for later (owner 2026-12-11) — see docs/future/to_do.md «Теми світу». */
+const SHOW_THEMES = false;
 
 interface ChildDrawerProps {
   open: boolean;
@@ -128,7 +131,7 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
               >
                 <ChildAvatar size={72} />
                 <span className={styles.avatarEdit} aria-hidden>
-                  ✏️
+                  <ArtIcon id="pencil" />
                 </span>
               </button>
               <div className={styles.identity}>
@@ -144,7 +147,7 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
                 style={{ '--loop-rot': '8deg' } as CSSProperties}
                 aria-hidden
               >
-                {theme.artifact.emoji}
+                <ArtifactIcon artifact={theme.artifact} />
               </span>
               <div className={styles.artifactInfo}>
                 <div className={styles.artifactName}>{theme.artifact.name}</div>
@@ -177,7 +180,7 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
                     }}
                   >
                     <span className={`${styles.goalIcon} emoji`} aria-hidden>
-                      {reached ? '🎉' : theme.artifact.emoji}
+                      {reached ? '🎉' : <ArtifactIcon artifact={theme.artifact} />}
                     </span>
                     <div className={styles.goalBody}>
                       <div className={styles.goalReward}>{m.reward || t('drawer.familyGoalTitle')}</div>
@@ -196,10 +199,14 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
               })}
             </div>
 
-            <h3 className={styles.sectionTitle}>
-              <IconTitle icon="palette">{t('drawer.theme')}</IconTitle>
-            </h3>
-            <ThemeGrid />
+            {SHOW_THEMES && (
+              <>
+                <h3 className={styles.sectionTitle}>
+                  <IconTitle icon="palette">{t('drawer.theme')}</IconTitle>
+                </h3>
+                <ThemeGrid />
+              </>
+            )}
 
             <h3 className={styles.sectionTitle}>
               <IconTitle icon="voice">{t('drawer.sound')}</IconTitle>

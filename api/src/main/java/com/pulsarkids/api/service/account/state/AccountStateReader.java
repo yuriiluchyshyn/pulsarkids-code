@@ -62,9 +62,9 @@ public class AccountStateReader {
 
   private Map<String, Object> assembleChild(
       Child row, ChildSettings s, ChildStats st, ScreenTimeRow sc, List<ChildProgress> progressRows, List<ChildTreasure> treasureRows, List<Milestone> milestoneRows, ChildJournal journal, int tzOffsetMin, Allowance allowance) {
+    if (s == null) s = new ChildSettings();
     // Where the parents may not set the screen time, the child plays by the plan's — and is shown it.
     ScreenTime.Limits limits = allowance.limits(new ScreenTime.Limits(s.getSessionDurationMin(), s.getCooldownMin(), s.getMaxDailyMin()));
-    if (s == null) s = new ChildSettings();
     if (st == null) st = new ChildStats();
     if (sc == null) sc = new ScreenTimeRow();
 

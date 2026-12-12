@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 import { defineBddConfig } from 'playwright-bdd';
 
 /**
- * Browser tests of the business specifications (docs/architecture/testing.md): every scenario tagged @ui in
+ * Browser tests of the business specifications (docs/testing/business-specs-and-code.md): every scenario tagged @ui in
  * docs/specs/features/*.feature — the same files the API's Cucumber runs (@api) — played in a real browser against
  * the game's dev server and the REAL API on a throwaway PostgreSQL (`api/…/support/E2eServer`). Nothing is mocked.
  *

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '@/core/account/api/client';
 import { portalUrl } from '@/core/app/portal';
-import { CHILD_HANDOFF, useAuthStore } from '@/core/account/auth/useAuthStore';
+import { CHILD_HANDOFF, parentsToken, useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useGameStore } from '@/core/child/store/useGameStore';
 
 /**
@@ -12,12 +12,14 @@ import { useGameStore } from '@/core/child/store/useGameStore';
  * child's login. A new tab, so the cabinet's unsaved edits stay where they are.
  */
 export function useOpenChildGame() {
-  const token = useAuthStore((s) => s.token);
+  // The cabinet's own session: on a developer's machine this tab may hold a child's (one origin for both portals).
+  useAuthStore((s) => s.token);
   const activeChildId = useGameStore((s) => s.activeChildId);
   const [failed, setFailed] = useState(false);
 
   const open = (path = '/login') => {
     setFailed(false);
+    const token = parentsToken();
     if (!token || !activeChildId) {
       window.open(portalUrl('kid', path), '_blank');
       return;

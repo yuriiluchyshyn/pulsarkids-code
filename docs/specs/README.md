@@ -4,10 +4,10 @@
 
 - `@api` — Cucumber проти справжнього API й PostgreSQL (`api/…/bdd/BddTest`, у кожному `mvn test`);
 - `@ui` — Playwright-BDD у браузері: гра + справжній API (`npm run e2e -w @pulsar/game`);
-- `@stripe` — разом з `@api` чи `@ui`: сценарій оплати, іде проти пісочниці Stripe і пропускається без її ключа (`docs/architecture/testing.md`).
+- `@stripe` — разом з `@api` чи `@ui`: сценарій оплати, іде проти пісочниці Stripe і пропускається без її ключа (`docs/testing/business-specs-and-code.md`).
 - `@wip` — сценарій погоджено, а кроків ще немає: не виконується (`@ui and not @wip`). Що його тим часом перевіряє — у шапці файлу.
 
-Як усе влаштовано — `docs/architecture/testing.md`.
+Як усе влаштовано — `docs/testing/business-specs-and-code.md`.
 
 ## Як писати
 

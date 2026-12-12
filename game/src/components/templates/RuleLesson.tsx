@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useT } from '@/core/translator';
 import { motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -131,10 +132,10 @@ export function RuleLesson({ lesson, said, lang, mode, onClose }: RuleLessonProp
           </motion.div>
         )}
         <div className={styles.actions}>
-          <Button variant="ghost" icon="🔁" onClick={replay}>
+          <Button variant="ghost" icon={<ArtIcon id="repeat" />} onClick={replay}>
             {t('tpl.lessonReplay')}
           </Button>
-          <Button size="lg" icon="👍" onClick={onClose}>
+          <Button size="lg" icon={<ArtIcon id="thumbs-up" />} onClick={onClose}>
             {t('tpl.lessonOk')}
           </Button>
         </div>

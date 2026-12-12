@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState, type CSSProperties } from 'react';
 import { useT } from '@/core/translator';
@@ -193,7 +194,7 @@ export function PhysicsScaleLayout({ payload, callbacks, hintRung = -1 }: Layout
             <div className={cn(styles.panBowl, leftLit.className)} style={leftLit.style}>
               {leftOnPlaque ? (
                 <span className={cn(styles.panSack, 'emoji')} aria-hidden>
-                  🧺
+                  <ArtIcon id="basket" />
                 </span>
               ) : (
                 leftLine
@@ -210,7 +211,7 @@ export function PhysicsScaleLayout({ payload, callbacks, hintRung = -1 }: Layout
               {right && !rightOnPlaque && rightText}
               {right && rightOnPlaque && !shadow && (
                 <span className={cn(styles.panSack, 'emoji')} aria-hidden>
-                  🧺
+                  <ArtIcon id="basket" />
                 </span>
               )}
               {right?.slot && shadow}

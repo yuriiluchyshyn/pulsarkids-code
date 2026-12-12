@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useEffect, useState } from 'react';
 import { voice } from '@/core/audio/voice';
 import { useSound } from '@/core/audio/useSound';
@@ -166,7 +167,7 @@ export function QuickAccess({ audience, offerByItself = false }: { audience: Qui
         <>
           <p className={styles.text}>{t(kid ? 'quick.kid.text' : 'quick.parent.text')}</p>
           <div className={styles.actions}>
-            <Button block size="lg" icon="⭐" onClick={add}>
+            <Button block size="lg" icon={<ArtIcon id="star" />} onClick={add}>
               {t('quick.add')}
             </Button>
             <Button block variant="ghost" onClick={close}>
@@ -191,7 +192,7 @@ export function QuickAccess({ audience, offerByItself = false }: { audience: Qui
                 {t(copied ? 'quick.copied' : 'quick.copy')}
               </Button>
             )}
-            <Button block size="lg" icon="✅" onClick={done}>
+            <Button block size="lg" icon={<ArtIcon id="check" />} onClick={done}>
               {t('quick.done')}
             </Button>
             <Button block variant="ghost" onClick={close}>

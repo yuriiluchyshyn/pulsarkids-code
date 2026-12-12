@@ -49,7 +49,10 @@ yarn-error.log*
 # Playwright-BDD (npm run e2e): generated tests and reports
 .features-gen/
 test-results/
+test-results-layout/
 playwright-report/
+# The layout check's approved pictures (game/e2e/layout/snapshots): ~50 MB, compared on macOS only — kept on the owner's machine.
+game/e2e/layout/snapshots/
 
 # Terraform (infra/): ids of real resources, providers cache, plans — never in git; the state lives in WonderKids/.secrets/terraform
 infra/**/ids.auto.tfvars
@@ -64,3 +67,8 @@ infra/**/imports.tf
 # How long each step of scripts/deploy.sh took last time (its «ще ~…»).
 .deploy-times
 .deploy-times.new
+.deploy-from
+# scripts/test.sh: how long the checks take, and the logs of the last run
+.test-times
+.test-times.new
+.test-runs/

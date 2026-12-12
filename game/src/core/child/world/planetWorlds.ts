@@ -128,3 +128,26 @@ export function planetResidents(planet: number, lang?: LangCode): ResidentDef[] 
   const looks = planetConfig(planet).residents;
   return RESIDENT_KINDS.map((kind) => ({ kind, name: nameOf(id, 'residents', kind, lang), look: looks[kind], planet: id }));
 }
+
+/** One resident of a planet's folk: a face of its own, with its own name and picture. */
+export interface FolkDef {
+  /** `num` / `word` / `nature` / `star` for the first four, `r5`, `r6`… for the rest. */
+  id: string;
+  name: string;
+  look: CreatureLook;
+  planet: PlanetId;
+  /** Its place in the planet's folk, from 1: the n-th resident to arrive. */
+  order: number;
+}
+
+/**
+ * Everyone who may live on planet `planet`, named in `lang`, in the order they
+ * arrive: the four kinds first, then the planet's own folk — as many as the
+ * planet asks for (`needs.residents`).
+ */
+export function planetFolk(planet: number, lang?: LangCode): FolkDef[] {
+  const id = planetIdOf(planet);
+  const config = planetConfig(planet);
+  const all = [...RESIDENT_KINDS.map((kind) => ({ id: kind as string, look: config.residents[kind] })), ...config.folk];
+  return all.map((r, i) => ({ id: r.id, name: nameOf(id, 'residents', r.id, lang), look: r.look, planet: id, order: i + 1 }));
+}

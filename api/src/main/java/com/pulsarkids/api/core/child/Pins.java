@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -28,6 +29,8 @@ public final class Pins {
   private static final Base64.Encoder B64 = Base64.getUrlEncoder().withoutPadding();
   private static final Base64.Decoder UNB64 = Base64.getUrlDecoder();
   private static final SecureRandom RANDOM = new SecureRandom();
+  /** Not `synchronized`: a virtual thread waiting on a monitor holds its carrier (Java 21). */
+  private static final ReentrantLock ONE_AT_A_TIME = new ReentrantLock();
 
   /** What a parent may set now: 4 digits. A 3-digit PIN set before still opens its child (`matches`). */
   public static boolean isValid(String pin) {
@@ -53,7 +56,16 @@ public final class Pins {
   }
 
   /** One at a time: each takes 19 MB, and the server is small. */
-  private static synchronized byte[] derive(String pin, byte[] salt) {
+  private static byte[] derive(String pin, byte[] salt) {
+    ONE_AT_A_TIME.lock();
+    try {
+      return deriveNow(pin, salt);
+    } finally {
+      ONE_AT_A_TIME.unlock();
+    }
+  }
+
+  private static byte[] deriveNow(String pin, byte[] salt) {
     Argon2BytesGenerator argon = new Argon2BytesGenerator();
     argon.init(new Argon2Parameters.Builder(Argon2Parameters.ARGON2_id)
         .withVersion(Argon2Parameters.ARGON2_VERSION_13).withMemoryAsKB(MEMORY_KB).withIterations(PASSES).withParallelism(1)

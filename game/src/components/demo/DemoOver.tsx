@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useEffect, type CSSProperties } from 'react';
 import { motion } from 'framer-motion';
 import { useT, useVoiceLang } from '@/core/translator';
@@ -7,8 +8,9 @@ import { endDemo, goCreateAccount } from '@/core/app/demo';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { Button } from '@/components/ui/Button';
 import styles from './DemoOver.module.css';
+import { SpeakerIcon } from '@/components/ui/SpeakerIcon';
+import speaker from '@/styles/speaker.module.css';
 import { ParentsIcon } from '@/components/ui/ParentsIcon';
-import { FeatureIcon } from '@/components/ui/FeatureIcon';
 
 /** A breath between the game going quiet and the voice beginning. */
 const SPEAK_AFTER_MS = 500;
@@ -59,7 +61,9 @@ export function DemoOver() {
         </h1>
         <p className={styles.text}>{t('demo.over.text')}</p>
         <button type="button" className={styles.listen} onClick={tell}>
-          <FeatureIcon id="listen" className={styles.listenIcon} />
+          <span className={`${speaker.speakerDisc} ${styles.listenIcon}`}>
+            <SpeakerIcon size={18} />
+          </span>
           {t('demo.over.listen')}
         </button>
 
@@ -68,7 +72,7 @@ export function DemoOver() {
           <Button block size="lg" icon={<ParentsIcon />} onClick={goCreateAccount}>
             {t('demo.create')}
           </Button>
-          <Button block variant="ghost" icon="🔑" onClick={endDemo}>
+          <Button block variant="ghost" icon={<ArtIcon id="key" />} onClick={endDemo}>
             {t('demo.over.login')}
           </Button>
         </div>

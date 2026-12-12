@@ -1,0 +1,10 @@
+{
+  "galaxy": "math",
+  "order": 1,
+  "name": { "uk": "Математика", "en": "Math", "pl": "Matematyka" },
+  "say": { "uk": "Планета Математика", "en": "Planet Math", "pl": "Planeta Matematyka" },
+  "onSelect": "adventures",
+  "images": { "galaxy": "scenes/galaxy/planets/math.webp" },
+  "scale": 1,
+  "visible": true
+}

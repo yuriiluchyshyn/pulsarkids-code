@@ -13,11 +13,15 @@
 # phone or tablet on the same Wi-Fi — the primary target devices for this project.
 #
 # Usage:
-#   ./scripts/dev.sh              # all three (= all); Ctrl+C stops them
-#   ./scripts/dev.sh 4500         # the same, the game on another port
+#   ./scripts/dev.sh              # all three: the game, the API behind it and the site
 #   ./scripts/dev.sh game         # the game + the API behind it
+#   ./scripts/dev.sh game 4500    # the same, the game on another port (./scripts/dev.sh 4500 — all three)
 #   ./scripts/dev.sh site         # the site
 #   ./scripts/dev.sh api          # the API alone (rebuilt first)
+#   ./scripts/dev.sh all          # all three (the default); Ctrl+C stops them
+#
+# The game and the site start only once the API answers /api/health, so their
+# first requests do not fail with ECONNREFUSED while Java is still starting.
 #
 # The API reads DATABASE_URL / JWT_SECRET / … from api/.env.local or,
 # as before, game/.env.local (currently the production Neon database).
@@ -51,8 +55,30 @@ if [ "$WHAT" != "api" ] && [ ! -d node_modules ]; then
   npm install
 fi
 
-# Port is not strict, so Vite auto-increments it if busy.
-run() { npm run dev -w "@pulsar/$1" -- ${2:+--port "$2"}; }
+# The port is strict: if Vite moved to the next free one, the game would land on the site's 4322 (and Auth0
+# rejects that address). A game or site left over from an earlier run is stopped first, like the old API below.
+GAME_PORT=4321
+SITE_PORT=4322
+run() {
+  local port="${2:-$GAME_PORT}"
+  [ "$1" = "site" ] && port="${2:-$SITE_PORT}"
+  free_dev_port "$port"
+  npm run dev -w "@pulsar/$1" -- --port "$port" --strictPort
+}
+
+# Stop our own Vite (game or site from this repo) still holding a port; anything else is named and left alone.
+free_dev_port() {
+  local port="$1" pid command
+  for pid in $(lsof -tnP -iTCP:"$port" -sTCP:LISTEN 2>/dev/null); do
+    command="$(ps -o command= -p "$pid")"
+    case "$command" in
+      *"$APP_DIR"/node_modules/.bin/vite*) echo "♻️   Зупиняю старий Vite (процес $pid), що тримав порт $port"; kill "$pid" 2>/dev/null || true ;;
+      *) echo "✋  Порт $port зайнято іншою програмою: $command"; exit 1 ;;
+    esac
+  done
+  for _ in 1 2 3 4 5 6 7 8 9 10; do lsof -tnP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 || return 0; sleep 1; done
+  echo "✋  Порт $port досі зайнято"; exit 1
+}
 
 # Build the backend's jar (only when its sources are newer than the jar).
 build_api() {
@@ -96,6 +122,16 @@ api_in_background() {
   free_api
   serve_api &
   echo "☕  API стартує: http://localhost:$API_PORT/api/health"
+  wait_for_api
+}
+
+# Hold the game and the site back until the API answers, so the first requests do not hit a closed port.
+wait_for_api() {
+  for _ in $(seq 1 90); do
+    curl -fsS -o /dev/null "http://localhost:$API_PORT/api/health" 2>/dev/null && { echo "✅  API готовий"; return 0; }
+    sleep 1
+  done
+  echo "⚠️   API не відповів за 90 с — запускаю гру все одно, дивись лог API вище."
 }
 
 trap 'kill $(jobs -p) 2>/dev/null || true' EXIT

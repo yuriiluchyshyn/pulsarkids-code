@@ -14,6 +14,8 @@ import com.pulsarkids.api.data.child.progress.ChildStatsRepository;
 import com.pulsarkids.api.data.child.screen.ScreenTimeRepository;
 import com.pulsarkids.api.data.child.screen.ScreenTimeRow;
 import com.pulsarkids.api.model.Fields;
+import com.pulsarkids.api.service.billing.subscription.allowance.DemoTerms;
+import com.pulsarkids.api.service.demo.DemoService;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -32,6 +34,7 @@ public class AdminAccountsService {
   private final ChildStatsRepository statsRepo;
   private final ChildProgressRepository progressRepo;
   private final ScreenTimeRepository screenRepo;
+  private final DemoTerms demoTerms;
 
   /** Every account with its children, their progress and who is here now, newest first. */
   @Transactional(readOnly = true)
@@ -80,6 +83,9 @@ public class AdminAccountsService {
           Fields.CREATED_AT, Json.iso(p.getCreatedAt()),
           // Null — a demo not confirmed yet; well after `createdAt` — a demo confirmed later (`accountKind` in the admin).
           AccountFields.CONFIRMED_AT, Json.iso(p.getConfirmedAt()),
+          // An unconfirmed demo: the day it is deleted if nobody comes back, and the end of its every-game week.
+          AccountFields.DEMO_WEEK_ENDS_AT, Json.iso(demoTerms.weekEnd(p)),
+          AccountFields.DEMO_ENDS_AT, Json.iso(DemoService.endsAt(p)),
           // NULL key = an older row that shares its mailbox with another account.
           AccountFields.DUPLICATE_MAILBOX, p.getEmailKey() == null,
           AccountFields.DISABLED, p.isDisabled(),

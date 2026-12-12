@@ -41,8 +41,8 @@
 
 ## Коли збирається і як потрапляє на Диск
 
-- **Перед кожним комітом.** `scripts/deploy.sh` (і `scripts/autopush.sh`) запускає `docs-notebook.mjs` перед `git add`, тож у git і в продакшн-коміті блокноти завжди свіжі.
-- **На Диск** їх кладе `scripts/docs-sync.mjs push`: збирає заново й надсилає кожен файл окремим Google Doc, а зайві частини видаляє. `push` запускається у фоні на старті кожної сесії Claude Code (SessionStart hook `pull` + `push`) і в кінці прогону `inbox-processor`. Вручну: `node scripts/docs-sync.mjs push`.
+- **Лише з деплоєм у prod.** `scripts/deploy.sh` запускає `docs-notebook.mjs` перед `git add`, лише коли деплой іде в prod (prod або dev + prod); деплой лише в dev блокнотів не збирає й на Диск нічого не шле. `scripts/autopush.sh` збирає їх лише на гілці `main` (push у `main` — це деплой у prod). Тож у продакшн-коміті блокноти завжди свіжі, а в dev-комітах можуть відставати.
+- **На Диск** їх кладе `scripts/docs-sync.mjs push`: збирає заново й надсилає кожен файл окремим Google Doc, а зайві частини видаляє. `push` запускає лише деплой у prod (`deploy.sh`, пункт «Документи», типово увімкнений для prod і недоступний для dev) або GitHub `docs-drive.yml` на push у `main`. Старт сесії Claude Code і `inbox-processor` нічого на Диск не шлють. Вручну: `node scripts/docs-sync.mjs push`.
 - `node scripts/docs-notebook.mjs --check` повертає помилку, якщо блокнот застарів: це готова перевірка для CI.
 
 **З GitHub Actions** (`.github/workflows/docs-drive.yml`): кожен push у `main`, що зачіпає `docs/` чи `.claude/`, кладе на Диск блокноти (і лише їх) **як закомічені** (`push --prebuilt`: у CI немає папки маркетингу, тож Skills Notebook там не перезбирається). Потрібні два секрети репозиторію: `GOOGLE_OAUTH_CLIENT` і `GOOGLE_DRIVE_REFRESH_TOKEN`. Їх один раз кладе `scripts/docs-drive-ci-setup.sh` після `login` на Mac власника. Без секретів workflow лише попереджає й нічого не ламає. Токен має доступ до всього Диска власника; якщо репозиторій колись стане публічним, токен треба відкликати на <https://myaccount.google.com/permissions>.
@@ -51,7 +51,7 @@
 
 | Напрям | Коли |
 |---|---|
-| Репозиторій → Диск (лише блокноти Gemini й інструкція для Gemini) | `deploy.sh` з пунктом «Документи» (до деплою); старт сесії Claude Code (у фоні); GitHub `docs-drive.yml` — push у `main`, якщо коміт не з `deploy.sh`; вручну `node scripts/docs-sync.mjs push` |
+| Репозиторій → Диск (лише блокноти Gemini й інструкція для Gemini) | `deploy.sh` у prod з пунктом «Документи» (до деплою); GitHub `docs-drive.yml` — push у `main`, якщо коміт не з `deploy.sh`; вручну `node scripts/docs-sync.mjs push`. Деплой у dev — ніколи |
 | `docs/`, `.claude/skills/` → репозиторій `pulsar-team` (`projects/`) | GitHub `team-docs.yml` — кожен push у `main`, що їх зачіпає; вручну в Actions |
 | `inbox_NotebookLM` → `inbox` (копія від основного акаунта) | GitHub `drive-intake.yml`: кожен push у `main`, запит із Mac (старт сесії, `pull --fresh`), вручну в Actions |
 | Диск `inbox` → `docs/inbox/` | старт сесії Claude Code; `node scripts/docs-sync.mjs pull --fresh` (так починає скіл `inbox-processor`) |
@@ -63,7 +63,7 @@
 
 ### Помилка зупиняє все
 
-`scripts/deploy.sh` збирає блокноти й надсилає документи на Диск **одразу після тестів, до будь-якого деплою й коміту**. Якщо блокнот не зібрався або хоч один файл не надіслано — деплой зупиняється, нічого не задеплоєно, не закомічено, не запушено. Так само `scripts/autopush.sh` не комітить, якщо блокнот не зібрався. Тому відмітка «✓ на Диску» потрапляє в той самий коміт. Поки йдуть блокноти, Диск і Terraform, у фоні вже збираються API й гра першого середовища: збірка лише створює файли тут, а якщо щось зупинило деплой, її теж зупиняють.
+`scripts/deploy.sh` збирає блокноти й надсилає їх на Диск **одразу після тестів, до будь-якого деплою й коміту**. Якщо блокнот не зібрався або хоч одну частину не надіслано — деплой зупиняється, нічого не задеплоєно, не закомічено, не запушено. Так само `scripts/autopush.sh` не комітить, якщо блокнот не зібрався. Тому відмітка «✓ на Диску» потрапляє в той самий коміт. Поки йдуть блокноти, Диск і Terraform, у фоні вже збираються API й гра першого середовища: збірка лише створює файли тут, а якщо щось зупинило деплой, її теж зупиняють.
 
 ### Як виглядає заливка
 
@@ -101,7 +101,7 @@ NotebookLM і Gemini працюють під **другим** акаунтом. 
 | `push [--dry-run]` | Блокноти (зібрані заново, з частинами `_2`…) → Google Docs `Docs Gemini Notebook…`, `Skills Gemini Notebook…`, `Gemini Skill Pulsar Kids`. Лише змінене (md5 у `appProperties`); зайві частини видаляються. Нічого іншого з репозиторію на Диск не йде. З `PULSAR_LIVE_PROGRESS=1` (так його запускає `deploy.sh`) друкує рядки «▶ …» про частини блокнотів |
 | `share <email>` | Інший Google-акаунт (якщо Gemini працює не під акаунтом власника): папка «Pulsar Kids» на читання, `inbox/` на запис |
 | `status` | Чи є вхід і посилання на папки |
-| `hook` | Для SessionStart hook (`WonderKids/.claude/settings.json`, таймаут 30 с): `pull`, потім `push` у фоні (вивід у `scripts/docs-sync.log`). Без входу мовчить, а помилка мережі дає один рядок |
+| `hook` | Для SessionStart hook (`WonderKids/.claude/settings.json`, таймаут 30 с): лише `pull` (Диск `inbox/` → `docs/inbox/`); `push` — справа деплою в prod. Без входу мовчить, а помилка мережі дає один рядок |
 
 Вхід власника (OAuth), а не сервісний акаунт: сервісний акаунт не має місця на особистому Диску, і кожне його завантаження падає з помилкою `storageQuotaExceeded`.
 

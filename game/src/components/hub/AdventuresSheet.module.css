@@ -1,0 +1,231 @@
+/*
+ * The panel's height and its place (a `transform`) come from `AdventuresSheet.tsx`: measured from its adventures,
+ * and following the wheel or a finger while pulled.
+ */
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px 28px 0 0;
+  /* One pane of lilac glass from top to bottom; its sides have the edge's line, its top is drawn by `GoldEdge`. */
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 32%, var(--bg-1)) 0%,
+    color-mix(in srgb, var(--primary) 26%, var(--bg-1)) 100%
+  );
+  box-shadow: 0 -10px 30px color-mix(in srgb, var(--bg-1) 70%, transparent);
+  --edge-color: color-mix(in srgb, var(--text) 34%, var(--primary));
+  /* The stars' gold (`--pulsar-star`): the runner on the edge, the tab's arrow and its glow. */
+  --sheet-gold: var(--pulsar-star, #efca86);
+  --sheet-gold-hot: var(--pulsar-star-hot, #fff0c1);
+}
+
+/* The panel's sides: straight lines below the top corners, which `GoldEdge` draws (no tapering CSS corner). */
+.sheet::before,
+.sheet::after {
+  content: '';
+  position: absolute;
+  top: 28px;
+  bottom: 0;
+  width: var(--edge-width, 2px);
+  background: var(--edge-color);
+  pointer-events: none;
+}
+
+.sheet::before {
+  left: 0;
+}
+
+.sheet::after {
+  right: 0;
+}
+
+/* The planets dim while the panel is open; touching them folds it (the hub's stage does that). */
+/* Dims the whole window, also beside the hub's column on a wide screen. */
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  background: color-mix(in srgb, var(--bg-1) 55%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.shadeOn {
+  opacity: 1;
+}
+
+/* The panel's golden top edge with the tab's bump (`GoldEdge`). */
+.edge {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.edgeFill {
+  fill: color-mix(in srgb, var(--primary) 32%, var(--bg-1));
+}
+
+.edgeLine,
+.edgeRun {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The same line as the panel's sides. */
+.edgeLine {
+  stroke: var(--edge-color);
+}
+
+/* The golden runner (`GoldEdge`): its colour and motion are in its gradients. */
+.edgeRun {
+  fill: none;
+}
+
+/* The tab: the bump itself, with a golden double arrow. */
+.grip {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  flex: none;
+  height: 12px;
+  touch-action: none;
+}
+
+.tab {
+  position: absolute;
+  bottom: calc(100% - 12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 42px;
+  padding: 0 0 4px;
+  border: none;
+  background: none;
+  color: var(--sheet-gold);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chevron {
+  position: relative;
+  width: 26px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--sheet-gold) 60%, transparent));
+  animation: nudge 1.6s ease-in-out infinite;
+  transition: transform 0.3s ease;
+}
+
+/* The arrow lights up as the runner's light comes near it (`--near`, set by `GoldEdge`). */
+.chevronHot {
+  stroke: var(--sheet-gold-hot);
+  opacity: var(--near, 0);
+}
+
+.arrowGlow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--glow-r, 60px) * 2);
+  height: calc(var(--glow-r, 60px) * 2);
+  margin: calc(var(--glow-r, 60px) * -1) 0 0 calc(var(--glow-r, 60px) * -1);
+  /* A bell-shaped falloff in many steps: the light fades out with no visible ring. */
+  background: radial-gradient(
+    circle closest-side,
+    color-mix(in srgb, var(--sheet-gold) 55.0%, transparent) 0%,
+    color-mix(in srgb, var(--sheet-gold) 47.3%, transparent) 10%,
+    color-mix(in srgb, var(--sheet-gold) 36.8%, transparent) 20%,
+    color-mix(in srgb, var(--sheet-gold) 25.7%, transparent) 30%,
+    color-mix(in srgb, var(--sheet-gold) 16.1%, transparent) 40%,
+    color-mix(in srgb, var(--sheet-gold) 8.9%, transparent) 50%,
+    color-mix(in srgb, var(--sheet-gold) 4.4%, transparent) 60%,
+    color-mix(in srgb, var(--sheet-gold) 1.8%, transparent) 70%,
+    color-mix(in srgb, var(--sheet-gold) 0.6%, transparent) 80%,
+    color-mix(in srgb, var(--sheet-gold) 0.1%, transparent) 90%,
+    color-mix(in srgb, var(--sheet-gold) 0.0%, transparent) 100%
+  );
+  opacity: var(--near, 0);
+  pointer-events: none;
+}
+
+.open .chevron {
+  animation: none;
+  transform: rotate(180deg);
+}
+
+/* The tab is small to look at, but a finger finds it easily. */
+.tab::before {
+  content: '';
+  position: absolute;
+  inset: -10px -14px -12px;
+}
+
+.tab:active .chevron {
+  transform: scale(0.9);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+  padding: 0 calc(14px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+  scrollbar-width: none;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.body::-webkit-scrollbar {
+  display: none;
+}
+
+.open .body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateY(2px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    animation: none;
+  }
+
+  .shade {
+    transition-duration: 0.01s;
+  }
+}
+
+:global([data-perf='lite']) .chevron {
+  animation: none;
+}

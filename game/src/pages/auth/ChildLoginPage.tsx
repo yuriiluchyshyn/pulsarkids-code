@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { portalUrl } from '@/core/app/portal';
 import { SIGNUP_PARAM } from '@pulsar/platform';
 import { useT } from '@/core/translator';
@@ -72,7 +73,7 @@ export function ChildLoginPage() {
               animationDelay: `${d.delay}s`,
             }}
           >
-            {d.e}
+            {d.e === '🛸' ? <ArtIcon id="ufo" /> : d.e}
           </span>
         ))}
       </div>

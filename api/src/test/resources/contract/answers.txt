@@ -129,7 +129,7 @@ PUT /api/admin/speech [admin] 400 {"error":"invalid_id","message":"У запит
 GET /api/admin/users [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
 GET /api/admin/users [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
 GET /api/admin/users [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
-GET /api/admin/users [admin] 200 {"accounts":[{"id":1,"email":"contract.snapshot@gmail.com","createdAt":"<v>","confirmedAt":"<v>","duplicateMailbox":false,"disabled":false,"lastSeenAt":"<v>","online":true,"playing":false,"speechOff":false,"speechKeyId":null,"signup":null,"children":[{"id":"kid-1","name":"Марко","nickname":"marko_snap","gender":"boy","birthYear":2019,"birthMonth":null,"themeId":"lego","createdAt":"<v>","artifacts":12,"tasksCompleted":30,"hintsSurfaced":0,"playedTodayMinutes":0,"playedDay":"","lastSessionEndedAt":null,"lastPlayedAt":null,"playing":false,"progress":{"math:add":4,"math:add#plays":7}},{"id":"kid-2","name":"Оля","nickname":"","gender":"girl","birthYear":null,"birthMonth":null,"themeId":null,"createdAt":"<v>","artifacts":0,"tasksCompleted":0,"hintsSurfaced":0,"playedTodayMinutes":0,"playedDay":"","lastSessionEndedAt":null,"lastPlayedAt":null,"playing":false,"progress":{}}],"billing":null}]}
+GET /api/admin/users [admin] 200 {"accounts":[{"id":1,"email":"contract.snapshot@gmail.com","createdAt":"<v>","confirmedAt":"<v>","demoWeekEndsAt":null,"demoEndsAt":null,"duplicateMailbox":false,"disabled":false,"lastSeenAt":"<v>","online":true,"playing":false,"speechOff":false,"speechKeyId":null,"signup":null,"children":[{"id":"kid-1","name":"Марко","nickname":"marko_snap","gender":"boy","birthYear":2019,"birthMonth":null,"themeId":"lego","createdAt":"<v>","artifacts":12,"tasksCompleted":30,"hintsSurfaced":0,"playedTodayMinutes":0,"playedDay":"","lastSessionEndedAt":null,"lastPlayedAt":null,"playing":false,"progress":{"math:add":4,"math:add#plays":7}},{"id":"kid-2","name":"Оля","nickname":"","gender":"girl","birthYear":null,"birthMonth":null,"themeId":null,"createdAt":"<v>","artifacts":0,"tasksCompleted":0,"hintsSurfaced":0,"playedTodayMinutes":0,"playedDay":"","lastSessionEndedAt":null,"lastPlayedAt":null,"playing":false,"progress":{}}],"billing":null}]}
 POST /api/admin/users [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
 POST /api/admin/users [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
 POST /api/admin/users [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
@@ -422,14 +422,14 @@ POST /api/v1/session/start [anonymous] 401 {"error":"invalid_token","message":"�
 POST /api/v1/session/start [parent] 400 {"error":"invalid_child_profile_id","message":"У запиті не сказано, про яку дитину йдеться."}
 POST /api/v1/session/start [child] 200 {"child_profile_id":"kid-1","remaining_time_seconds":<v>,"session_remaining_seconds":1200,"daily_remaining_seconds":null,"depleted":false,"in_cooldown":false,"cooldown_remaining_seconds":0,"server_time":<v>,"screen_time":{"dayKey":"<v>","minutesUsedToday":0,"sessionElapsedMs":0,"restedMs":0,"lastSessionEndedAt":null},"blocked":false}
 POST /api/v1/session/start [admin] 401 {"error":"invalid_token","message":"Сеанс завершився. Увійдіть ще раз."}
-POST /api/v1/speech/evaluate-reading [anonymous] 500 {"error":"server_error","message":"Щось пішло не так на нашому боці. Спробуйте ще раз."}
-POST /api/v1/speech/evaluate-reading [parent] 500 {"error":"server_error","message":"Щось пішло не так на нашому боці. Спробуйте ще раз."}
-POST /api/v1/speech/evaluate-reading [child] 500 {"error":"server_error","message":"Щось пішло не так на нашому боці. Спробуйте ще раз."}
-POST /api/v1/speech/evaluate-reading [admin] 500 {"error":"server_error","message":"Щось пішло не так на нашому боці. Спробуйте ще раз."}
-DELETE /api/admin/notices [anonymous] 500 {"error":"server_error","message":"Щось пішло не так на нашому боці. Спробуйте ще раз."}
-DELETE /api/admin/notices [parent] 500 {"error":"server_error","message":"Щось пішло не так на нашому боці. Спробуйте ще раз."}
-DELETE /api/admin/notices [child] 500 {"error":"server_error","message":"Щось пішло не так на нашому боці. Спробуйте ще раз."}
-DELETE /api/admin/notices [admin] 500 {"error":"server_error","message":"Щось пішло не так на нашому боці. Спробуйте ще раз."}
+POST /api/v1/speech/evaluate-reading [anonymous] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+POST /api/v1/speech/evaluate-reading [parent] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+POST /api/v1/speech/evaluate-reading [child] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+POST /api/v1/speech/evaluate-reading [admin] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+DELETE /api/admin/notices [anonymous] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+DELETE /api/admin/notices [parent] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+DELETE /api/admin/notices [child] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
+DELETE /api/admin/notices [admin] 400 {"error":"invalid_request","message":"Запит незрозумілий."}
 DELETE /api/admin/speech [anonymous] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
 DELETE /api/admin/speech [parent] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}
 DELETE /api/admin/speech [child] 401 {"error":"invalid_admin_key","message":"Ключ адміністратора неправильний."}

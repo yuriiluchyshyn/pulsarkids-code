@@ -1,23 +1,24 @@
+import { ArtIcon, ArtifactIcon } from '@/components/art/ArtIcon';
 import { ChildAvatar } from '@/components/avatar/ChildAvatar';
 import { useT } from '@/core/translator';
 import { useBalance } from '@/core/child/world/useBalance';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { childCountryOf, useGameStore } from '@/core/child/store/useGameStore';
 import { useActiveTheme } from '@/core/theme/useActiveTheme';
 import { useShowText } from '@/core/app/ui/useUiPrefs';
 import { useSound } from '@/core/audio/useSound';
 import { keysOf } from '@/core/child/world/games';
-import { KEY } from '@/core/child/world/stations';
+import { PLANET_COUNT, residentCount } from '@/core/child/world/world';
 import { useNavigate } from 'react-router-dom';
 import { ChildDrawer } from './ChildDrawer';
 import styles from './ProfileBar.module.css';
 
 /**
- * Status row: the child's name (tap → profile + goals drawer), the keys of knowledge (tap → the stations of
- * «Мій світ», where keys open them) and the artifact purse, which opens «Мій світ», where artifacts are spent
- * on buildings and decorations. (The treasure basket «0/8» stood where the keys are until 2026-11-21 — the
- * owner had it taken away: the keys are what a child earns on the path and spends.)
+ * The hub's top (`docs/architecture/hub-scene.md`): one pill with the child's avatar on a medal (tap → profile + goals drawer),
+ * the keys of knowledge (→ the stations of «Мій світ», where keys open them), the artifacts (→ «Мій світ», where
+ * they buy buildings) and the residents who came to live there (→ «Мій світ»); the greeting under it (in the middle on a
+ * tablet). On the right — the way into «Мій світ». Settings are in the avatar's drawer.
  */
 export function ProfileBar() {
   const t = useT();
@@ -25,6 +26,14 @@ export function ProfileBar() {
   // What is in the purse now (earned − spent on the planet).
   const artifacts = useBalance();
   const keys = useGameStore((s) => keysOf(s.progress, s.treasures, childCountryOf(s)));
+  const progress = useGameStore((s) => s.progress);
+  // Everyone who lives in «Мій світ», on every planet.
+  const residents = useMemo(() => {
+    let sum = 0;
+    for (let planet = 1; planet <= PLANET_COUNT; planet++) sum += residentCount(progress, planet);
+    return sum;
+  }, [progress]);
+  // The badge's picture: the first resident of the first planet.
   const theme = useActiveTheme();
   const showText = useShowText();
   const { play } = useSound();
@@ -47,53 +56,66 @@ export function ProfileBar() {
 
   return (
     <div className={styles.bar}>
-      <motion.button
-        className={styles.identity}
-        whileTap={{ scale: 0.96 }}
-        onClick={openDrawer}
-        aria-label={t('hub.profile.open')}
-        data-tip="profile"
-      >
-        <ChildAvatar size={44} />
-        {showText && <span className={styles.name}>{profile.name}</span>}
-        <span className={styles.caret} aria-hidden>
-          ▾
+      <div className={styles.pill}>
+        {/* The avatar on a gold medal with two ribbons. */}
+        <motion.button className={styles.medal} whileTap={{ scale: 0.94 }} onClick={openDrawer} aria-label={t('hub.profile.open')} data-tip="profile">
+          <svg className={styles.ribbons} viewBox="0 0 60 30" aria-hidden>
+            <path className={styles.ribbonBack} d="M14 0h14L20 28l-5-6-7 3z" />
+            <path className={styles.ribbonBack} d="M32 0h14l6 25-7-3-5 6z" />
+            <path className={styles.ribbonFront} d="M17 0h9l-7 22-3-4-4 2z" />
+            <path className={styles.ribbonFront} d="M34 0h9l5 20-4-2-3 4z" />
+          </svg>
+          <span className={styles.medalRim}>
+            <ChildAvatar size={50} />
+          </span>
+        </motion.button>
+
+        <div className={styles.counts}>
+          {/* Keys of knowledge — what opens the stations of «Мій світ». */}
+          <motion.button className={styles.count} whileTap={{ scale: 0.9 }} onClick={openStations} aria-label={t('hub.profile.keys', { count: keys })} data-tip="keys">
+            <span className={styles.chip}>
+              <span className={`${styles.countIcon} ${styles.spin}`} aria-hidden>
+                <ArtIcon id="key" />
+              </span>
+              <span className={styles.countValue}>{keys}</span>
+            </span>
+          </motion.button>
+
+          <motion.button
+            className={styles.count}
+            whileTap={{ scale: 0.9 }}
+            onClick={openWorld}
+            aria-label={t('hub.profile.purse', { name: theme.artifact.name, count: artifacts })}
+            data-tip="artifacts"
+          >
+            <span className={styles.chip}>
+              <span className={`${styles.countIcon} ${styles.hop} emoji`} aria-hidden>
+                <ArtifactIcon artifact={theme.artifact} />
+              </span>
+              <span className={styles.countValue}>{artifacts}</span>
+            </span>
+          </motion.button>
+
+          <motion.button className={styles.count} whileTap={{ scale: 0.9 }} onClick={openWorld} aria-label={t('hub.profile.residents', { count: residents })} data-tip="residents">
+            <span className={styles.chip}>
+              <span className={`${styles.countIcon} ${styles.wave}`} aria-hidden>
+                <ArtIcon id="resident" />
+              </span>
+              <span className={styles.countValue}>{residents}</span>
+            </span>
+          </motion.button>
+        </div>
+      </div>
+
+      {showText && <p className={styles.greet}>{t('hub.greet', { name: profile.name })}</p>}
+
+      {/* The way into «Мій світ»: the ship parked against a glass plate with the name. */}
+      <motion.button className={styles.world} whileTap={{ scale: 0.95 }} onClick={openWorld} aria-label={t('page.world')}>
+        {showText && <span className={styles.worldName}>{t('page.world')}</span>}
+        <span className={`${styles.worldIcon} loop-bob`} aria-hidden>
+          <ArtIcon id="ufo" />
         </span>
       </motion.button>
-
-      <div className="spacer" />
-
-      <div className={styles.badges}>
-        {/* Keys of knowledge — what opens the stations of «Мій світ». */}
-        <motion.button
-          className={styles.badge}
-          whileTap={{ scale: 0.9 }}
-          onClick={openStations}
-          aria-label={t('hub.profile.keys', { count: keys })}
-          data-tip="keys"
-        >
-          <span className={`${styles.badgeIcon} emoji`} aria-hidden>
-            {KEY}
-          </span>
-          <span className={styles.badgeCount}>{keys}</span>
-        </motion.button>
-
-        {/* The purse — the one way into «Мій світ», where artifacts buy buildings
-            and decorations. (A second badge with the dream build used to open
-            the same page; one door is enough, and the name gets the room.) */}
-        <motion.button
-          className={`${styles.badge} ${styles.piggy}`}
-          whileTap={{ scale: 0.9 }}
-          onClick={openWorld}
-          aria-label={t('hub.profile.purse', { name: theme.artifact.name, count: artifacts })}
-          data-tip="artifacts"
-        >
-          <span className={`${styles.badgeIcon} emoji`} aria-hidden>
-            {theme.artifact.emoji}
-          </span>
-          <strong className={styles.badgeCount}>{artifacts}</strong>
-        </motion.button>
-      </div>
 
       <ChildDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
     </div>

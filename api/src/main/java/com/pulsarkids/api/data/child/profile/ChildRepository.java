@@ -1,8 +1,11 @@
 package com.pulsarkids.api.data.child.profile;
 
 import java.util.Collection;
+import jakarta.persistence.LockModeType;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,6 +20,14 @@ public interface ChildRepository extends JpaRepository<Child, String> {
   List<Child> findAllByOrderByParentIdAscSortIndexAscCreatedAtAsc();
 
   boolean existsByIdAndParentId(String id, Integer parentId);
+
+  /**
+   * The child, locked until the transaction ends (`SELECT … FOR UPDATE`): two saves of one child's play wait for
+   * each other, so the second never deletes-and-inserts its progress over the first one's fresh rows (duplicate key).
+   */
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("SELECT c FROM Child c WHERE c.id = :id")
+  Optional<Child> lock(@Param("id") String id);
 
   /** Since when the child's session tokens are taken (its own «Вийти на всіх пристроях»); null — always. */
   @Query("SELECT c.sessionsFrom FROM Child c WHERE c.id = :id")

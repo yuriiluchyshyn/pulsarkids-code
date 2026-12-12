@@ -2,6 +2,12 @@ import { useLayoutEffect, type ReactNode } from 'react';
 import { useScreenTheme } from './useScreenTheme';
 import type { Theme } from './theme.types';
 
+/** Whether a `#rrggbb` colour is light (white-ish letters). */
+function isLight(hex: string): boolean {
+  const n = parseInt(hex.replace('#', '').slice(0, 6), 16);
+  return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 160;
+}
+
 /** Maps a theme palette to the CSS custom properties consumed by the stylesheet. */
 function applyPalette(theme: Theme): void {
   const root = document.documentElement;
@@ -12,6 +18,8 @@ function applyPalette(theme: Theme): void {
   root.style.setProperty('--surface-ink', p.surfaceInk);
   root.style.setProperty('--primary', p.primary);
   root.style.setProperty('--primary-ink', p.primaryInk);
+  // A fill under `--primary-ink`: white letters need a deeper shade to be read (WCAG AA 4.5:1).
+  root.style.setProperty('--primary-fill', isLight(p.primaryInk) ? `color-mix(in srgb, ${p.primary} 78%, black)` : p.primary);
   root.style.setProperty('--accent', p.accent);
   root.style.setProperty('--accent-ink', p.accentInk);
   root.style.setProperty('--text', p.text);

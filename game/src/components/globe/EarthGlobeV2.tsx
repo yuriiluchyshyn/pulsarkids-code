@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/art/ArtIcon';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import Globe, { type GlobeMethods } from 'react-globe.gl';
 import { AmbientLight, CanvasTexture, Color, DirectionalLight, MeshPhongMaterial, SRGBColorSpace, Vector3, type PerspectiveCamera, type WebGLRenderer } from 'three';
@@ -8,6 +9,9 @@ import { LAKE } from './palette';
 import { createStarfield } from './starfield';
 import type { EarthGlobeProps, GlobePen } from './types';
 import styles from './EarthGlobe.module.css';
+import { CANVAS_PIXEL_RATIO, pixelRatio } from '@/core/app/platform';
+import { frameDue } from '@/core/app/motion';
+import { useFrameGap } from '@/core/app/useFrameGap';
 
 const RAD = Math.PI / 180;
 /** The camera's height over the surface, in Earth radii, when the whole globe is in sight (zoom 1): the globe then
@@ -167,6 +171,22 @@ export function EarthGlobeV2({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the globe first has a size
   }, [size]);
 
+  // Nobody watching (under a window, off the screen, long untouched): the globe's own loop and ours rest.
+  const gap = useFrameGap(box);
+  const gapNow = useRef(gap);
+  gapNow.current = gap;
+  const asleep = gap === null;
+  const wakeLoop = useRef(() => {});
+  useEffect(() => {
+    const g = globe.current;
+    if (!g || !ready) return;
+    if (asleep) g.pauseAnimation();
+    else {
+      g.resumeAnimation();
+      wakeLoop.current();
+    }
+  }, [asleep, ready]);
+
   // Let the WebGL context go with the globe — a moment later, so React's trial unmount in development (StrictMode
   // mounts, unmounts and mounts again) does not kill a globe that stays.
   const disposal = useRef(0);
@@ -261,7 +281,7 @@ export function EarthGlobeV2({
       if (!ctx) return;
       const L = latest.current;
       const s = canvas.clientWidth;
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = pixelRatio(CANVAS_PIXEL_RATIO);
       if (canvas.width !== Math.round(s * dpr)) {
         canvas.width = Math.round(s * dpr);
         canvas.height = Math.round(s * dpr);
@@ -424,7 +444,13 @@ export function EarthGlobeV2({
       }
     };
 
+    let drawn = 0;
     const frame = (time: number) => {
+      if (!frameDue(time, drawn, gapNow.current ?? 0)) {
+        id = requestAnimationFrame(frame);
+        return;
+      }
+      drawn = time;
       stars?.draw(time);
       // The light stays up and to the left of the eye, as on version 1's disc.
       if (sun) {
@@ -441,10 +467,16 @@ export function EarthGlobeV2({
         dirty.current = false;
         draw(time);
       }
-      id = requestAnimationFrame(frame);
+      id = gapNow.current === null ? 0 : requestAnimationFrame(frame);
+    };
+    wakeLoop.current = () => {
+      if (!id) id = requestAnimationFrame(frame);
     };
     id = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(id);
+    return () => {
+      wakeLoop.current = () => {};
+      cancelAnimationFrame(id);
+    };
   }, [ready, art]);
 
   // A tap is caught here, not by react-globe.gl's `onGlobeClick`: that one answers only for the spot the mouse last
@@ -509,7 +541,7 @@ export function EarthGlobeV2({
         </div>
       )}
       <canvas ref={top} className={styles.lines} aria-hidden />
-      {!art && <span className={styles.loading}>🌍</span>}
+      {!art && <span className={styles.loading}><ArtIcon id="earth" /></span>}
     </div>
   );
 }

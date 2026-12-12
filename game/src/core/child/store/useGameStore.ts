@@ -26,6 +26,10 @@ import {
   itemCost,
   lossKey,
   ownedKey,
+  folkWanted,
+  residentAtKey,
+  residentAtValue,
+  residentCount,
   residentKey,
   residentKindOf,
   residentOfLevel,
@@ -81,6 +85,8 @@ export interface Arrival {
   planet: number;
   kind: ResidentKind;
   big: boolean;
+  /** Which face of the planet's folk came: the n-th resident there (`planetFolk`, from 1). */
+  order: number;
 }
 
 /** Child profile (PRD §10 / Tech Spec v2.1 §6.1). Age is derived from the birth month/year. */
@@ -1041,13 +1047,16 @@ export const useGameStore = create<GameState>()((set) => ({
         const plays = (c.progress[key] ?? 0) + 1;
         const game = pathKey(moduleId, subCategoryId);
         const comes = residentOfLevel({ game, free, steps: maxSteps, playedStep, frontier: c.progress[game] ?? 1, reached: reachedStep(c.progress, moduleId, subCategoryId), plays });
-        if (!comes) return { ...c, progress: { ...c.progress, [key]: plays } };
-        // The resident lands where the child is: the furthest planet reached.
+        // The resident lands where the child is: the furthest planet reached — only while it still waits for someone.
         const { frontier } = systemOf(c);
+        if (!comes || !folkWanted(c.progress, frontier)) return { ...c, progress: { ...c.progress, [key]: plays } };
         const kind = residentKindOf(moduleId);
         const home = residentKey(frontier, kind, comes.big);
-        arrival = { planet: frontier, kind, big: comes.big };
-        return { ...c, progress: { ...c.progress, [key]: plays, [home]: (c.progress[home] ?? 0) + 1 } };
+        const order = residentCount(c.progress, frontier) + 1;
+        arrival = { planet: frontier, kind, big: comes.big, order };
+        // A path step remembers whom it brought (a free game has no step to remember).
+        const found = free ? {} : { [residentAtKey(game, playedStep)]: residentAtValue(frontier, order) };
+        return { ...c, progress: { ...c.progress, [key]: plays, [home]: (c.progress[home] ?? 0) + 1, ...found } };
       }),
     );
     return arrival;

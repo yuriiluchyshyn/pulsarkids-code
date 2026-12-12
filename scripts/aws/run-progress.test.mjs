@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { duration, left, medians, runLeft, stepOf } from './run-progress.mjs';
+import { duration, left, medians, own, runLeft, stepOf, wanted } from './run-progress.mjs';
 
 const at = (s) => new Date(1_000_000_000_000 + s * 1000).toISOString();
 const now = (s) => 1_000_000_000_000 + s * 1000;
@@ -29,4 +29,10 @@ test('the step a job is on', () => {
   assert.equal(stepOf({ steps: [{ name: 'a', status: 'completed' }, { name: 'Build the game', status: 'in_progress' }, { name: 'c', status: 'queued' }] }), 'Build the game (2/3)');
   assert.equal(stepOf({ steps: [] }), '');
   assert.equal(duration(125), '2 хв 05 с');
+});
+
+test('a job of a called workflow counts by its own name', () => {
+  assert.equal(own('checks / api-tests (ApiTest)'), 'api-tests (ApiTest)');
+  assert.equal(wanted('checks / api-tests (ApiTest)', ['site']), false);
+  assert.equal(wanted('checks / unit', ['site']), true);
 });
