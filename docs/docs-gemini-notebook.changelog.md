@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-13 11:29 | `a97466fec981` | змінено 8: `architecture/child-avatar.md`, `architecture/game-code-implementation/cabinet-ui.md`, `architecture/code-guide/legal.md`, `architecture/code-guide/micro-kernel-plugins.md`, `architecture/code-guide/pricing-and-stripe.md` та ще 3 | ✓ 2026-12-13 11:30 |
 | 2026-12-12 14:42 | `3dcddff00668` | +1: `specs/features/activation-letters.feature`; змінено 12: `architecture/demo-access.md`, `architecture/emails.md`, `architecture/plans.md`, `architecture/code-guide/analytics.md`, `architecture/code-guide/pricing-and-stripe.md` та ще 7 | ✓ 2026-12-12 14:43 |
 | 2026-12-12 13:56 | `75a04dba5964` | змінено 2: `architecture/game-code-implementation/browser-support.md`, `architecture/code-guide/childs-world.md` | — |
 | 2026-12-11 20:41 | `aa21aa669f99` | змінено 3: `architecture/referrals.md`, `architecture/code-guide/childs-world.md`, `test-cases/platform/friend-gifts.md` | — |

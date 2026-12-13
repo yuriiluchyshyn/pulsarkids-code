@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-13 11:29 | `0499050280df` | змінено 4: `.claude/skills/card-art/SKILL.md`, `.claude/skills/pulsar-ui-rules/SKILL.md`, `.claude/skills/qa-handoff/SKILL.md`, `.claude/skills/qa-handoff/template.md` | ✓ 2026-12-13 11:30 |
 | 2026-12-11 20:41 | `fd7c583b283d` | змінено 1: `.claude/skills/card-art/SKILL.md` | ✓ 2026-12-12 14:44 |
 | 2026-12-11 18:44 | `099cd93c38cf` | змінено 1: `.claude/skills/card-art/SKILL.md` | — |
 | 2026-12-11 18:16 | `ed5c33ecf234` | змінено 1: `.claude/skills/card-art/SKILL.md` | ✓ 2026-12-11 18:22 |
