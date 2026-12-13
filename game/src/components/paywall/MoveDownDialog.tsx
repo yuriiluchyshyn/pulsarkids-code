@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Modal, ModalText, ModalActions } from '@/components/ui/Modal';
 import { formatPrice, paidPlan, planName, totalOf, type Period } from '@pulsar/plans';
 import { ApiError, billingApi } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
@@ -7,7 +8,6 @@ import { planNameOf, usePlan } from '@/core/account/billing/usePlan';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useLang, useT } from '@/core/translator';
 import { Spinner } from '@/components/ui/Spinner';
-import { Dialog } from './Dialog';
 import { endOf } from './endingNote';
 import { ChildrenToRemove, toggled } from './TrimChildrenDialog';
 import styles from './Paywall.module.css';
@@ -52,16 +52,16 @@ export function MoveDownDialog({ period, onClose, onDone }: { period: Period; on
   };
 
   return (
-    <Dialog title={t('billing.down.title', { name })} locked={busy} onClose={onClose}>
-      <p className={styles.dialogText}>{t('billing.down.text', { paid: planNameOf(state, lang), name, date, price })}</p>
+    <Modal open tone="plain" size="sm" stack title={t('billing.down.title', { name })} locked={busy} onClose={onClose}>
+      <ModalText>{t('billing.down.text', { paid: planNameOf(state, lang), name, date, price })}</ModalText>
       {tooMany && (
         <>
-          <p className={styles.dialogText}>{t('billing.down.kids', { kids: t('billing.kids', { count: profiles.length }), keep: t('billing.kids', { count: keep }), name, date })}</p>
+          <ModalText>{t('billing.down.kids', { kids: t('billing.kids', { count: profiles.length }), keep: t('billing.kids', { count: keep }), name, date })}</ModalText>
           <ChildrenToRemove keep={keep} gone={gone} busy={busy} onToggle={(id) => setGone((was) => toggled(was, id))} />
         </>
       )}
       {error && <p className={styles.error}>{error}</p>}
-      <div className={styles.dialogActions}>
+      <ModalActions>
         <button type="button" className={styles.secondary} disabled={busy} onClick={onClose}>
           {t('billing.dialog.notNow')}
         </button>
@@ -69,7 +69,7 @@ export function MoveDownDialog({ period, onClose, onDone }: { period: Period; on
           {busy && <Spinner />}
           {t(tooMany ? 'billing.down.yesKids' : 'billing.down.yes', { name })}
         </button>
-      </div>
-    </Dialog>
+      </ModalActions>
+    </Modal>
   );
 }

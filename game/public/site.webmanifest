@@ -6,6 +6,7 @@
   "start_url": "/play/login",
   "scope": "/play/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#fdf2ff",
   "theme_color": "#7c3aed",
   "description": "Навчальні ігри для дітей 4–10 років українською: математика, географія, історія, екологія.",

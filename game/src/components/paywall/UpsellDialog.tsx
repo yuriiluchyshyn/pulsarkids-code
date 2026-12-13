@@ -1,6 +1,5 @@
-import { useEffect, useId, useRef } from 'react';
-import { createPortal } from 'react-dom';
-import { motion } from 'framer-motion';
+import { useEffect, type ReactNode } from 'react';
+import { Modal } from '@/components/ui/Modal';
 import { cardFeatures, formatPrice, freePlan, isOffered, paidPlan, planName, priceOf, viewFor, type CatalogPlan } from '@pulsar/plans';
 import { planNameOf, usePlan, type Upsell } from '@/core/account/billing/usePlan';
 import { useLang, useT } from '@/core/translator';
@@ -8,6 +7,7 @@ import { LogoMark } from '@/components/ui/LogoMark';
 import { featureCounts } from './featureCounts';
 import { viewOf, withoutPaidPlan } from './planView';
 import styles from './Upsell.module.css';
+import { CheckIcon } from '@/components/ui/NextIcon';
 
 /** «4-ї», «4th», «4.» — the place of a child in the plan, as the language writes it. */
 function nthOf(n: number, lang: string): string {
@@ -43,19 +43,13 @@ export function UpsellDialog() {
 function UpsellWindow({ upsell }: { upsell: Upsell }) {
   const t = useT();
   const lang = useLang();
-  const titleId = useId();
-  const sheet = useRef<HTMLDivElement>(null);
   const { catalog, state, ask, open } = usePlan();
   const close = () => ask(null);
 
+  // The focus waits on the window's one button.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') ask(null);
-    };
-    window.addEventListener('keydown', onKey);
-    sheet.current?.querySelector<HTMLElement>('[data-go]')?.focus();
-    return () => window.removeEventListener('keydown', onKey);
-  }, [ask]);
+    document.querySelector<HTMLElement>('[role="dialog"] [data-go]')?.focus();
+  }, []);
 
   const paid = catalog ? paidPlan(catalog) : undefined;
   const view = catalog ? viewOf(catalog, state) : null;
@@ -64,8 +58,10 @@ function UpsellWindow({ upsell }: { upsell: Upsell }) {
   const per = (period: string) => t(period === 'year' ? 'billing.paywall.slashYear' : 'billing.paywall.slashMonth');
 
   let badge: string;
-  let title: string;
+  let title: ReactNode;
   let facts: string[];
+  /** Family's offer: the trial, then its prices for both periods from Stripe's catalogue, set out on their own lines. */
+  let offer: { trial: string; prices: { amount: string; per: string }[] } | null = null;
   let lines: string[];
   let button: string;
   let note: string;
@@ -89,25 +85,32 @@ function UpsellWindow({ upsell }: { upsell: Upsell }) {
     const perk = upsell.perk;
     const newcomer = withoutPaidPlan(state?.access);
     const trialDays = newcomer ? (paid?.facts.trialDays ?? 0) : 0;
-    const price = paid && view ? priceOf(paid.prices, view.region, view.period) : undefined;
-    const priceText = price ? `${money(price.amount, price.currency)} ${per(view!.period)}` : '';
+    // Both periods, from Stripe's catalogue: the chosen one first, then the other («49,99 $/р. або 4,99 $/міс.»).
+    const periods = view ? ([view.period, view.period === 'year' ? 'month' : 'year'] as const) : [];
+    const prices = periods.flatMap((period) => {
+      const price = paid && view ? priceOf(paid.prices, view.region, period) : undefined;
+      return price ? [{ amount: money(price.amount, price.currency), per: t(`billing.upsell.short.${period}` as const) }] : [];
+    });
     /** What the family has now — the lines Family adds over it. */
     const base: CatalogPlan | undefined = catalog ? (newcomer ? freePlan(catalog) : paidPlan(catalog, 'basic')) : undefined;
     const current = planNameOf(state, lang) || (catalog && freePlan(catalog) ? planName(freePlan(catalog)!, lang) : '');
-    badge =
-      perk === 'children'
-        ? newcomer
-          ? t('billing.upsell.limitFree')
-          : t('billing.upsell.limit', { name: current })
-        : t('billing.upsell.inPlan', { paid: paidName });
-    title = t(`billing.upsell.title.${perk ?? 'plan'}` as const, { paid: paidName });
-    facts = trialDays
-      ? [t('billing.paywall.freeDays', { count: trialDays }), priceText ? t('billing.upsell.then', { price: priceText }) : '', t('billing.upsell.cancel')]
-      : [priceText, t('billing.upsell.cancel')];
-    facts = facts.filter(Boolean);
-    lines = paid ? cardFeatures(paid, lang, base, featureCounts(t, lang)).lines.slice(0, 4).map((l) => l.line) : [];
+    // Only the limit of children says why it is asked; a perk of a higher plan goes straight to the title.
+    badge = perk === 'children' ? (newcomer ? t('billing.upsell.limitFree') : t('billing.upsell.limit', { name: current })) : '';
+    // «Перейдіть на план Сімейний»: the plan's name dressed apart from the words around it.
+    const [before = '', after = ''] = t('billing.upsell.headline', { paid: '\u0001' }).split('\u0001');
+    title = (
+      <>
+        {before}
+        <span className={styles.plan}>{paidName}</span>
+        {after}
+      </>
+    );
+    offer = { trial: trialDays ? t('billing.paywall.freeDays', { count: trialDays }) : '', prices };
+    facts = [];
+    lines = paid ? cardFeatures(paid, lang, base, featureCounts(t, lang)).lines.slice(0, 3).map((l) => l.line) : [];
     button = trialDays ? t('billing.upsell.tryFree', { paid: paidName }) : t('billing.upsell.move', { paid: paidName });
-    note = trialDays ? t('billing.upsell.noteTrial', { days: t('billing.paywall.freeDays', { count: trialDays }) }) : t('billing.upsell.note');
+    // The trial's terms are already in the offer above; only a move to a paid plan says where the sum is shown.
+    note = trialDays ? '' : t('billing.upsell.note');
     go = () => {
       close();
       // Family's payment straight away; its «back» shows every plan. No Family offered — the plans themselves.
@@ -116,40 +119,29 @@ function UpsellWindow({ upsell }: { upsell: Upsell }) {
     };
   }
 
-  return createPortal(
-    <motion.div
-      className={styles.overlay}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
-    >
-      <motion.div
-        ref={sheet}
-        className={styles.window}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        initial={{ opacity: 0, y: 24, scale: 0.97 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-      >
-        <div className={styles.head}>
-          <span className={styles.brand}>
-            <LogoMark className={styles.logo} />
-            <span>
-              Pulsar <b>Kids</b>
-            </span>
+  return (
+    <Modal
+      open
+      onClose={close}
+      size="lg"
+      stack
+      className={styles.window}
+      label={typeof title === 'string' ? title : paidName}
+      head={
+        <span className={styles.brand}>
+          <LogoMark className={styles.logo} />
+          <span>
+            Pulsar <b>Kids</b>
           </span>
-          <button type="button" className={styles.close} onClick={close} aria-label={t('billing.paywall.close')}>
-            ✕
-          </button>
-        </div>
-        <p className={styles.badge}>
-          <span aria-hidden>✦</span> {badge}
-        </p>
-        <h3 id={titleId} className={styles.title}>
+        </span>
+      }
+    >
+        {badge && (
+          <p className={styles.badge}>
+            <span aria-hidden>✦</span> {badge}
+          </p>
+        )}
+        <h3 className={styles.title}>
           {title}
         </h3>
         {facts.length > 0 && (
@@ -161,6 +153,29 @@ function UpsellWindow({ upsell }: { upsell: Upsell }) {
             ))}
           </p>
         )}
+        {offer && (
+          <div className={styles.offer}>
+            {offer.trial && (
+              <p className={styles.trial}>
+                <span>{offer.trial}</span>
+                <span className={styles.cancel}>{t('billing.upsell.cancel')}</span>
+              </p>
+            )}
+            {offer.prices.length > 0 && (
+              <p className={styles.prices}>
+                {offer.trial && <span className={styles.word}>{t('billing.upsell.thenWord')}</span>}
+                {offer.prices.map((price, i) => (
+                  <span key={price.per} className={styles.price}>
+                    {i > 0 && <span className={styles.word}>{t('billing.upsell.orWord')}</span>}
+                    <b>{price.amount}</b>
+                    <span className={styles.per}>{price.per}</span>
+                  </span>
+                ))}
+              </p>
+            )}
+            {!offer.trial && <p className={styles.cancel}>{t('billing.upsell.cancel')}</p>}
+          </div>
+        )}
         {lines.length > 0 && (
           <ul className={styles.lines}>
             {lines.map((line) => (
@@ -171,12 +186,11 @@ function UpsellWindow({ upsell }: { upsell: Upsell }) {
             ))}
           </ul>
         )}
-        <button type="button" className={styles.go} onClick={go} data-go>
-          {button} <span aria-hidden>→</span>
+        <button type="button" className={`${styles.go} pulsar-warm`} onClick={go} data-go>
+          <span>{button}</span>
+          <CheckIcon className="pulsar-warm-check" />
         </button>
-        <p className={styles.note}>{note}</p>
-      </motion.div>
-    </motion.div>,
-    document.body,
+        {note && <p className={styles.note}>{note}</p>}
+    </Modal>
   );
 }

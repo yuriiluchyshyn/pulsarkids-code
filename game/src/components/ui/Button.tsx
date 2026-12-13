@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
+import { ChildSheet } from './sheetContext';
 import { cn } from '@/core/utils/cn';
 import { useSound } from '@/core/audio/useSound';
 import { useChildScreen } from '@/core/app/childScreen';
@@ -7,7 +8,8 @@ import { SpeakButton } from '@/components/templates/SpeakButton';
 import { Spinner } from './Spinner';
 import styles from './Button.module.css';
 
-type Variant = 'primary' | 'accent' | 'ghost';
+/** `gold` — the one main action of a child's window (`DialogHero`): the same yellow button in every window. */
+type Variant = 'primary' | 'accent' | 'ghost' | 'gold';
 
 interface ButtonProps {
   children: ReactNode;
@@ -54,6 +56,9 @@ export function Button({
   loading = false,
 }: ButtonProps) {
   const { play } = useSound();
+  // In a child's window the main button is always the same yellow one.
+  const inSheet = useContext(ChildSheet);
+  const look: Variant = variant === 'primary' && inSheet ? 'gold' : variant;
   const childScreen = useChildScreen();
   const said = speak === false || !childScreen ? null : (speak ?? (typeof children === 'string' ? children : null));
 
@@ -73,7 +78,7 @@ export function Button({
       disabled={off}
       className={cn(
         styles.btn,
-        styles[variant],
+        styles[look],
         size === 'lg' && styles.lg,
         size === 'sm' && styles.sm,
         block && styles.block,

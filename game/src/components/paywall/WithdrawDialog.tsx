@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Modal, ModalText, ModalActions } from '@/components/ui/Modal';
 import { CONTACT_EMAIL } from '@pulsar/platform';
 import { paidPlan, planName } from '@pulsar/plans';
 import { ApiError, billingApi } from '@/core/account/api/client';
@@ -7,7 +8,6 @@ import { usePlan } from '@/core/account/billing/usePlan';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useLang, useT } from '@/core/translator';
 import { Spinner } from '@/components/ui/Spinner';
-import { Dialog } from './Dialog';
 import styles from './Paywall.module.css';
 
 /**
@@ -52,7 +52,7 @@ export function WithdrawDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Dialog title={t('billing.withdraw.title')} locked={busy} onClose={onClose}>
+    <Modal open tone="plain" size="sm" stack title={t('billing.withdraw.title')} locked={busy} onClose={onClose}>
       <div className={styles.dialogLines}>
         <div>
           <span>{t('billing.withdraw.who')}</span> <b>{email}</b>
@@ -61,12 +61,12 @@ export function WithdrawDialog({ onClose }: { onClose: () => void }) {
           <span>{t('billing.withdraw.what')}</span> <b>{contract}</b>
         </div>
       </div>
-      <p className={styles.dialogText}>{t('billing.withdraw.ends')}</p>
-      <p className={styles.dialogText}>{t('billing.withdraw.refund')}</p>
+      <ModalText>{t('billing.withdraw.ends')}</ModalText>
+      <ModalText>{t('billing.withdraw.refund')}</ModalText>
       <p className={styles.warn}>{names ? t('billing.withdraw.erased', { names }) : t('billing.withdraw.erasedNoKids')}</p>
-      <p className={styles.dialogText}>{t('billing.withdraw.receipt', { email, contact: CONTACT_EMAIL })}</p>
+      <ModalText>{t('billing.withdraw.receipt', { email, contact: CONTACT_EMAIL })}</ModalText>
       {error && <p className={styles.error}>{error}</p>}
-      <div className={styles.dialogActions}>
+      <ModalActions>
         <button type="button" className={styles.secondary} disabled={busy} onClick={onClose}>
           {t('billing.withdraw.back')}
         </button>
@@ -74,7 +74,7 @@ export function WithdrawDialog({ onClose }: { onClose: () => void }) {
           {busy && <Spinner label={t('billing.withdraw.working')} />}
           {t('billing.withdraw.confirm')}
         </button>
-      </div>
-    </Dialog>
+      </ModalActions>
+    </Modal>
   );
 }

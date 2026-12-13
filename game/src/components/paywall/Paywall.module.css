@@ -2,29 +2,6 @@
    wait under the veil. Each part of the paywall has its own module beside it (PlanCards, Checkout, ChangePlan,
    Subscription, PromoTicker). */
 
-/* The paywall of the parents' portal: a wide window over the cabinet (the grown-ups' pages wear the default theme). */
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  padding: 8px;
-  background: rgba(8, 6, 24, 0.66);
-}
-
-.sheet {
-  display: flex;
-  flex-direction: column;
-  width: min(100%, 1240px);
-  max-height: calc(100dvh - 16px);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  color: var(--surface-ink);
-  box-shadow: var(--shadow-lg);
-  overflow: hidden;
-}
-
 .linkDanger {
   color: #f87171;
 }
@@ -113,55 +90,7 @@
   cursor: default;
 }
 
-/* ---- small windows: the cabinet's confirmations and the adding of children ---- */
-.dialog {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: min(100%, 440px);
-  max-height: calc(100dvh - 16px);
-  padding: 22px;
-  overflow-y: auto;
-  border: 1px solid rgba(127, 127, 127, 0.25);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  color: var(--surface-ink);
-  box-shadow: var(--shadow-lg);
-}
-
-.dialogTitle {
-  margin: 0;
-  font-size: 1.3rem;
-}
-
-.dialogText {
-  margin: 0;
-  color: var(--text-soft);
-  font-size: 0.95rem;
-}
-
-/* The two answers of a window share one row and its width; when they do not fit side by side they stand one above
-   the other, full width, the main answer on top (`wrap-reverse`) — never the main one alone, pushed under the other
-   to the right. */
-.dialogActions {
-  display: flex;
-  flex-wrap: wrap-reverse;
-  gap: 10px;
-  margin-top: 4px;
-}
-
-.dialogActions > * {
-  flex: 1 1 auto;
-  justify-content: center;
-  text-align: center;
-}
-
-.dialogActions .primary,
-.dialogActions .secondary,
-.dialogActions .danger {
-  margin-top: 0;
-}
-
+/* ---- the lines of a confirmation (what is paid, when) ---- */
 .dialogLines {
   display: flex;
   flex-direction: column;
@@ -197,42 +126,13 @@
   font-weight: 800;
 }
 
-.head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 14px 14px 22px;
-  border-bottom: 1px solid rgba(127, 127, 127, 0.2);
-}
-
-.head h2 {
-  margin-right: auto;
-  font-size: 1.35rem;
-}
-
-.close {
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(127, 127, 127, 0.14);
-  color: inherit;
-  font-size: 1.1rem;
-  cursor: pointer;
-}
-
-/* A phone and a low screen: the bar of the window is as low as its ✕. */
-@media (max-width: 1099px), (max-height: 900px) {
-  .head {
-    padding-block: 4px;
-  }
-}
-
 /* The body takes what the screen leaves and is compact enough to fit it; it scrolls only where it cannot. */
 .body {
   flex: 1;
   min-height: 0;
-  padding: clamp(8px, 2vh, 18px) 22px clamp(12px, 2.4vh, 24px);
+  /* Out to the window's edges, so its scroll bar sits on the edge. */
+  margin: 0 -22px -22px;
+  padding: clamp(4px, 1vh, 10px) 22px clamp(12px, 2.4vh, 24px);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -382,9 +282,13 @@
 }
 
 .primary {
+  font-size: 1.1rem;
+}
+
+/* A buy button wears the shared warm look (`@pulsar/ui/warm-button.css`); the other main buttons keep the plain sun. */
+.primary:not(:global(.pulsar-warm)) {
   background: linear-gradient(135deg, #fde047, #ffb347);
   color: #2a1060;
-  font-size: 1.1rem;
 }
 
 .secondary {
@@ -498,18 +402,6 @@
   padding-inline: 40px;
 }
 
-/* On a phone the paywall is the whole screen. */
-@media (max-width: 640px) {
-  .overlay {
-      padding: 0;
-    }
-  .sheet {
-      width: 100%;
-      height: 100dvh;
-      max-height: none;
-      border-radius: 0;
-    }
-}
 
 /* ---- The cabinet's «Поточна підписка»: the plan as a card of its own, tinted by its state ---- */
 .planNow {
@@ -849,21 +741,6 @@
   --tone: 239, 68, 68;
 }
 
-/* The window of changing the plan narrows for the steps of cancelling; the «done» of the paywall is small. */
-.sheetNarrow {
-  width: min(100%, 620px);
-}
-
-.sheetSmall {
-  width: min(100%, 520px);
-}
-
-.headBare {
-  justify-content: flex-end;
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
 .doneIcon {
   display: inline-flex;
   font-size: 4rem;
@@ -875,7 +752,6 @@
 .primary,
 .secondary,
 .danger,
-.close,
 .linkButton,
 .stepper button {
   transition: transform 0.15s ease, opacity 0.15s ease;
@@ -887,9 +763,6 @@
   .danger:not(:disabled):hover,
   .stepper button:not(:disabled):hover {
       transform: translateY(-2px);
-    }
-  .close:hover {
-      transform: rotate(90deg);
     }
   .linkButton:not(:disabled):hover {
       transform: translateX(2px);
@@ -920,19 +793,9 @@
   justify-content: center;
 }
 
-/* A window waiting for the server hides while the app's one veil shows the loader (`VeilWait`). */
-.sheet:has([data-veil]),
-.dialog:has([data-veil]) {
-  opacity: 0 !important;
-  pointer-events: none;
-}
-
-.overlay:has([data-veil]) {
-  background: transparent !important;
-}
 
 @media (max-height: 760px) {
-  .sheet .hint {
+  .body .hint {
       display: none;
     }
 }

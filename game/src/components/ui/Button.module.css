@@ -86,3 +86,33 @@
 .speaker {
   margin-left: 4px;
 }
+
+/* The main action of a child's window: a warm yellow button with a deeper edge under it.
+   Fixed colours: the same in every theme. */
+.gold {
+  position: relative;
+  background: linear-gradient(180deg, #ffe066 0%, #fcc419 55%, #f59f00 100%);
+  color: #2b1a00;
+  box-shadow:
+    0 6px 0 #d9730d,
+    0 10px 24px rgba(245, 159, 0, 0.35);
+  margin-bottom: 6px;
+}
+
+/* Its 🔊 stands at the right end, its words stay in the middle. */
+.gold.block {
+  padding-left: 18px;
+  padding-right: 62px;
+  font-size: 1.25rem;
+}
+
+.gold.block .speaker {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 0 0 2px rgba(150, 80, 0, 0.35);
+  color: #6b3a00;
+}

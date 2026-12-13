@@ -232,79 +232,17 @@
   font: 800 1.5rem 'Baloo 2', sans-serif;
 }
 /* ---- the window of prices and of paying ---- */
+/* ---- the window of prices and of paying (`modal-xl`) ---- */
 .pricing-modal {
-  width: min(100% - 16px, 1240px);
-  max-height: calc(100dvh - 16px);
-  padding: 0;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: linear-gradient(160deg, #2a1464, var(--bg-1));
-  color: var(--ink);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-  overscroll-behavior: contain;
-}
-.pricing-modal::backdrop {
-  background: rgba(5, 8, 20, 0.72);
-}
-.pricing-modal[open] {
-  animation: modal-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.pricing-modal[open]::backdrop {
-  animation: fade-in 0.32s ease;
-}
-.pricing-modal.closing {
-  animation: modal-out 0.2s ease forwards;
-}
-.pricing-modal.closing::backdrop {
-  animation: fade-out 0.2s ease forwards;
-}
-@keyframes modal-in {
-  from {
-    opacity: 0;
-    transform: translateY(28px) scale(0.97);
-  }
-}
-@keyframes modal-out {
-  to {
-    opacity: 0;
-    transform: translateY(16px) scale(0.98);
-  }
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes fade-out {
-  to {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pricing-modal[open],
-  .pricing-modal[open]::backdrop {
-    animation: none;
-  }
 }
 /* The window is a column the height of the screen at most: the head stays, the body takes the rest and is compact enough to fit it. */
 .pricing-modal[open] {
   display: flex;
   flex-direction: column;
 }
-.pricing-modal-head {
+.pricing-modal .modal-head {
   flex: none;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 12px 14px 22px;
-  border-bottom: 1px solid var(--line);
-  background: #2a1464;
-}
-.pricing-modal-head h2 {
-  margin-right: auto;
-  font-size: 1.5rem;
 }
 .pricing-modal-body {
   flex: 1;
@@ -593,7 +531,7 @@
   .plans-form .plan-features li {
     margin: 1px 0;
   }
-  .pricing-modal-head {
+  .pricing-modal .modal-head {
     padding-block: 8px;
   }
   .pricing-modal-body {
@@ -619,7 +557,7 @@
   margin-top: 0;
 }
 @media (max-height: 740px) {
-  .pricing-modal-head {
+  .pricing-modal .modal-head {
     padding-block: 6px;
   }
   .pricing-modal .plans-go .btn {
@@ -671,7 +609,7 @@
 }
 /* Side by side the lists are long: they keep the window whole. */
 @media (min-width: 1100px) {
-  .pricing-modal-head {
+  .pricing-modal .modal-head {
     padding-block: 6px;
   }
   .pricing-modal .pricing-modal-body {

@@ -37,7 +37,7 @@ export function AccessModal({ open, onClose }: { open: boolean; onClose: () => v
   const micOn = useGameStore((s) => s.treasures.includes(MIC_ON));
   const setMicAllowed = useGameStore((s) => s.setMicAllowed);
   return (
-    <Modal open={open} onClose={onClose} title={t('parent.access.title')} icon={<PermissionsIcon />} wide compact>
+    <Modal open={open} onClose={onClose} title={t('parent.access.title')} icon={<PermissionsIcon />} size="lg" tone="plain">
       <div className={styles.grid}>
         <Setting
           icon="mic"

@@ -21,6 +21,8 @@ import {
 } from '@/core/app/quickAccess';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { DialogArt, DialogHero } from '@/components/ui/DialogHero';
+import { gameFile } from '@/core/app/portal';
 import styles from './QuickAccess.module.css';
 
 /** How often a session is kept alive (and, where it offers itself, checked for being due). */
@@ -101,7 +103,7 @@ export function QuickAccess({ audience, offerByItself = false }: { audience: Qui
     if (!open || !kid) return;
     const said =
       stage === 'ask'
-        ? [sayT('quick.kid.title'), sayT('quick.kid.text')]
+        ? [sayT('quick.kid.title'), sayT('quick.kid.short')]
         : stage === 'steps'
           ? [sayT('quick.kid.stepsSay')]
           : [sayT(stage === 'added' ? 'quick.kid.added' : 'quick.already')];
@@ -162,10 +164,21 @@ export function QuickAccess({ audience, offerByItself = false }: { audience: Qui
   );
 
   return (
-    <Modal open={open} onClose={close} icon={kid ? '🚀' : '📲'} title={t(kid ? 'quick.kid.title' : 'quick.parent.title')}>
-      {stage === 'ask' && (
+    <Modal open={open} onClose={close} icon={kid ? '🚀' : '📲'} title={kid && stage === 'ask' ? undefined : t(kid ? 'quick.kid.title' : 'quick.parent.title')}>
+      {/* The child's question: the common window of a child — the game's icon going onto a phone. */}
+      {stage === 'ask' && kid && (
+        <DialogHero
+          art={<DialogArt src={gameFile('dialogs/install.webp')} />}
+          title={t('quick.kid.title')}
+          text={t('quick.kid.short')}
+          action={{ label: t('quick.add'), onClick: () => void add() }}
+          second={{ label: t('quick.notNow'), onClick: close }}
+          never={{ label: t('quick.never'), checked: never, onChange: setNever }}
+        />
+      )}
+      {stage === 'ask' && !kid && (
         <>
-          <p className={styles.text}>{t(kid ? 'quick.kid.text' : 'quick.parent.text')}</p>
+          <p className={styles.text}>{t('quick.parent.text')}</p>
           <div className={styles.actions}>
             <Button block size="lg" icon={<ArtIcon id="star" />} onClick={add}>
               {t('quick.add')}

@@ -80,9 +80,22 @@
   background: color-mix(in srgb, var(--accent) 20%, var(--surface));
 }
 
+/* A square box with the star in its middle: the picture's glow wrapper would otherwise sit on the text baseline, low. */
 .artifactIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
   font-size: 2.6rem;
   line-height: 1;
+}
+
+.artifactIcon > *,
+.artifactIcon img {
+  display: block;
+  width: 48px;
+  height: 48px;
 }
 
 .artifactInfo {

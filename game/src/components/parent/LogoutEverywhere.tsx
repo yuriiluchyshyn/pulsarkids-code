@@ -1,9 +1,9 @@
 import { useState } from 'react';
+import { Modal, ModalActions } from '@/components/ui/Modal';
 import { api } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useT } from '@/core/translator';
 import { CabinetButton } from '@/components/ui/CabinetButton';
-import { Dialog } from '@/components/paywall/Dialog';
 import pStyles from '@/components/paywall/Paywall.module.css';
 
 /**
@@ -31,11 +31,11 @@ export function LogoutEverywhere({ childId, name, block = false }: { childId: st
         {t('parent.logoutAll.button')}
       </CabinetButton>
       {step !== 'idle' && (
-        <Dialog title={t('parent.logoutAll.title', { name })} locked={step === 'busy'} onClose={() => setStep('idle')}>
+        <Modal open tone="plain" size="sm" stack title={t('parent.logoutAll.title', { name })} locked={step === 'busy'} onClose={() => setStep('idle')}>
           <p className={step === 'failed' ? pStyles.error : pStyles.warn}>
             {step === 'done' ? t('parent.logoutAll.done', { name }) : step === 'failed' ? t('parent.logoutAll.failed') : t('parent.logoutAll.text', { name })}
           </p>
-          <div className={pStyles.dialogActions}>
+          <ModalActions>
             <button type="button" className={pStyles.primary} onClick={() => setStep('idle')} disabled={step === 'busy'}>
               {step === 'done' ? 'OK' : t('parent.logoutAll.no')}
             </button>
@@ -44,8 +44,8 @@ export function LogoutEverywhere({ childId, name, block = false }: { childId: st
                 {step === 'busy' ? t('parent.logoutAll.busy') : t('parent.logoutAll.yes')}
               </button>
             )}
-          </div>
-        </Dialog>
+          </ModalActions>
+        </Modal>
       )}
     </>
   );

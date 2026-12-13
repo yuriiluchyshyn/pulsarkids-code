@@ -31,6 +31,7 @@ import { useLang, useT } from '@/core/translator';
 import styles from './Paywall.module.css';
 import { featureCounts } from '@/components/paywall/featureCounts';
 import cardStyles from './PlanCards.module.css';
+import { CheckIcon } from '@/components/ui/NextIcon';
 import { paidTierOf } from './planView';
 
 /** Which card is chosen. */
@@ -198,8 +199,9 @@ export function PlanCards({ catalog, view, access, currentPeriod, busy, onView, 
 
       <div className={cardStyles.go}>
         {go && (
-          <button type="button" className={`${go.own ? styles.secondary : styles.primary} ${cardStyles.goButton}`} disabled={busy || !go.run} onClick={go.run}>
+          <button type="button" className={`${go.own ? styles.secondary : `${styles.primary} pulsar-warm`} ${cardStyles.goButton}`} disabled={busy || !go.run} onClick={go.run}>
             {go.label}
+            {!go.own && <CheckIcon className="pulsar-warm-check" />}
           </button>
         )}
         {footer}

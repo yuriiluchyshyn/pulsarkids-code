@@ -6,7 +6,7 @@ import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useT } from '@/core/translator';
 import { VeilWait } from '@/components/busy/VeilWait';
-import { Dialog } from './Dialog';
+import { Modal, ModalActions, ModalText } from '@/components/ui/Modal';
 import { GenderIcon } from '@/components/ui/GenderIcon';
 import styles from './Paywall.module.css';
 
@@ -74,64 +74,64 @@ export function RemoveChildDialog({ plan, catalog, onClose, onDone }: {
 
   if (stage === 'working') {
     return (
-      <Dialog title={t('billing.remove.title')} locked onClose={onClose}>
+      <Modal open tone="plain" size="sm" stack title={t('billing.remove.title')} locked onClose={onClose}>
         {/* A wait the parent sits out: the Solar System on the veiled page, not in the window. */}
         <VeilWait label={t('billing.remove.working')} />
-      </Dialog>
+      </Modal>
     );
   }
 
   if (stage === 'done') {
     return (
-      <Dialog title={t('billing.remove.doneTitle')} onClose={onClose}>
-        <p className={styles.dialogText}>{outcome === 'child' ? t('billing.remove.doneChild') : t('billing.remove.donePlace')}</p>
-        <div className={styles.dialogActions}>
+      <Modal open tone="plain" size="sm" stack title={t('billing.remove.doneTitle')} onClose={onClose}>
+        <ModalText>{outcome === 'child' ? t('billing.remove.doneChild') : t('billing.remove.donePlace')}</ModalText>
+        <ModalActions>
           <button type="button" className={styles.primary} onClick={onClose}>
             {t('billing.add.close')}
           </button>
-        </div>
-      </Dialog>
+        </ModalActions>
+      </Modal>
     );
   }
 
   // Nothing to take away: the package's own places stay, and no profile is in the way.
   if (hasFreePlace && !canShrink) {
     return (
-      <Dialog title={t('billing.remove.title')} onClose={onClose}>
-        <p className={styles.dialogText}>{t('billing.remove.nothing', { included: kids(included) })}</p>
-        <div className={styles.dialogActions}>
+      <Modal open tone="plain" size="sm" stack title={t('billing.remove.title')} onClose={onClose}>
+        <ModalText>{t('billing.remove.nothing', { included: kids(included) })}</ModalText>
+        <ModalActions>
           <button type="button" className={styles.primary} onClick={onClose}>
             {t('billing.add.close')}
           </button>
-        </div>
-      </Dialog>
+        </ModalActions>
+      </Modal>
     );
   }
 
   // A place no profile fills: only the place goes.
   if (hasFreePlace) {
     return (
-      <Dialog title={t('billing.remove.title')} onClose={onClose}>
-        <p className={styles.dialogText}>{t('billing.remove.freePlace', { places: kids(places), profiles: profiles.length, after: kids(places - 1) })}</p>
-        <p className={styles.dialogText}>{t('billing.remove.credit')}</p>
+      <Modal open tone="plain" size="sm" stack title={t('billing.remove.title')} onClose={onClose}>
+        <ModalText>{t('billing.remove.freePlace', { places: kids(places), profiles: profiles.length, after: kids(places - 1) })}</ModalText>
+        <ModalText>{t('billing.remove.credit')}</ModalText>
         {error && <p className={styles.error}>{error}</p>}
-        <div className={styles.dialogActions}>
+        <ModalActions>
           <button type="button" className={styles.secondary} onClick={onClose}>
             {t('billing.dialog.cancel')}
           </button>
           <button type="button" className={styles.primary} onClick={() => void run()}>
             {t('billing.remove.givePlace')}
           </button>
-        </div>
-      </Dialog>
+        </ModalActions>
+      </Modal>
     );
   }
 
   // Every place has a child in it: which one goes?
   const child = profiles.find((c) => c.id === chosen);
   return (
-    <Dialog title={t('billing.remove.title')} onClose={onClose}>
-      <p className={styles.dialogText}>{t('billing.remove.choose')}</p>
+    <Modal open tone="plain" size="sm" stack title={t('billing.remove.title')} onClose={onClose}>
+      <ModalText>{t('billing.remove.choose')}</ModalText>
       <div className={styles.pickList} role="radiogroup" aria-label={t('billing.remove.choose')}>
         {profiles.map((c) => (
           <button key={c.id} type="button" role="radio" aria-checked={chosen === c.id} className={chosen === c.id ? `${styles.pickItem} ${styles.pickItemOn}` : styles.pickItem} onClick={() => setChosen(c.id)}>
@@ -144,16 +144,16 @@ export function RemoveChildDialog({ plan, catalog, onClose, onDone }: {
         ))}
       </div>
       {child && <p className={styles.warn}>{t('billing.remove.warn', { name: child.profile.name })}</p>}
-      {child && canShrink && <p className={styles.dialogText}>{t('billing.remove.credit')}</p>}
+      {child && canShrink && <ModalText>{t('billing.remove.credit')}</ModalText>}
       {error && <p className={styles.error}>{error}</p>}
-      <div className={styles.dialogActions}>
+      <ModalActions>
         <button type="button" className={styles.secondary} onClick={onClose}>
           {t('billing.dialog.cancel')}
         </button>
         <button type="button" className={styles.danger} disabled={!child} onClick={() => void run()}>
           {child ? t('billing.remove.confirm', { name: child.profile.name }) : t('billing.remove.confirmNone')}
         </button>
-      </div>
-    </Dialog>
+      </ModalActions>
+    </Modal>
   );
 }

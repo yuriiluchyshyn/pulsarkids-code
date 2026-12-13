@@ -10,6 +10,11 @@
   padding-bottom: 0;
 }
 
+/* No play-time strip above the hub (its bar is under the counts): the top starts right under the notch. */
+:global(.page).hub {
+  padding-top: calc(8px + env(safe-area-inset-top));
+}
+
 /* The orbit takes what is left between the top and the folded panel. */
 .stage {
   flex: 1;

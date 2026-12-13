@@ -240,26 +240,6 @@
   color: var(--soft);
 }
 /* The conditions of one game, over the page. */
-.window {
-  width: min(560px, calc(100% - 24px));
-  max-height: calc(100dvh - 24px);
-  margin: auto;
-  padding: 0;
-  overflow-y: auto;
-  border: 1px solid var(--brand-line);
-  border-radius: 16px;
-  background: var(--card);
-  color: var(--ink);
-  box-shadow: var(--shade);
-}
-.window::backdrop {
-  background: rgb(27 38 56 / 45%);
-}
-.windowBody {
-  display: grid;
-  gap: 14px;
-  padding: 18px 20px 20px;
-}
 .strongRow {
   background: var(--brand-tint);
 }

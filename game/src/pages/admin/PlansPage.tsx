@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { adminApi, type AdminPlanRights, type AvailabilityRules, type Place, type PlanEdit, type PlansConfig, type SiteBuildState } from '@/core/account/api/client';
 import type { PlanTier } from '@pulsar/plans';
 import { GALAXIES, galaxyKey } from '@/core/game/galaxies';
 import { moduleRegistry } from '@/core/game/kernel/ModuleRegistry';
 import { tApp } from '@/core/translator';
+import { Modal } from '@/components/ui/Modal';
 import { Spinner } from '@/components/ui/Spinner';
 import { InfoTip, TitleWithInfo } from '@/components/ui/InfoTip';
 import { AdminIcon } from './AdminIcon';
@@ -144,20 +145,13 @@ function PlacesCell({ name, text, narrowed, off, onOpen }: { name: string; text:
 
 /** The conditions of one game or galaxy, in a window. */
 function RuleWindow({ name, label, onClose, children }: { name: string; label: string; onClose: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (!ref.current?.open) ref.current?.showModal();
-  }, []);
   return (
-    <dialog ref={ref} className={own.window} aria-label={`${label}: ${name}`} onClose={onClose} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={own.windowBody}>
-        <h2>{name}</h2>
-        {children}
-        <button type="button" className={styles.btnPrimary} onClick={onClose}>
-          Готово
-        </button>
-      </div>
-    </dialog>
+    <Modal open onClose={onClose} tone="admin" size="lg" stack layerClassName={styles.palette} title={name} label={`${label}: ${name}`}>
+      {children}
+      <button type="button" className={styles.btnPrimary} onClick={onClose}>
+        Готово
+      </button>
+    </Modal>
   );
 }
 

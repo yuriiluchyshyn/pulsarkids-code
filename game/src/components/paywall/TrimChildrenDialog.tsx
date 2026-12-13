@@ -1,10 +1,10 @@
 import { useState } from 'react';
+import { Modal, ModalText, ModalActions } from '@/components/ui/Modal';
 import { ApiError } from '@/core/account/api/client';
 import { saveState } from '@/core/account/sync/saveState';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { useGameStore } from '@/core/child/store/useGameStore';
 import { useT } from '@/core/translator';
-import { Dialog } from './Dialog';
 import { GenderIcon } from '@/components/ui/GenderIcon';
 import styles from './Paywall.module.css';
 
@@ -49,19 +49,19 @@ export function TrimChildrenDialog({ keep, onClose, onDone }: {
   };
 
   return (
-    <Dialog title={t('billing.trim.title')} locked={busy} onClose={onClose}>
-      <p className={styles.dialogText}>{t('billing.trim.over', { kids: t('billing.kids', { count: keep }) })}</p>
+    <Modal open tone="plain" size="sm" stack title={t('billing.trim.title')} locked={busy} onClose={onClose}>
+      <ModalText>{t('billing.trim.over', { kids: t('billing.kids', { count: keep }) })}</ModalText>
       <ChildrenToRemove keep={target} gone={gone} busy={busy} onToggle={toggle} />
       {error && <p className={styles.error}>{error}</p>}
-      <div className={styles.dialogActions}>
+      <ModalActions>
         <button type="button" className={styles.secondary} disabled={busy} onClick={onClose}>
           {t('billing.dialog.cancel')}
         </button>
         <button type="button" className={styles.danger} disabled={!ready || busy} onClick={() => void approve()}>
           {busy ? t('billing.trim.working') : t('billing.trim.approve')}
         </button>
-      </div>
-    </Dialog>
+      </ModalActions>
+    </Modal>
   );
 }
 

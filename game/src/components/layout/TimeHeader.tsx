@@ -11,25 +11,35 @@ import styles from './TimeHeader.module.css';
 
 /** Routes where the child time clock should never show (auth / parent cabinet). */
 const HIDDEN_PREFIXES = ['/login', '/parent-login', '/parent', '/who', '/admin'];
+/** The hub: its own bar stands under the counts of its top. */
+const HUB_PATH = '/';
 
 /**
  * The master header above all headers: an always-visible, wordless strip at the very top of every child screen
  * showing how much play time is left as one thin glowing bar that shortens. Not in a modal, not in a side panel —
  * everywhere, all the time, so the child always sees it melting.
  */
-export function TimeHeader() {
-  const t = useT();
+/**
+ * Whether the play-time clock is on at all: a signed-in child with an active save, outside the parents' portal.
+ * The guest of the trial game has no clock — even on a signed-in device: the trial is one level.
+ */
+export function useChildClock(): boolean {
   const token = useAuthStore((s) => s.token);
   const activeChildId = useGameStore((s) => s.activeChildId);
   const children = useGameStore((s) => s.children);
+  const trial = useDemo((s) => s.active);
+  return !!token && !trial && getPortal() !== 'parent' && children.some((c) => c.id === activeChildId);
+}
+
+export function TimeHeader() {
+  const t = useT();
+  const clock = useChildClock();
   const { fuelPct, inCooldown } = useTimeBudget();
   const { pathname } = useLocation();
-  const trial = useDemo((s) => s.active);
 
-  // Only for a signed-in child with an active save, on child-facing screens.
-  // The guest of the trial game has no clock — even on a signed-in device: the trial is one level.
-  const shown =
-    !!token && !trial && getPortal() !== 'parent' && !HIDDEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`)) && children.some((c) => c.id === activeChildId);
+  // On child-facing screens only. The hub draws the bar itself, under the counts of its top (`ProfileBar`),
+  // so the planets get the strip's height.
+  const shown = clock && pathname !== HUB_PATH && !HIDDEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   // The bar already keeps the notch's room (safe-area-inset-top): the page under it must not keep it a second
   // time — on an icon of the home screen (standalone, the inset is ~50 px) that left a big empty band.

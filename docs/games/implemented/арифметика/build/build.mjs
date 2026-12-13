@@ -172,7 +172,7 @@ for (const g of ORDER) GROUP_LEN[g] = LEVELS.add.filter((l) => l.g === g).length
 export const MIXED_GROUPS = [...ORDER.map((g) => [g, GROUP_LEN[g]]), ['E', ELEVELS.length]];
 
 /** Рівні «Усного рахунку». Інші ігри з тими самими рівнями («Математичні ваги») беруть свій seed, ключ і фільтр. */
-export function buildMixed(seed = 777, gameKey = 'mixed', accept) {
+export function buildMixed(seed = 777, gameKey = 'mixed', accept, maxTerms = Infinity) {
   const r = L.rng(seed);
   const seen = new Set();
   const out = [];
@@ -182,7 +182,7 @@ export function buildMixed(seed = 777, gameKey = 'mixed', accept) {
       const lv = n++;
       if (g === 'E') {
         const Lv = { ...ELEVELS[j], n: lv, g: 'E' };
-        const { news, sides } = fillLevel(gameKey, Array.from({ length: 5 }, () => ({ pg: 'E', Lv, n: 3 })), r, seen, lv, accept);
+        const { news, sides } = fillLevel(gameKey, Array.from({ length: 5 }, () => ({ pg: 'E', Lv, n: Math.min(maxTerms, 3) })), r, seen, lv, accept);
         out.push({ Lv, ns: [3, 3, 3, 3, 3], news, sides, ops: null, map: null });
         continue;
       }
@@ -195,7 +195,7 @@ export function buildMixed(seed = 777, gameKey = 'mixed', accept) {
       }
       const nsAll = {};
       for (const op of Object.keys(map)) nsAll[op] = L.ladder(map[op].i, map[op].L, ...nOf(map[op].R));
-      const slots = ops.map((op, k) => ({ pg: op, Lv: map[op], n: nsAll[op][k] }));
+      const slots = ops.map((op, k) => ({ pg: op, Lv: map[op], n: Math.min(maxTerms, nsAll[op][k]) }));
       const Lv = { n: lv, g, i: j, L: len, R: {}, block: { id: 'mix' } };
       const { news, sides } = fillLevel(gameKey, slots, r, seen, lv, accept);
       out.push({ Lv, ns: slots.map((s) => s.n), news, sides, ops, map });

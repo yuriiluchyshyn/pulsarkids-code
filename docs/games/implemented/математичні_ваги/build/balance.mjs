@@ -18,6 +18,8 @@ import { INTROS } from '../../арифметика/build/blocks.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(HERE, '..');
 const STEPS = 240;
+/** At most this many numbers in a pan: a longer line does not fit a pan on a phone. */
+const MAX_TERMS = 3;
 const NEG_GROUPS = new Set(['An', 'Bn', 'Cn', 'Dn']);
 /** Перший рівень кожної нової групи чисел — лише `find`. */
 const GROUP_STARTS = new Set([1, 51, 81, 111, 126, 156, 171, 191, 201]);
@@ -275,7 +277,7 @@ const OWN_INTROS = {
 // ---------- збирання ----------
 function build() {
   const r = L.rng(4242);
-  const levels = buildMixed(9001, 'balance', (t) => t.answer !== '0');
+  const levels = buildMixed(9001, 'balance', (t) => t.answer !== '0', MAX_TERMS);
   if (levels.length !== STEPS) throw new Error(`${levels.length} рівнів, треба ${STEPS}`);
   const counter = { both: 0, tilt: 0 };
   return levels.map((x) => {

@@ -1,11 +1,11 @@
 import { useState } from 'react';
+import { Modal, ModalText, ModalActions } from '@/components/ui/Modal';
 import { MAX_CHILDREN, formatPrice, paidPlan, priceOf, type Period } from '@pulsar/plans';
 import type { Catalog } from '@pulsar/plans';
 import { ApiError, billingApi, type ChildrenQuote, type PlanState } from '@/core/account/api/client';
 import { Spinner } from '@/components/ui/Spinner';
 import { usePlan } from '@/core/account/billing/usePlan';
 import { useLang, useT } from '@/core/translator';
-import { Dialog } from './Dialog';
 import styles from './Paywall.module.css';
 import cardStyles from './PlanCards.module.css';
 
@@ -94,25 +94,25 @@ export function AddChildrenDialog({ token, current, period, region, catalog, min
 
   if (stage === 'done' && quote) {
     return (
-      <Dialog title={t('billing.add.doneTitle')} onClose={onClose}>
-        <p className={styles.dialogText}>
+      <Modal open tone="plain" size="sm" stack title={t('billing.add.doneTitle')} onClose={onClose}>
+        <ModalText>
           {charged > 0
             ? t('billing.add.doneText', { kids: kids(quote.childrenAfter), amount: money(charged, quote.currency) })
             : t('billing.add.doneTrial', { kids: kids(quote.childrenAfter) })}
-        </p>
-        <div className={styles.dialogActions}>
+        </ModalText>
+        <ModalActions>
           <button type="button" className={styles.primary} onClick={onClose}>
             {t('billing.add.close')}
           </button>
-        </div>
-      </Dialog>
+        </ModalActions>
+      </Modal>
     );
   }
 
   if (stage === 'review' && quote) {
     const due = quote.amount > 0;
     return (
-      <Dialog title={t('billing.add.reviewTitle')} locked={busy} onClose={onClose}>
+      <Modal open tone="plain" size="sm" stack title={t('billing.add.reviewTitle')} locked={busy} onClose={onClose}>
         <dl className={styles.dialogLines}>
           <div>
             <dt>{t('billing.add.changeLine')}</dt>
@@ -125,9 +125,9 @@ export function AddChildrenDialog({ token, current, period, region, catalog, min
             {due && <dd>{money(quote.amount, quote.currency)}</dd>}
           </div>
         </dl>
-        <p className={styles.dialogText}>{quote.trialing ? t(giftUntil ? 'billing.add.freeNote' : 'billing.add.trialNote', { date: date(quote.nextCharge) }) : t('billing.add.prorated', { date: date(quote.nextCharge) })}</p>
+        <ModalText>{quote.trialing ? t(giftUntil ? 'billing.add.freeNote' : 'billing.add.trialNote', { date: date(quote.nextCharge) }) : t('billing.add.prorated', { date: date(quote.nextCharge) })}</ModalText>
         {error && <p className={styles.error}>{error}</p>}
-        <div className={styles.dialogActions}>
+        <ModalActions>
           <button type="button" className={styles.secondary} disabled={busy} onClick={() => setStage('pick')}>
             {t('billing.add.back')}
           </button>
@@ -135,14 +135,14 @@ export function AddChildrenDialog({ token, current, period, region, catalog, min
             {(busy || counting) && <Spinner label={t(counting ? 'billing.add.loading' : due ? 'billing.add.paying' : 'billing.add.saving')} />}
             {due ? t('billing.add.confirm', { amount: money(quote.amount, quote.currency) }) : t('billing.add.confirmTrial')}
           </button>
-        </div>
-      </Dialog>
+        </ModalActions>
+      </Modal>
     );
   }
 
   return (
-    <Dialog title={t('billing.add.title')} locked={counting} onClose={onClose}>
-      <p className={styles.dialogText}>{t('billing.add.pickHint')}</p>
+    <Modal open tone="plain" size="sm" stack title={t('billing.add.title')} locked={counting} onClose={onClose}>
+      <ModalText>{t('billing.add.pickHint')}</ModalText>
       <div className={cardStyles.childrenPick}>
         <span>{t('billing.add.now', { kids: kids(current) })}</span>
         <div className={styles.stepper}>
@@ -155,14 +155,14 @@ export function AddChildrenDialog({ token, current, period, region, catalog, min
           </button>
         </div>
       </div>
-      <p className={styles.dialogText}>{t('billing.add.after', { kids: kids(current + add) })}</p>
+      <ModalText>{t('billing.add.after', { kids: kids(current + add) })}</ModalText>
       {extra && (
-        <p className={styles.dialogText}>
+        <ModalText>
           {t('billing.add.each', { price: formatPrice(extra.amount, extra.currency, lang), per: t(period === 'year' ? 'billing.paywall.perYear' : 'billing.paywall.perMonth') })}
-        </p>
+        </ModalText>
       )}
       {error && <p className={styles.error}>{error}</p>}
-      <div className={styles.dialogActions}>
+      <ModalActions>
         <button type="button" className={styles.secondary} disabled={counting} onClick={onClose}>
           {t('billing.dialog.cancel')}
         </button>
@@ -170,7 +170,7 @@ export function AddChildrenDialog({ token, current, period, region, catalog, min
           {counting && <Spinner label={t('billing.add.loading')} />}
           {t('billing.add.submit')}
         </button>
-      </div>
-    </Dialog>
+      </ModalActions>
+    </Modal>
   );
 }

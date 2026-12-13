@@ -16,6 +16,7 @@
     "./fonts.css": "./src/styles/fonts.css",
     "./logo.css": "./src/styles/logo.css",
     "./night-sky.css": "./src/styles/night-sky.css",
+    "./warm-button.css": "./src/styles/warm-button.css",
     "./space-loader.css": "./src/styles/space-loader.css",
     "./assets/*": "./assets/*"
   },

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Modal, ModalText, ModalActions } from '@/components/ui/Modal';
 import type { StripeAddressElement } from '@stripe/stripe-js';
 import { ApiError, billingApi, type BillingAddress, type BillingDetails } from '@/core/account/api/client';
 import { usePlan } from '@/core/account/billing/usePlan';
@@ -6,7 +7,6 @@ import { VeilWait } from '@/components/busy/VeilWait';
 import { Spinner } from '@/components/ui/Spinner';
 import { useLang, useT } from '@/core/translator';
 import { stripeModule } from './CheckoutStep';
-import { Dialog } from './Dialog';
 import { stripeAppearance, stripeOptions } from './stripeLook';
 import styles from './Paywall.module.css';
 
@@ -92,14 +92,14 @@ export function AddressDialog({ token, address, onClose, onDone }: {
 
   const loading = !ready && !error;
   return (
-    <Dialog title={t('billing.manage.addressTitle')} locked={saving} onClose={onClose}>
+    <Modal open tone="plain" size="sm" stack title={t('billing.manage.addressTitle')} locked={saving} onClose={onClose}>
       <form className={styles.cardForm} onSubmit={save}>
         {loading && <VeilWait label={t('billing.card.loading')} />}
         {/* Mounted out of sight until Stripe's field is ready, so the window shows one wait, not an empty box. */}
         <div ref={fieldRef} className={loading ? `${styles.stripeField} ${styles.fieldLoading}` : styles.stripeField} />
         {error && <p className={styles.error}>{error}</p>}
-        <p className={styles.dialogText}>{t('billing.manage.addressNote')}</p>
-        <div className={styles.dialogActions}>
+        <ModalText>{t('billing.manage.addressNote')}</ModalText>
+        <ModalActions>
           <button type="button" className={styles.secondary} disabled={saving} onClick={onClose}>
             {t('billing.dialog.cancel')}
           </button>
@@ -107,8 +107,8 @@ export function AddressDialog({ token, address, onClose, onDone }: {
             {saving && <Spinner />}
             {t('billing.manage.addressSave')}
           </button>
-        </div>
+        </ModalActions>
       </form>
-    </Dialog>
+    </Modal>
   );
 }

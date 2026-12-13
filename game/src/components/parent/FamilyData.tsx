@@ -1,10 +1,10 @@
 import { CONTACT_EMAIL } from '@pulsar/platform';
+import { Modal, ModalActions } from '@/components/ui/Modal';
 import { useState } from 'react';
 import { api } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
 import { usePlan } from '@/core/account/billing/usePlan';
 import { useLang, useT } from '@/core/translator';
-import { Dialog } from '@/components/paywall/Dialog';
 import { WithdrawDialog } from '@/components/paywall/WithdrawDialog';
 import pStyles from '@/components/paywall/Paywall.module.css';
 import { LegalLinks } from '@/components/legal/LegalLinks';
@@ -58,19 +58,19 @@ export function CabinetFooter() {
       {withdrawing && <WithdrawDialog onClose={() => setWithdrawing(false)} />}
       {/* Deleting is asked in a window over the page, never a line under the footer. */}
       {removal !== 'idle' && (
-        <Dialog title={t('parent.data.deleteTitle')} locked={removal === 'busy'} onClose={() => setRemoval('idle')}>
+        <Modal open tone="plain" size="sm" stack title={t('parent.data.deleteTitle')} locked={removal === 'busy'} onClose={() => setRemoval('idle')}>
           <p className={removal === 'failed' ? pStyles.error : pStyles.warn}>
             {removal === 'failed' ? t('parent.data.deleteFailed', { contact: CONTACT_EMAIL }) : t('parent.data.confirm', { email })}
           </p>
-          <div className={pStyles.dialogActions}>
+          <ModalActions>
             <button type="button" className={pStyles.primary} onClick={() => setRemoval('idle')} disabled={removal === 'busy'}>
               {t('parent.data.confirmNo')}
             </button>
             <button type="button" className={pStyles.danger} onClick={() => void remove()} disabled={removal === 'busy'}>
               {removal === 'busy' ? t('parent.data.deleting') : t('parent.data.confirmYes')}
             </button>
-          </div>
-        </Dialog>
+          </ModalActions>
+        </Modal>
       )}
     </footer>
   );

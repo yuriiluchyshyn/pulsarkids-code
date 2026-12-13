@@ -1,0 +1,84 @@
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+/* The picture: big, on top, clear of the ✕ in the corner. */
+.art {
+  width: min(62%, 240px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  margin-bottom: 2px;
+}
+
+.art > * {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.picture {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.55rem;
+  line-height: 1.2;
+  font-weight: 900;
+}
+
+.subtitle {
+  margin: -4px 0 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #fcc419;
+}
+
+.text {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--surface-ink) 80%, transparent);
+}
+
+.actions {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+/* «Не зараз»: a quiet word under the yellow button, still a full-size target for a finger. */
+.second {
+  min-height: 48px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--surface-ink) 62%, transparent);
+  background: none;
+}
+
+.never {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 0.98rem;
+  color: color-mix(in srgb, var(--surface-ink) 62%, transparent);
+  cursor: pointer;
+}
+
+.never input {
+  width: 24px;
+  height: 24px;
+  accent-color: #fcc419;
+}

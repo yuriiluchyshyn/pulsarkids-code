@@ -12,6 +12,7 @@
 import { linkOfQuery, sourceOfQuery } from '@pulsar/platform';
 import { readSource } from '@pulsar/platform/browser';
 import { siteApi } from './visitor.ts';
+import { wireModal, type SiteModal } from './modal.ts';
 
 const KEY = 'pulsar-sheets-unlocked-v1';
 /** An old device's mark of a tap on «create an account», which no longer unlocks by itself. */
@@ -59,6 +60,7 @@ function unlock(how: 'email'): void {
 }
 
 let dialog: HTMLDialogElement | null = null;
+let modal: SiteModal | null = null;
 let pending: (() => void) | null = null;
 
 /** Runs `action` at once on a device that left an address; otherwise asks first and runs it after. */
@@ -68,7 +70,7 @@ export function gated(action: () => void): void {
     return;
   }
   pending = action;
-  if (!dialog.open) dialog.showModal();
+  modal?.open();
   dialog.querySelector<HTMLInputElement>('input[type="email"]')?.focus();
 }
 
@@ -94,21 +96,17 @@ export function wireSheetGate(): void {
   const close = (): void => {
     pending = null;
     say(null);
-    box.close();
+    gate.close();
   };
+  const gate = wireModal(box, { onDismiss: close });
+  modal = gate;
   const done = (): void => {
-    box.close();
     const action = pending;
     pending = null;
-    // Let the window close before the browser's print window takes the screen.
-    if (action) setTimeout(action, 50);
+    gate.close();
+    // Let the window fade out before the browser's print window takes the screen.
+    if (action) setTimeout(action, 260);
   };
-
-  box.querySelector('[data-gate-close]')?.addEventListener('click', close);
-  box.addEventListener('cancel', (e) => {
-    e.preventDefault();
-    close();
-  });
 
   form?.addEventListener('submit', (e) => {
     e.preventDefault();

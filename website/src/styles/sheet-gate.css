@@ -1,23 +1,4 @@
 /* ---- the address asked before a worksheet is printed or saved (`scripts/sheet-gate.ts`) ---- */
-.sheet-gate {
-  width: min(100% - 24px, 460px);
-  max-height: calc(100dvh - 24px);
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: #2a1464;
-  color: var(--ink);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-  overscroll-behavior: contain;
-}
-.sheet-gate::backdrop {
-  background: rgba(5, 8, 20, 0.8);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-}
-.sheet-gate[open] {
-  animation: rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
 .sheet-gate-box {
   position: relative;
   display: flex;
@@ -26,28 +7,10 @@
   padding: 28px 24px 24px;
 }
 .sheet-gate-box h2 {
-  margin: 0;
-  padding-right: 32px;
-  font-size: 1.4rem;
+  padding-right: 48px;
 }
 .sheet-gate-box p {
   margin: 0;
-}
-.sheet-gate-close {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--ink);
-  font-size: 1.1rem;
-  cursor: pointer;
-}
-.sheet-gate-close:hover {
-  background: rgba(255, 255, 255, 0.1);
 }
 .sheet-gate-label {
   font-weight: 700;
@@ -172,6 +135,28 @@
   inset: 0;
   opacity: 0;
 }
+/* The Solar System of every wait, where the game's boot screen shows it (`game/index.html`, `#boot`). */
+.demo-burst-loader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  opacity: 0;
+}
+.demo-burst-loader-rise {
+  animation: demo-burst-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both;
+}
+@keyframes demo-burst-rise {
+  from {
+    opacity: 0;
+    transform: scale(0.55) rotate(-25deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 .demo-burst canvas {
   position: absolute;
   inset: 0;
@@ -179,7 +164,7 @@
   height: 100%;
 }
 /* Shown again after the stars gathered back: no second rise. */
-.sheet-gate.demo-reformed[open] {
+.modal.demo-reformed[open] {
   animation: none;
 }
 

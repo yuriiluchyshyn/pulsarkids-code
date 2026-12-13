@@ -8,8 +8,6 @@ import { api } from '@/core/account/api/client';
 import { CHILD_HANDOFF, useAuthStore } from '@/core/account/auth/useAuthStore';
 import type { Gender } from '@/core/child/store/useGameStore';
 import { AVATARS } from '@/core/child/avatars';
-import { firstGamePath } from '@/core/child/firstGame';
-import { gameOfPath } from '@/core/child/starterGame';
 import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
 import { forgetWantedGame } from '@/core/app/wantedGame';
 import { portalUrl } from '@/core/app/portal';
@@ -45,6 +43,19 @@ const SLIDE = {
 
 /** How the wizard was put away: «Налаштувати пізніше» (or Escape) on a step, «Залишитись у кабінеті» after it. */
 export type WizardExit = 'later' | 'stay';
+
+/** The new tab, while the child's session is asked for: the game's night sky and a word, not a blank white page. */
+function waitingTab(tab: Window, words: string): void {
+  try {
+    const doc = tab.document;
+    doc.title = words;
+    doc.body.style.cssText =
+      'margin:0;min-height:100vh;display:grid;place-items:center;font:700 18px system-ui,sans-serif;color:#f3f1ff;background:linear-gradient(170deg,#0b1026 0%,#2b1a52 55%,#0b1026 100%)';
+    doc.body.textContent = words;
+  } catch {
+    // A tab of another origin cannot be written to; it only waits a moment longer.
+  }
+}
 
 /**
  * The child's profile in three short steps over the parents' cabinet, and the bridge into the child's first game
@@ -132,26 +143,41 @@ export function ChildWizard({ open, onClose, onCreated }: {
     go(3);
   };
 
-  /** «Почати першу гру зараз»: the stars burst from the button while the child's session is asked for and the game opens. */
+  /** «Почати гру зараз»: the child's home (the planets to choose from, not a game chosen for them) in a new tab,
+   *  signed in as the new child, as «Відкрити гру дитини» does; the cabinet stays here with the child in it. The tab
+   *  is opened inside the tap itself (a browser allows it only there) and pointed at the game once the server has
+   *  given the child's session. A browser that refuses a new tab gets the old way: the sheet bursts into stars and
+   *  the game opens in this tab. */
+  const [launching, setLaunching] = useState(false);
   const launch = async (from: HTMLElement) => {
     const token = useAuthStore.getState().token;
-    if (!token || !childId || burst) return;
-    const box = from.getBoundingClientRect();
+    if (!token || !childId || burst || launching) return;
     setLaunchError(false);
-    setBurst({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
-    const shattered = new Promise((r) => setTimeout(r, LAUNCH_MOTION.shatterMs));
+    setLaunching(true);
+    const tab = window.open('', '_blank');
+    if (tab) waitingTab(tab, t('parent.wizard.launching'));
+    const box = from.getBoundingClientRect();
+    if (!tab) setBurst({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
+    const shattered = new Promise((r) => setTimeout(r, tab ? 0 : LAUNCH_MOTION.shatterMs));
     try {
       const session = await api.openChild(token, childId);
-      const path = firstGamePath(draft.birthYear, draft.birthMonth);
       forgetWantedGame();
-      track(AnalyticsEvent.FirstGameLaunch, { [AnalyticsParam.Game]: gameOfPath(path), [AnalyticsParam.Via]: 'wizard' });
-      const url = new URL(portalUrl('kid', path), window.location.origin).href + CHILD_HANDOFF + session.token;
-      // The page goes when the last shards fade (or when the session comes, if later): the sky is left, and the game
-      // opens on that same sky. The layer stays until then, so the cabinet is never seen in between.
+      track(AnalyticsEvent.FirstGameLaunch, { [AnalyticsParam.Via]: 'wizard' });
+      const url = new URL(portalUrl('kid', '/'), window.location.origin).href + CHILD_HANDOFF + session.token;
+      if (tab) {
+        tab.location.replace(url);
+        setLaunching(false);
+        close('stay');
+        return;
+      }
+      // This tab: the page goes when the last shards fade (or when the session comes, if later), so the cabinet is
+      // never seen in between.
       await shattered;
       window.location.assign(url);
     } catch {
+      tab?.close();
       setBurst(null);
+      setLaunching(false);
       setLaunchError(true);
     }
   };
@@ -407,13 +433,13 @@ export function ChildWizard({ open, onClose, onCreated }: {
       <div className={styles.actions}>
         <motion.button
           type="button"
-          className={styles.play}
+          className={`${styles.play} pulsar-warm`}
           whileTap={{ scale: 0.95 }}
           onClick={(e) => void launch(e.currentTarget)}
-          disabled={burst !== null}
+          disabled={burst !== null || launching}
         >
           {t('parent.wizard.play')}
-          <CheckIcon className={styles.playCheck} />
+          <CheckIcon className={`pulsar-warm-check ${styles.playCheck}`} />
         </motion.button>
         <button type="button" className={styles.quiet} onClick={() => close('stay')}>
           {t('parent.wizard.stay')}

@@ -1,9 +1,9 @@
     <!-- The window of the letter form (src/scripts/letter): only on the page of contacts — `renderGamesPage` puts this
          file in place of the LETTER mark of games.html (the owner, 2026-11-25: the form moved there from the main page). -->
-    <dialog class="letter-modal" id="letter-modal" aria-labelledby="letter-title">
-      <div class="letter-head">
+    <dialog class="modal modal-lg letter-modal" id="letter-modal" aria-labelledby="letter-title">
+      <div class="modal-head letter-head">
         <h2 id="letter-title">{{nav.write}}</h2>
-        <button class="letter-close" type="button" aria-label="{{letter.close}}">✕</button>
+        <button class="modal-close" type="button" data-modal-close aria-label="{{letter.close}}"><svg viewBox="0 0 24 24" width="46%" height="46%" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg></button>
       </div>
     <form class="letter" id="letter" data-api="__API_URL__/api/site/letters" novalidate>
       <fieldset>

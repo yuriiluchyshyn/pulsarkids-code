@@ -361,10 +361,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
-  width: 100%;
+  justify-content: center;
+  width: 94%;
+  min-height: 30px;
   margin-top: auto;
-  padding: 4px 4px 6px;
+  padding: 3px 4px;
   border-radius: 12px;
   background: rgba(45, 212, 191, 0.18);
   box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.25);
@@ -375,12 +376,6 @@
   height: 22px;
   color: #5eead4;
   filter: drop-shadow(0 0 4px rgba(94, 234, 212, 0.7));
-}
-
-.itemBuiltPrice {
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 900;
 }
 
 /* Affordable right now: the card glows gold. */
@@ -502,17 +497,29 @@
   margin-left: auto;
 }
 
+/* The same drawn ✕ in a circle as every window's (`Modal`). */
 .barClose {
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
-  border: none;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--surface-ink) 10%, transparent);
+  background: color-mix(in srgb, var(--ring) 30%, #120c35);
+  border: 1.5px solid color-mix(in srgb, var(--ring) 70%, transparent);
   color: inherit;
-  font-size: 1.1rem;
   cursor: pointer;
 }
 
+/* The close button in the window's top corner; the words keep clear of it. */
+.barCloseTop {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.barCloseTop ~ .sheetText {
+  padding-right: 44px;
+}
 
 /* ---- The solar system: eight planets on an orbit, and the Sun ---- */
 .system {
@@ -626,6 +633,11 @@
   list-style: none;
 }
 
+/* Every chip as tall as the tallest one in the row (a name on two lines must not make one taller). */
+.needsList > li {
+  display: flex;
+}
+
 /* A picture and a number — the words are for those who already read. */
 .needChip {
   display: flex;
@@ -633,6 +645,7 @@
   align-items: center;
   gap: 2px;
   width: 100%;
+  height: 100%;
   min-height: 72px;
   padding: 8px 2px;
   border: 2px solid color-mix(in srgb, var(--surface-ink) 10%, transparent);
@@ -702,7 +715,6 @@
   box-shadow: 0 0 14px rgba(167, 139, 250, 0.55), var(--shadow-sm);
 }
 
-.itemBuiltPrice img,
 .itemLocked img,
 .buy img {
   filter: drop-shadow(0 0 4px rgba(253, 224, 71, 0.9));
@@ -710,14 +722,12 @@
 
 /* The star stands on the number's middle line (its glow wrapper is a block of its own size). */
 .itemPrice > :last-child,
-.itemLocked > :last-child,
-.itemBuiltPrice > :last-child {
+.itemLocked > :last-child {
   display: block;
   line-height: 0;
 }
 
-.itemLocked,
-.itemBuiltPrice {
+.itemLocked {
   display: inline-flex;
   align-items: center;
   justify-content: center;

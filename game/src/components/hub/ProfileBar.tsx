@@ -11,6 +11,9 @@ import { useSound } from '@/core/audio/useSound';
 import { keysOf } from '@/core/child/world/games';
 import { PLANET_COUNT, residentCount } from '@/core/child/world/world';
 import { useNavigate } from 'react-router-dom';
+import { TimeBar } from '@/components/layout/TimeBar';
+import { useChildClock } from '@/components/layout/TimeHeader';
+import { useTimeBudget } from '@/core/child/time/screenTime';
 import { ChildDrawer } from './ChildDrawer';
 import styles from './ProfileBar.module.css';
 
@@ -18,7 +21,8 @@ import styles from './ProfileBar.module.css';
  * The hub's top (`docs/architecture/hub-scene.md`): one pill with the child's avatar on a medal (tap → profile + goals drawer),
  * the keys of knowledge (→ the stations of «Мій світ», where keys open them), the artifacts (→ «Мій світ», where
  * they buy buildings) and the residents who came to live there (→ «Мій світ»); the greeting under it (in the middle on a
- * tablet). On the right — the way into «Мій світ». Settings are in the avatar's drawer.
+ * tablet). Under the counts, as wide as they are, the play-time bar. On the right — the way into «Мій світ». Settings
+ * are in the avatar's drawer.
  */
 export function ProfileBar() {
   const t = useT();
@@ -37,6 +41,10 @@ export function ProfileBar() {
   const theme = useActiveTheme();
   const showText = useShowText();
   const { play } = useSound();
+
+  // The play-time bar lies under the counts, as wide as they are (on other screens it is the strip at the top).
+  const clock = useChildClock();
+  const { fuelPct, inCooldown } = useTimeBudget();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const navigate = useNavigate();
@@ -70,6 +78,7 @@ export function ProfileBar() {
           </span>
         </motion.button>
 
+        <div className={styles.side}>
         <div className={styles.counts}>
           {/* Keys of knowledge — what opens the stations of «Мій світ». */}
           <motion.button className={styles.count} whileTap={{ scale: 0.9 }} onClick={openStations} aria-label={t('hub.profile.keys', { count: keys })} data-tip="keys">
@@ -104,6 +113,12 @@ export function ProfileBar() {
               <span className={styles.countValue}>{residents}</span>
             </span>
           </motion.button>
+        </div>
+        {clock && (
+          <div className={styles.time} aria-label={t('time.label')} data-tip="time">
+            <TimeBar pct={fuelPct} resting={inCooldown} />
+          </div>
+        )}
         </div>
       </div>
 

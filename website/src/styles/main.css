@@ -1,6 +1,7 @@
-/* The public site's own look. Only the typefaces and the colours of the night sky are shared with the game (`@pulsar/ui`). */
+/* The public site's own look. Shared with the game (`@pulsar/ui`): the typefaces, the colours of the night sky, the logo and the warm button. */
 @import '@pulsar/ui/fonts.css';
 @import '@pulsar/ui/night-sky.css';
+@import '@pulsar/ui/warm-button.css';
 @import '@pulsar/ui/logo.css';
 @import '@pulsar/ui/space-loader.css';
 @import './tokens.css';
@@ -14,6 +15,7 @@
 @import './showcase.css';
 @import './langs.css';
 @import './menu.css';
+@import './modal.css';
 @import './letter.css';
 @import './legal.css';
 @import './games.css';

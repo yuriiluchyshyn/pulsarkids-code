@@ -1,7 +1,9 @@
 /* The admin panel is a tool for adults with one look of its own — light, white cards, a calm blue —
-   whichever kids' theme was last active. Every colour of it is a variable of this block. */
+   whichever kids' theme was last active. Every colour of it is a variable of this block (`.palette` carries it to a
+   window, which is portalled out of `.shell`). */
 .shell,
-.gatePage {
+.gatePage,
+.palette {
   --bg-1: #f3f6fa;
   --bg-2: #f9fbfd;
   --side: #fff;

@@ -27,7 +27,7 @@ interface Grain {
   twinkle: number;
 }
 /**
- * «Почати першу гру зараз»: the game's night sky covers the cabinet, and the wizard's sheet crumbles into star sand —
+ * «Почати гру зараз»: the game's night sky covers the cabinet, and the wizard's sheet crumbles into star sand —
  * from the button outward a soft front eats the sheet (a CSS mask on the sheet itself), and where it passes the
  * sheet turns into thousands of tiny stars in its own colours that drift off and fade (one canvas), over
  * `LAUNCH_MOTION.shatterMs` — the time the game's page has to load. The layer stays until the page goes

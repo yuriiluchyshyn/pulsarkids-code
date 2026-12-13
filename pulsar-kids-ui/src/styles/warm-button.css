@@ -1,0 +1,83 @@
+/* The one warm button of Pulsar Kids — «buy», «start the demo», «continue with the plan» — the same on the site and in
+   the game: sun to amber, dark words, a slow swell and a halo that brightens with it (`scale` and `opacity` only).
+   The game puts `.pulsar-warm` on its button; the site's `.btn-try` (website/src/styles/buttons.css) is the same button.
+   Every one ends with the green tick (`CHECK_MARK` of `@pulsar/ui/icons`: the game's `CheckIcon`, the site's
+   `.btn-check`). Height, padding and font stay with the page that places it. */
+.pulsar-warm,
+.btn-try {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: linear-gradient(135deg, var(--pulsar-sun, #fde047), #ffb347);
+  color: var(--pulsar-sky-1, #120d2e);
+  box-shadow: 0 0 28px rgba(253, 224, 71, 0.4);
+  animation: pulsar-warm-breathe 2.2s ease-in-out infinite;
+}
+
+/* The words and the tick in one line, in the middle. */
+.pulsar-warm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* The tick: a bold green check with a soft green glow — «it's safe, go» on the yellow. */
+.pulsar-warm-check {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  filter: drop-shadow(0 2px 4px rgba(5, 150, 105, 0.45));
+}
+
+/* Its halo, brightening as it swells. */
+.pulsar-warm::before,
+.btn-try::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 0 34px 10px rgba(253, 224, 71, 0.55);
+  opacity: 0.25;
+  animation: pulsar-warm-halo 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .pulsar-warm:hover:not(:disabled),
+  .btn-try:hover {
+    box-shadow: 0 0 38px rgba(253, 224, 71, 0.6);
+  }
+}
+
+/* Waiting or not ready: it rests. */
+.pulsar-warm:disabled,
+.pulsar-warm:disabled::before,
+.btn-try:disabled,
+.btn-try:disabled::before,
+.pulsar-warm[aria-busy='true'],
+.pulsar-warm[aria-busy='true']::before {
+  animation: none;
+}
+
+@keyframes pulsar-warm-breathe {
+  50% {
+    scale: 1.04;
+  }
+}
+
+@keyframes pulsar-warm-halo {
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulsar-warm,
+  .pulsar-warm::before,
+  .btn-try,
+  .btn-try::before {
+    animation: none;
+  }
+}

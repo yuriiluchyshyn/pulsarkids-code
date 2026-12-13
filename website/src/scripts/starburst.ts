@@ -8,8 +8,12 @@
  *  - `warp()` — the account is ready: every star streaks away from the middle, the sky is left empty, and the page
  *    leaves for the game, whose first frame is that same sky;
  *  - `gather()` — something went wrong: the stars fly back into the window's shape, and the window is shown again.
+ * The Solar System of every wait (`@pulsar/ui/space-loader`) rises in the middle as the stars fly apart and turns
+ * there while they hang, through the warp, to the game's boot screen, which shows it in the same place.
  * With `prefers-reduced-motion` there are no pieces: the sky only fades in and out.
  */
+
+import { spaceLoaderHtml } from '@pulsar/ui/space-loader';
 
 /** The game's boot sky (`game/index.html`, `#boot`): the last frame here is the first frame there. */
 const SKY =
@@ -91,7 +95,7 @@ function sparkle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number,
 }
 
 /** The layer over the page: the window's own backdrop first, the game's sky fading in over it, the canvas on top. */
-function layer(label: string): { root: HTMLElement; sky: HTMLElement; canvas: HTMLCanvasElement } {
+function layer(label: string): { root: HTMLElement; sky: HTMLElement; loader: HTMLElement; canvas: HTMLCanvasElement } {
   const root = document.createElement('div');
   root.className = 'demo-burst';
   root.setAttribute('role', 'status');
@@ -99,10 +103,17 @@ function layer(label: string): { root: HTMLElement; sky: HTMLElement; canvas: HT
   const sky = document.createElement('div');
   sky.className = 'demo-burst-sky';
   sky.style.background = SKY;
+  // The root already says what is happening; the scene is only seen.
+  const loader = document.createElement('div');
+  loader.className = 'demo-burst-loader';
+  loader.setAttribute('aria-hidden', 'true');
+  loader.innerHTML = spaceLoaderHtml(undefined, 'big');
+  loader.firstElementChild?.removeAttribute('role');
+  loader.firstElementChild?.removeAttribute('aria-live');
   const canvas = document.createElement('canvas');
-  root.append(sky, canvas);
+  root.append(sky, loader, canvas);
   document.body.append(root);
-  return { root, sky, canvas };
+  return { root, sky, loader, canvas };
 }
 
 /** The colours of the window's parts, by where a piece of it lies. */
@@ -125,17 +136,22 @@ export function burst(dialog: HTMLDialogElement, label: string): Burst {
   const box = dialog.getBoundingClientRect();
   const colours = painter(dialog);
   const button = dialog.querySelector<HTMLElement>('[data-demo-submit]')?.getBoundingClientRect() ?? box;
-  const { root, sky, canvas } = layer(label);
+  const { root, sky, loader, canvas } = layer(label);
   dialog.close();
 
   if (reduced) {
     sky.style.transition = 'opacity 0.4s ease';
-    requestAnimationFrame(() => (sky.style.opacity = '1'));
+    loader.style.transition = 'opacity 0.4s ease';
+    requestAnimationFrame(() => {
+      sky.style.opacity = '1';
+      loader.style.opacity = '1';
+    });
     return {
       settled: wait(400),
       warp: () => wait(150),
       gather: () => {
         sky.style.opacity = '0';
+        loader.style.opacity = '0';
         return wait(300).then(() => root.remove());
       },
       dispose: () => root.remove(),
@@ -277,6 +293,8 @@ export function burst(dialog: HTMLDialogElement, label: string): Burst {
 
   // The dark of the window's backdrop turns into the game's sky while the window breaks.
   sky.style.transition = `opacity ${SCATTER_MS}ms ease`;
+  // The loader rises among the flying pieces and is whole by the time they are stars.
+  loader.classList.add('demo-burst-loader-rise');
   requestAnimationFrame(() => (sky.style.opacity = '1'));
 
   const dispose = (): void => {
@@ -292,6 +310,12 @@ export function burst(dialog: HTMLDialogElement, label: string): Burst {
       new Promise<void>((done) => {
         sky.style.transition = `opacity ${GATHER_MS}ms ease`;
         sky.style.opacity = '0';
+        // Off the rise's held last frame first, so the fade can take it.
+        loader.classList.remove('demo-burst-loader-rise');
+        loader.style.opacity = '1';
+        void loader.offsetWidth;
+        loader.style.transition = `opacity ${GATHER_MS / 2}ms ease`;
+        loader.style.opacity = '0';
         mode = {
           kind: 'gather',
           start: performance.now(),

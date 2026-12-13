@@ -22,11 +22,11 @@ const signedUp = async (page: Page, base: string): Promise<void> => {
   await new ParentLoginPage(page).signUp(`layout-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`);
 };
 
-/** The form of a new child in a fresh account («Додати дитину»). */
+/** The child wizard's first step in a fresh account («Додати дитину»). */
 const childForm = async (page: Page, base: string): Promise<void> => {
   await signedUp(page, base);
   await page.getByRole('button', { name: 'Додати дитину' }).click();
-  await expect(page.getByRole('button', { name: 'Створити профіль' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Створімо профіль дитини' })).toBeVisible();
 };
 
 const pick = async (page: Page, field: string, option: string | RegExp): Promise<void> => {
@@ -34,21 +34,36 @@ const pick = async (page: Page, field: string, option: string | RegExp): Promise
   await page.getByRole('option', { name: option }).first().click();
 };
 
-/** The cabinet with one child: every settings group of the child is on the page. */
+/** The cabinet with one child, made through the wizard's three steps: every settings group of the child is on the page. */
 const withChild = async (page: Page, base: string): Promise<void> => {
   await childForm(page, base);
-  await page.getByRole('textbox', { name: "Ім'я дитини" }).fill('Оля');
-  await page.getByRole('textbox', { name: 'Унікальний нік' }).fill(`olia${Date.now().toString(36)}`);
-  await page.getByRole('textbox', { name: 'PIN дитини' }).fill('1234');
-  const country = page.getByRole('combobox', { name: 'Країна' });
-  if ((await country.count()) && !(await country.textContent())?.includes('Україна')) await pick(page, 'Країна', 'Україна');
-  await pick(page, 'Місяць народження', /травень/i);
-  await pick(page, 'Рік народження', '2020');
-  await page.getByRole('button', { name: 'Дівчинка' }).click();
-  await page.getByRole('button', { name: 'Створити профіль' }).click();
-  // The button turns into «saving…» while the server answers, and the window then fades out:
-  // wait for the form itself to be gone, or it is scanned half-transparent (low contrast).
-  await expect(page.getByPlaceholder('напр. Марко')).toHaveCount(0, { timeout: 20_000 });
+  const wizard = page.getByRole('dialog');
+  // The steps slide sideways: while one leaves, two «Далі» stand in the window — wait for the old one to go.
+  const next = async (): Promise<void> => {
+    const button = wizard.getByRole('button', { name: 'Далі' });
+    await expect(button).toHaveCount(1);
+    await button.click();
+  };
+  // Step 1: name, country, gender.
+  await wizard.getByRole('textbox', { name: "Ім'я дитини" }).fill('Оля');
+  const country = wizard.getByRole('combobox', { name: 'Країна' });
+  if (!(await country.textContent())?.includes('Україна')) await pick(page, 'Країна', 'Україна');
+  await wizard.getByRole('radio', { name: 'Дівчинка' }).click();
+  await next();
+  // Step 2: year, month, hero.
+  await expect(wizard.getByRole('radiogroup', { name: 'Стать дитини' })).toHaveCount(0);
+  await wizard.getByRole('radiogroup', { name: 'Рік народження' }).getByRole('radio', { name: '2020' }).click();
+  await wizard.getByRole('radiogroup', { name: 'Місяць народження' }).getByRole('radio', { name: /трав/i }).click();
+  await wizard.getByRole('radio', { name: 'Герой 1' }).click();
+  await next();
+  // Step 3: nickname and PIN.
+  await wizard.getByRole('textbox', { name: 'Унікальний нікнейм' }).fill(`olia${Date.now().toString(36)}`);
+  await wizard.getByRole('textbox', { name: 'PIN-код для входу' }).fill('1234');
+  await expect(wizard.getByRole('button', { name: 'Далі' })).toHaveCount(0);
+  await wizard.getByRole('button', { name: 'Створити профіль' }).click();
+  // «Готово!» — back to the cabinet; wait for the window to be gone, or it is scanned half-transparent (low contrast).
+  await page.getByRole('button', { name: 'Залишитись у кабінеті батьків' }).click({ timeout: 20_000 });
+  await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 20_000 });
 };
 
 export const LAYOUT_PAGES: LayoutPage[] = [
