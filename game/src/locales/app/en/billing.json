@@ -427,20 +427,13 @@
     "upsell": {
       "limitFree": "You've reached the limit of the free plan!",
       "limit": "You've reached the limit of the “{name}” plan!",
-      "inPlan": "This is part of the “{paid}” plan",
-      "title": {
-        "plan": "Move to the “{paid}” plan to learn without limits",
-        "children": "Move to the “{paid}” plan to add another child",
-        "goals": "Move to the “{paid}” plan to set family goals for your children",
-        "time": "Move to the “{paid}” plan to set screen time yourself",
-        "progress": "Move to the “{paid}” plan to see your child's progress",
-        "level": "Move to the “{paid}” plan to choose each game's starting level"
-      },
-      "then": "then {price}",
+      "headline": "Switch to the {paid} plan",
+      "thenWord": "then",
+      "orWord": "or",
+      "short": { "year": "/yr", "month": "/mo" },
       "cancel": "Cancel anytime",
       "tryFree": "Try “{paid}” free",
       "move": "Move to “{paid}”",
-      "noteTrial": "No risk • {days} • The first charge only after the trial",
       "note": "You'll see the amount due before you confirm",
       "seat": {
         "badge": "Every place in the plan is taken: {kids}",

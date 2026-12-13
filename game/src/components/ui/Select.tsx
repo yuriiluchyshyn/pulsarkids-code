@@ -135,8 +135,10 @@ export function Select<T extends string | number>({ value, options, label, onCha
       </button>
       {open &&
         place &&
+        // `modal-layer`: drawn outside the window it opens in, the list must not be paused with the page under an
+        // open window (`styles/global.css`), or its entrance stops at the first, transparent frame.
         createPortal(
-          <ul ref={list} id={id} role="listbox" aria-label={label} className={styles.list} style={{ left: place.left, width: place.width, top: place.top, bottom: place.bottom, maxHeight: place.max }}>
+          <ul ref={list} id={id} role="listbox" aria-label={label} className={cn(styles.list, 'modal-layer')} style={{ left: place.left, width: place.width, top: place.top, bottom: place.bottom, maxHeight: place.max }}>
             {options.map((o, i) => (
               <li
                 key={o.value}

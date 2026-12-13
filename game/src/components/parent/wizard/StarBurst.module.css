@@ -1,4 +1,4 @@
-/* The launch of «Почати першу гру зараз» (`StarBurst.tsx`): above every sheet, below nothing. Timings come from
+/* The launch of «Почати гру зараз» (`StarBurst.tsx`): above every sheet, below nothing. Timings come from
    `launchMotion.ts` as `--shatter-ms`, `--sky-in-ms`, `--star-ms`. */
 .layer {
   position: fixed;

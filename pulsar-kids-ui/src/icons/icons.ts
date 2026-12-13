@@ -48,6 +48,12 @@ export const CHECK_MARK = {
   strokeWidth: 4,
 } as const;
 
+/** The tick as markup, for the site's warm buttons built in code (`id` — the gradient's, unique on the page). */
+export function checkMarkSvg(id: string, className = 'btn-check'): string {
+  const c = CHECK_MARK;
+  return `<svg class="${className}" viewBox="${c.viewBox}" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="2" y1="22" x2="23" y2="1"><stop offset="0" stop-color="${c.from}"/><stop offset="1" stop-color="${c.to}"/></linearGradient></defs><path d="${c.path}" fill="none" stroke="url(#${id})" stroke-width="${c.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
 /**
  * «Parents»: a grown-up and a child side by side — round heads, chunky
  * shoulders — and a little heart above the child, as on the parents' home

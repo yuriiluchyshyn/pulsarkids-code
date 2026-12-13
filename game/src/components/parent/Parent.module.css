@@ -145,12 +145,20 @@
   color: var(--text-soft);
 }
 
-.pinClear {
-  margin-top: 6px;
-  min-height: 44px;
-  font-weight: 700;
-  color: var(--text-soft);
-  text-decoration: underline;
+/* The PIN field and its bin/key button side by side. */
+.pinRow {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.pinRow .textInput {
+  flex: 1;
+  min-width: 0;
+}
+
+.removeBtnOn {
+  background: color-mix(in srgb, var(--ring) 40%, transparent);
 }
 
 .inline {

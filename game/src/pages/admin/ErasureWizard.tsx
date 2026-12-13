@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { adminApi, type ErasureItem, type ErasureStepId, type ErasureStepView } from '@/core/account/api/client';
+import { Modal } from '@/components/ui/Modal';
 import { errorText } from './shared';
 import admin from './Admin.module.css';
 import styles from './ErasureWizard.module.css';
@@ -238,14 +239,7 @@ export function ErasureWizard({ adminKey, parentId, email, onClose }: { adminKey
   const firstLeft = ORDER.find((id) => id !== 'account' && views[id] && views[id]?.status !== 'done');
 
   return (
-    <div className={styles.backdrop} role="dialog" aria-modal="true" aria-labelledby="erasure-title">
-      <div className={styles.dialog}>
-        <header className={styles.head}>
-          <h2 id="erasure-title">🗑️ Видалення акаунта</h2>
-          <button type="button" className={admin.btn} onClick={() => onClose(gone)} disabled={busy} aria-label="Закрити">
-            ✕
-          </button>
-        </header>
+    <Modal open onClose={() => onClose(gone)} locked={busy} keepOnOutside tone="admin" size="lg" layerClassName={admin.palette} title="Видалення акаунта" icon="🗑️">
         <p className={styles.lead}>
           <strong>{email}</strong> · #{parentId}. Кожен крок перевіряється наживо в Stripe, Auth0 і нашій базі. Крок можна виконати окремо, повторити після
           помилки або зробити вручну в Stripe/Auth0 і натиснути «Перевірити ще раз». Залишаються тільки оплачені рахунки (податковий закон) і листи із
@@ -368,7 +362,6 @@ export function ErasureWizard({ adminKey, parentId, email, onClose }: { adminKey
             </button>
           </div>
         )}
-      </div>
-    </div>
+    </Modal>
   );
 }

@@ -568,25 +568,35 @@ export function ParentDashboard() {
         <div>
         <label className={styles.fieldLabel}>
           {t('parent.profile.pin')} <InfoTip text={t('parent.profile.pinHint')} />
-          <span className={styles.labelNote}> · {profile.clearPin ? t('parent.profile.pinOff') : profile.hasPin ? t('parent.profile.pinSet') : t('parent.profile.pinNone')}</span>
         </label>
-        <input
-          className={styles.textInput}
-          value={profile.pin}
-          inputMode="numeric"
-          maxLength={4}
-          placeholder={profile.hasPin && !profile.clearPin ? t('parent.profile.pinNew') : t('parent.profile.pinPlaceholder')}
-          autoComplete="off"
-          onChange={(e) => setProfile({ pin: e.target.value.replace(/\D/g, '').slice(0, 4) })}
-          aria-label={t('parent.profile.pinLabel')}
-        />
+        {/* The field and its one button on one line, as high as the fields beside it: the bin marks the PIN to be removed, the key keeps it. */}
+        <div className={styles.pinRow}>
+          <input
+            className={styles.textInput}
+            value={profile.pin}
+            inputMode="numeric"
+            maxLength={4}
+            placeholder={profile.clearPin ? t('parent.profile.pinOff') : profile.hasPin ? t('parent.profile.pinNew') : t('parent.profile.pinPlaceholder')}
+            autoComplete="off"
+            disabled={profile.clearPin}
+            onChange={(e) => setProfile({ pin: e.target.value.replace(/\D/g, '').slice(0, 4) })}
+            aria-label={t('parent.profile.pinLabel')}
+          />
+          {profile.hasPin && (
+            <button
+              type="button"
+              className={cn(styles.removeBtn, profile.clearPin && styles.removeBtnOn)}
+              onClick={() => setProfile({ pin: '', clearPin: !profile.clearPin })}
+              aria-pressed={profile.clearPin}
+              aria-label={profile.clearPin ? t('parent.profile.pinKeep') : t('parent.profile.pinClear')}
+              title={profile.clearPin ? t('parent.profile.pinKeep') : t('parent.profile.pinClear')}
+            >
+              <FeatureIcon id={profile.clearPin ? 'key' : 'trash'} />
+            </button>
+          )}
+        </div>
         {/* A new PIN is four digits: fewer is said at once (the server would keep the old one). */}
         {profile.pin.length > 0 && profile.pin.length < 4 && <p className={styles.hint}>{t('cm.pinBad')}</p>}
-        {profile.hasPin && (
-          <button type="button" className={styles.pinClear} onClick={() => setProfile({ pin: '', clearPin: !profile.clearPin })}>
-            {profile.clearPin ? t('parent.profile.pinKeep') : t('parent.profile.pinClear')}
-          </button>
-        )}
         </div>
 
         <div>
@@ -853,7 +863,7 @@ export function ParentDashboard() {
             {t('parent.audio.open')}
           </CabinetButton>
         </div>
-        <Modal open={audioOpen} onClose={() => setAudioOpen(false)} title={t('page.audio')} icon={<FeatureIcon id="voice" />} wide compact>
+        <Modal open={audioOpen} onClose={() => setAudioOpen(false)} title={t('page.audio')} icon={<FeatureIcon id="voice" />} size="lg" tone="plain">
           <AudioSettings />
         </Modal>
         </div>

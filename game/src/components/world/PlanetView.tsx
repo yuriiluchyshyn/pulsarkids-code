@@ -3,6 +3,7 @@ import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { CloseIcon } from '@/components/ui/Modal';
 import { useSound } from '@/core/audio/useSound';
 import { useGameLang, useT, type T } from '@/core/translator';
 import { useTell } from './useTell';
@@ -602,7 +603,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
               }}
               aria-label={t('common.close')}
             >
-              ✕
+              <CloseIcon />
             </button>
           </motion.div>
         )}
@@ -629,7 +630,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
               }}
               aria-label={t('common.close')}
             >
-              ✕
+              <CloseIcon />
             </button>
             <ul className={styles.needsList}>
               {needChips.map((row) => (
@@ -700,6 +701,19 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
             // Tap the bar to hear it again.
             onClick={() => tell(describe(selected))}
           >
+            {/* Closed from its top corner, as every window is; a thing not affordable yet is only told about — no button. */}
+            <button
+              type="button"
+              className={cn(styles.barClose, styles.barCloseTop)}
+              onClick={(e) => {
+                e.stopPropagation();
+                voice.stop();
+                deselect();
+              }}
+              aria-label={t('common.close')}
+            >
+              <CloseIcon />
+            </button>
             <ThingArt id={selected.item.id} shape={selected.item.shape} planet={selected.item.planet} className={styles.sheetEmoji} />
             <div className={styles.sheetText}>
               <strong>{selected.item.name}</strong>
@@ -709,13 +723,7 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
                 {selected.status === 'saving' && t('world.bar.saving', { cost: selected.item.cost, artifact: theme.artifact.emoji, balance, missing: selected.missing })}
                 {selected.status === 'affordable' && t('world.bar.affordable', { cost: selected.item.cost, artifact: theme.artifact.emoji })}
               </span>
-              {/* Not enough yet: how the rest is earned — a price alone does not say. */}
-              {selected.status === 'saving' && (
-                <span className={styles.tradeoff}>
-                  {t('world.bar.earn', { artifact: theme.artifact.emoji })}
-                  {selected.item.id === SPACEPORT_ID && ` ${t('world.item.portNote')}`}
-                </span>
-              )}
+              {selected.status === 'saving' && selected.item.id === SPACEPORT_ID && <span className={styles.tradeoff}>{t('world.item.portNote')}</span>}
               {/* The choice, spelled out: build now, or keep saving for a goal. */}
               {selected.status === 'affordable' && nextGoal && (
                 <span className={styles.tradeoff}>
@@ -734,18 +742,13 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
                 </span>
               )}
             </div>
+            {(selected.status === 'affordable' || selected.status === 'owned') && (
             <div className={styles.barActions} onClick={(e) => e.stopPropagation()}>
               {selected.status === 'affordable' && (
                 <motion.button type="button" className={styles.buy} whileTap={{ scale: 0.93 }} onClick={() => build(selected)}>
                   <FeatureIcon id="build" className={styles.buyIcon} /> {showText ? t('world.bar.build') : ''} {selected.item.cost} <ArtifactIcon artifact={theme.artifact} />
                   {showText && <SpeakButton text={t('world.bar.build')} />}
                 </motion.button>
-              )}
-              {selected.status === 'saving' && (
-                <button type="button" className={styles.buy} onClick={() => navigate('/')}>
-                  <FeatureIcon id="gamepad" className={styles.buyIcon} /> {showText ? t('world.bar.play') : ''} <ArtifactIcon artifact={theme.artifact} />
-                  {showText && <SpeakButton text={t('world.bar.play')} />}
-                </button>
               )}
               {selected.status === 'owned' &&
                 (selling === selected.item.id ? (
@@ -770,18 +773,8 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
                     <SpeakButton text={`${t('world.bar.sellFor')} ${sellPrice(selected.item.id, world.planet)}`} />
                   </button>
                 ))}
-              <button
-                type="button"
-                className={styles.barClose}
-                onClick={() => {
-                  voice.stop();
-                  deselect();
-                }}
-                aria-label={t('common.close')}
-              >
-                ✕
-              </button>
             </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
@@ -828,13 +821,10 @@ export function PlanetView({ world, onPlanet }: PlanetViewProps) {
                       {showText && <span className={styles.itemName}>{state.item.name}</span>}
                       {state.status === 'owned' ? (
                         <span className={styles.itemBuilt}>
-                          {/* Bought: a tick, no words — the teal card says it too. */}
+                          {/* Bought: a tick only, no words and no price — the teal card says it too. */}
                           <svg className={styles.itemBuiltTick} viewBox="0 0 24 24" aria-label={t('world.shelf.built')} role="img">
                             <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
-                          <span className={styles.itemBuiltPrice}>
-                            {state.item.cost} <ArtifactIcon artifact={theme.artifact} />
-                          </span>
                         </span>
                       ) : shut ? (
                         <span className={styles.itemLocked}>

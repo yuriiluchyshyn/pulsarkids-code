@@ -72,7 +72,7 @@ export function AccountSettingsModal({
   };
 
   return (
-    <Modal open={open} onClose={onClose} title={t('parent.account.settings')} icon={<FeatureIcon id="settings" />} compact>
+    <Modal open={open} onClose={onClose} title={t('parent.account.settings')} icon={<FeatureIcon id="settings" />} tone="plain">
       <div className="stack">
         {/* ---- Quick access: the cabinet and the child's game on the home screen ---- */}
         <div className={styles.group}>

@@ -14,6 +14,7 @@
   },
   "app": {
     "loading": "Wczytujemy twoją przygodę",
+    "turnUpright": "Obróć telefon pionowo i gramy dalej!",
     "loadFailed": "Ups!",
     "loadFailedHint": "Spróbuj później.",
     "gameBusy": "Ktoś już gra w tę grę na innym urządzeniu. Tutaj nie można jej zacząć.",
@@ -634,14 +635,12 @@
       "locked": "To największe marzenie! Najpierw zbuduj wszystkie inne budowle i kosmodrom.",
       "saving": "Kosztuje {cost} {artifact} · masz {balance} · zbierz jeszcze {missing} {artifact}",
       "affordable": "Wymienić {cost} {artifact}?",
-      "earn": "{artifact} dostaje się za każde wykonane zadanie w każdej grze.",
       "goal": "Albo zbieraj dalej na „{reward}”:",
       "goalEnough": "na cel wystarczy także po zakupie",
       "goalShortAfter": "po zakupie zabraknie {n}",
       "goalShort": "teraz brakuje {now}, po zakupie — {after}",
       "sellNote": "Wróci {back} {artifact}, a nie {cost} — to mniej, niż kosztowało.",
       "build": "Zbuduj",
-      "play": "Graj i zbieraj",
       "sellYes": "Tak, sprzedaj",
       "sellNo": "Zostaw",
       "sellFor": "Sprzedaj za"
@@ -672,6 +671,11 @@
       "message": "Nasze sportowe auto przejechało wspaniały dystans i pora, żeby odpoczęło! Czas pobiegać po pokoju albo napić się pysznego soku. Wróć za jakiś czas — bak znów będzie pełny!"
     },
     "galaxy": {
+      "restTitle": "Rakieta przycumowała do stacji!",
+      "day": {
+        "title": "Rakieta tankuje paliwo!",
+        "message": "Rakieta wylądowała, żeby zatankować. A ty pobiegaj i poskacz trochę! Wróć za jakiś czas — i polecimy dalej!"
+      },
       "title": "Bajka: Lądowanie na stacji!",
       "message": "Rakieta łagodnie przycumowała do stacji i zapaliła nocną lampkę. Odpocznij chwilę. Wróć za jakiś czas — i polecimy dalej!"
     },
@@ -683,8 +687,8 @@
       "title": "Bajka: Czas na odpoczynek!",
       "message": "{mascot} ma za sobą dziś mnóstwo świetnej pracy i idzie odpocząć. Czas pobiegać po pokoju albo napić się wody. Wróć za jakiś czas!"
     },
-    "playOn": "Gramy dalej!",
-    "goRest": "Idę odpocząć"
+    "goRest": "Idę odpocząć",
+    "wantMore": "Chcę jeszcze grać"
   },
   "tpl": {
     "clock": "Zegar",
@@ -823,7 +827,7 @@
   "quick": {
     "kid": {
       "title": "Dodamy grę na twój ekran?",
-      "text": "Wtedy zawsze będzie pod ręką: jedno dotknięcie i gramy! Nie trzeba będzie jej szukać.",
+      "short": "Jedno dotknięcie — i od razu jesteśmy w kosmosie!",
       "stepsSay": "Poproś dorosłego o pomoc — to bardzo szybkie!",
       "added": "Hura! Gra jest już na twoim ekranie!"
     },

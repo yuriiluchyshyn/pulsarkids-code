@@ -485,12 +485,12 @@
   },
   {
     "name": "START_PROGRAM-no-ads-no-purchases",
-    "about": "START_PROGRAM: the children have not started yet — why to begin: Value letter: no ads and nothing sold to the child, so nothing pushes them. (mail/service/ProgrammeLetters)",
-    "description": "Старт: цінність — у грі немає реклами й покупок для дитини, нагороди лише за навчання, ніхто не підганяє.",
+    "about": "START_PROGRAM: the children have not started yet — why to begin: Value letter: the child learns calmly at their own pace — rewards for learning, room to think, parents set the goals. (mail/service/ProgrammeLetters)",
+    "description": "Старт: цінність — дитина вчиться спокійно й у своєму темпі: нагороди за навчання, час подумати, цілі задають батьки.",
     "subject": {
-      "uk": "У грі дитини немає реклами й покупок",
-      "en": "No ads and nothing to buy in your child’s game",
-      "pl": "W grze dziecka nie ma reklam ani zakupów"
+      "uk": "Як дитина вчиться в Pulsar Kids у своєму темпі",
+      "en": "How your child learns at their own pace in Pulsar Kids",
+      "pl": "Jak dziecko uczy się w Pulsar Kids we własnym tempie"
     },
     "variables": [
       "BUTTON_URL",

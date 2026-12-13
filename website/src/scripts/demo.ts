@@ -21,6 +21,7 @@ import { readSource } from '@pulsar/platform/browser';
 import { localGameOrigin } from './portals.ts';
 import { burst } from './starburst.ts';
 import { siteApi } from './visitor.ts';
+import { wireModal } from './modal.ts';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** The API's address of the demo, beside the site's own (`/api/site`). */
@@ -133,16 +134,14 @@ export function wireDemo(): void {
     box.classList.toggle('demo-reformed', again);
     // The portal links are pointed at their portals by now: the Google button carries the tick from the start.
     markGoogle();
-    box.showModal();
+    modal.open();
     document.documentElement.classList.add(DEMO_OPEN);
   };
-
-  box.querySelector('[data-demo-close]')?.addEventListener('click', () => box.close());
-  // A tap on the dark around the window closes it.
-  box.addEventListener('click', (e) => e.target === box && box.close());
-  box.addEventListener('close', () => {
+  const modal = wireModal(box, {
     // The window closes under the stars too: the falling star rests while they fly.
-    if (!stars) document.documentElement.classList.remove(DEMO_OPEN);
+    onClose: () => {
+      if (!stars) document.documentElement.classList.remove(DEMO_OPEN);
+    },
   });
   // Back from the game by the browser's «back» (the back/forward cache): the page as it was before the window.
   window.addEventListener('pageshow', (e) => {

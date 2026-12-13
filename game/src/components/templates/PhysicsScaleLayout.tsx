@@ -18,7 +18,7 @@ const TILT_DEG = 9;
 const NOD_DEG = 3;
 const SWING = { type: 'spring', stiffness: 90, damping: 9 } as const;
 /** A line longer than this (about, in characters) does not fit a pan even made smaller: it stands on a plaque above the scales. */
-const PAN_LINE = 16;
+const PAN_LINE = 14;
 /** How many characters a pan holds at full size, and a plaque. Longer lines are drawn smaller to fit (TRS 2.4). */
 const PAN_ROOM = 7;
 const PLAQUE_ROOM = 16;
@@ -36,8 +36,10 @@ const SIDES = [
 
 type Weight = Card & { value: number };
 
+/** A sign is drawn with room on both sides, so it takes about two characters' width. */
+const SIGNS = new Set(['+', '−', '-', '×', '÷', ':', '=']);
 const lengthOf = (glyphs: Glyph[]): number =>
-  glyphs.reduce((sum, g) => sum + (typeof g === 'string' ? g.length : 'text' in g ? g.text.length : Math.max(String(g.n).length, String(g.d).length)), 0);
+  glyphs.reduce((sum, g) => sum + (typeof g === 'string' ? (SIGNS.has(g) ? 2 : g.length) : 'text' in g ? g.text.length : Math.max(String(g.n).length, String(g.d).length)), 0);
 
 /** A pan's line with the weight put into its gap (`?`) — a balloon after a sign in brackets, as school writes it. */
 function filled(glyphs: Glyph[], weight: Weight | undefined): Glyph[] {

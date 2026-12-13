@@ -1,4 +1,5 @@
 import { useEffect, useState, type HTMLAttributes } from 'react';
+import { Modal, ModalText, ModalActions } from '@/components/ui/Modal';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { childrenIncluded, formatPrice, freePlan, MAX_CHILDREN, paidPlan, planName, totalOf } from '@pulsar/plans';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
@@ -14,7 +15,6 @@ import { SubPageHeader } from '@/components/layout/SubPageHeader';
 import { AddCardDialog } from '@/components/paywall/AddCardDialog';
 import { AddressDialog } from '@/components/paywall/AddressDialog';
 import { AddChildrenDialog } from '@/components/paywall/AddChildrenDialog';
-import { Dialog } from '@/components/paywall/Dialog';
 import { PaywallGate } from '@/components/paywall/PaywallGate';
 import { RemoveChildDialog } from '@/components/paywall/RemoveChildDialog';
 import { OverLimitNotice } from '@/components/paywall/OverLimitNotice';
@@ -480,9 +480,9 @@ export function SubscriptionPage() {
       {/* The new child's form, opened by a free seat — the same window as the cabinet's «Додати дитину». */}
       <ChildManager formOnly addSignal={fillSeat} />
       {childToRemove && (
-        <Dialog title={t('billing.seats.removeTitle', { name: childToRemove.profile.name })} locked={removingChild} onClose={() => setChildToRemove(null)}>
-          <p className={styles.dialogText}>{t('billing.seats.removeText')}</p>
-          <div className={styles.dialogActions}>
+        <Modal open tone="plain" size="sm" stack title={t('billing.seats.removeTitle', { name: childToRemove.profile.name })} locked={removingChild} onClose={() => setChildToRemove(null)}>
+          <ModalText>{t('billing.seats.removeText')}</ModalText>
+          <ModalActions>
             <button type="button" className={styles.secondary} disabled={removingChild} onClick={() => setChildToRemove(null)}>
               {t('billing.seats.keep')}
             </button>
@@ -490,8 +490,8 @@ export function SubscriptionPage() {
               {removingChild && <Spinner />}
               {t('billing.seats.removeYes')}
             </button>
-          </div>
-        </Dialog>
+          </ModalActions>
+        </Modal>
       )}
       {removingPlace && plan && (
         <RemoveChildDialog plan={plan} catalog={catalog} onClose={() => setRemovingPlace(false)} onDone={(next) => setState(next)} />
@@ -499,9 +499,9 @@ export function SubscriptionPage() {
 
       {/* Keep Family after all: asked first, then the window is veiled until Stripe answers. */}
       {resuming && plan && (
-        <Dialog title={t(moving ? 'billing.down.keepTitle' : 'billing.resume.title', { name: ownName })} onClose={() => setResuming(false)}>
-          <p className={styles.dialogText}>{moving ? t('billing.down.keepText', { name: ownName, next: movingName, date: date(moving.at) }) : t('billing.resume.text', { name: paidName, date: date(endOf(plan)) })}</p>
-          <div className={styles.dialogActions}>
+        <Modal open tone="plain" size="sm" stack title={t(moving ? 'billing.down.keepTitle' : 'billing.resume.title', { name: ownName })} onClose={() => setResuming(false)}>
+          <ModalText>{moving ? t('billing.down.keepText', { name: ownName, next: movingName, date: date(moving.at) }) : t('billing.resume.text', { name: paidName, date: date(endOf(plan)) })}</ModalText>
+          <ModalActions>
             <button type="button" className={styles.secondary} onClick={() => setResuming(false)}>
               {t('billing.dialog.notNow')}
             </button>
@@ -515,13 +515,13 @@ export function SubscriptionPage() {
             >
               {t(moving ? 'billing.down.keepYes' : 'billing.resume.yes')}
             </button>
-          </div>
-        </Dialog>
+          </ModalActions>
+        </Modal>
       )}
 
       {/* Removing a card that is not the main one: the card itself, what follows, and two plain answers. */}
       {cardToRemove && (
-        <Dialog title={t('billing.card.removeTitle')} onClose={() => setCardToRemove(null)}>
+        <Modal open tone="plain" size="sm" stack title={t('billing.card.removeTitle')} onClose={() => setCardToRemove(null)}>
           <div className={subStyles.cardItem}>
             <span className={subStyles.cardBrand} aria-hidden>
               {cardToRemove.brand.toUpperCase()}
@@ -531,10 +531,10 @@ export function SubscriptionPage() {
               <small>{t('billing.card.expires', { date: expiry(cardToRemove) })}</small>
             </span>
           </div>
-          <p className={styles.dialogText}>
+          <ModalText>
             {mainCard ? t('billing.card.removeText', { main: cardName(mainCard) }) : t('billing.card.removeTextPlain')}
-          </p>
-          <div className={styles.dialogActions}>
+          </ModalText>
+          <ModalActions>
             <button type="button" className={styles.secondary} onClick={() => setCardToRemove(null)}>
               {t('billing.card.keep')}
             </button>
@@ -549,8 +549,8 @@ export function SubscriptionPage() {
             >
               {t('billing.card.removeYes')}
             </button>
-          </div>
-        </Dialog>
+          </ModalActions>
+        </Modal>
       )}
 
       {/* The paywall, for whatever asks for it on this page (a link's offer). */}

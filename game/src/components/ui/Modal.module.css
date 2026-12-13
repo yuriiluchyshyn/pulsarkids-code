@@ -1,7 +1,12 @@
+/* The one window of the product (`Modal.tsx`). Its tones change only the surface; the dim, the rim, the corners,
+   the ✕, the title and the motion are the same in every window. */
+
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  /* Above the sticky play-time bar (50) and the child's drawer (55); a window opened over a window comes later in
+     <body> and so stands above it. */
+  z-index: 60;
   display: grid;
   place-items: center;
   padding: 18px;
@@ -20,21 +25,80 @@
   /* A scroll that reaches the end stays in the sheet: the page behind must not
      move (on Android that slides the address bar and resizes the screen). */
   overscroll-behavior: contain;
-  background: var(--surface);
   color: var(--surface-ink);
+  border: 2px solid color-mix(in srgb, var(--ring) 75%, transparent);
   border-radius: var(--radius-xl);
   /* The same on every side: the corner close button sits inside it, and the title keeps clear of it. */
   padding: 22px;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-lg), 0 0 36px color-mix(in srgb, var(--ring) 28%, transparent);
   /* One picture of its own: nothing in it is drawn together with the page below. */
   isolation: isolate;
 }
 
-/* A sheet that fits the screen; one part of its content scrolls instead. */
-.wide {
+/* ---- tones ---- */
+
+.night {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 78%, #05031a), color-mix(in srgb, var(--surface) 88%, #05031a));
+}
+
+.plain {
+  background: var(--surface);
+}
+
+.admin {
+  border: 1px solid var(--brand-line);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shade);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 15px;
+}
+
+/* ---- sizes ---- */
+
+.sm {
+  max-width: 440px;
+}
+
+.md {
+  max-width: 460px;
+}
+
+.lg {
   max-width: 640px;
 }
 
+.xl {
+  max-width: 1240px;
+  max-height: calc(100dvh - 16px);
+}
+
+.layer_xl {
+  padding: 8px;
+}
+
+/* On a phone the biggest window is the whole screen. */
+@media (max-width: 640px) {
+  .layer_xl {
+    padding: 0;
+  }
+
+  .xl {
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+/* ---- the column inside ---- */
+
+/* The content's own nodes are the sheet's: a `fit` or `stack` window lays them out itself. */
+.content {
+  display: contents;
+}
+
+/* A sheet that fits the screen; one part of its content scrolls instead. */
 .fit {
   display: flex;
   flex-direction: column;
@@ -42,50 +106,175 @@
   overflow: hidden;
 }
 
+/* A confirmation: its parts in a column with even gaps. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stack .title {
+  margin-bottom: 0;
+}
+
+/* ---- head ---- */
+
+/* The ✕ stands in the head's corner, so a line above the head (`top`) keeps it clear. */
+.head {
+  position: relative;
+}
+
+/* No title: the head takes no room, the ✕ still sits in the sheet's corner. */
+.headBare {
+  position: relative;
+  height: 0;
+}
+
+/* A line the full width of the window, above its head. */
+.top {
+  margin: -22px -22px 12px;
+}
+
 .title {
   font-size: 1.4rem;
-  margin-bottom: 10px;
+  margin: 0 0 10px;
   /* Keep long titles clear of the close button. */
   padding-right: 48px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.head {
-  display: block;
+.icon {
+  display: inline-flex;
 }
 
-/* Anchored to the sheet's top-right corner. */
+.plain .title,
+.admin .title {
+  font-size: var(--cab-page, 1.3rem);
+}
+
+.admin .title {
+  font-size: 1.2rem;
+}
+
+/* In the sheet's top-right corner (the sheet's padding is 22 px). */
 .close {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 42px;
-  height: 42px;
+  top: -10px;
+  right: -10px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
   border-radius: 50%;
-  font-size: 1.2rem;
-  background: color-mix(in srgb, var(--ring) 22%, transparent);
+  background: color-mix(in srgb, var(--ring) 30%, #120c35);
+  border: 0;
   color: var(--surface-ink);
+  cursor: pointer;
   z-index: 2;
+  transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
-/* Over the child's drawer (z-index 55). */
-.raised {
-  z-index: 60;
+.plain .close {
+  background: color-mix(in srgb, var(--ring) 18%, transparent);
 }
 
-.compact {
-  border-radius: 24px;
-  padding: 18px;
+.admin .close {
+  background: var(--sunk);
+  color: var(--ink);
 }
 
-.compact .title {
-  font-size: var(--cab-page);
+.close:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
-.compact .close {
-  width: 36px;
-  height: 36px;
-  font-size: 1rem;
+@media (hover: hover) {
+  .close:not(:disabled):hover {
+    transform: rotate(90deg);
+  }
+}
+
+/* ---- the parts of a confirmation ---- */
+
+.text {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.95rem;
+}
+
+.admin .text {
+  color: var(--soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.actions > * {
+  flex: 1 1 auto;
+  justify-content: center;
+  text-align: center;
+  margin-top: 0;
+}
+
+/* A window waiting for the server hides while the app's one veil shows the loader (`VeilWait`). */
+.sheet:has([data-veil]) {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.overlay:has([data-veil]) {
+  background: transparent !important;
+}
+
+/* `heading="brand"`: the sales windows' head — the mark with its turning star, the title in the display face,
+   «Pulsar Kids» in the sun's gold, a thin line of light under it. Clear of the ✕ on the right. */
+.title.brandHeading {
+  position: relative;
+  gap: 12px;
+  min-height: 48px;
+  margin: 0 0 12px;
+  padding: 0 52px 12px 0;
+  font-family: var(--font-display, inherit);
+  font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.brandHeading::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 52px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(253, 224, 71, 0.7), rgba(139, 124, 255, 0.45) 45%, transparent);
+}
+
+.headingLogo {
+  flex: none;
+  font-size: 2.6rem;
+  line-height: 0;
+  filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.35));
+}
+
+.headingBrand {
+  color: var(--pulsar-sun, #fde047);
+}
+
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .headingBrand {
+    background: linear-gradient(135deg, var(--pulsar-sun, #fde047), #ffb347);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 }

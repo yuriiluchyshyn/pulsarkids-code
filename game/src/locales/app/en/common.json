@@ -14,6 +14,7 @@
   },
   "app": {
     "loading": "Loading your adventure",
+    "turnUpright": "Turn your phone upright, and let’s play on!",
     "loadFailed": "Oops!",
     "loadFailedHint": "Try again later.",
     "gameBusy": "Someone is already playing this game on another device. The game cannot be started here.",
@@ -608,14 +609,12 @@
       "locked": "This is the big dream! First build all the other buildings and the spaceport.",
       "saving": "It costs {cost} {artifact} · you have {balance} · collect {missing} {artifact} more",
       "affordable": "Trade {cost} {artifact}?",
-      "earn": "{artifact} are given for every task you do in any game.",
       "goal": "Or keep saving for “{reward}”:",
       "goalEnough": "there will be enough for the goal even after buying",
       "goalShortAfter": "after buying you will be {n} short",
       "goalShort": "you are {now} short now, and after buying — {after}",
       "sellNote": "You will get back {back} {artifact}, not {cost} — that is less than you paid.",
       "build": "Build",
-      "play": "Play and collect",
       "sellYes": "Yes, sell",
       "sellNo": "Keep it",
       "sellFor": "Sell for"
@@ -646,6 +645,11 @@
       "message": "Our sports car has driven a great distance and it’s time for it to rest! Time to run around the room or have some tasty juice. Come back in a while — the tank will be full again!"
     },
     "galaxy": {
+      "restTitle": "The rocket has docked at the station!",
+      "day": {
+        "title": "The rocket stopped to refuel!",
+        "message": "The rocket has landed to fill up with fuel. Time for you to run and jump around a bit! Come back in a while — and we’ll fly on!"
+      },
       "title": "Cartoon: Landing at the station!",
       "message": "The rocket has gently docked at the station and switched on its night light. Have a little rest. Come back in a while — and we’ll fly on!"
     },
@@ -657,8 +661,8 @@
       "title": "Cartoon: Time for a rest!",
       "message": "{mascot} has worked wonderfully today and is off for a rest. Time to run around the room or have a drink of water. Come back in a while!"
     },
-    "playOn": "Keep playing!",
-    "goRest": "Go and rest"
+    "goRest": "Go and rest",
+    "wantMore": "I want to play more"
   },
   "tpl": {
     "clock": "Clock",
@@ -791,7 +795,7 @@
   "quick": {
     "kid": {
       "title": "Shall we put the game on your screen?",
-      "text": "Then it’s always close by: one tap and we play! No more looking for where it is.",
+      "short": "One tap — and we’re in space right away!",
       "stepsSay": "Ask a grown-up to help — it’s really quick!",
       "added": "Hooray! The game is on your screen now!"
     },

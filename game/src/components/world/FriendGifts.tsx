@@ -17,6 +17,8 @@ import { useVoiceSpeak } from '@/core/audio/useSpeech';
 import { useVoiceStopsOnLeave } from '@/core/audio/voice';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { DialogArt, DialogHero } from '@/components/ui/DialogHero';
+import { gameFile } from '@/core/app/portal';
 import { cn } from '@/core/utils/cn';
 import { GiftArt } from './art/WorldArt';
 import { CountChips } from './CountChips';
@@ -200,7 +202,8 @@ function GiftWindow({ gift, view, childName, childId, onClose, onChanged }: {
 
   const sending = step === 'send';
   return (
-    <Modal open onClose={onClose} title={t('gifts.title')} icon={<ArtIcon id="gift" />}>
+    // The child's half is the common window of a child (`DialogHero`); the sending half keeps the sheet's title.
+    <Modal open onClose={onClose} title={sending ? t('gifts.title') : undefined} icon={<ArtIcon id="gift" />}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={sending ? step : 'child'}
@@ -212,20 +215,25 @@ function GiftWindow({ gift, view, childName, childId, onClose, onChanged }: {
           transition={{ duration: 0.3, ease: 'easeOut' }}
         >
           {!sending && (
-            <div className={styles.step}>
-              <GiftArt shape={gift.shape} planet={gift.planetId} slot={gift.slot} className={cn(styles.big, state !== 'ready' && state !== 'placed' && styles.dim)} />
-              <p className={styles.giftName}>{gift.name}</p>
-              <p className={styles.lead}>{childText}</p>
-              {step === 'ready' ? (
-                <Button size="lg" block icon={<ArtIcon id="gift" />} onClick={() => void open()}>
-                  {t('gifts.open')}
-                </Button>
-              ) : (
-                <Button size="lg" block icon={step === 'waiting' ? '🔄' : '💌'} onClick={() => setStep('send')}>
-                  {step === 'waiting' ? t('gifts.again') : t('gifts.share')}
-                </Button>
-              )}
-            </div>
+            <DialogHero
+              // A gift ready to open shows itself; one still closed — the parcel of friends' gifts.
+              art={
+                step === 'ready' ? (
+                  <GiftArt shape={gift.shape} planet={gift.planetId} slot={gift.slot} className={styles.big} />
+                ) : (
+                  <DialogArt src={gameFile('dialogs/gift.webp')} />
+                )
+              }
+              title={t('gifts.title')}
+              subtitle={gift.name}
+              text={childText}
+              action={
+                step === 'ready'
+                  ? { label: t('gifts.open'), icon: <ArtIcon id="gift" />, onClick: () => void open() }
+                  : { label: step === 'waiting' ? t('gifts.again') : t('gifts.share'), icon: <ArtIcon id={step === 'waiting' ? 'refresh' : 'envelope'} />, onClick: () => setStep('send') }
+              }
+              second={{ label: t('quick.notNow'), onClick: onClose }}
+            />
           )}
           {sending && <SendStep gift={gift} childName={childName} childId={childId} onSent={() => onChanged(null)} />}
         </motion.div>

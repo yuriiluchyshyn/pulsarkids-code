@@ -126,12 +126,9 @@
         box-shadow: inset calc(var(--s) * -0.16) calc(var(--s) * -0.14) calc(var(--s) * 0.3) rgba(0, 0, 0, 0.5);
       }
       /* Arriving from the site's demo window (its stars left this same sky, website/src/scripts/starburst.ts):
-         the stars come out and the Solar System rises out of the dark. */
+         the stars come out; the Solar System was already turning there in the same place, so it just stays. */
       html.demo-arrive #boot::before {
         animation: boot-stars 1.1s ease-out both;
-      }
-      html.demo-arrive #boot i {
-        animation: boot-arrive 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
       }
       @keyframes boot-stars {
         from {
@@ -139,15 +136,8 @@
           transform: scale(1.15);
         }
       }
-      @keyframes boot-arrive {
-        from {
-          opacity: 0;
-          transform: scale(0.55) rotate(-25deg);
-        }
-      }
       @media (prefers-reduced-motion: reduce) {
-        html.demo-arrive #boot::before,
-        html.demo-arrive #boot i {
+        html.demo-arrive #boot::before {
           animation: none;
         }
       }

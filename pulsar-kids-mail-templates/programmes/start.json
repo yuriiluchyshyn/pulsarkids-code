@@ -365,47 +365,47 @@
   },
   {
     "slug": "no-ads-no-purchases",
-    "description": "Старт: цінність — у грі немає реклами й покупок для дитини, нагороди лише за навчання, ніхто не підганяє.",
-    "about": "Value letter: no ads and nothing sold to the child, so nothing pushes them.",
+    "description": "Старт: цінність — дитина вчиться спокійно й у своєму темпі: нагороди за навчання, час подумати, цілі задають батьки.",
+    "about": "Value letter: the child learns calmly at their own pace — rewards for learning, room to think, parents set the goals.",
     "button": "cabinet",
     "picture": null,
     "uk": {
-      "subject": "У грі дитини немає реклами й покупок",
-      "preheader": "Дитині нічого не продають — тож ніщо не підганяє її і не відволікає від завдань.",
-      "title": "Без реклами й покупок для дитини",
-      "intro": "У Pulsar Kids дитині нічого не продають. Немає реклами, немає кнопок «купи», немає таймерів, які підганяють.",
+      "subject": "Як дитина вчиться в Pulsar Kids у своєму темпі",
+      "preheader": "Нагороди за навчання, час подумати й підказка після помилки.",
+      "title": "Навчання у своєму темпі",
+      "intro": "У Pulsar Kids дитина вчиться спокійно: за завдання отримує нагороди, має час подумати, а цілі задаєте ви.",
       "points": [
         ["gift", "Нагороди — за навчання", "Артефакти дитина отримує за завдання, коли вперше проходить сходинку. За них вона будує власну планету в «Моєму світі»."],
         ["sprout", "Можна подумати", "На завданнях немає видимого відліку часу. Дитина спокійно міркує, а після помилки отримує підказку."],
-        ["children", "Рішення — за вами", "Питання плану вирішуються у вашому кабінеті батьків, а не в грі дитини. Дитина бачить лише завдання, підказки й свою планету."]
+        ["children", "Рішення — за вами", "Сімейні цілі й налаштування гри ви задаєте у кабінеті батьків. Дитина бачить лише завдання, підказки й свою планету."]
       ],
       "card": null,
       "outro": "Реєстрація безкоштовна, картка не потрібна.",
       "button": "Відкрити кабінет"
     },
     "en": {
-      "subject": "No ads and nothing to buy in your child’s game",
-      "preheader": "Nothing is sold to your child, so nothing pulls them away from the task.",
-      "title": "No ads, nothing sold to your child",
-      "intro": "In Pulsar Kids, nothing is sold to your child. There are no ads, no “buy” buttons and no timers pushing them along.",
+      "subject": "How your child learns at their own pace in Pulsar Kids",
+      "preheader": "Rewards for learning, time to think and a hint after a mistake.",
+      "title": "Learning at their own pace",
+      "intro": "In Pulsar Kids your child learns calmly: tasks bring rewards, there is time to think, and you set the goals.",
       "points": [
         ["gift", "Rewards come from learning", "Your child earns artifacts for tasks the first time they pass a step. They use them to build their own planet in My World."],
         ["sprout", "Room to think", "Tasks have no visible countdown. Your child can think calmly, and a mistake brings a hint."],
-        ["children", "You decide", "Anything about your plan happens in your parents’ area, never inside your child’s game. Your child sees tasks, hints and their own planet."]
+        ["children", "You decide", "You set family goals and game settings in your parents’ area. Your child sees only tasks, hints and their own planet."]
       ],
       "card": null,
       "outro": "Sign-up is free, no card needed.",
       "button": "Open parents’ area"
     },
     "pl": {
-      "subject": "W grze dziecka nie ma reklam ani zakupów",
-      "preheader": "Dziecku niczego się nie sprzedaje, więc nic go nie popędza ani nie rozprasza.",
-      "title": "Bez reklam i bez zakupów dla dziecka",
-      "intro": "W Pulsar Kids dziecku niczego się nie sprzedaje. Nie ma reklam, przycisków „kup” ani liczników, które popędzają.",
+      "subject": "Jak dziecko uczy się w Pulsar Kids we własnym tempie",
+      "preheader": "Nagrody za naukę, czas na myślenie i podpowiedź po pomyłce.",
+      "title": "Nauka we własnym tempie",
+      "intro": "W Pulsar Kids dziecko uczy się spokojnie: za zadania dostaje nagrody, ma czas na myślenie, a cele ustalają Państwo.",
       "points": [
         ["gift", "Nagrody za naukę", "Artefakty dziecko dostaje za zadania, gdy po raz pierwszy przechodzi stopień. Buduje z nich własną planetę w „Moim świecie”."],
         ["sprout", "Czas na myślenie", "Przy zadaniach nie ma widocznego odliczania. Dziecko spokojnie się zastanawia, a po pomyłce dostaje podpowiedź."],
-        ["children", "Decydują Państwo", "Sprawy planu załatwia się w panelu rodzica, a nie w grze dziecka. Dziecko widzi tylko zadania, podpowiedzi i swoją planetę."]
+        ["children", "Decydują Państwo", "Rodzinne cele i ustawienia gry ustalają Państwo w panelu rodzica. Dziecko widzi tylko zadania, podpowiedzi i swoją planetę."]
       ],
       "card": null,
       "outro": "Rejestracja jest bezpłatna, karta nie jest potrzebna.",

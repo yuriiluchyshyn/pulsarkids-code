@@ -8,7 +8,8 @@ import type { Theme } from '@/core/theme/theme.types';
 import { useSound } from '@/core/audio/useSound';
 import { voice } from '@/core/audio/voice';
 import { useGameStore } from '@/core/child/store/useGameStore';
-import { Button } from '@/components/ui/Button';
+import { ChildDialog, DialogArt } from '@/components/ui/DialogHero';
+import { gameFile } from '@/core/app/portal';
 import styles from './Cutscene.module.css';
 
 /** How long the themed micro-animation plays before the rest screen (AC-2: 4–6s). */
@@ -23,6 +24,34 @@ interface SceneCopy {
    * says how long the rest is: a number to wait for only winds a child up.
    */
   message: string;
+}
+
+/** From this hour (and until morning) the rest is a night's sleep: the moon and the night light; earlier — a run about. */
+const NIGHT_FROM = 20;
+const MORNING = 6;
+const isNight = (now = new Date()) => now.getHours() >= NIGHT_FROM || now.getHours() < MORNING;
+
+/** The rest window's own title: the scene's title without its «Cartoon:» part. */
+const restTitleOf = (title: string) => title.replace(/^[^:]*:\s*/, '');
+
+interface RestCopy {
+  title: string;
+  message: string;
+  /** The picture on top of the window (galaxy theme); other themes show their hero. */
+  art: string | null;
+  night: boolean;
+}
+
+/**
+ * The rest window: in the evening the rocket docks for the night under a sleepy moon;
+ * in the day it stops to refuel and the child is sent off to run about — no moon then.
+ */
+function restCopy(theme: Theme, t: T, scene: SceneCopy, night: boolean): RestCopy {
+  if (theme.id === 'galaxy')
+    return night
+      ? { title: t('rest.galaxy.restTitle'), message: t('rest.galaxy.message'), art: 'dialogs/rest-night.webp', night }
+      : { title: t('rest.galaxy.day.title'), message: t('rest.galaxy.day.message'), art: null, night };
+  return { title: restTitleOf(scene.title), message: scene.message, art: null, night };
 }
 
 /** Per-theme bedtime cutscene content — a calm, story-shaped goodbye. */
@@ -94,8 +123,11 @@ export function Cutscene({
   const copy = useMemo(() => bedtimeScene(theme, t), [theme, t]);
   // What is read out is in the voice's language, whatever the screen shows.
   const voiceOn = useGameStore((s) => s.settings.voiceOn);
+  // Night or day is settled once, when the window opens: it does not change under the child's eyes.
+  const [night] = useState(isNight);
+  const rest = useMemo(() => restCopy(theme, t, copy, night), [theme, t, copy, night]);
   const speak = () => {
-    if (voiceOn) voice.speak(bedtimeScene(voiceTheme, voiceT).message, undefined, voiceLang);
+    if (voiceOn) voice.speak(restCopy(voiceTheme, voiceT, bedtimeScene(voiceTheme, voiceT), night).message, undefined, voiceLang);
   };
 
   const [phase, setPhase] = useState<Phase>(playScene ? 'scene' : 'cooldown');
@@ -148,27 +180,33 @@ export function Cutscene({
           <p className={styles.sceneMsg}>{copy.message}</p>
         </motion.div>
       ) : (
-        <motion.div
-          className={styles.rest}
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-        >
-          <span className={`${styles.restHero} emoji`} aria-hidden>
-            {copy.icon}
-            {copy.zzz}
-          </span>
-          <p className={styles.restMsg}>{copy.message}</p>
-
-          {/* No locked button and no clock while resting: there is nothing to wait at. */}
-          {ready && (
-            <Button size="lg" block icon={<ArtIcon id="fuel" />} onClick={onResume}>
-              {t('rest.playOn')}
-            </Button>
-          )}
-          <Button size="lg" variant={ready ? 'ghost' : 'primary'} block icon={<ArtIcon id="runner" />} onClick={onExit}>
-            {t('rest.goRest')}
-          </Button>
-        </motion.div>
+        // The common window of a child (`DialogHero`). ✕ is the same as «go and rest»: there is nothing else to close to.
+        <ChildDialog
+          open
+          keepOnOutside
+          onClose={onExit}
+          art={
+            rest.art ? (
+              <DialogArt src={gameFile(rest.art)} />
+            ) : theme.id === 'galaxy' ? (
+              // The day's rest: the rocket under the sun, no moon.
+              <span className={styles.dayArt}>
+                <ArtIcon id="rocket" />
+                <ArtIcon id="sun" />
+              </span>
+            ) : (
+              <span className={`${styles.restHero} emoji`}>
+                {copy.icon}
+                {copy.zzz}
+              </span>
+            )
+          }
+          title={rest.title}
+          text={rest.message}
+          action={{ label: t('rest.goRest'), icon: <ArtIcon id={rest.night ? 'moon' : 'runner'} />, onClick: onExit }}
+          // No locked button and no clock while resting: there is nothing to wait at. Once the rest is over, the child may play on.
+          second={ready ? { label: t('rest.wantMore'), onClick: onResume } : undefined}
+        />
       )}
     </motion.div>
   );

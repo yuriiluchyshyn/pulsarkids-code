@@ -5,56 +5,11 @@
   cursor: pointer;
 }
 /* The form lives in a window of its own, opened by the «write to us» links (`data-letter-open`). */
-.letter-modal {
-  width: min(100% - 24px, 720px);
-  max-height: calc(100dvh - 24px);
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: #2a1464;
-  color: var(--ink);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-  overscroll-behavior: contain;
-}
-.letter-modal::backdrop {
-  background: rgba(5, 8, 20, 0.72);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-}
-.letter-modal[open] {
-  animation: rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-html.letter-on {
-  overflow: hidden;
-}
-.letter-head {
+.letter-modal .letter-head {
   position: sticky;
   top: 0;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 12px 14px 22px;
-  border-bottom: 1px solid var(--line);
-  background: #2a1464;
-}
-.letter-head h2 {
-  margin-right: auto;
-  font-size: 1.5rem;
-}
-.letter-close {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--ink);
-  font-size: 1.1rem;
-  cursor: pointer;
-}
-.letter-close:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: #23104f;
 }
 .letter,
 .letter-done {

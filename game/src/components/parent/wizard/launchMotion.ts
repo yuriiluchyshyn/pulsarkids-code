@@ -1,7 +1,7 @@
 /**
  * How the wizard's last screen moves — one place to tune it (`ChildWizard.tsx`, `StarBurst.tsx`).
  *
- * `LAUNCH_MOTION` — «Почати першу гру зараз»: the sheet crumbles into star sand from the button outward — tiny stars
+ * `LAUNCH_MOTION` — «Почати гру зараз»: the sheet crumbles into star sand from the button outward — tiny stars
  * that drift off and fade over the game's night sky — while the child's session is asked for and the game's page
  * loads. The game opens when both are done: never before `shatterMs`, later only if the server is slower.
  *

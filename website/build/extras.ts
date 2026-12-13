@@ -141,9 +141,9 @@ export function extraPages(lang: SiteLang, urls: PublicUrls, dictionaries: Dicti
     const g = (key: string): string => say(`sheets.gate.${key}`);
     const signup = `${urls.parents}/parent-login${queryOfSource({ source: 'worksheets', medium: 'gate' })}&${SIGNUP_PARAM}=1`;
     return [
-      `<dialog class="sheet-gate" data-sheet-gate aria-labelledby="sheet-gate-title">`,
+      `<dialog class="modal sheet-gate" data-sheet-gate aria-labelledby="sheet-gate-title">`,
       `<form method="dialog" class="sheet-gate-box" novalidate>`,
-      `<button class="sheet-gate-close" type="button" data-gate-close aria-label="${esc(g('close'))}">✕</button>`,
+      `<button class="modal-close" type="button" data-modal-close aria-label="${esc(g('close'))}"><svg viewBox="0 0 24 24" width="46%" height="46%" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg></button>`,
       `<h2 id="sheet-gate-title">${esc(g('title'))}</h2>`,
       `<p>${esc(g('lead'))}</p>`,
       `<label class="sheet-gate-label" for="sheet-gate-email">${esc(g('email'))}</label>`,

@@ -15,8 +15,7 @@
   );
 }
 
-.scene,
-.rest {
+.scene {
   box-sizing: border-box;
   width: min(520px, 100%);
   min-width: 0;
@@ -86,8 +85,7 @@
   }
 }
 
-.sceneMsg,
-.restMsg {
+.sceneMsg {
   font-size: 1.15rem;
   line-height: 1.45;
   color: var(--surface-ink);
@@ -98,6 +96,13 @@
   line-height: 1;
 }
 
-.restMsg {
-  margin-bottom: 4px;
+
+/* The day's rest until its own picture is drawn: the rocket under the sun. */
+.dayArt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 5rem;
+  line-height: 1;
 }

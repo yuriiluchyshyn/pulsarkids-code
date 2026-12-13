@@ -33,7 +33,6 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
   const announce = useVoiceSpeak('selections');
   const { module, sub } = entry;
   const gameId = `${module.id}:${sub.id}`;
-  const art = cardArt(gameId);
 
   // Publication status comes from the game's publish date (PRD v4.0 §1.2) —
   // unless the owner has marked the game «soon» here (`/admin/settings/plans`).
@@ -52,6 +51,7 @@ export const TaskCard = forwardRef<HTMLElement, TaskCardProps>(function TaskCard
   const daysNoted = useGameStore((s) => Object.keys(s.journals[journalKey(module.id, sub.id)] ?? {}).length);
   // A path game: how much of its path is walked, shown as a small bar without numbers.
   const country = useGameStore(childCountryOf);
+  const art = cardArt(gameId, country);
   const share = useGameStore((s) => (free || journal ? 0 : pathShare(s.progress, module.id, sub.id, subSteps(sub, country))));
 
   const start = () => {

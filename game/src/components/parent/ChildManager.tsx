@@ -152,7 +152,7 @@ export function ChildManager({
       <ChildWizard open={adding} onClose={() => setAdding(false)} onCreated={() => onCreated?.()} />
 
       {/* ---- Remove confirm ---- */}
-      <Modal open={confirmRemove !== null} onClose={() => setConfirmRemove(null)} title={t('cm.removeTitle')} icon={<FeatureIcon id="trash" />} compact>
+      <Modal open={confirmRemove !== null} onClose={() => setConfirmRemove(null)} title={t('cm.removeTitle')} icon={<FeatureIcon id="trash" />} tone="plain">
         <p className={styles.hint}>{t('cm.removeHint')}</p>
         <div className="stack">
           <Button

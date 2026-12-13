@@ -30,15 +30,8 @@
 .btn-play:hover {
   box-shadow: 0 0 34px rgba(53, 214, 232, 0.55);
 }
-/* The trial game: the one warm button on the page, so it is the first thing a visitor's eye finds. */
-.btn-try {
-  background: linear-gradient(135deg, var(--sun), #ffb347);
-  color: var(--bg-1);
-  box-shadow: 0 0 28px rgba(253, 224, 71, 0.4);
-}
-.btn-try:hover {
-  box-shadow: 0 0 38px rgba(253, 224, 71, 0.6);
-}
+/* The warm button (`.btn-try`: the demo, «continue with the plan») — colour, halo and breathing come from the shared
+   `@pulsar/ui/warm-button.css`, so it is the same button as in the game, everywhere it stands. */
 /* «Sign in»: outlined and quiet, so the warm button stays the only bright one on the screen. */
 .btn-ghost {
   background: transparent;
@@ -60,37 +53,4 @@
   min-height: 44px;
   padding-inline: 18px;
   font-size: 1rem;
-}
-/* The main button breathes: a slow swell and a halo that brightens with it (`scale` and `opacity` only), so the eye
-   finds it at once. Its halo is its own `::before`; the flare of a falling star is `::after` (motion.css). */
-.btn-pulse {
-  isolation: isolate;
-  animation: btn-breathe 2.2s ease-in-out infinite;
-}
-.btn-pulse::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  box-shadow: 0 0 34px 10px rgba(253, 224, 71, 0.55);
-  opacity: 0.25;
-  animation: btn-halo 2.2s ease-in-out infinite;
-  pointer-events: none;
-}
-@keyframes btn-breathe {
-  50% {
-    scale: 1.04;
-  }
-}
-@keyframes btn-halo {
-  50% {
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .btn-pulse,
-  .btn-pulse::before {
-    animation: none;
-  }
 }

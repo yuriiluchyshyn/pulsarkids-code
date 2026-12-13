@@ -13,6 +13,7 @@
  */
 
 import { spaceLoaderHtml } from '@pulsar/ui/space-loader';
+import { checkMarkSvg } from '@pulsar/ui/icons';
 import { MAX_CHILDREN, PERIODS, baseOf, cardFeatures, childrenIncluded, extraOf, featureParts, formatPrice, freePlan, gamesOf, introOf, isChildrenLine, lowestBeforeOf, paidPlan, viewFor, periodsOf, taxWord, yearBadge, type Catalog, type CatalogPlan, type FeatureCounts, type View } from '@pulsar/plans';
 import COUNTS from '@pulsar/catalog/counts' with { type: 'json' };
 
@@ -173,7 +174,7 @@ export const firstPicked = (catalog: Catalog): Picked => (paidPlan(catalog) ? 'p
 export function renderGo(catalog: Catalog, lang: string, words: Words, picked: Picked): string {
   const plan = catalog.plans.find((p) => pickOf(p) === picked);
   if (!plan) return '';
-  return `<button type="button" class="btn btn-try" data-start="${picked}">${esc(say(words, 'continueWith', { name: plan.name[lang] ?? plan.name.en ?? plan.id }))}</button>${renderAssurance(words)}`;
+  return `<button type="button" class="btn btn-try" data-start="${picked}">${esc(say(words, 'continueWith', { name: plan.name[lang] ?? plan.name.en ?? plan.id }))} ${checkMarkSvg('ck-plans')}</button>${renderAssurance(words)}`;
 }
 
 /** Right under the button, a shield line: no ads, nothing to buy inside the game, the payment is Stripe's. Only what is really so. */

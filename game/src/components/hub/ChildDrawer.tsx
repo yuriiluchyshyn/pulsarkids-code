@@ -254,7 +254,7 @@ export function ChildDrawer({ open, onClose }: ChildDrawerProps) {
       )}
     </AnimatePresence>
       {/* Who the child is in the game: six cartoon children of the child's gender (the parent set it); the trial game — three girls and three boys. */}
-      <Modal open={picking} onClose={() => setPicking(false)} title={t('drawer.avatar')} icon={<ChildIcon />} raised>
+      <Modal open={picking} onClose={() => setPicking(false)} title={t('drawer.avatar')} icon={<ChildIcon />}>
         <div className={styles.avatars}>
           {/* They float gently, each in its own time; the chosen one floats higher and quicker (a CSS loop). */}
           {avatarChoices(gender, demo).map((id, i) => (

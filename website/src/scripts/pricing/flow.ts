@@ -13,6 +13,7 @@ import { LANG_PARAM, OFFER_PARAMS, SIGNUP_PARAM, queryOfOffer } from '@pulsar/pl
 import { rememberLangChoice } from '@pulsar/platform/browser';
 import { firstPicked, firstView, MAX_CHILDREN, childrenIncluded, paidPlan, renderGo, renderGrid, renderPlans, say, type Catalog, type Period, type Picked, type View, type Words } from '../../plans.ts';
 import { siteApi } from '../visitor.ts';
+import { CLOSE_ICON, wireModal, type SiteModal } from '../modal.ts';
 
 const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -39,6 +40,7 @@ class PricingFlow {
   private picked: Picked = 'paid';
   private loading: Promise<void> | null = null;
   private dialog: HTMLDialogElement | null = null;
+  private window: SiteModal | null = null;
   private inline: HTMLElement | null = null;
 
   /** The plans from the API, once per page. */
@@ -79,48 +81,20 @@ class PricingFlow {
   private ensureDialog(): HTMLDialogElement {
     if (this.dialog) return this.dialog;
     const dialog = document.createElement('dialog');
-    dialog.className = 'pricing-modal';
+    dialog.className = 'modal modal-xl pricing-modal';
     dialog.setAttribute('aria-labelledby', 'pricing-modal-title');
-    dialog.innerHTML = `<div class="pricing-modal-head"><h2 id="pricing-modal-title">${esc(say(this.words, 'modalTitle'))}</h2><button type="button" class="letter-close" data-close aria-label="${esc(say(this.words, 'close'))}">✕</button></div><div class="pricing-modal-body"></div>`;
+    dialog.innerHTML = `<div class="modal-head"><h2 id="pricing-modal-title">${esc(say(this.words, 'modalTitle'))}</h2></div><button type="button" class="modal-close" data-modal-close aria-label="${esc(say(this.words, 'close'))}">${CLOSE_ICON}</button><div class="pricing-modal-body"></div>`;
     document.body.appendChild(dialog);
-    dialog.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement).closest('[data-close]')) this.close();
-    });
-    // A tap on the dimmed page around the window lands on the dialog itself.
-    dialog.addEventListener('mousedown', (e) => {
-      if (e.target === dialog) this.close();
-    });
-    dialog.addEventListener('cancel', (e) => {
-      e.preventDefault();
-      this.close();
-    });
+    this.window = wireModal(dialog);
     this.listen(dialog);
     this.dialog = dialog;
     return dialog;
   }
 
   private show(): void {
-    const dialog = this.ensureDialog();
-    if (!dialog.open) {
-      dialog.classList.remove('closing');
-      dialog.showModal();
-      document.documentElement.classList.add('letter-on');
-    }
+    this.ensureDialog();
+    this.window?.open();
     this.render();
-  }
-
-  /** Fade the window out, then close it. */
-  private close(): void {
-    const dialog = this.dialog;
-    if (!dialog?.open) return;
-    const finish = (): void => {
-      dialog.classList.remove('closing');
-      dialog.close();
-      document.documentElement.classList.remove('letter-on');
-    };
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
-    dialog.classList.add('closing');
-    dialog.addEventListener('animationend', finish, { once: true });
   }
 
   private body(): HTMLElement | null {

@@ -46,8 +46,9 @@ export function BusyOverlay() {
   if (count === 0) return null;
   // A wait with a loader of its own (a spinner on the pressed button, a window's Solar System) is only blocked here:
   // no dimming and no second loader, so the parent sees where the work is going on.
+  // `modal-layer`: the veil often waits over an open window, and the page under one is paused (`styles/global.css`).
   return createPortal(
-    <div className={shown && inline === 0 ? `${styles.veil} ${styles.shown}` : styles.veil} data-kid={getPortal() === 'kid' || undefined} aria-busy="true">
+    <div className={`${shown && inline === 0 ? `${styles.veil} ${styles.shown}` : styles.veil} modal-layer`} data-kid={getPortal() === 'kid' || undefined} aria-busy="true">
       {shown && inline === 0 && (
         // No window around the loader: the Solar System stands on the dimmed, blurred page.
         <div className={styles.loader}>

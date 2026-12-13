@@ -1,10 +1,11 @@
 import { ArtIcon } from '@/components/art/ArtIcon';
+import { Modal } from '@/components/ui/Modal';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { useLang, useT } from '@/core/translator';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { api, ApiError, type Player } from '@/core/account/api/client';
 import { saveState } from '@/core/account/sync/saveState';
 import { useGameStore } from '@/core/child/store/useGameStore';
@@ -232,25 +233,9 @@ export function ChildSelectPage() {
       {logoutButton}
 
       {/* ---- PIN pad ---- */}
-      <AnimatePresence>
+      <Modal open={Boolean(selected)} onClose={close} size="sm" label={selected ? t('who.hello', { name: selected.name }) : undefined}>
         {selected && (
-          <motion.div
-            className={styles.pinOverlay}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={close}
-          >
-            <motion.div
-              className={styles.pinSheet}
-              role="dialog"
-              aria-modal="true"
-              aria-label={t('who.hello', { name: selected.name })}
-              initial={{ y: 40, scale: 0.92, opacity: 0 }}
-              animate={{ y: 0, scale: 1, opacity: 1 }}
-              exit={{ y: 40, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-            >
+            <div className={styles.pinSheet}>
               <GenderIcon gender={selected.gender} className={styles.pinAvatar} />
               <p className={styles.pinName}>{t('who.hello', { name: selected.name })}</p>
               <p className="muted">{t('who.enterCode')}</p>
@@ -285,10 +270,9 @@ export function ChildSelectPage() {
               <button type="button" className={styles.pinCancel} onClick={close}>
                 {t('common.back')}
               </button>
-            </motion.div>
-          </motion.div>
+            </div>
         )}
-      </AnimatePresence>
+      </Modal>
     </div>
   );
 }

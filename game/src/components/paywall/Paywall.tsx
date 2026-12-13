@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Modal, ModalText, ModalActions } from '@/components/ui/Modal';
 import { AnalyticsEvent, AnalyticsParam, track } from '@/core/app/analytics';
-import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import { freePlan, offeredView, paidPlan, planName, viewFor, type PaidTier, type View } from '@pulsar/plans';
 import { ApiError, api, billingApi } from '@/core/account/api/client';
 import { useAuthStore } from '@/core/account/auth/useAuthStore';
@@ -14,7 +13,6 @@ import { Spinner } from '@/components/ui/Spinner';
 import { CheckoutStep, preloadStripe } from './CheckoutStep';
 import { ChangePlanDialog } from './ChangePlanDialog';
 import { MoveDownDialog } from './MoveDownDialog';
-import { Dialog } from './Dialog';
 import { viewOf } from './planView';
 import { PlanCards } from './PlanCards';
 import { PromoTicker } from './PromoTicker';
@@ -148,35 +146,25 @@ export function Paywall() {
     update({ step: 'gift' });
   };
 
-  return createPortal(
+  const headTitle = finale || !paywall ? undefined : paywall.step === 'checkout' ? t('billing.checkout.title') : holder ? t('billing.change.title') : t('billing.paywall.title');
+
+  return (
     <>
-    <AnimatePresence>
       {/* Never while the paid mode is off — whoever asked for the paywall. */}
-      {paywall && state?.paidMode && (
-        <motion.div className={styles.overlay} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <motion.div
-            layout
-            className={finale ? `${styles.sheet} ${styles.sheetSmall}` : styles.sheet}
-            data-site-theme={catalog?.showcase?.siteTheme === 'black_friday' ? 'black-friday' : undefined}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="paywall-title"
-            initial={{ opacity: 0, y: 30, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.98 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 28 }}
-          >
-            {!finale && paywall.step === 'plans' && <PromoTicker showcase={catalog?.showcase} />}
-            {!finale && (
-              <div className={styles.head}>
-                <h2 id="paywall-title">
-                  {paywall.step === 'checkout' ? t('billing.checkout.title') : holder ? t('billing.change.title') : t('billing.paywall.title')}
-                </h2>
-                  <button type="button" className={styles.close} onClick={close} aria-label={t('billing.paywall.close')}>
-                  ✕
-                </button>
-              </div>
-            )}
+      <Modal
+        open={Boolean(paywall && state?.paidMode)}
+        onClose={close}
+        tone="plain"
+        size={finale ? 'md' : 'xl'}
+        fit
+        layout
+        siteTheme={catalog?.showcase?.siteTheme === 'black_friday' ? 'black-friday' : undefined}
+        top={!finale && paywall?.step === 'plans' ? <PromoTicker showcase={catalog?.showcase} /> : undefined}
+        title={headTitle}
+        heading="brand"
+        label={t('billing.paywall.title')}
+      >
+        {paywall && (
             <div className={styles.body}>
               {paywall.step === 'plans' &&
                 (catalog && view && catalog.plans.length ? (
@@ -244,15 +232,13 @@ export function Paywall() {
                 </div>
               )}
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        )}
+      </Modal>
     {paywall && askPeriod && view && (
-      <Dialog title={t('billing.change.title')} locked={switching} onClose={() => setAskPeriod(false)}>
-        <p className={styles.dialogText}>{t('billing.section.confirmPeriod')}</p>
+      <Modal open tone="plain" size="sm" stack title={t('billing.change.title')} locked={switching} onClose={() => setAskPeriod(false)}>
+        <ModalText>{t('billing.section.confirmPeriod')}</ModalText>
         {error && <p className={styles.error}>{error}</p>}
-        <div className={styles.dialogActions}>
+        <ModalActions>
           <button type="button" className={styles.secondary} disabled={switching} onClick={() => setAskPeriod(false)}>
             {t('billing.dialog.cancel')}
           </button>
@@ -260,8 +246,8 @@ export function Paywall() {
             {switching && <Spinner />}
             {t(view.period === 'year' ? 'billing.section.toYearly' : 'billing.section.toMonthly')}
           </button>
-        </div>
-      </Dialog>
+        </ModalActions>
+      </Modal>
     )}
     {paywall && movingDown && view && (
       <MoveDownDialog
@@ -274,7 +260,6 @@ export function Paywall() {
       />
     )}
     {giveUp && <ChangePlanDialog onClose={() => setGiveUp(false)} />}
-    </>,
-    document.body,
+    </>
   );
 }

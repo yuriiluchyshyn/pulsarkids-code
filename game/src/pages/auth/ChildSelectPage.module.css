@@ -94,29 +94,12 @@
 }
 
 /* ---- PIN pad ---- */
-.pinOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: grid;
-  place-items: center;
-  padding: 18px;
-  /* A plain dim — see Modal.module.css. */
-  background: rgba(20, 8, 40, 0.74);
-}
-
+/* The PIN pad inside the window (`Modal`): a centred column. */
 .pinSheet {
-  width: 100%;
-  max-width: 360px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 24px 22px 20px;
-  border-radius: var(--radius-xl);
-  background: var(--surface);
-  color: var(--surface-ink);
-  box-shadow: var(--shadow-lg);
 }
 
 .pinAvatar {

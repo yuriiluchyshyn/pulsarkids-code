@@ -18,6 +18,7 @@ import styles from './Paywall.module.css';
 import { featureCounts } from '@/components/paywall/featureCounts';
 import checkoutStyles from './Checkout.module.css';
 import cardStyles from './PlanCards.module.css';
+import { CheckIcon } from '@/components/ui/NextIcon';
 
 /** Stripe.js from js.stripe.com — as PCI asks, never bundled — and only once per page. */
 let stripeJs: Promise<typeof import('@stripe/stripe-js/pure')> | null = null;
@@ -373,9 +374,10 @@ export function CheckoutStep({ token, catalog, view, promo, onPromo, onBack, onD
             </span>
           </label>
           {error && <p className={styles.error}>{error}</p>}
-          <button type="button" className={styles.primary} aria-busy={paying || undefined} disabled={!actions || !agreed || paying || session?.canConfirm === false} onClick={() => void pay()}>
+          <button type="button" className={`${styles.primary} pulsar-warm`} aria-busy={paying || undefined} disabled={!actions || !agreed || paying || session?.canConfirm === false} onClick={() => void pay()}>
             {paying && <Spinner label={t('billing.checkout.paying')} />}
             {t('billing.checkout.pay')}
+            {!paying && <CheckIcon className="pulsar-warm-check" />}
           </button>
           <p className={styles.note}>{t('billing.checkout.authorize')}</p>
         </div>

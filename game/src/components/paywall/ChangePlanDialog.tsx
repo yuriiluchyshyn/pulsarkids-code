@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { Modal, ModalText, ModalActions } from '@/components/ui/Modal';
 import { AnimatePresence, motion } from 'framer-motion';
 import { featureParts, featuresOf, formatPrice, freePlan, paidPlan, planName, totalOf, type Catalog } from '@pulsar/plans';
 import { ApiError, billingApi, CANCEL_REASONS, type CancelReason, type PlanState } from '@/core/account/api/client';
@@ -12,7 +12,6 @@ import { useLang, useT } from '@/core/translator';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { VeilWait } from '@/components/busy/VeilWait';
 import { Spinner } from '@/components/ui/Spinner';
-import { Dialog } from '@/components/paywall/Dialog';
 import { ChildrenToRemove, toggled } from '@/components/paywall/TrimChildrenDialog';
 import styles from '@/components/paywall/Paywall.module.css';
 import { featureCounts } from '@/components/paywall/featureCounts';
@@ -133,31 +132,8 @@ export function ChangePlanDialog({ onClose }: { onClose: () => void }) {
 
   const title = ended ? '' : t('billing.cancel.title', { name: paidName });
 
-  return createPortal(
-    <motion.div
-      className={styles.overlay}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget && !working) onClose();
-      }}
-    >
-      <motion.div
-        layout={moved}
-        className={`${styles.sheet} ${styles.sheetNarrow}`}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="change-plan-title"
-        initial={{ opacity: 0, y: 30, scale: 0.97 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-      >
-        <motion.div layout="position" className={ended ? `${styles.head} ${styles.headBare}` : styles.head}>
-          {title && <h2 id="change-plan-title">{title}</h2>}
-          <button type="button" className={styles.close} onClick={onClose} aria-label={t('billing.paywall.close')}>
-            ✕
-          </button>
-        </motion.div>
+  return (
+    <Modal open onClose={onClose} tone="plain" size="lg" fit layout={moved} locked={Boolean(working)} title={title || undefined} label={t('billing.cancel.title', { name: paidName })}>
         <div className={styles.body}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={step} layout="position" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
@@ -225,9 +201,7 @@ export function ChangePlanDialog({ onClose }: { onClose: () => void }) {
           )}
 
         </div>
-      </motion.div>
-    </motion.div>,
-    document.body,
+    </Modal>
   );
 }
 
@@ -264,14 +238,14 @@ function Reason({ reason, comment, onReason, onComment, onStay, onNext }: {
           onChange={(e) => onComment(e.target.value)}
         />
       )}
-      <div className={styles.dialogActions}>
+      <ModalActions>
         <button type="button" className={styles.secondary} onClick={onStay}>
           {t('billing.cancel.stay')}
         </button>
         <button type="button" className={styles.primary} disabled={!reason} onClick={onNext}>
           {t('billing.cancel.next')}
         </button>
-      </div>
+      </ModalActions>
     </div>
   );
 }
@@ -337,7 +311,7 @@ function Lose({ catalog, state, error, working, onStay, onNext }: {
       )}
 
       {error && <p className={styles.error}>{error}</p>}
-      <div className={styles.dialogActions}>
+      <ModalActions>
         <button type="button" className={styles.secondary} disabled={working} onClick={onStay}>
           {t('billing.cancel.keep', { name: paidName })}
         </button>
@@ -345,7 +319,7 @@ function Lose({ catalog, state, error, working, onStay, onNext }: {
           {working && <Spinner label={t('billing.cancel.working')} />}
           {t('billing.cancel.confirm')}
         </button>
-      </div>
+      </ModalActions>
     </div>
   );
 }
@@ -370,18 +344,18 @@ function KidsToGo({ keep, freeName, date, gone, onToggle, onBack, onNext }: {
   const children = useGameStore((s) => s.children);
   const ready = children.length - gone.size <= keep;
   return (
-    <Dialog title={t('billing.kidsGone.titleDown', { free: freeName, keep: t('billing.kids', { count: keep }) })} onClose={onBack}>
-      <p className={styles.dialogText}>{t('billing.kidsGone.textDown', { kids: t('billing.kids', { count: children.length }), keep: t('billing.kids', { count: keep }), date })}</p>
+    <Modal open tone="plain" size="sm" stack title={t('billing.kidsGone.titleDown', { free: freeName, keep: t('billing.kids', { count: keep }) })} onClose={onBack}>
+      <ModalText>{t('billing.kidsGone.textDown', { kids: t('billing.kids', { count: children.length }), keep: t('billing.kids', { count: keep }), date })}</ModalText>
       <ChildrenToRemove keep={keep} gone={gone} busy={false} onToggle={onToggle} />
-      <div className={styles.dialogActions}>
+      <ModalActions>
         <button type="button" className={styles.secondary} onClick={onBack}>
           {t('billing.kidsGone.back')}
         </button>
         <button type="button" className={styles.danger} disabled={!ready} onClick={onNext}>
           {t('billing.kidsGone.confirmDown', { free: freeName })}
         </button>
-      </div>
-    </Dialog>
+      </ModalActions>
+    </Modal>
   );
 }
 
@@ -401,10 +375,10 @@ function SureToDelete({ names, date, error, working, onBack, onConfirm }: {
 }) {
   const t = useT();
   return (
-    <Dialog title={t('billing.kidsGone.sureTitle')} locked={working} onClose={onBack}>
-      <p className={styles.dialogText}>{t('billing.kidsGone.sureText', { names: names.join(', '), date })}</p>
+    <Modal open tone="plain" size="sm" stack title={t('billing.kidsGone.sureTitle')} locked={working} onClose={onBack}>
+      <ModalText>{t('billing.kidsGone.sureText', { names: names.join(', '), date })}</ModalText>
       {error && <p className={styles.error}>{error}</p>}
-      <div className={styles.dialogActions}>
+      <ModalActions>
         <button type="button" className={styles.secondary} disabled={working} onClick={onBack}>
           {t('billing.kidsGone.back')}
         </button>
@@ -412,8 +386,8 @@ function SureToDelete({ names, date, error, working, onBack, onConfirm }: {
           {working && <Spinner label={t('billing.cancel.working')} />}
           {t('billing.kidsGone.sureConfirm')}
         </button>
-      </div>
-    </Dialog>
+      </ModalActions>
+    </Modal>
   );
 }
 

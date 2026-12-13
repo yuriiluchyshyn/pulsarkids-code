@@ -41,6 +41,7 @@ import { SpaceLoader, SpaceScreen } from '@/components/ui/SpaceLoader';
 import { ThemeDecor } from '@/components/theme/ThemeDecor';
 import { QuickAccess } from '@/components/quick/QuickAccess';
 import { BusyOverlay } from '@/components/busy/BusyOverlay';
+import { PortraitOnly } from '@/components/portrait/PortraitOnly';
 
 // Loaded on demand: the admin tool is never part of what a child downloads.
 const AdminPage = lazy(() => import('@/pages/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
@@ -386,6 +387,8 @@ export function App() {
           </Routes>
           {/* The veil of every blocking wait for the server (`core/app/busy.ts`). */}
           <BusyOverlay />
+          {/* The child's game is played upright only: a phone held sideways is asked to turn back. */}
+          <PortraitOnly />
         </div>
       </ThemeProvider>
     </BrowserRouter>

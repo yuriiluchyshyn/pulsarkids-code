@@ -1,45 +1,18 @@
 /* The window before a step the plan does not cover (`UpsellDialog`): the night sky of the brand, a framed sheet,
    the badge of why it is asked, the title, the price line, what the step gives and one button. */
 
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 61;
-  display: grid;
-  place-items: center;
-  padding: 8px;
-  background: rgba(8, 6, 24, 0.66);
-}
-
 .window {
   --tick: #4ade80;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  width: min(100%, 560px);
-  max-height: calc(100dvh - 16px);
-  padding: clamp(18px, 4vw, 32px);
-  overflow-y: auto;
-  border: 2px solid var(--pulsar-brand);
-  border-radius: 28px;
-  background:
-    radial-gradient(120% 80% at 80% 0%, rgba(124, 108, 255, 0.35), transparent 60%),
-    linear-gradient(160deg, var(--pulsar-sky-2), var(--pulsar-sky-1));
-  color: var(--pulsar-ink);
-  box-shadow: 0 0 0 6px rgba(124, 108, 255, 0.18), var(--shadow-lg);
 }
 
-.head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin-right: auto;
+  /* Clear of the window's ✕. */
+  padding-right: 48px;
+  min-height: 44px;
   font-family: var(--font-display, inherit);
   font-size: 1.5rem;
   font-weight: 800;
@@ -54,16 +27,6 @@
   line-height: 0;
 }
 
-.close {
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: inherit;
-  font-size: 1.2rem;
-  cursor: pointer;
-}
 
 .badge {
   align-self: flex-start;
@@ -81,6 +44,20 @@
   margin: 0;
   font-size: clamp(1.35rem, 4.6vw, 1.9rem);
   line-height: 1.25;
+}
+
+/* The plan's name in the title: only its colour differs — the sun's gradient, no frame. */
+.plan {
+  color: var(--pulsar-sun, #fde047);
+}
+
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .plan {
+    background: linear-gradient(135deg, var(--pulsar-sun, #fde047), #ffb347);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 }
 
 /* «7 днів безкоштовно • далі 299 ₴ / міс • Скасувати будь-коли»: the first fact in the sun's colour. */
@@ -138,29 +115,84 @@
   stroke-linejoin: round;
 }
 
+/* The offer: «7 днів безкоштовно» in the sun's colour with «Скасувати будь-коли» quiet beside it, then the prices of
+   both periods on their own line — the sums large, the period short («/р.», «/міс.»). */
+.offer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.offer p {
+  margin: 0;
+}
+
+.trial {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  color: var(--pulsar-sun);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.cancel {
+  color: var(--pulsar-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  color: var(--pulsar-soft);
+}
+
+.price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.price b {
+  color: var(--pulsar-ink);
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.per {
+  margin-left: -6px;
+  font-weight: 700;
+}
+
+.word {
+  font-size: 0.95rem;
+}
+
+/* The warm button: its colour, halo and breathing are the shared `.pulsar-warm` (`@pulsar/ui/warm-button.css`). */
 .go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   min-height: 56px;
   margin-top: 6px;
   padding: 0 22px;
-  border: 1px solid var(--pulsar-brand-light);
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--pulsar-brand-light), var(--pulsar-brand));
-  color: #fff;
+  border-radius: 999px;
   font: inherit;
   font-size: 1.1rem;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 8px 24px rgba(124, 108, 255, 0.45);
   transition: transform 0.15s ease;
-}
-
-@media (hover: hover) {
-  .go:hover {
-    transform: translateY(-2px);
-  }
-  .close:hover {
-    transform: scale(1.06);
-  }
 }
 
 .go:active {
