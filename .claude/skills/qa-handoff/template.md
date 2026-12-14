@@ -134,7 +134,7 @@ QA не повторює вже покрите автоматично — лиш
 
 ## 11. Результат QA
 
-Не тут: QA пише його в `qa/workflow-cycle/2-testing/<id>/result.md` (скіл `qa-report` у pulsar-team, шаблон `qa/docs/template-result.md`).
+Не тут: QA пише його в `qa/workflow-cycle/2-testing/<id>/result.md` (скіл `qa-report` у pulsar-kids-team, шаблон `qa/docs/template-result.md`).
 
 <!--
 Для AI-помічника, якому QA дасть цей файл:

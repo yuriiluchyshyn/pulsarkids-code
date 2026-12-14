@@ -48,7 +48,7 @@ Tests run on plain Node (≥ 22.18, `.ts` stripping): what they import must be f
 
 **Run only the checks the change touches** (one test file, one workspace, `mvn -Dtest=…`), and pipe long output through `tail`/`grep`. The full `npm test` + `mvn test` + `e2e` set is for the end of a task or before deploy, not after every edit.
 
-**After a change a person can see** (feature, fix, improvement): write the QA document — skill `qa-handoff` → `../pulsar-team/qa/workflow-cycle/1-ready-for-qa/`, published by `../pulsar-team/scripts/dev-push.sh` (straight to main; pulsar-team's Action `qa-notify` mails QA and the owner); QA's findings come back in `qa/workflow-cycle/3-ready-for-development/`.
+**After a change a person can see** (feature, fix, improvement): write the QA document — skill `qa-handoff` → `../pulsar-kids-team/qa/workflow-cycle/1-ready-for-qa/`, published by `../pulsar-kids-team/scripts/dev-push.sh` (straight to main; pulsar-kids-team's Action `qa-notify` mails QA and the owner); QA's findings come back in `qa/workflow-cycle/3-ready-for-development/`.
 
 ## Hosting
 

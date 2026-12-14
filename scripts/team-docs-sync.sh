@@ -6,11 +6,11 @@
 # Left out: docs/env-aws-prod/ (server addresses, account numbers), docs/inbox/ (not yet processed),
 # the generated Gemini notebooks (Drive only), tool folders.
 #
-#   scripts/team-docs-sync.sh <path to a pulsar-team checkout>
+#   scripts/team-docs-sync.sh <path to a pulsar-kids-team checkout>
 # GitHub runs it on every push to main that touches docs/ or .claude/skills/ (.github/workflows/team-docs.yml).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-TEAM="${1:?path to the pulsar-team checkout}"
+TEAM="${1:?path to the pulsar-kids-team checkout}"
 COMMON=(--delete --exclude node_modules/ --exclude .venv/ --exclude __pycache__/ --exclude .DS_Store --exclude '*gemini-notebook*')
 
 mkdir -p "$TEAM/projects/project_docs" "$TEAM/projects/project_skills"

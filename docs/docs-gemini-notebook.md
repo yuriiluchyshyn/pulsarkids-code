@@ -2265,7 +2265,7 @@ sequenceDiagram
 - **Мапа навігації.** На початку кожної частини блокнота — «🧭 Мапа навігації»: розділ → документ (шлях, назва, перший рядок) → у якій частині він лежить; та сама мапа в усіх частинах. У заголовку — «Версія вмісту» і «Оновлено» (час, коли вміст востаннє змінився; при перезбиранні без змін не рухається).
 - **Нічого не губиться.** Документ із папки, якої немає в списку розділів (нова підпапка `architecture/`, нова папка в `docs/`), потрапляє в розділ «Інші документи»; поза блокнотом лише `archive/`, `inbox/`, `future/`, `env-aws-prod/`. (До 2026-11-28 `architecture/code-guide/` у блокнот не потрапляв.)
 - **Розбиття на частини.** Якщо блокнот не вміщається в один Google Doc (понад 900 тис. символів; Google Doc тримає близько 1 млн), скрипт продовжує його у файлах `_2`, `_3`…: `docs-gemini-notebook_2.md` → Google Doc «Docs Gemini Notebook_2». Ріже між розділами або між документами, а не посеред документа. У кожній частині є свій заголовок («частина 2 з 2»), зайві частини видаляються. До блокнота Gemini треба підключити всі частини.
-- **Документи живуть на GitHub, на Диск іде лише зібране для Gemini.** Самі документи (`docs/`) і скіли (`.claude/skills/`) на Диск більше не копіюються (до 2026-12-11 там були дзеркала `docs/` і `.claude/`). Команда читає їх у репозиторії `pulsar-team` (розділ «Копія для команди» нижче).
+- **Документи живуть на GitHub, на Диск іде лише зібране для Gemini.** Самі документи (`docs/`) і скіли (`.claude/skills/`) на Диск більше не копіюються (до 2026-12-11 там були дзеркала `docs/` і `.claude/`). Команда читає їх у репозиторії `pulsar-kids-team` (розділ «Копія для команди» нижче).
 - **Gemini → `docs/inbox/`.** Документ, який власник затвердив у Gemini, зберігається в папку Диска `inbox`. Скрипт забирає його в `docs/inbox/`, а далі все йде звичним процесом `inbox-processor` (розкладання → approve → імплементація → `docs/archive/<дата>/`).
 
 #### Папка на Диску
@@ -2310,7 +2310,7 @@ sequenceDiagram
 | Напрям | Коли |
 |---|---|
 | Репозиторій → Диск (лише блокноти Gemini й інструкція для Gemini) | `deploy.sh` у prod з пунктом «Документи» (до деплою); GitHub `docs-drive.yml` — push у `main`, якщо коміт не з `deploy.sh`; вручну `node scripts/docs-sync.mjs push`. Деплой у dev — ніколи |
-| `docs/`, `.claude/skills/` → репозиторій `pulsar-team` (`projects/`) | GitHub `team-docs.yml` — кожен push у `main`, що їх зачіпає; вручну в Actions |
+| `docs/`, `.claude/skills/` → репозиторій `pulsar-kids-team` (`projects/`) | GitHub `team-docs.yml` — кожен push у `main`, що їх зачіпає; вручну в Actions |
 | `inbox_NotebookLM` → `inbox` (копія від основного акаунта) | GitHub `drive-intake.yml`: кожен push у `main`, запит із Mac (старт сесії, `pull --fresh`), вручну в Actions |
 | Диск `inbox` → `docs/inbox/` | старт сесії Claude Code; `node scripts/docs-sync.mjs pull --fresh` (так починає скіл `inbox-processor`) |
 | База даних → «Pulsar Kids Backups» | щоночі GitHub `db-backup.yml` (`backups.md`) |
@@ -2380,7 +2380,7 @@ NotebookLM і Gemini працюють під **другим** акаунтом. 
 5. `node scripts/docs-sync.mjs push` — перше заливання.
 6. У блокноті Gemini додати джерела → Google Диск → «Pulsar Kids» → `Gemini Skill Pulsar Kids`, `Docs Gemini Notebook` і `Skills Gemini Notebook` (з усіма частинами `_2`…). Нові документи з Gemini зберігати в `inbox_NotebookLM/`.
 
-#### Копія для команди (`pulsar-team`)
+#### Копія для команди (`pulsar-kids-team`)
 
 Команда (QA, дизайнер) працює в репозиторії `yuriiluchyshyn/pulsar-team` без коду. Туди копіюються:
 
@@ -2389,9 +2389,9 @@ NotebookLM і Gemini працюють під **другим** акаунтом. 
 | `docs/` | `projects/project_docs/` | `env-aws-prod/` (IP, номери акаунтів), `inbox/` (ще не опрацьоване), файлів блокнотів Gemini |
 | `.claude/skills/` | `projects/project_skills/` | файлів блокнотів Gemini |
 
-- Копіює `scripts/team-docs-sync.sh <шлях до pulsar-team>` в один бік (видалене тут зникає й там). Його запускає GitHub `.github/workflows/team-docs.yml` на кожен push у `main`, що зачіпає `docs/` чи `.claude/skills/`.
-- Доступ — deploy key репозиторію `pulsar-team` з правом запису (лише в цей один репозиторій); приватна половина — секрет `TEAM_REPO_DEPLOY_KEY` цього репозиторію. Без секрету workflow лише попереджає.
-- У `pulsar-team` ці папки не правлять: зміна — pull request сюди.
+- Копіює `scripts/team-docs-sync.sh <шлях до pulsar-kids-team>` в один бік (видалене тут зникає й там). Його запускає GitHub `.github/workflows/team-docs.yml` на кожен push у `main`, що зачіпає `docs/` чи `.claude/skills/`.
+- Доступ — deploy key репозиторію `pulsar-kids-team` з правом запису (лише в цей один репозиторій); приватна половина — секрет `TEAM_REPO_DEPLOY_KEY` цього репозиторію. Без секрету workflow лише попереджає.
+- У `pulsar-kids-team` ці папки не правлять: зміна — pull request сюди.
 
 #### Обмеження
 

@@ -52,7 +52,7 @@ const LOG_FILE = path.join(ROOT, 'scripts', 'docs-sync.log');
 // The owner's folder for every document of the project.
 const DRIVE_ROOT = process.env.GDRIVE_ROOT_FOLDER_ID || '1J5ntE2C1pUOdKjh9zO65WhTQ7asHkIgM';
 // Drive gets only the Gemini notebooks (and the inbox flow back): the documents themselves live on GitHub —
-// docs/ and .claude/skills/ of this repository; the team reads them in pulsar-team/projects/.
+// docs/ and .claude/skills/ of this repository; the team reads them in pulsar-kids-team/projects/.
 const NOTEBOOK_FILE = /gemini-notebook(_\d+)?\.md$/;
 const NEW_NAME = 'inbox';
 const SYNCED_NAME = 'synced';
