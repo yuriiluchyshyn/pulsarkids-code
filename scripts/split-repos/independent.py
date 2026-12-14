@@ -19,7 +19,7 @@ from imports import code_files, rewrite, relative  # noqa: E402
 ORG = 'github:pulsar-kids'
 # the tag each package is taken at: ui and core are libraries (vX.Y.Z); game and mail-templates are deployed parts,
 # tagged <part>-v<version> by the deploy (scripts/version.mjs)
-VERSION = {'ui': 'v2.0.0', 'core': 'v1.0.1', 'game': 'game-v1.7.0', 'mail-templates': 'mail-v1.6.0'}
+VERSION = {'ui': 'v2.0.0', 'core': 'v1.0.1', 'game': 'game-v1.7.1', 'mail-templates': 'mail-v1.6.1'}
 PURE = ['FeatureIcon.tsx', 'GalaxyIcon.tsx', 'GameIcon.tsx', 'GenderIcon.tsx', 'IconTitle.tsx', 'IconTitle.module.css',
         'LogoMark.tsx', 'ParentsIcon.tsx', 'SpaceLoader.tsx', 'SpaceLoader.module.css', 'SpeakerIcon.tsx',
         'sheetContext.ts', 'SplashButton.module.css']
