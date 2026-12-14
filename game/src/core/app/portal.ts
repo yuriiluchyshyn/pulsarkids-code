@@ -57,8 +57,18 @@ export function siteOrigin(): string {
  */
 export const worksheetsUrl = (lang: string): string => `${siteOrigin()}/${lang}/worksheets/`;
 
-/** A file of the game's own (`public/`): under Vite's base — `/app/people/x.webp` in a production build. */
-export const gameFile = (path: string): string => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+/**
+ * The game's version, stamped on every file of `public/` (`?v=1.6.1`). Browsers keep those pictures a week
+ * (scripts/aws/Caddyfile), and a redrawn picture keeps its name: a new version gives it a new address, so after
+ * a deploy every browser fetches it again. See docs/architecture/browser-cache.md.
+ */
+const FILE_VERSION = typeof __PULSAR_VERSION__ === 'string' ? __PULSAR_VERSION__ : '';
+
+/** A file of the game's own (`public/`): under Vite's base, with the game's version — `/app/people/x.webp?v=1.6.1` in a production build. */
+export function gameFile(path: string): string {
+  const url = `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+  return FILE_VERSION ? `${url}${url.includes('?') ? '&' : '?'}v=${FILE_VERSION}` : url;
+}
 
 /** A path of the address as the app's routes see it — without the portal's base (`/play/try` → `/try`). */
 export function appPath(pathname: string): string {

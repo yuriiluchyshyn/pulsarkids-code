@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `105d76a17a46` · Оновлено: 2026-12-14 13:16 UTC.
+- Версія вмісту: `2b6caca60158` · Оновлено: 2026-12-14 13:31 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -33,11 +33,12 @@
 
 - `docs/games/implemented/ПРАВИЛА_ІГОР.md` — **Базові правила ігор Pulsar Kids**: Ці правила стосуються кожної гри — наявної, розширеної чи нової. Паспорт гри (<gameId>.md, скіл
 
-### 4. Архітектура: технічні рішення — 30 · ч. 1
+### 4. Архітектура: технічні рішення — 31 · ч. 1
 
 - `docs/architecture/README.md` — **docs/architecture — високорівнева архітектура**: Огляд для людей: з чого складається Pulsar Kids і де він працює. Деталі тут не повторюються — кожен розділ посилається на документ, де вони описані.
 - `docs/architecture/account-erasure.md` — **Видалення акаунта**: Видалити акаунт означає прибрати родину звідусіль, де вона є: у Stripe, в Auth0, у наших розсилках і в базі. Акаунт видаляють двома шляхами:
 - `docs/architecture/backups.md` — **Бекапи бази даних**: Навіщо: уся база Pulsar Kids (акаунти батьків, діти, прогрес, оплати) лежить на одному сервері в PostgreSQL. Якщо зникне диск чи сервер, без копії…
+- `docs/architecture/browser-cache.md` — **Кеш браузера і нові версії файлів**: Як браузер тримає файли сайту й гри і чому після деплою люди бачать нове. Заголовки кешу задає лише Caddy (scripts/aws/Caddyfile, блок encode zstd…
 - `docs/architecture/checkpoint-review-levels.md` — **Контрольні рівні закріплення (кожен 5-й рівень шляху)**: Кожен 5-й рівень гри-шляху (5, 10, 15, …) — контрольний: нічого нового, 10 завдань на повторення (у рівні з
 - `docs/architecture/child-avatar.md` — **Аватар дитини**: Хто дитина в грі: один із шести намальованих мультяшних дітей ≈8 років її статі (стать задають батьки в кабінеті).
 - `docs/architecture/child-country-game-filtering.md` — **Ігри за країною дитини**: Як гра бере вміст і назву від країни дитини (2026-11-25). Звідки береться сама країна — child-country.md:
@@ -1727,6 +1728,7 @@ public class SubscriptionSyncService {
 | [`../testing/`](../testing/README.md) | Усе про тестування — окрема папка `docs/testing/` (рівні, команди, розкладка на пристроях, скіли QA) |
 | [`backups.md`](backups.md) | Бекапи бази: щоночі GitHub Actions, `pg_dump` по SSH, шифрування паролем власника, приватна папка «Pulsar Kids Backups» на Google Диску, 14 днів; як відновити |
 | [`versions.md`](versions.md) | Версії частин (API, гра, сайт, шаблони листів, інфраструктура): де живуть, як `scripts/version.mjs` визначає major/minor/patch, що робить деплой, де видно в продакшні |
+| [`browser-cache.md`](browser-cache.md) | Кеш браузера: правила Caddy (сторінки завжди свіжі, скрипти Vite — рік, картинки — тиждень) і версія гри в адресі кожного файлу `public/` (`gameFile` → `?v=1.6.1`), щоб після деплою браузери брали нові картинки |
 | [`infrastructure.md`](infrastructure.md) | Terraform для того, що вже є в AWS: `import`, локальний стан поза git, `scripts/terraform.sh` |
 | [`docs-sync.md`](docs-sync.md) | Документи ↔ Google Диск ↔ Gemini: `docs-gemini-notebook.md` і `skills-gemini-notebook.md` (зібрані джерела, частини `_2`…), дзеркало `docs/` на Диску, затверджене в Gemini → `docs/inbox/`; `scripts/docs-notebook.mjs`, `scripts/docs-sync.mjs` |
 | [`account-erasure.md`](account-erasure.md) | Видалення акаунта: сім кроків (Stripe, Auth0, розсилки, база), стан читається наново, майстер в адмінці з повтором і ручними кроками, `eraseAll` для батьків |
@@ -1913,6 +1915,61 @@ createdb pulsar_restore && pg_restore --no-owner -d pulsar_restore pulsar.dump
 #### Таймер на сервері
 
 `scripts/aws/server-setup.sh` ставить ще й нічний `pg_dump` на сам сервер (`/var/backups/pulsar`, 14 днів, таймер `pulsar-db-backup.timer`). 2026-11-23 з'ясувалося, що таймер **не ввімкнений**: setup вмикає його, лише коли база вже є, а запускали його до перенесення бази. Бекапи на Диск від нього не залежать. Увімкнути — повторний `scripts/aws/deploy.sh prod setup` (безпечний) — рішення власника; копії на тому самому диску від загибелі диска все одно не рятують.
+
+
+## 📄 docs/architecture/browser-cache.md
+
+### Кеш браузера і нові версії файлів
+
+Як браузер тримає файли сайту й гри і чому після деплою люди бачать нове. Заголовки кешу задає лише Caddy (`scripts/aws/Caddyfile`, блок `encode zstd gzip`). Код їх не ставить.
+
+#### Правила кешу
+
+| Що | Адреси | `Cache-Control` | Чому |
+|---|---|---|---|
+| Сторінки | `/`, `*.html`, `*/`, `/play/…`, `/parents/…` | `max-age=0, must-revalidate` | Браузер щоразу перепитує сервер, тож після деплою одразу відкриває нову сторінку з адресами нових скриптів |
+| Скрипти й стилі Vite | `/assets/*`, `/app/assets/*` | `max-age=31536000, immutable` (рік) | Vite дає файлу нове ім'я (`index-D__WEGtY.js`) при кожній зміні, тож старе ім'я ніколи не отримає нового вмісту |
+| Картинки й відео | `*.png *.jpg *.webp *.svg *.mp4` | `max-age=604800` (тиждень) | Їх сотні (картки, «Мій світ», іконки, місяці, мешканці). Без кешу гра на мобільному інтернеті стартувала б повільно |
+| Версія | `/version.json`, `/app/version.json` | `no-cache` | `scripts/version.mjs check` має бачити, яка версія працює |
+
+Правило для `/app/assets/*` стоїть у Caddyfile нижче за правило картинок, тому перемагає. Картинки з `game/public/assets/` (аватари) теж отримують «рік, immutable».
+
+#### Проблема: перемальована картинка зберігає ім'я
+
+Картинки з `public/` Vite не хешує: `cards/language-alphabet-pl.webp` після перефарбування лишається з тим самим ім'ям. Поки `max-age` не минув, браузер навіть не питає сервер про цю картинку, тож нової не побачить. Так сталося 2026-12-14: гру 1.6.1 задеплоїли, а перефарбовані мовні картки браузери показували старі.
+
+Сервер не може віддалено «скинути» кеш: браузер, якому дозволили тримати файл, до сервера не звертається. Тому розглянуті варіанти такі:
+
+- **Нова адреса файлу після кожної версії.** Обрано.
+- `Clear-Site-Data: "cache"` на сторінці. Стирає весь кеш сайту разом, у Safari (iPhone) працює ненадійно, а якщо заголовок забути, кеш чиститься при кожному відкритті. Годиться лише як разовий аварійний захід.
+- `no-cache` для картинок. Кожна з сотень картинок перепитується при кожному відкритті, тож старт на телефоні повільніший.
+- Service worker. У грі його немає.
+
+#### Механізм: версія гри в адресі кожного файлу `public/`
+
+Усі файли гри з `game/public/` отримують адресу через одну функцію `gameFile(path)` (`game/src/core/app/portal.ts`). Вона додає версію гри:
+
+```
+gameFile('cards/language-alphabet-pl.webp')  →  /app/cards/language-alphabet-pl.webp?v=1.6.1
+```
+
+- Версія — це `__PULSAR_VERSION__`. Його в збірку підставляє плагін `versionStamp` (`pulsar-kids-ui/src/vite.ts`) із `game/package.json`.
+- Деплой (`scripts/deploy.sh` → `scripts/version.mjs`) піднімає версію гри, коли змінився будь-який файл у `game/` (крім тестів і `dist/`), зокрема картинка в `public/`. Тож нова картинка завжди їде з новою версією.
+- Сторінка гри не кешується. Після деплою вона завантажує новий бандл, бандл просить картинки з новим `?v=`, і для браузера це нові адреси, тож він їх завантажує.
+- Між деплоями кеш на тиждень працює як раніше. Після кожного деплою гри браузер один раз заново завантажує картинки, які показує.
+- Caddy віддає файл без огляду на `?v=`, тож на сервері нічого не змінюється.
+- Без версії (тести на Node, де `__PULSAR_VERSION__` немає) адреса лишається без `?v=`.
+
+Через `gameFile` проходять картки хабу (`cardArt.ts`), картинки шляху (`pathArt.ts`), «Мій світ» (`thingPictures.ts`, `residentLooks.ts`, місяці, карти планет), іконки `ArtIcon`, картинки вікон і заставок, картинки шаблонів (`parts.tsx`), аватари (`avatarUrl` у `core/child/avatars.ts`).
+
+**Правило:** нова картинка, звук чи інший файл із `game/public/` підключається лише через `gameFile(...)`, ніколи рядком `'/app/…'` чи через `import.meta.env.BASE_URL`. Інакше після перерисовки браузери до тижня (а в `/app/assets/` до року) показуватимуть стару.
+
+#### Чого механізм не покриває
+
+- **Сайт (`website/`).** Його картинки (`/clips/…`, `/shots/…`, `/og/…`) підключені звичайними адресами без версії. Перемальована картинка сайту з тим самим ім'ям оновиться в браузерах лише за тиждень. Поки що потрібне нове ім'я файлу або той самий підхід із версією сайту.
+- **Картинки, вбудовані в CSS** через `url(/…)` з `public/`. Зараз таких у грі немає.
+
+Пов'язане: [`versions.md`](versions.md) (як піднімається версія), [`portals.md`](portals.md) (адреси `/app/`), `scripts/aws/Caddyfile`.
 
 
 ## 📄 docs/architecture/checkpoint-review-levels.md
@@ -4059,6 +4116,10 @@ Stripe приймає одну знижку на сесію, тому промо
 - продакшн працює саме на цьому коді API (`version.mjs live --part api`): там та сама версія, що й тут, і після її тегу в `api/` нічого не змінилося.
 
 В інших випадках скрипт пише, чому шаблони не видалено.
+
+#### Версія в адресах картинок гри
+
+Версія гри потрапляє ще й в адресу кожного файлу з `game/public/` (`gameFile` → `…webp?v=1.6.1`). Тому новий деплой гри змушує браузери заново завантажити перемальовані картинки, хоча вони кешуються на тиждень. Докладно: [`browser-cache.md`](browser-cache.md).
 
 
 ## 📄 docs/architecture/voice-ui.md
@@ -7476,6 +7537,10 @@ The header has ONE door into «Мій світ» — the artifact purse. (A seco
 
 A comment says what the code does and why, in a sentence or two. It never records who asked for it, when, or quotes the owner («(the owner, 2026-11-26: «…»)»): that history lives in git, the test cases and `docs/` — in code it doubles what every reader (and Claude) must read. Removed from the code on 2026-11-27.
 - Games' icons are drawn (`@pulsar/ui/game-icons`, `GameIcon`): the emoji of the catalogue names the drawing, one not drawn shows the emoji — draw it when a game is added.
+
+#### Files of `game/public/`
+
+Every picture, sound or other file of `game/public/` is addressed through `gameFile(path)` (`core/app/portal.ts`), never as a `'/app/…'` string or via `import.meta.env.BASE_URL`: `gameFile` adds the game's version (`?v=1.6.1`), so after a deploy browsers fetch a redrawn picture that kept its name instead of showing the cached one for a week. Details: `docs/architecture/browser-cache.md`.
 
 
 ## 📄 docs/architecture/code-guide/engine-and-presentation.md

@@ -1,3 +1,4 @@
+import { gameFile } from '@/core/app/portal';
 import type { Gender } from '@/core/child/store/useGameStore';
 
 /**
@@ -27,4 +28,5 @@ export function avatarOf(treasures: readonly string[], gender: Gender, trial = f
   return chosen && choices.includes(chosen) ? chosen : choices[0];
 }
 
-export const avatarUrl = (id: string) => `${import.meta.env?.BASE_URL ?? "/"}assets/avatars/${id}.webp`;
+/** The hero's picture, with the game's version like every file of `public/` (`gameFile`). */
+export const avatarUrl = (id: string) => gameFile(`assets/avatars/${id}.webp`);

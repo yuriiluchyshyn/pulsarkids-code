@@ -91,6 +91,7 @@ All in `docs/architecture/code-guide/`:
 | Content rules — full text with examples | `content-rules.md` |
 | Conventions — full text | `conventions.md` |
 | Versions of the parts, raised by the deploy (`scripts/version.mjs`) | `../versions.md` |
+| Browser cache, `?v=<version>` on every file of `game/public/` (`gameFile`) | `../browser-cache.md` |
 
 Other technical docs: `docs/architecture/README.md`.
 

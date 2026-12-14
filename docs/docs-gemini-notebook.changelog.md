@@ -6,6 +6,7 @@
 
 | Зібрано (UTC) | Версія | Що змінилось | На Диску (UTC) |
 |---|---|---|---|
+| 2026-12-14 13:31 | `2b6caca60158` | +1: `architecture/browser-cache.md`; змінено 3: `architecture/README.md`, `architecture/versions.md`, `architecture/code-guide/conventions.md` | — |
 | 2026-12-14 13:16 | `105d76a17a46` | змінено 5: `architecture/emails.md`, `architecture/code-guide/languages-and-texts.md`, `architecture/code-guide/micro-kernel-plugins.md`, `testing/README.md`, `testing/business-specs-and-code.md` | ✓ 2026-12-14 13:17 |
 | 2026-12-13 11:29 | `a97466fec981` | змінено 8: `architecture/child-avatar.md`, `architecture/game-code-implementation/cabinet-ui.md`, `architecture/code-guide/legal.md`, `architecture/code-guide/micro-kernel-plugins.md`, `architecture/code-guide/pricing-and-stripe.md` та ще 3 | ✓ 2026-12-13 11:30 |
 | 2026-12-12 14:42 | `3dcddff00668` | +1: `specs/features/activation-letters.feature`; змінено 12: `architecture/demo-access.md`, `architecture/emails.md`, `architecture/plans.md`, `architecture/code-guide/analytics.md`, `architecture/code-guide/pricing-and-stripe.md` та ще 7 | ✓ 2026-12-12 14:43 |
