@@ -1,0 +1,64 @@
+[
+  {
+    "slug": "new-design",
+    "description": "Новини: новий дизайн гри й кабінету (реліз 13.12.2026) — планети й пригоди, картинки на картках, «Мій світ», шлях на весь екран, майстер профілю дитини; прохання відповісти на лист. Разова розсилка кампанією Brevo списку «Новини».",
+    "about": "Tells the families about the new look of the game and the parents' cabinet (released 2026-12-13) and asks them to reply with what they think.",
+    "button": "link",
+    "link": "https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=news&utm_campaign=new-design",
+    "picture": null,
+    "uk": {
+      "subject": "Чи бачили ви новий Pulsar Kids?",
+      "preheader": "Планети з пригодами, «Мій світ», що оживає, і простіший кабінет для батьків.",
+      "title": "Pulsar Kids має новий вигляд",
+      "intro": "Ми оновили дизайн гри й кабінету батьків. Дитині тепер легше знайти, у що грати далі, а вам — додати дитину й побачити, як вона навчається. Усе, що діти вже пройшли, на місці: зірки, ключі й налаштування збережено.",
+      "points": [
+        ["planet", "Розділи стали планетами", "Математика, географія, історія та інші розділи тепер планети, а ігри в них — пригоди. На кожній картці намальована картинка, тож свою гру легко знайти навіть тому, хто ще не читає."],
+        ["play", "Пригода починається одразу", "Після торкання картки гра відкривається без проміжних екранів."],
+        ["steps", "Шлях гри на весь екран", "Сходинки пригоди видно на весь екран: скільки вже пройдено і де чекає наступний ключ."],
+        ["sprout", "«Мій світ» оживає", "Планети світу обертаються, як справжні кулі. Ключі з шляху відчиняють будиночки й прикраси, а мешканці стрибають і махають — у кожного своє обличчя."],
+        ["children", "Профіль дитини за три кроки", "У кабінеті: ім’я й країна, дата народження й герой, нікнейм і PIN для входу."]
+      ],
+      "card": {
+        "title": "Розкажіть, як вам",
+        "text": "Відповідайте просто на цей лист: що сподобалось, що незручно, чого бракує. Ми читаємо кожну відповідь, і з них складаємо наступні оновлення."
+      },
+      "button": "Подивитися новий Pulsar Kids"
+    },
+    "en": {
+      "subject": "Have you seen the new Pulsar Kids?",
+      "preheader": "Planets full of adventures, a world that comes alive and a simpler parents’ area.",
+      "title": "Pulsar Kids has a new look",
+      "intro": "We have redesigned the game and the parents’ area. Your child finds the next game faster, and you can add a child and follow their learning more easily. Everything your children have done is still there: stars, keys and settings are saved.",
+      "points": [
+        ["planet", "Sections are now planets", "Maths, geography, history and the other sections are planets now, and the games inside them are adventures. Every card has its own drawn picture, so even a child who can’t read yet finds their game."],
+        ["play", "Adventures start right away", "Tap a card and the game opens, with no screens in between."],
+        ["steps", "The game’s path fills the screen", "Each step of an adventure is in full view: how far your child has come and where the next key is waiting."],
+        ["sprout", "“My world” comes alive", "The planets spin like real globes. Keys from the path open houses and decorations, and the residents hop and wave, each with a face of their own."],
+        ["children", "A child’s profile in three steps", "In the parents’ area: name and country, date of birth and hero, then a nickname and PIN to sign in."]
+      ],
+      "card": {
+        "title": "Tell us what you think",
+        "text": "Just reply to this email: what you like, what feels awkward, what is missing. We read every reply and plan the next updates from them."
+      },
+      "button": "See the new Pulsar Kids"
+    },
+    "pl": {
+      "subject": "Czy widzieli Państwo nowy Pulsar Kids?",
+      "preheader": "Planety pełne przygód, ożywiony „Mój świat” i prostszy panel rodzica.",
+      "title": "Pulsar Kids ma nowy wygląd",
+      "intro": "Odświeżyliśmy wygląd gry i panelu rodzica. Dziecko szybciej znajduje kolejną grę, a Państwo łatwiej dodają dziecko i widzą, jak się uczy. Wszystko, co dzieci już przeszły, zostaje: gwiazdki, klucze i ustawienia są zapisane.",
+      "points": [
+        ["planet", "Działy są teraz planetami", "Matematyka, geografia, historia i inne działy to teraz planety, a gry w nich to przygody. Każda karta ma własny rysunek, więc swoją grę znajdzie nawet dziecko, które jeszcze nie czyta."],
+        ["play", "Przygoda zaczyna się od razu", "Po dotknięciu karty gra otwiera się bez ekranów pośrednich."],
+        ["steps", "Ścieżka gry na cały ekran", "Kroki przygody widać na całym ekranie: ile już przebyto i gdzie czeka następny klucz."],
+        ["sprout", "„Mój świat” ożywa", "Planety obracają się jak prawdziwe kule. Klucze ze ścieżki otwierają domki i ozdoby, a mieszkańcy skaczą i machają — każdy z własną twarzą."],
+        ["children", "Profil dziecka w trzech krokach", "W panelu rodzica: imię i kraj, data urodzenia i bohater, potem nick i PIN do logowania."]
+      ],
+      "card": {
+        "title": "Prosimy o opinię",
+        "text": "Wystarczy odpowiedzieć na tę wiadomość: co się podoba, co jest niewygodne, czego brakuje. Czytamy każdą odpowiedź i na ich podstawie planujemy kolejne zmiany."
+      },
+      "button": "Zobacz nowy Pulsar Kids"
+    }
+  }
+]

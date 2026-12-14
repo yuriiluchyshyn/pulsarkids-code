@@ -3,7 +3,9 @@
 // DISCOVER (discover-programme.feature; a letter with `planNote` shows {{{PLAN_NOTE}}} under its heading — the plan that has the thing)
 // and PLAN_RHYTHM (plan-rhythm-programme.feature; a letter about one game: {{{HOOK}}} under its heading and {{ params.SUBJECT_HOOK }}
 // before its subject come from the server, by how the family plays now)
-// from their words in pulsar-kids-mail-templates/programmes/{start,return,discover,rhythm}.json into email-templates/: <lang>/<NAME>.html
+// and NEWS (one letter of news to every family with «Новини» on, sent once by hand as a Brevo campaign: scripts/brevo-campaign.mjs;
+// its button is a fixed «link», its only variable MANAGE_URL, read from the contact)
+// from their words in pulsar-kids-mail-templates/programmes/{start,return,discover,rhythm,news}.json into email-templates/: <lang>/<NAME>.html
 // in the look of mail-layout.mjs, mocks/<NAME>.json (the admin's examples) and their rows of templates.json (other rows kept).
 // NAME is START_PROGRAM-<slug> / RETURN_PROGRAM-<slug>: the server sends every active template of Brevo with that prefix
 // (`mail/service/ProgrammeLetters`), so a letter added here joins its programme after «Шаблони листів» carries it over.
@@ -20,6 +22,7 @@ export const PROGRAMMES = [
   { file: 'return.json', prefix: 'RETURN_PROGRAM-', what: 'RETURN_PROGRAM: the children played and stopped — what the game and the cabinet can do' },
   { file: 'discover.json', prefix: 'DISCOVER-', what: 'DISCOVER: the children play — what the family has not tried yet (mail/service/DiscoverLetters)' },
   { file: 'rhythm.json', prefix: 'PLAN_RHYTHM-', hook: true, what: 'PLAN_RHYTHM: a paid family — a game its children have not played, by how they play now (mail/service/RhythmLetters)' },
+  { file: 'news.json', prefix: 'NEWS-', news: true, what: 'NEWS: one letter of news to the families, sent once by hand as a Brevo campaign to the list «Новини» (scripts/brevo-campaign.mjs)' },
 ];
 /** A game's slug as `Rhythm.slugOf` makes it: `math:star_path` → `math-star-path`. */
 const slugOf = (game) => game.replace(':', '-').replaceAll('_', '-');
@@ -37,6 +40,12 @@ const COMMON = {
   en: { team: 'The Pulsar Kids team', why: 'You are receiving this email because “Tips and special offers” are switched on in “Emails”.', manage: 'Manage emails or unsubscribe' },
   pl: { team: 'Zespół Pulsar Kids', why: 'Otrzymują Państwo ten e-mail, ponieważ w „Wiadomościach” włączone są „Porady i oferty specjalne”.', manage: 'Zarządzaj wiadomościami lub wypisz się' },
 };
+/** Why a letter of news came: the family's «Новини» switch (`MailSwitch.NEWS`, the cabinet's «Розсилка»). */
+const NEWS_WHY = {
+  uk: 'Ви отримуєте цей лист, бо в «Розсилці» увімкнено «Новини».',
+  en: 'You are receiving this email because “News” is switched on in “Emails”.',
+  pl: 'Otrzymują Państwo ten e-mail, ponieważ w „Wiadomościach” włączone są „Nowości”.',
+};
 const NOTE = { uk: 'Є в плані «Сімейний»', en: 'Included in the Family plan', pl: 'Dostępne w planie „Rodzinny”' };
 const EXAMPLE = { BUTTON_URL: 'https://pulsarkids.com/parents/parent?utm_source=email&utm_medium=start_program&utm_campaign=example', MANAGE_URL: 'https://pulsarkids.com/parents/parent/mail?t=example' };
 
@@ -44,7 +53,7 @@ const EXAMPLE = { BUTTON_URL: 'https://pulsarkids.com/parents/parent?utm_source=
 const safe = (text) => String(text ?? '').replace(/&(?![a-z#0-9]+;)/gi, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/&lt;(\/?)strong&gt;/g, '<$1strong>');
 
 /** The letters of one programme, checked. */
-export function lettersOf({ file, prefix, hook }) {
+export function lettersOf({ file, prefix, hook, news }) {
   const letters = JSON.parse(fs.readFileSync(path.join(WORDS, file), 'utf8'));
   const seen = new Set();
   for (const one of letters) {
@@ -52,6 +61,8 @@ export function lettersOf({ file, prefix, hook }) {
     if (!/^[a-z0-9-]{2,24}$/.test(one.slug) || seen.has(one.slug)) throw new Error(`${file}: a bad or repeated slug «${one.slug}»`);
     seen.add(one.slug);
     if (!one.description || !one.about) throw new Error(`${name}: no description or about`);
+    if (one.button === 'link' && !/^https:\/\/pulsarkids\.com\/\S+$/.test(one.link ?? '')) throw new Error(`${name}: a «link» button needs its pulsarkids.com address in «link»`);
+    if (news && one.button !== 'link') throw new Error(`${name}: a letter of news has no data of the family but its manage link: its button is a «link»`);
     if (hook && (!one.game || slugOf(one.game) !== one.slug)) throw new Error(`${name}: its game «${one.game}» gives another slug`);
     if (one.picture && one.picture !== 'hint' && !SHOTS.has(one.picture)) throw new Error(`${name}: unknown picture «${one.picture}»`);
     for (const lang of LANGS) {
@@ -60,7 +71,7 @@ export function lettersOf({ file, prefix, hook }) {
       for (const [icon] of w.points) if (!ICONS.has(icon)) throw new Error(`${name}: unknown icon «${icon}»`);
     }
   }
-  return letters.map((one) => ({ ...one, name: prefix + one.slug, hook: Boolean(hook) }));
+  return letters.map((one) => ({ ...one, name: prefix + one.slug, hook: Boolean(hook), news: Boolean(news) }));
 }
 
 const pictureOf = (one, lang) => {
@@ -77,7 +88,7 @@ const pictureOf = (one, lang) => {
 export function htmlOf(one, lang) {
   const w = one[lang];
   const common = COMMON[lang];
-  const target = one.button === 'worksheets' ? 'WORKSHEETS_URL' : 'BUTTON_URL';
+  const target = one.button === 'worksheets' ? 'WORKSHEETS_URL' : one.button === 'link' ? 'LINK_URL' : 'BUTTON_URL';
   const body = [
     h1(safe(w.title)),
     ...(one.hook ? [p('{{{HOOK}}}', ` font-weight:700; color:${C.title};`)] : []),
@@ -90,7 +101,7 @@ export function htmlOf(one, lang) {
     button(target, safe(w.button)),
     p(common.team, ` font-weight:700; color:${C.title};`),
   ];
-  let html = page(lang, body, manage(common.why, common.manage)).replaceAll('{{{WORKSHEETS_URL}}}', WORKSHEETS[lang]);
+  let html = page(lang, body, manage(one.news ? NEWS_WHY[lang] : common.why, common.manage)).replaceAll('{{{WORKSHEETS_URL}}}', WORKSHEETS[lang]).replaceAll('{{{LINK_URL}}}', one.link ?? '');
   if (w.preheader) {
     const hidden = `<div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-family:${FONT}; font-size:1px; line-height:1px; color:${C.page};">${safe(w.preheader)}</div>`;
     html = html.replace(/(<body[^>]*>)/, `$1\n  ${hidden}`);
@@ -98,7 +109,7 @@ export function htmlOf(one, lang) {
   return html;
 }
 
-const variablesOf = (one) => [...(one.hook ? ['HOOK', 'SUBJECT_HOOK'] : []), ...(one.planNote ? ['PLAN_NOTE'] : []), ...(one.button === 'worksheets' ? ['MANAGE_URL'] : ['BUTTON_URL', 'MANAGE_URL'])];
+const variablesOf = (one) => [...(one.hook ? ['HOOK', 'SUBJECT_HOOK'] : []), ...(one.planNote ? ['PLAN_NOTE'] : []), ...(one.button === 'worksheets' || one.button === 'link' ? ['MANAGE_URL'] : ['BUTTON_URL', 'MANAGE_URL'])];
 
 function mockOf(one) {
   const hints = { HOOK: 'Перший рядок за станом родини (затихли, рідко, регулярно, перед продовженням); тема листа починається з SUBJECT_HOOK', SUBJECT_HOOK: 'Початок теми листа за тим самим станом родини', PLAN_NOTE: 'Примітка про план, у якому є ця можливість; порожня, коли план родини її має', BUTTON_URL: 'Кабінет батьків із міткою листа (utm)', MANAGE_URL: 'Сторінка «Розсилка» за токеном листа' };
@@ -130,7 +141,7 @@ function main() {
       fs.writeFileSync(path.join(OUT, 'mocks', `${one.name}.json`), JSON.stringify(mockOf(one), null, 2) + '\n');
       added.push({
         name: one.name,
-        about: `${programme.what}: ${one.about} (mail/service/ProgrammeLetters)`,
+        about: `${programme.what}: ${one.about}${one.news ? '' : ' (mail/service/ProgrammeLetters)'}`,
         description: one.description,
         subject: Object.fromEntries(LANGS.map((lang) => [lang, one.hook ? `{{ params.SUBJECT_HOOK }} · ${one[lang].subject}` : one[lang].subject])),
         variables: variablesOf(one),

@@ -102,7 +102,7 @@ test('the automations of one letter: sent on joining, then the contact leaves th
 test('every template the API names (mail/model/MailTemplate) is built here, and nothing else', () => {
   const java = fs.readFileSync(new URL('../api/src/main/java/com/pulsarkids/api/mail/model/MailTemplate.java', import.meta.url), 'utf8');
   const named = [...java.matchAll(/^\s+[A-Z_]+\("([A-Za-z_-]+)", /gm)].map((m) => m[1]);
-  assert.deepEqual([...named].sort(), BREVO_TEMPLATES.filter((n) => !PROGRAMME_PREFIXES.some((p) => n.startsWith(p))).sort());
+  assert.deepEqual([...named].sort(), BREVO_TEMPLATES.filter((n) => !PROGRAMME_PREFIXES.some((p) => n.startsWith(p)) && !n.startsWith('NEWS-')).sort());
   for (const [name, { prefix }] of Object.entries(AUTOMATED)) assert.ok(java.includes(`("${name}", "${prefix}", `), `${name}: prefix ${prefix} as in MailTemplate`);
 });
 
@@ -155,5 +155,22 @@ test('email-templates/brevo/ is built from the sources as they are (node scripts
   for (const t of want) {
     assert.equal(built.get(t.templateName).htmlContent, t.htmlContent, `${t.templateName}: run node scripts/brevo-templates.mjs --build`);
     assert.equal(built.get(t.templateName).subject, t.subject, t.templateName);
+  }
+});
+
+test('a letter of news: every variable and its language read from the contact, so a Brevo campaign can send it', async () => {
+  const { letterOf } = await import('./brevo-campaign.mjs');
+  const news = local().filter((t) => t.templateName.startsWith('NEWS-'));
+  assert.ok(news.length >= 1);
+  for (const one of news) {
+    assert.match(one.subject, /^\{% if contact\.MAIL_LANG == "pl" %\}/, one.templateName);
+    assert.doesNotMatch(one.htmlContent, /params\./, one.templateName);
+    assert.match(one.htmlContent, /contact\.MANAGE_URL/, one.templateName);
+    const letter = letterOf(one.templateName);
+    for (const lang of ['uk', 'en', 'pl']) {
+      const html = letter.html(lang);
+      assert.match(html, /\{\{ unsubscribe \}\}/, `${one.templateName} ${lang}: Brevo's unsubscribe link`);
+      assert.ok(letter.preheader(lang).length > 20, `${one.templateName} ${lang}: preheader`);
+    }
   }
 });

@@ -8,7 +8,7 @@
 - Сторонні скіли (встановлені `npx skills`, у `.agents/skills/`) сюди не входять: вони не наші.
 - Щоб змінити скіл, опишіть зміну в документі й покладіть його в `Pulsar Kids/inbox_NotebookLM` на Диску.
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `0499050280df` · Оновлено: 2026-12-13 11:29 UTC.
+- Версія вмісту: `4cf17a9120fa` · Оновлено: 2026-12-14 13:16 UTC.
 - Документ розбито на 2 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 
@@ -888,6 +888,7 @@ node tools/contact-sheet.mjs out <id1> … <id9>    # out/contact.jpg
 
 Генеруємо лише те, чого не намалювати кодом. Перед новим аркушем викинь із нього все, що робиться так:
 - **Та сама картинка в інших кольорах** (картка гри в кольорах прапора) — `scripts/card-art/flag-recolor.mjs <card.webp> <out.webp> <uk|pl|en|us|ca>`: кожна родина відтінків (бузковий, синій, золотий) отримує свій колір прапора, світло й тінь лишаються. Так зроблено 28 карток `cards/<module>-<sub>-<code>.webp` (список — `FLAG_ART` у `cardArt.ts`).
+- **Прапор із двох смуг (UA, PL) — за положенням**: `scripts/card-art/flag-stripes.mjs <card.webp> <out.webp> <ua|uk|pl> ['{"mode":…}']`. Що вище на картинці — верхня смуга (синій / білий), що нижче — нижня (жовтий / червоний). Картинку ділить на частини за її кольорами: велика частина бере смугу за своєю серединою, мала (зірки, промені, колеса, лупа) — протилежну до сусідньої великої, щоб її було видно; цятки всередині предмета — колір предмета. Режими: `parts` (кубики, бульбашки, нота над хмарками), `halves` (ряд на одній висоті — ланки, вагончики: кожна частина розрізана навпіл), `largest` (лише найбільша частина навпіл — сітка під лупою), `keep: ["cream"]` (сторінки книжки лишаються кремовими). 2026-12-14 так перероблено мовні картки uk/pl (власник: Абетка, Бульбашки, Шукач рим мали неправильний порядок кольорів, «Читайко» — плями на сторінках). Команди для всіх семи карток — у `scripts/card-art/flag-stripes.sh`.
 - **Чорні плями й сірі волосинки навколо сяйва** на вже нарізаній картинці — `scripts/card-art/fix-black-edges.mjs <in.webp> <out.webp>`.
 - Мешканці, прості знаки, значки з наявних — кодом (SVG) або наявним `ArtIcon`.
 
@@ -2979,7 +2980,8 @@ description: Як у Pulsar Kids запускати тести — scripts/test.
 | Типи, пропси | `scripts/test.sh here types -y` |
 | Тексти, ігровий контент | `scripts/test.sh here content -y` |
 | Java в `api/` | `cd api && mvn -q test -Dtest=<Клас> -Dcontract.skip=true` |
-| Сценарій `.feature` (`@api`) | `cd api && mvn -q test -Dtest=BddTest -Dcontract.skip=true -Dcucumber.features=../docs/specs/features/<x>.feature` |
+| Сценарій `.feature` (`@api`) | `cd api && mvn -q test -Dtest=BddTest -Dcontract.skip=true -Dcucumber.features=../docs/specs/features/<x>.feature` (файл з `@stripe` — ще `"-Dcucumber.filter.tags=@api and not @wip"`, бо `BddTest` сам оплату не бере) |
+| Сценарії оплати (`@stripe`) | `cd api && mvn -q test -Dtest='BddPaying?Test' -Dcontract.skip=true` (три групи поруч; новий файл з `@stripe` — у `@SelectFile` однієї з груп) |
 | Вигляд сторінки, поля, кнопки | `scripts/test.sh here layout --layout quick -y` (скіл `qa-ui-layout`) |
 | Те, що бачить людина в браузері (`@ui`) | `scripts/test.sh here e2e -y` |
 
@@ -3000,6 +3002,8 @@ description: Як у Pulsar Kids запускати тести — scripts/test.
 #### Деплой
 
 У `deploy.sh` пункт «Тести+» (вимкнений за замовчуванням) додає `e2e layout`, і деплой чекає на них. Для dev вони йдуть тут перед збіркою, для prod — на GitHub (рядок `Checks: e2e layout` у коміті). Без «Тести+» деплой у prod усе одно чекає на `unit` і `api` в `tests.yml`. Деплої запускає власник.
+
+Коли тести йдуть тут (деплой «Звідси»), `deploy.sh` питає обсяг: **Лише зміни** (`--changed`, `scripts/test.sh --scope changed`) або **Повний регрес** (`--full`). Для prod із «Тести+» за замовчуванням стоїть повний, інакше лише зміни. Що саме бере «лише зміни», описано в `docs/testing/README.md`, «Тести тут». Сам: `scripts/test.sh here unit api --scope changed -y`.
 
 #### Не робити
 

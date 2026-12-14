@@ -12,7 +12,8 @@ import org.junit.platform.suite.api.Suite;
  * The business specifications, run against the real service: every scenario tagged @api in
  * docs/specs/features/*.feature (the same files the browser tests run, game/e2e). A scenario that fails here is
  * a business rule the API no longer keeps (docs/testing/business-specs-and-code.md). Which scenarios run is the tag filter of
- * junit-platform.properties — a part of them: {@code -Dcucumber.filter.tags="@api and not @stripe and not @wip"}.
+ * junit-platform.properties: everything @api but the scenarios of paying (@stripe), which are BddPaying1Test…3, run
+ * side by side; another part: {@code -Dtest=BddTest -Dcucumber.filter.tags="@api and @wip"}.
  */
 @Suite
 @IncludeEngines("cucumber")

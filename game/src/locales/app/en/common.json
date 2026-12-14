@@ -157,20 +157,6 @@
       "all": "All subjects",
       "one": "Subject: {name}"
     },
-    "filter": {
-      "allGames": "All games",
-      "games": "Game filter",
-      "stars": "Difficulty filter",
-      "starsSay": {
-        "one": "Difficulty: {count} star out of three, {ages}",
-        "other": "Difficulty: {count} stars out of three, {ages}"
-      },
-      "starsLabel": "{stars} of 3 stars, {ages}"
-    },
-    "groups": {
-      "title": "Which games to show?",
-      "label": "Choose which games to show"
-    },
     "closed": {
       "title": "Closed for now",
       "child": "This game is closed for now. Go to your parents — they can help you!",

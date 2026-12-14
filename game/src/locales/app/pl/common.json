@@ -163,22 +163,6 @@
       "all": "Wszystkie przedmioty",
       "one": "Przedmiot: {name}"
     },
-    "filter": {
-      "allGames": "Wszystkie gry",
-      "games": "Filtr gier",
-      "stars": "Filtr trudności",
-      "starsSay": {
-        "one": "Trudność: {count} gwiazdka z trzech, {ages}",
-        "few": "Trudność: {count} gwiazdki z trzech, {ages}",
-        "many": "Trudność: {count} gwiazdek z trzech, {ages}",
-        "other": "Trudność: {count} gwiazdki z trzech, {ages}"
-      },
-      "starsLabel": "{stars} z 3 gwiazdek, {ages}"
-    },
-    "groups": {
-      "title": "Które gry pokazać?",
-      "label": "Wybierz, które gry pokazać"
-    },
     "closed": {
       "title": "Na razie zamknięte",
       "child": "Ta gra jest na razie zamknięta. Podejdź do rodziców — mogą ci pomóc!",

@@ -21,7 +21,8 @@ description: Як у Pulsar Kids запускати тести — scripts/test.
 | Типи, пропси | `scripts/test.sh here types -y` |
 | Тексти, ігровий контент | `scripts/test.sh here content -y` |
 | Java в `api/` | `cd api && mvn -q test -Dtest=<Клас> -Dcontract.skip=true` |
-| Сценарій `.feature` (`@api`) | `cd api && mvn -q test -Dtest=BddTest -Dcontract.skip=true -Dcucumber.features=../docs/specs/features/<x>.feature` |
+| Сценарій `.feature` (`@api`) | `cd api && mvn -q test -Dtest=BddTest -Dcontract.skip=true -Dcucumber.features=../docs/specs/features/<x>.feature` (файл з `@stripe` — ще `"-Dcucumber.filter.tags=@api and not @wip"`, бо `BddTest` сам оплату не бере) |
+| Сценарії оплати (`@stripe`) | `cd api && mvn -q test -Dtest='BddPaying?Test' -Dcontract.skip=true` (три групи поруч; новий файл з `@stripe` — у `@SelectFile` однієї з груп) |
 | Вигляд сторінки, поля, кнопки | `scripts/test.sh here layout --layout quick -y` (скіл `qa-ui-layout`) |
 | Те, що бачить людина в браузері (`@ui`) | `scripts/test.sh here e2e -y` |
 
@@ -42,6 +43,8 @@ description: Як у Pulsar Kids запускати тести — scripts/test.
 ## Деплой
 
 У `deploy.sh` пункт «Тести+» (вимкнений за замовчуванням) додає `e2e layout`, і деплой чекає на них. Для dev вони йдуть тут перед збіркою, для prod — на GitHub (рядок `Checks: e2e layout` у коміті). Без «Тести+» деплой у prod усе одно чекає на `unit` і `api` в `tests.yml`. Деплої запускає власник.
+
+Коли тести йдуть тут (деплой «Звідси»), `deploy.sh` питає обсяг: **Лише зміни** (`--changed`, `scripts/test.sh --scope changed`) або **Повний регрес** (`--full`). Для prod із «Тести+» за замовчуванням стоїть повний, інакше лише зміни. Що саме бере «лише зміни», описано в `docs/testing/README.md`, «Тести тут». Сам: `scripts/test.sh here unit api --scope changed -y`.
 
 ## Не робити
 

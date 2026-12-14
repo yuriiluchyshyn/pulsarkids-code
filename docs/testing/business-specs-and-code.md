@@ -20,7 +20,7 @@
 
 | Що | Де |
 |---|---|
-| Запуск | `BddTest` (JUnit Platform Suite, рушій `cucumber`), бере `../docs/specs/features`, фільтр `@api and not @wip` — у `junit-platform.properties`, тож частину сценаріїв вибирає `mvn test -Dtest=BddTest "-Dcucumber.filter.tags=@api and not @stripe and not @wip"` (секунди); іде в `mvn test` / `mvn verify`, тож тримає кожен деплой |
+| Запуск | `BddTest` (JUnit Platform Suite, рушій `cucumber`) бере `../docs/specs/features` з фільтром `@api and not @stripe and not @wip` (`junit-platform.properties`), а сценарії оплати `@stripe` — три групи `BddPaying1Test`…`BddPaying3Test` (з 2026-12-14). Усе це йде в `mvn test` / `mvn verify` і тримає кожен деплой. `mvn test` запускає тест-класи в 4 JVM поруч (`forkCount` у `pom.xml`), у кожної своя база й свій сервіс |
 | Кроки | `api/src/test/java/com/pulsarkids/api/bdd/*Steps.java` — лише через адреси API (як клієнт), ніколи через внутрішні класи |
 | Контекст | `SpringContext`: увесь сервіс на випадковому порту (`@SpringBootTest`), один на всі сценарії |
 | База | `support/TestEnv`: PostgreSQL із jar (`embedded-postgres`), без Docker і ніколи не продакшн; зовнішні сервіси вимкнено |
@@ -35,7 +35,7 @@
 - **`ApiTest`:** тести оплати (`paying…`, `aCodeFreeForEver…`, `aFounder…`) працюють так само через `inSandbox`.
 - **Прибирання:** усе, що тест створив у Stripe, він прибирає. Акаунти видаляються через видалення акаунта, а з ними клієнти й підписки. Коди вимикаються, тимчасові купони видаляються.
 - **CI:** секрет `STRIPE_SANDBOX_KEY` (кладе `scripts/aws/github-ci-setup.sh stripe`); без нього ці тести там пропускаються з попередженням, а `deploy.sh` тоді сам ганяє всі тести API локально.
-- **CI паралельно:** сценарій оплати — це ~11 с запитів до пісочниці, тож у `.github/workflows/tests.yml` (його кличе `deploy.yml`) сценарії `@stripe` поділено за файлами на три job-и `api-tests (scenarios of paying 1/2/3)` (вибір — `-Dtest=BddTest -Dcontract.skip=true -Dcucumber.features=…`). Новий `.feature` з `@stripe` треба дописати в один зі списків `features` і в рядок `all` кроку-перевірки, інакше job падає. **Кожен сценарій має йти один раз**: до 2026-12-11 з `-Dcucumber.features` сценарії запускали два рушії JUnit (сам Cucumber і набір `BddTest`), а з `-Dtest` ще й окремий запуск surefire `contract` ганяв ті самі тести вдруге. Тепер `api/pom.xml` лишає лише рушії `junit-jupiter` і `junit-platform-suite`, а `contract` завжди ганяє тільки `ContractSnapshotTest` (`-Dcontract.skip=true` його вимикає). `promo-codes.feature` має фіксовані тексти кодів — він завжди цілий в одному job-і.
+- **Паралельно:** сценарій оплати — це 10–30 с запитів до пісочниці. Тому файли з `@stripe` поділено на три групи-класи `bdd/BddPaying1Test`…`3` (`@SelectFile`, приблизно порівну за часом; `promo-codes.feature` цілий в одній групі, бо має фіксовані тексти кодів). На Mac групи йдуть у різних JVM одночасно з `ApiTest` і `BddTest`: повний регрес API ~13 хв → див. заміри в `README.md`. На GitHub кожна група на своїй машині: `api-tests (scenarios of paying 1/2/3)` = `-Dtest=BddPaying<n>Test`. Новий `.feature` з `@stripe` дописати `@SelectFile` в одну з груп, інакше впаде `BddPayingGroupsTest`. Одна група: `mvn test -Dtest=BddPaying2Test -Dcontract.skip=true`.
 
 Відхилення від RFC: замість Testcontainers — вбудований PostgreSQL, як у наявних тестах. Ефект той самий (справжня база для кожного прогону), а Docker не потрібен ні локально, ні в CI.
 

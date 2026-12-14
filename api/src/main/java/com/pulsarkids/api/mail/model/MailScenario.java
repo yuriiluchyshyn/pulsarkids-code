@@ -30,6 +30,8 @@ public enum MailScenario {
   NOTICE(true, false),
   WITHDRAWAL(true, false),
   OWNER_ANSWER(true, false),
+  /** A letter of news (`NEWS-new-design`): sent once by hand as a Brevo campaign to the list «Новини». */
+  NEWS(true, true),
   /** A letter of the site's form: it goes to the owner, never to a family. */
   SITE_LETTER(false, false),
   /** A letter Brevo has for the address that is none of our templates (Brevo's own, or a template since removed). */

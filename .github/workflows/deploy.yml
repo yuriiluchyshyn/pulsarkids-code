@@ -233,7 +233,7 @@ jobs:
       # sandbox are the long ones: tests.yml's api-tests, in the checks job beside this one. The contract snapshot
       # runs in its own surefire execution (api/pom.xml), so the default one leaves it out.
       - name: Quick tests, the jar
-        run: mvn -B -q verify '-Dtest=!ApiTest,!ContractSnapshotTest' '-Dcucumber.filter.tags=@api and not @stripe and not @wip' -Dsurefire.failIfNoSpecifiedTests=false
+        run: mvn -B -q verify '-Dtest=!ApiTest,!ContractSnapshotTest,!BddPaying?Test' -Dsurefire.failIfNoSpecifiedTests=false
         working-directory: api
       - uses: actions/upload-artifact@v4
         with:

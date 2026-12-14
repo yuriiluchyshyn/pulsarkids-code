@@ -38,6 +38,7 @@
   "ENGAGEMENT-day-zero": "{{ contact.E0_SUBJECT }}",
   "INACTIVE-account-deletion": "{% if params.LANG == \"pl\" %}Państwa konto Pulsar Kids zostanie usunięte{% elif params.LANG == \"en\" %}Your Pulsar Kids account will be deleted{% else %}Ваш акаунт Pulsar Kids буде видалено{% endif %}",
   "LOCKED_GAMES-evening": "{% if params.LANG == \"pl\" %}Gry, które interesują Twoje dziecko{% elif params.LANG == \"en\" %}Games your child is interested in{% else %}Ігри, які цікавлять вашу дитину{% endif %}",
+  "NEWS-new-design": "{% if contact.MAIL_LANG == \"pl\" %}Czy widzieli Państwo nowy Pulsar Kids?{% elif contact.MAIL_LANG == \"en\" %}Have you seen the new Pulsar Kids?{% else %}Чи бачили ви новий Pulsar Kids?{% endif %}",
   "NOTICE-terms-change": "{% if params.LANG == \"pl\" %}Zmiany w Pulsar Kids{% elif params.LANG == \"en\" %}Changes at Pulsar Kids{% else %}Зміни в Pulsar Kids{% endif %}",
   "NO_CHILD_REMINDER-add-a-child": "{% if params.LANG == \"pl\" %}Prawie gotowe: utwórz profil dziecka w Pulsar Kids w 30 sekund{% elif params.LANG == \"en\" %}Almost ready: create your child’s profile in Pulsar Kids in 30 seconds{% else %}Майже готово: додайте профіль дитини в Pulsar Kids за 30 секунд{% endif %}",
   "OWNER_ANSWER-reply": "{% if params.LANG == \"pl\" %}Odpowiedź od Pulsar Kids{% elif params.LANG == \"en\" %}An answer from Pulsar Kids{% else %}Відповідь від Pulsar Kids{% endif %}",

@@ -6,6 +6,8 @@
 // One template a letter in Brevo, its three languages inside, named as the letter (no language in the name):
 //  - a letter of the server (WITHDRAWAL-, LOCKED_GAMES-, INACTIVE-, NOTICE-, OWNER_ANSWER-, SITE_LETTER-, START_PROGRAM-, RETURN_PROGRAM-…): the API sends it with its data, the language
 //    is {{ params.LANG }} and {{{NAME}}} becomes {{ params.NAME | safe }} (the API escapes the values itself);
+//  - a letter of news (NEWS-…, a Brevo campaign: scripts/brevo-campaign.mjs): like an automation's, from the contact —
+//    {{ contact.MANAGE_URL }} and {{ contact.MAIL_LANG }};
 //  - a letter of Brevo's automations (scripts/brevo-workflow.mjs: ENGAGEMENT-day-*, DEMO-started, WEEKLY_REPORT-digest, PLAN_WELCOME-new-plan):
 //    every variable is read from the contact, where the server wrote it (`mail/service/BrevoLetters`,
 //    `EngagementService.forBrevo`), the language is {{ contact.MAIL_LANG }}. An engagement day holds its played and its
@@ -81,7 +83,11 @@ export const scenarioOf = (name) => /^([A-Z][A-Z_]*)-/.exec(name)?.[1] ?? null;
 export const toBrevo = (html) => html.replace(/\{\{\{\s*([A-Z0-9_]+)\s*\}\}\}/g, '{{ params.$1 | safe }}');
 
 /** A variable of an automation's letter, read from the contact: <prefix><NAME>, MANAGE_URL shared (`BrevoLetters`). */
+/** A letter of news: a Brevo campaign sends it, every variable from the contact. */
+export const isNews = (name) => name.startsWith('NEWS-');
+
 function fromContact(name, variable) {
+  if (isNews(name)) return `{{ contact.${variable} | safe }}`;
   if (engagementOf(name)) return `{{ contact.${attributeOf(name, variable)} | safe }}`;
   return `{{ contact.${variable === 'MANAGE_URL' ? variable : AUTOMATED[name].prefix + variable} | safe }}`;
 }
@@ -127,6 +133,9 @@ export function local(only = SOURCES.map((t) => t.name)) {
     if (!LANGS.every((l) => t.subject[l])) throw new Error(`«${t.name}» lacks a language`);
     if (engagementOf(t.name)) {
       days.set(brevoName(t.name), SOURCES.filter((s) => brevoName(s.name) === brevoName(t.name)));
+    } else if (isNews(t.name)) {
+      const note = `<!-- ${t.name}: ${(t.description ?? '').replace(/--/g, '—')} -->\n`;
+      out.push({ templateName: t.name, subject: subjects(t, CONTACT_LANG), htmlContent: note + languages(t, CONTACT_LANG, automatedFill(t)) });
     } else if (AUTOMATED[t.name]) {
       const { prefix, subject } = AUTOMATED[t.name];
       out.push({ templateName: t.name, subject: subject ? `{{ contact.${prefix}SUBJECT }}` : subjects(t, CONTACT_LANG), htmlContent: languages(t, CONTACT_LANG, automatedFill(t)) });
@@ -190,14 +199,14 @@ export function differences(ours, remote) {
   return out;
 }
 
-function key() {
+export function key() {
   if (process.env.BREVO_API_KEY) return process.env.BREVO_API_KEY;
   if (!fs.existsSync(KEY_FILE)) return null;
   const line = fs.readFileSync(KEY_FILE, 'utf8').split('\n').find((l) => l.startsWith('BREVO_API_KEY='));
   return line ? line.slice('BREVO_API_KEY='.length).trim().replace(/^["']|["']$/g, '') : null;
 }
 
-async function call(apiKey, method, url, body) {
+export async function call(apiKey, method, url, body) {
   const res = await fetch(API + url, {
     method,
     headers: { 'api-key': apiKey, accept: 'application/json', ...(body ? { 'content-type': 'application/json' } : {}) },
