@@ -77,6 +77,12 @@
 #       --no-commit        deploy only, commit and push nothing
 #       --local-checks     all the tests here too, before anything goes out
 #       --skip-checks      no tests here at all (the same as unticking «Тести» in the menu)
+#       --changed / --full how much the tests here cover (asked in a menu when tests run here): changed — only what the
+#                          changed files touch (scripts/test.sh --scope changed: the changed workspaces, the API's tests
+#                          of the changed classes, Stripe's sandbox only when paying changed, layout on 2 devices);
+#                          full — the whole regression, layout on all 8. Default: full for production with «Тести+»,
+#                          changed otherwise. The tests here run through scripts/test.sh: one live line per suite with
+#                          its progress (test 12/180, 23/80 pages…), what failed so far and how long is left
 #       --from local|github  where the checks and the production deploy run (asked in a menu without it; the last
 #                          choice is remembered in .deploy-from). local — everything on this Mac: the tests here, prod
 #                          and dev deployed from here, the live checks (tests/smoke/) here, and the commit carries
@@ -113,7 +119,7 @@ estimate() { # key → seconds
   local s=""
   [ ! -f "$TIMES" ] || s="$(awk -F'\t' -v k="$1" '$1 == k { v = $2 } END { print v }' "$TIMES")"
   [ -n "$s" ] || case "$1" in
-    test.api) s=480 ;; test.web) s=60 ;; tests.plus) s=600 ;; notebooks) s=10 ;; drive) s=40 ;; infra.*) s=30 ;;
+    tests.changed.*) s=120 ;; tests.full.*) s=900 ;; test.api) s=480 ;; test.web) s=60 ;; tests.plus) s=600 ;; notebooks) s=10 ;; drive) s=40 ;; infra.*) s=30 ;;
     build) s=60 ;; keys) s=3 ;; ship.*) s=25 ;; site) s=30 ;; env|caddy) s=10 ;; commit) s=60 ;; github) s=480 ;; *) s=30 ;;
   esac
   echo "$s"
@@ -121,6 +127,8 @@ estimate() { # key → seconds
 remember() { # key, seconds — half the old, half the new: one slow run does not spoil the guess
   local old=""
   [ ! -f "$TIMES" ] || old="$(awk -F'\t' -v k="$1" '$1 == k { v = $2 } END { print v }' "$TIMES")"
+  # Three times the usual and more: the Mac slept (a closed lid) or a service hung — not how long it takes.
+  [ -z "$old" ] || [ "$1" = github ] || [ "$2" -le $((old * 3 + 30)) ] || return 0
   { [ ! -f "$TIMES" ] || awk -F'\t' -v k="$1" '$1 != k' "$TIMES"; printf '%s\t%s\n' "$1" "$(( ${old:-$2} / 2 + $2 - $2 / 2 ))"; } > "$TIMES.new" && mv "$TIMES.new" "$TIMES"
 }
 plan_left() { local k n=0; for k in $PLAN_KEYS; do n=$((n + $(estimate "$k"))); done; echo "$n"; }
@@ -188,7 +196,7 @@ KEY="$WS/.aws/lightsail_ed25519"
 
 # ---- where, and what -----------------------------------------------------------------
 # The options may stand anywhere; what is left is the environment and the steps.
-FROM="${DEPLOY_FROM:-}" MSG="" NO_AI="${NO_AI:-0}" NO_COMMIT="${NO_COMMIT:-0}" SKIP_CHECKS="${SKIP_CHECKS:-0}" LOCAL_CHECKS="${LOCAL_CHECKS:-0}" ASSUME_YES=0 ARGS=()
+TEST_SCOPE="${TEST_SCOPE:-}" FROM="${DEPLOY_FROM:-}" MSG="" NO_AI="${NO_AI:-0}" NO_COMMIT="${NO_COMMIT:-0}" SKIP_CHECKS="${SKIP_CHECKS:-0}" LOCAL_CHECKS="${LOCAL_CHECKS:-0}" ASSUME_YES=0 ARGS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     -m|--message) [ $# -ge 2 ] || { printf "✗  Після %s потрібен текст повідомлення.\n" "$1" >&2; exit 1; }; MSG="$2"; shift ;;
@@ -196,6 +204,8 @@ while [ $# -gt 0 ]; do
     --no-commit)  NO_COMMIT=1 ;;
     --skip-checks) SKIP_CHECKS=1 ;;
     --local-checks) LOCAL_CHECKS=1 ;;
+    --changed)    TEST_SCOPE=changed ;;
+    --full)       TEST_SCOPE=full ;;
     --from)       [ $# -ge 2 ] || { printf "✗  Після --from потрібно local або github.\n" >&2; exit 1; }; FROM="$2"; shift ;;
     --local)      FROM=local ;;
     --github)     FROM=github ;;
@@ -331,7 +341,7 @@ if [ -z "$STEPS_CHOSEN" ]; then
     "site|Сайт        — website → pulsarkids.com  $(changes_of website packages pulsar-kids-ui)" \
     "game|Гра         — game → pulsarkids.com/play, /parents  $(changes_of game packages pulsar-kids-ui pulsar-kids-mail-templates)" \
     "api|API         — api → api.  $(changes_of api)" \
-    "checks|Тести        — npm test / mvn test того, що йде, тут перед деплоєм (зняти — деплой зовсім без тестів)" \
+    "checks|Тести        — npm test / mvn test того, що йде, тут перед деплоєм; далі — лише зміни чи повний регрес (зняти — без тестів)" \
     "tests|Тести+       — браузерні сценарії й розкладка на 8 пристроях; деплой чекає на них ($([ "$WHERE" = dev ] && echo "тут, ~10 хв" || echo "на GitHub, паралельно"))" \
     "smoke|Живі перевірки — після деплою на GitHub: API і WEB паралельно, тестова родина (tests/smoke/)" \
     "drive|Документи    — Gemini-блокноти → Google Диск  $(changes_of docs .claude)" \
@@ -404,14 +414,28 @@ if has_step tests; then
     { [ "$WHERE" = dev ] || [ "$PROD_BY_GITHUB" = 0 ]; } && TESTS_PLUS_HERE=1
   fi
 fi
-plus_here_suites() { # what scripts/test.sh runs here: e2e, layout, and the usual tests of what goes, unless checks() ran them
-  local s="$PLUS_SUITES"
-  if [ "$TESTS_HERE" = 0 ]; then
-    { in_code site || in_code game; } && s="types unit $s"
-    ! in_code api || s="api $s"
-  fi
-  echo "$s"
-}
+in_code() { case " $CODE " in *" $1 "*) return 0 ;; esac; return 1; }
+# What scripts/test.sh runs here, in one go, side by side: the usual tests of what goes (unit — the site, the game,
+# the packages; api — mvn test) and «Тести+» (e2e, layout; with only «Тести+» the usual ones come too).
+HERE_SUITES=""
+if [ "$TESTS_HERE" = 1 ] || [ "$TESTS_PLUS_HERE" = 1 ]; then
+  { in_code site || in_code game; } && HERE_SUITES="unit"
+  ! in_code api || HERE_SUITES="$HERE_SUITES api"
+  [ "$TESTS_PLUS_HERE" = 0 ] || HERE_SUITES="$HERE_SUITES $PLUS_SUITES"
+  HERE_SUITES="${HERE_SUITES# }"
+fi
+# How much: only what the changes touch, or the whole regression. Asked once, with the rest, before the plan.
+if [ -n "$HERE_SUITES" ] && [ -z "$TEST_SCOPE" ]; then
+  if [ "$WHERE" != dev ] && [ "$TESTS_PLUS_HERE" = 1 ]; then scope_default=full; else scope_default=changed; fi
+  scope_changed="changed|Лише зміни    — тести того, чого торкнулись змінені файли; Stripe лише коли мінялась оплата; розкладка на 2 пристроях"
+  scope_full="full|Повний регрес — усі тести; розкладка на 8 пристроях (довго)"
+  if [ "$ASSUME_YES" = 1 ] || ! { : </dev/tty; } 2>/dev/null; then TEST_SCOPE="$scope_default"
+  elif [ "$scope_default" = full ]; then radio_menu "Тести тут ($HERE_SUITES) — скільки?" "$scope_full" "$scope_changed"; TEST_SCOPE="$PICKED"
+  else radio_menu "Тести тут ($HERE_SUITES) — скільки?" "$scope_changed" "$scope_full"; TEST_SCOPE="$PICKED"; fi
+fi
+case "${TEST_SCOPE:-changed}" in changed|full) ;; *) fail "Обсяг тестів: changed або full, а не «$TEST_SCOPE»"; exit 1 ;; esac
+TESTS_KEY="tests.${TEST_SCOPE:-changed}.${HERE_SUITES// /-}"
+SCOPE_WORDS="лише зміни"; [ "$TEST_SCOPE" != full ] || SCOPE_WORDS="повний регрес"
 case "$WHERE" in dev) ENVS_HERE=dev ;; both) ENVS_HERE="dev prod" ;; prod) ENVS_HERE=prod ;; esac
 steps_for() { # env → the steps this machine runs there
   local s="$STEPS_CHOSEN"
@@ -437,7 +461,6 @@ fi
 PLAN_LINES=()
 plan_add() { PLAN_LINES+=("$1"); SEC_TOTAL=$((SEC_TOTAL + 1)); }
 plan_key() { PLAN_KEYS="$PLAN_KEYS $*"; }
-in_code() { case " $CODE " in *" $1 "*) return 0 ;; esac; return 1; }
 [ "$KEYS_COPY" = 0 ] || { plan_add "Копія ключів: .secrets → ~/PulsarKidsKeys, зашифровано"; plan_key keys; }
 # The versions (scripts/version.mjs, docs/architecture/versions.md): every part that goes to production with a commit
 # is raised by what changed in it since its last release — major, minor or patch, the script decides. A deploy to dev
@@ -455,13 +478,11 @@ if [ -n "${VERSION_PARTS// /}" ]; then
   VERSION_SUMMARY="$(printf '%s\n' "$VERSION_PLAN" | awk -F'\t' '$3 != "=" { printf "%s%s %s → %s (%s)", (n++ ? ", " : ""), $1, $2, $3, $4 } END { if (!n) printf "без змін" }')"
   plan_add "Версії: $VERSION_SUMMARY"; plan_key versions
 fi
-if [ "$TESTS_HERE" = 1 ]; then
-  plan_add "Перевірки тут: тести того, що йде ($CODE)"
-  # With both, they run side by side: the API's (the longer) is the time.
-  if in_code api; then plan_key test.api; elif in_code site || in_code game; then plan_key test.web; fi
+if [ -n "$HERE_SUITES" ]; then
+  plan_add "Тести тут ($SCOPE_WORDS): $HERE_SUITES — паралельно, з прогресом кожного; червоне зупиняє деплой"
+  plan_key "$TESTS_KEY"
 fi
 if [ "$SKIP_CHECKS" = 1 ] && [ -n "$CODE" ] && [ "$TESTS_ON_GITHUB" = 0 ]; then note "Тести вимкнено — деплой без жодних тестів"; fi
-if [ "$TESTS_PLUS_HERE" = 1 ]; then plan_add "Тести+ тут (scripts/test.sh): $(plus_here_suites) — червоне зупиняє деплой"; plan_key tests.plus; fi
 if [ "$COMMIT" != 0 ] || has_step drive; then plan_add "Gemini-блокноти: перезібрати з docs/ і .claude/"; plan_key notebooks; fi
 ! has_step drive || { plan_add "Gemini-блокноти → Google Диск (лише змінені частини)"; plan_key drive; }
 ! has_step infra || { plan_add "Інфраструктура: terraform plan (prod, drive), apply — лише якщо є зміни"; plan_key infra.prod infra.drive; }
@@ -506,6 +527,9 @@ if [ "$ASSUME_YES" != 1 ] && { : </dev/tty; } 2>/dev/null; then
   done
 fi
 
+# From here on the Mac must stay awake: a nap mid-test once made a 3-minute test «take» 40 (no idle sleep while this
+# runs; a closed lid on battery still sleeps).
+command -v caffeinate >/dev/null 2>&1 && { caffeinate -i -w $$ & } 2>/dev/null
 # What the commit tells GitHub: «Deploy: dev» — checks only; with prod — deploy to production.
 case "$WHERE" in dev) DEPLOY_LINE="Deploy: dev" ;; both) DEPLOY_LINE="Deploy: dev, prod" ;; prod) DEPLOY_LINE="Deploy: prod" ;; esac
 
@@ -1016,27 +1040,22 @@ step_templates() {
   fi
 }
 
-# ---- checks: GitHub's, after the push ------------------------------------------------------
-# Here only when TESTS_HERE (no push to production, or --local-checks): the same as GitHub runs —
-# npm test when the site or the game goes (their builds are the type-check), mvn test when the API does.
-test_web() { [ -d "$APP/node_modules" ] || (cd "$APP" && npm install); (cd "$APP" && npm test); }
-test_api() { (cd "$APP/api" && mvn -B test "$@"); }
-# npm test and mvn test have nothing in common: side by side, each with its own log; a red one shows its end.
-tests_side_by_side() {
-  local one two rc=0
-  test_web >"$STATE/test.web.log" 2>&1 & one=$!
-  test_api >"$STATE/test.api.log" 2>&1 & two=$!
-  wait "$one" || { tail -60 "$STATE/test.web.log"; echo "✗ npm test"; rc=1; }
-  wait "$two" || { tail -60 "$STATE/test.api.log"; echo "✗ mvn test"; rc=1; }
-  grep -hE '^ *(.\[[0-9;]*m)*(✓|⚠)' "$STATE/test.web.log" "$STATE/test.api.log" || true
-  return "$rc"
-}
-checks() {
-  section "Перевірки" "усі тести тут"
-  if in_code api && { in_code site || in_code game; }; then
-    run_step test.api "npm test і mvn test (разом)" "Тести не пройшли — нічого не задеплоєно" tests_side_by_side
-  elif in_code site || in_code game; then run_step test.web "npm test (сайт, гра, спільні пакети)" "npm test не пройшов — нічого не задеплоєно" test_web
-  elif in_code api; then run_step test.api "mvn test (API, бізнес-специфікації @api, ArchUnit)" "mvn test не пройшов — нічого не задеплоєно" test_api; fi
+# ---- the tests here --------------------------------------------------------------------------------------
+# Only when they run here (from this Mac, no push to production, or --local-checks; «Тести+» for dev): scripts/test.sh
+# on the terminal itself — a live line per suite with how far it has got (test 12/180 · ApiTest.x, pages 23/80, the
+# workspace and the tests passed), what failed so far, how long each and all have left. Logs: .test-runs/last/.
+tests_here() {
+  local t0=$SECONDS layout=all
+  [ "$TEST_SCOPE" != changed ] || layout=quick
+  section "Тести" "$SCOPE_WORDS · scripts/test.sh — паралельно; логи .test-runs/last/"
+  begin_key "$TESTS_KEY"
+  # shellcheck disable=SC2086
+  if "$ROOT/scripts/test.sh" here $HERE_SUITES --scope "$TEST_SCOPE" --layout "$layout" -y; then
+    remember "$TESTS_KEY" $((SECONDS - t0))
+    ok "тести ($SCOPE_WORDS): $HERE_SUITES ${C_DIM}· $(took $((SECONDS - t0)))${C_OFF}"
+  else
+    fail "Тести не пройшли (вивід вище, логи .test-runs/last/) — нічого не задеплоєно"; exit 1
+  fi
 }
 if [ "$KEYS_COPY" = 1 ]; then
   section "Копія ключів" "scripts/secrets-backup.sh"
@@ -1052,13 +1071,7 @@ if [ -n "$VERSION_PLAN" ]; then
     || { fail "Версії не записано (scripts/version.mjs apply) — нічого не задеплоєно й не закомічено"; exit 1; }
   ok "версії записано у файли частин (піде в коміт)"
 fi
-[ "$TESTS_HERE" = 0 ] || checks
-if [ "$TESTS_PLUS_HERE" = 1 ]; then
-  section "Тести+" "scripts/test.sh — паралельно; логи .test-runs/last/"
-  # shellcheck disable=SC2046
-  run_step tests.plus "Тести+: $(plus_here_suites)" "Тести+ не пройшли (вивід вище, логи .test-runs/last/) — нічого не задеплоєно" \
-    "$ROOT/scripts/test.sh" here $(plus_here_suites) --layout all -y
-fi
+[ -z "$HERE_SUITES" ] || tests_here
 
 # The first environment's build (the API, the game) only makes files here, so it starts now, side by side with
 # the notebooks, Drive and Terraform; it is waited for under «Деплой у …». An error before that kills it.

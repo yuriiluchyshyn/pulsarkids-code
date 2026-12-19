@@ -1,0 +1,1364 @@
+diff --git a/infra/environments/prod/control-plane.tf b/infra/environments/prod/control-plane.tf
+index 2a2d359..25ff6c6 100644
+--- a/infra/environments/prod/control-plane.tf
++++ b/infra/environments/prod/control-plane.tf
+@@ -7,3 +7,21 @@ resource "aws_route53_record" "ai_a" {
+   type    = "A"
+   zone_id = "Z0968984125QT640LUNFP"
+ }
++
++# admin.pulsarkids.com and admin.dev.pulsarkids.com — the admin panel (pulsar-kids-admin, RFC-002). Same server; Caddy
++# (scripts/aws/Caddyfile, «adminapp») gets their certificates.
++resource "aws_route53_record" "admin_a" {
++  name    = "admin.pulsarkids.com"
++  records = [var.server_ip]
++  ttl     = 300
++  type    = "A"
++  zone_id = "Z0968984125QT640LUNFP"
++}
++
++resource "aws_route53_record" "admin_dev_a" {
++  name    = "admin.dev.pulsarkids.com"
++  records = [var.server_ip]
++  ttl     = 300
++  type    = "A"
++  zone_id = "Z0968984125QT640LUNFP"
++}
+diff --git a/scripts/aws/Caddyfile b/scripts/aws/Caddyfile
+index 62ff658..2dfe0eb 100644
+--- a/scripts/aws/Caddyfile
++++ b/scripts/aws/Caddyfile
+@@ -4,8 +4,10 @@
+ # Since 20.11.2026 the site and the game share ONE origin (packages/platform/src/hosts.ts):
+ #   /              the public site
+ #   /play/…        the child's portal       (the game's index.html; the router runs under /play)
+-#   /parents/…     the parents' portal      (the same index.html; the router runs under /parents)
+-#   /app/…         the game's files         (Vite's base of a built game)
++#   /parents/…     the parents' portal      (the cabinet's index.html — pulsar-kids-parent; the router runs under /parents)
++#   /app/…         the game's files         (Vite's base of a built game — pulsar-kids-game)
++#   /cabinet/…     the cabinet's files      (Vite's base of a built cabinet)
++# The admin panel is a host of its own: admin.<domain> (pulsar-kids-admin/web).
+ #   api.…          the API
+ # The old play. and parents. hosts only redirect there (their /api still answers, for tabs left open).
+ #
+@@ -67,12 +69,12 @@
+ 	@pictures path *.png *.jpg *.webp *.svg *.mp4
+ 	header @pictures Cache-Control "public, max-age=604800"
+ 	# Vite's hashed files never change (the site's and the game's); the pages always are asked again.
+-	@hashed path /assets/* /app/assets/*
++	@hashed path /assets/* /app/assets/* /cabinet/assets/*
+ 	header @hashed Cache-Control "public, max-age=31536000, immutable"
+-	@pages path / *.html */ /play /play/* /parents /parents/*
++	@pages path / *.html */ /play /play/* /parents /parents/* /admin /admin/*
+ 	header @pages Cache-Control "public, max-age=0, must-revalidate"
+ 	# What version is live (scripts/version.mjs check): always asked again.
+-	@version path /version.json /app/version.json
++	@version path /version.json /app/version.json /cabinet/version.json
+ 	header @version Cache-Control "no-cache"
+ }
+ 
+@@ -168,6 +170,11 @@
+ 		header X-Frame-Options SAMEORIGIN
+ 		file_server
+ 	}
++	handle_path /cabinet/* {
++		root * {args[1]}/cabinet
++		header X-Frame-Options SAMEORIGIN
++		file_server
++	}
+ 	# Each portal's public page has a shell of its own (game/seo-plugin.ts).
+ 	handle /play/login {
+ 		root * {args[1]}/game
+@@ -176,18 +183,25 @@
+ 		file_server
+ 	}
+ 	handle /parents/parent-login {
+-		root * {args[1]}/game
++		root * {args[1]}/cabinet
+ 		header X-Frame-Options SAMEORIGIN
+ 		rewrite * /parent-login.html
+ 		file_server
+ 	}
+-	@portal path /play /play/* /parents /parents/*
+-	handle @portal {
++	@play path /play /play/*
++	handle @play {
+ 		root * {args[1]}/game
+ 		header X-Frame-Options SAMEORIGIN
+ 		rewrite * /index.html
+ 		file_server
+ 	}
++	@parents path /parents /parents/*
++	handle @parents {
++		root * {args[1]}/cabinet
++		header X-Frame-Options SAMEORIGIN
++		rewrite * /index.html
++		file_server
++	}
+ 
+ 	@text path /llms.txt /llms-full.txt
+ 	header @text {
+@@ -227,6 +241,23 @@
+ }
+ 
+ # ---- production -------------------------------------------------------------------
++# The admin panel (pulsar-kids-admin/web): an app of its own, never indexed; its API is api.<domain> (/api/admin/*).
++# {args[0]} the environment's folder (/srv/pulsar, /srv/pulsar-dev).
++(adminapp) {
++	import access
++	import security
++	import static
++	import hidden
++	header X-Frame-Options DENY
++	root * {args[0]}/admin
++	try_files {path} /index.html
++	file_server
++}
++
++admin.pulsarkids.com {
++	import adminapp /srv/pulsar
++}
++
+ api.pulsarkids.com {
+ 	import api pulsarkids.com /srv/pulsar 8080
+ }
+@@ -262,6 +293,10 @@ parents.wonderkids.yluch.app {
+ }
+ 
+ # ---- the developer's copy (scripts/aws/deploy-dev.sh) -------------------------------
++admin.dev.pulsarkids.com {
++	import adminapp /srv/pulsar-dev
++}
++
+ api.dev.pulsarkids.com {
+ 	import hidden
+ 	import api dev.pulsarkids.com /srv/pulsar-dev 8081
+diff --git a/scripts/aws/deploy.sh b/scripts/aws/deploy.sh
+index 1f8e7ae..e9c5eae 100755
+--- a/scripts/aws/deploy.sh
++++ b/scripts/aws/deploy.sh
+@@ -14,6 +14,11 @@
+ #             the script does not wait for it — the link to the run is printed)
+ #   both      the same, then GitHub Actions deploys main to PRODUCTION once its own checks are green
+ #   prod      commit, push → GitHub Actions deploys main to PRODUCTION once its checks are green
++# RFC-002: the code lives in six sibling repositories of WonderKids/ — pulsar-kids-platform (this one: the server,
++# the scripts, infra/), pulsar-kids-web (site), pulsar-kids-game (game), pulsar-kids-api (the API), pulsar-kids-parent (the cabinet),
++# pulsar-kids-admin (web/ + mail-templates/), pulsar-kids-ui (the shared look and code). Each part is built in its own
++# folder; the commit goes into every repository with changes, with one message. Until the repositories are on GitHub
++# (organisation pulsar-kids) only «Звідси» (--from local) is offered: GitHub's deploy.yml still knows one repository.
+ # No tests run here: every check is GitHub's (deploy.yml), on main and development (another branch — at its merge). The site, the game and the API reach
+ # production only through GitHub, and only from main; the variables, the Caddyfile, logs and ssh are done from here.
+ # Only without a push (--no-commit, on main) is production deployed from here, and then its tests run here first.
+@@ -30,7 +35,9 @@
+ #   deploy-prod.sh api     # mvn package → the jar → restart the API → its /api/health
+ #   deploy-prod.sh site    # build website for this environment → its folder
+ #   deploy-prod.sh game    # build game for this environment (VITE_API_URL = its api.) → its folder
+-#   deploy-prod.sh all     # the three
++#   deploy-prod.sh cabinet # the parents' cabinet (pulsar-kids-parent) → /parents, files under /cabinet
++#   deploy-prod.sh admin   # the admin panel (pulsar-kids-admin/web) → admin.<domain>
++#   deploy-prod.sh all     # the five
+ #   deploy-prod.sh env     # only the variables (.secrets/aws/api[.dev].env), then restart the API
+ #   deploy-prod.sh caddy   # only the Caddyfile (one for both environments)
+ #   deploy-prod.sh logs    # the API's last log lines
+@@ -41,9 +48,9 @@
+ #                          # test for what goes); prod: on GitHub, side by side with the usual checks (a «Checks: e2e
+ #                          # layout» line of the commit, tests.yml). Off by default; with dev + prod, dev goes without them
+ #   deploy.sh prod infra   # Terraform (infra/: AWS, GitHub secrets, GCP): plan, and apply only what changed (off by default)
+-#   deploy.sh prod stripe  # Stripe's sandbox → production (scripts/stripe-promote.mjs): the plan, then applied at once;
++#   deploy.sh prod stripe  # Stripe's sandbox → production (pulsar-kids-parent/scripts/stripe-promote.mjs): the plan, then applied at once;
+ #                          # runs last, once the code is in production; never with dev (dev uses the sandbox)
+-#   deploy.sh prod templates  # the letters' templates, pulsar-kids-mail-templates/email-templates/ → Brevo (scripts/brevo-templates.mjs
++#   deploy.sh prod templates  # the letters' templates, pulsar-kids-admin/mail-templates/email-templates/ → Brevo (scripts/brevo-templates.mjs
+ #                          # builds email-templates/brevo/ and carries over what differs); then every automation whose steps,
+ #                          # waits, lists or letters' copies differ from the code is saved anew, new ones as drafts
+ #                          # (scripts/brevo-workflow.mjs --stale --apply); what only Brevo's editor can do is shown in orange
+@@ -69,7 +76,7 @@
+ #
+ # The tests run on GitHub (deploy.yml) after a push to main or development (a merge): production is never deployed past a red
+ # one, dev — which is the developer's copy — is. Nothing is tested here, unless GitHub cannot (--no-commit to
+-# production) or --local-checks asks for it: then they all run here first, and a red one deploys, commits and pushes nothing. The commit takes everything changed in the repository pulsar-kids/ — website/, game/, api/, packages/, docs/, scripts/ (one commit, as
++# production) or --local-checks asks for it: then they all run here first, and a red one deploys, commits and pushes nothing. The commit takes everything changed in the seven repositories pulsar-kids-* (a commit in each that changed, one message, as
+ # the private GitHub account) and ends with a «Deploy: dev | dev, prod | prod» line GitHub reads.
+ #   -m, --message <text>   the commit message; without it Claude writes one from the diff (a list of the
+ #                          changed folders when `claude` is not installed)
+@@ -184,9 +191,13 @@ run_step() { # key, label, what to say when it fails, command…
+   ok "$label ${C_DIM}· $(took $((SECONDS - t0)))${C_OFF}"
+ }
+ 
+-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"   # pulsar-kids/ (the git repository)
+-WS="$(cd "$ROOT/.." && pwd)"   # WonderKids/: secrets and credentials stay outside the repository
+-APP="$ROOT"   # the npm workspaces root: website/, game/, pulsar-kids-ui/, pulsar-kids-mail-templates/, packages/; the API is api/
++ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"   # pulsar-kids-platform/ (this repository)
++WS="$(cd "$ROOT/.." && pwd)"   # WonderKids/: the repositories side by side; secrets and credentials outside them
++APP="$ROOT"
++GAME_DIR="$WS/pulsar-kids-game" WEB_DIR="$WS/pulsar-kids-web" PARENT_DIR="$WS/pulsar-kids-parent" API_DIR="$WS/pulsar-kids-api" ADMIN_DIR="$WS/pulsar-kids-admin" UI_DIR="$WS/pulsar-kids-ui"
++# Every repository a deploy may commit into, the platform first.
++REPOS=("$ROOT" "$UI_DIR" "$WEB_DIR" "$GAME_DIR" "$PARENT_DIR" "$API_DIR" "$ADMIN_DIR")
++for d in "${REPOS[@]}"; do [ -d "$d/.git" ] || { printf "✗  Немає репозиторію %s (RFC-002: усі шість — поруч у WonderKids/)\n" "$d" >&2; exit 1; }; done
+ export AWS_CONFIG_FILE="$WS/.aws/config" AWS_SHARED_CREDENTIALS_FILE="$WS/.aws/credentials" AWS_PROFILE=pulsarkids
+ INSTANCE=pulsarkids-1
+ TIMES="$ROOT/.deploy-times"
+@@ -239,6 +250,9 @@ if [ -z "$FROM" ]; then
+   elif [ "$last" = github ]; then radio_menu "Звідки деплоїмо?" "$github_item" "$local_item"; FROM="$PICKED"
+   else radio_menu "Звідки деплоїмо?" "$local_item" "$github_item"; FROM="$PICKED"; fi
+ fi
++if [ "$FROM" = github ] && ! git -C "$GAME_DIR" remote get-url origin >/dev/null 2>&1; then
++  printf "✗  Через GitHub — коли репозиторії pulsar-kids-* будуть на GitHub (RFC-002). Поки — --from local\n" >&2; exit 1
++fi
+ case "$FROM" in local|github) echo "$FROM" > "$FROM_FILE" ;; *) printf "✗  --from: local або github, а не «%s»\n" "$FROM" >&2; exit 1 ;; esac
+ STEPS_CHOSEN="$*"
+ BRANCH="$(git -C "$APP" rev-parse --abbrev-ref HEAD)"
+@@ -252,13 +266,14 @@ files_word() { # n → «1 файл», «3 файли», «12 файлів»
+ }
+ # How many files of a part differ from what GitHub has (origin/<branch>, as last fetched): committed but not
+ # pushed, changed, or new. GitHub deploys production from there, so this is what a deploy would carry.
+-changed_files() { # paths… → count
+-  local base
+-  base="$(git -C "$ROOT" rev-parse -q --verify "origin/$BRANCH" 2>/dev/null || git -C "$ROOT" rev-parse HEAD)"
+-  { git -C "$ROOT" diff --name-only "$base" -- "$@"; git -C "$ROOT" ls-files --others --exclude-standard -- "$@"; } \
++changed_files() { # repository paths… → count
++  local base dir="$1"; shift
++  base="$(git -C "$dir" rev-parse -q --verify "origin/$BRANCH" 2>/dev/null || git -C "$dir" rev-parse HEAD)"
++  { git -C "$dir" diff --name-only "$base" -- "$@"; git -C "$dir" ls-files --others --exclude-standard -- "$@"; } \
+     | sort -u | grep -c . || true
+ }
+-changes_of() { # paths… → «· змін: 3 файли» or «· без змін»
++all_changed() { local d n=0; for d in "${REPOS[@]}"; do n=$((n + $(changed_files "$d" .))); done; echo "$n"; }
++changes_of() { # repository paths… → «· змін: 3 файли» or «· без змін»
+   local n; n="$(changed_files "$@")"
+   if [ "$n" -gt 0 ]; then printf '%s· змін: %s%s' "$C_YEL" "$(files_word "$n")" "$C_OFF"; else printf '%s· без змін%s' "$C_DIM" "$C_OFF"; fi
+ }
+@@ -270,12 +285,12 @@ DRY_DIR=""
+ dry_runs() { # → $DRY_DIR/{stripe,brevo} and their exit codes in *.rc; CH_STRIPE, CH_TEMPLATES
+   DRY_DIR="$(mktemp -d)"
+   local t0=$SECONDS first=1 st_done="" br_done="" st_line br_line git_line n
+-  ( rc=0; cd "$ROOT" && node scripts/stripe-promote.mjs >"$DRY_DIR/stripe" 2>/dev/null || rc=$?; echo "$rc" >"$DRY_DIR/stripe.tmp"; mv "$DRY_DIR/stripe.tmp" "$DRY_DIR/stripe.rc" ) &
+-  ( rc=0; cd "$ROOT" && node scripts/brevo-templates.mjs >"$DRY_DIR/brevo" 2>/dev/null || rc=$?; echo "$rc" >"$DRY_DIR/brevo.tmp"; mv "$DRY_DIR/brevo.tmp" "$DRY_DIR/brevo.rc" ) &
++  ( rc=0; cd "$PARENT_DIR" && node scripts/stripe-promote.mjs >"$DRY_DIR/stripe" 2>/dev/null || rc=$?; echo "$rc" >"$DRY_DIR/stripe.tmp"; mv "$DRY_DIR/stripe.tmp" "$DRY_DIR/stripe.rc" ) &
++  ( rc=0; cd "$ADMIN_DIR" && node scripts/brevo-templates.mjs >"$DRY_DIR/brevo" 2>/dev/null || rc=$?; echo "$rc" >"$DRY_DIR/brevo.tmp"; mv "$DRY_DIR/brevo.tmp" "$DRY_DIR/brevo.rc" ) &
+   # Git is local and instant: the files that differ from what GitHub had at the last fetch.
+-  n="$(changed_files .)"
+-  if [ "$n" -gt 0 ]; then git_line="${C_GRN}✓${C_OFF} Git     — файли, що відрізняються від origin/$BRANCH (GitHub на час останнього fetch) ${C_YEL}· $(files_word "$n")${C_OFF}"
+-  else git_line="${C_GRN}✓${C_OFF} Git     — файли, що відрізняються від origin/$BRANCH (GitHub на час останнього fetch) ${C_DIM}· без змін${C_OFF}"; fi
++  n="$(all_changed)"
++  if [ "$n" -gt 0 ]; then git_line="${C_GRN}✓${C_OFF} Git     — файли семи репозиторіїв, що відрізняються від origin/$BRANCH ${C_YEL}· $(files_word "$n")${C_OFF}"
++  else git_line="${C_GRN}✓${C_OFF} Git     — файли семи репозиторіїв, що відрізняються від origin/$BRANCH ${C_DIM}· без змін${C_OFF}"; fi
+   tput civis 2>/dev/null >/dev/tty || true
+   while :; do
+     if [ -z "$st_done" ] && [ -f "$DRY_DIR/stripe.rc" ]; then stripe_changes; st_done=$((SECONDS - t0)); fi
+@@ -329,33 +344,35 @@ if [ -z "$STEPS_CHOSEN" ]; then
+   printf '\n%sПеревіряю, що змінилось і що чекає перенесення:%s\n' "$C_B" "$C_OFF" >/dev/tty
+   dry_runs
+   rm -rf "$DRY_DIR"
+-  DEFAULTS="site game api checks smoke drive"
++  DEFAULTS="site game cabinet admin api checks smoke drive"
+   # Stripe is ticked when something waits there and production is deployed; the plan is printed and applied.
+   [ "$WHERE" = dev ] || [ "${STRIPE_PENDING:-0}" = 0 ] || DEFAULTS="$DEFAULTS stripe"
+   [ "$WHERE" = dev ] || [ "${TEMPLATES_PENDING:-0}" = 0 ] || DEFAULTS="$DEFAULTS templates"
+-  TEMPLATES_ITEM="templates|Шаблони листів — pulsar-kids-mail-templates/email-templates → Brevo (що змінилось і перенесення; після коду)  $CH_TEMPLATES"
++  TEMPLATES_ITEM="templates|Шаблони листів — pulsar-kids-admin/mail-templates → Brevo (що змінилось і перенесення; після коду)  $CH_TEMPLATES"
+   [ "$WHERE" != dev ] || TEMPLATES_ITEM="templates|Шаблони листів — лише з prod: у Brevo вони одні на prod і dev  $CH_TEMPLATES"
+   STRIPE_ITEM="stripe|Stripe       — пісочниця → продакшн-Stripe (план і перенесення; після коду)  $CH_STRIPE"
+   [ "$WHERE" != dev ] || STRIPE_ITEM="stripe|Stripe       — лише з prod: dev працює з пісочницею  $CH_STRIPE"
+   checkbox_menu "Що деплоїмо?" "$DEFAULTS" \
+-    "site|Сайт        — website → pulsarkids.com  $(changes_of website packages pulsar-kids-ui)" \
+-    "game|Гра         — game → pulsarkids.com/play, /parents  $(changes_of game packages pulsar-kids-ui pulsar-kids-mail-templates)" \
+-    "api|API         — api → api.  $(changes_of api)" \
++    "site|Сайт        — pulsar-kids-web → pulsarkids.com  $(changes_of "$WEB_DIR" .)" \
++    "game|Гра         — pulsar-kids-game → pulsarkids.com/play  $(changes_of "$GAME_DIR" .)" \
++    "cabinet|Кабінет      — pulsar-kids-parent → pulsarkids.com/parents  $(changes_of "$PARENT_DIR" .)" \
++    "admin|Адмінка      — pulsar-kids-admin/web → admin.pulsarkids.com  $(changes_of "$ADMIN_DIR" web)" \
++    "api|API         — pulsar-kids-api → api.  $(changes_of "$API_DIR" .)" \
+     "checks|Тести        — npm test / mvn test того, що йде, тут перед деплоєм; далі — лише зміни чи повний регрес (зняти — без тестів)" \
+     "tests|Тести+       — браузерні сценарії й розкладка на 8 пристроях; деплой чекає на них ($([ "$WHERE" = dev ] && echo "тут, ~10 хв" || echo "на GitHub, паралельно"))" \
+     "smoke|Живі перевірки — після деплою на GitHub: API і WEB паралельно, тестова родина (tests/smoke/)" \
+-    "drive|Документи    — Gemini-блокноти → Google Диск  $(changes_of docs .claude)" \
+-    "infra|Інфраструктура — Terraform: AWS, секрети GitHub, GCP (plan; apply, лише якщо є зміни)  $(changes_of infra)" \
++    "drive|Документи    — Gemini-блокноти → Google Диск  $(changes_of "$ROOT" docs .claude)" \
++    "infra|Інфраструктура — Terraform: AWS, секрети GitHub, GCP (plan; apply, лише якщо є зміни)  $(changes_of "$ROOT" infra)" \
+     "$STRIPE_ITEM" \
+     "$TEMPLATES_ITEM" \
+     "env|Змінні       — .secrets/aws/api[.dev].env → сервер, перезапуск API" \
+-    "caddy|Caddyfile    — домени, редіректи (спільний для prod і dev)  $(changes_of scripts/aws/Caddyfile)" \
++    "caddy|Caddyfile    — домени, редіректи (спільний для prod і dev)  $(changes_of "$ROOT" scripts/aws/Caddyfile)" \
+     "logs|Логи API     — останні 80 рядків" \
+     "ssh|SSH          — термінал на сервері"
+   STEPS_CHOSEN="$PICKED"
+ fi
+-STEPS_CHOSEN=" ${STEPS_CHOSEN//all/api site game} "
+-CODE=""; for p in api site game; do case "$STEPS_CHOSEN" in *" $p "*) CODE="$CODE $p" ;; esac; done; CODE="${CODE# }"
++STEPS_CHOSEN=" ${STEPS_CHOSEN//all/api site game cabinet admin} "
++CODE=""; for p in api site game cabinet admin; do case "$STEPS_CHOSEN" in *" $p "*) CODE="$CODE $p" ;; esac; done; CODE="${CODE# }"
+ has_step() { case "$STEPS_CHOSEN" in *" $1 "*) return 0 ;; esac; return 1; }
+ # «Тести» unticked in the menu: no tests here at all, the same as --skip-checks.
+ [ "$MENU_SHOWN" = 1 ] && ! has_step checks && SKIP_CHECKS=1
+@@ -374,7 +391,7 @@ COMMIT=0; { [ -n "$CODE" ] || has_step infra; } && [ "$NO_COMMIT" != 1 ] && COMM
+ case "$WHERE" in dev) TARGET_BRANCH=development ;; *) TARGET_BRANCH=main ;; esac
+ PR_FROM=""
+ if { [ "$COMMIT" = 1 ] || [ -n "$CODE" ]; } && [ "$BRANCH" != "$TARGET_BRANCH" ]; then
+-  if [ "$COMMIT" = 1 ] && [ "$ASSUME_YES" != 1 ] && command -v gh >/dev/null 2>&1 && { : </dev/tty; } 2>/dev/null; then
++  if [ "$FROM" = github ] && [ "$COMMIT" = 1 ] && [ "$ASSUME_YES" != 1 ] && command -v gh >/dev/null 2>&1 && { : </dev/tty; } 2>/dev/null; then
+     if [ "$TARGET_BRANCH" = main ]; then
+       radio_menu "Ти на гілці $BRANCH, а продакшн деплоїться лише з main. Зробити PR у main?" \
+         "pr|Так — PR $BRANCH → main: мерджиш його сам на GitHub, після мерджу деплою з main" \
+@@ -387,11 +404,17 @@ if { [ "$COMMIT" = 1 ] || [ -n "$CODE" ]; } && [ "$BRANCH" != "$TARGET_BRANCH" ]
+     fi
+     if [ "$PICKED" = pr ]; then PR_FROM="$BRANCH"; BRANCH="$TARGET_BRANCH"; fi
+   elif [ "$TARGET_BRANCH" = main ]; then
+-    fail "Продакшн деплоїться лише з main, а ти на гілці $BRANCH. Запусти без -y/--no-commit (запропоную PR) або перейди на main"
++    fail "Продакшн деплоїться лише з main, а ти на гілці $BRANCH (у pulsar-kids-platform). Перейди на main"
+     exit 1
+   fi
+ fi
+ 
++# Every repository on the same branch: one deploy, one branch.
++for d in "${REPOS[@]}"; do
++  b="$(git -C "$d" rev-parse --abbrev-ref HEAD)"
++  [ "$b" = "$BRANCH" ] || [ -n "$PR_FROM" ] || { fail "$(basename "$d") на гілці $b, а pulsar-kids-platform — на $BRANCH: переведи всі на одну"; exit 1; }
++done
++
+ # Production gets the code from GitHub, which deploys the pushed branch (deploy.yml: main always; another branch
+ # when its head commit's «Deploy:» line names prod). Only without a push is it deployed from here.
+ PROD_BY_GITHUB=0
+@@ -419,7 +442,7 @@ in_code() { case " $CODE " in *" $1 "*) return 0 ;; esac; return 1; }
+ # the packages; api — mvn test) and «Тести+» (e2e, layout; with only «Тести+» the usual ones come too).
+ HERE_SUITES=""
+ if [ "$TESTS_HERE" = 1 ] || [ "$TESTS_PLUS_HERE" = 1 ]; then
+-  { in_code site || in_code game; } && HERE_SUITES="unit"
++  { in_code site || in_code game || in_code cabinet || in_code admin; } && HERE_SUITES="unit"
+   ! in_code api || HERE_SUITES="$HERE_SUITES api"
+   [ "$TESTS_PLUS_HERE" = 0 ] || HERE_SUITES="$HERE_SUITES $PLUS_SUITES"
+   HERE_SUITES="${HERE_SUITES# }"
+@@ -441,7 +464,7 @@ steps_for() { # env → the steps this machine runs there
+   local s="$STEPS_CHOSEN"
+   # Not per environment: run once, before the rest (below).
+   s="${s// drive / }"; s="${s// infra / }"; s="${s// stripe / }"; s="${s// templates / }"; s="${s// tests / }"; s="${s// checks / }"
+-  if [ "$1" = prod ] && [ "$PROD_BY_GITHUB" = 1 ]; then s="${s// api / }"; s="${s// site / }"; s="${s// game / }"; fi
++  if [ "$1" = prod ] && [ "$PROD_BY_GITHUB" = 1 ]; then s="${s// api / }"; s="${s// site / }"; s="${s// game / }"; s="${s// cabinet / }"; s="${s// admin / }"; fi
+   # One Caddyfile serves both: once is enough.
+   if [ "$1" = prod ] && [ "$WHERE" = both ]; then s="${s// caddy / }"; fi
+   echo "$s"
+@@ -492,15 +515,17 @@ for e in $ENVS_HERE; do
+   s="$(steps_for "$e")"
+   [ -n "${s// /}" ] || continue
+   plan_add "Деплой у $e звідси:$s"
+-  case "$s" in *" api "*|*" game "*) plan_key build ;; esac
++  case "$s" in *" api "*|*" game "*|*" cabinet "*|*" admin "*) plan_key build ;; esac
+   case "$s" in *" api "*) plan_key ship.api ;; esac
+   case "$s" in *" site "*) plan_key site ;; esac
+   case "$s" in *" game "*) plan_key ship.game ;; esac
++  case "$s" in *" cabinet "*) plan_key ship.cabinet ;; esac
++  case "$s" in *" admin "*) plan_key ship.admin ;; esac
+   case "$s" in *" env "*) plan_key env ;; esac
+   case "$s" in *" caddy "*) plan_key caddy ;; esac
+ done
+ if [ "$COMMIT" = 1 ] && [ -n "$PR_FROM" ]; then plan_add "Пуш у $BRANCH: перевірка, що все вже там (після мерджу PR)"; plan_key commit
+-elif [ "$COMMIT" = 1 ]; then plan_add "Коміт усього в pulsar-kids/ і пуш у $BRANCH"; plan_key commit; fi
++elif [ "$COMMIT" = 1 ]; then plan_add "Коміт у кожен репозиторій pulsar-kids-* зі змінами і пуш у $BRANCH"; plan_key commit; fi
+ [ "$SMOKE_HERE" = 0 ] || plan_add "Живі перевірки тут (tests/smoke/, API і WEB паралельно): $ENVS_HERE"
+ [ "$PROD_BY_GITHUB" = 0 ] || { plan_add "ПРОДАКШН через GitHub Actions: $CODE — після пушу, коли чеки зелені$([ "$TESTS_PLUS_GITHUB" = 0 ] || echo " (і Тести+: $PLUS_SUITES)")"; plan_key github; }
+ if [ "$TESTS_PLUS_GITHUB" = 1 ] && [ "$WHERE" = both ]; then note "Тести+ чекає продакшн на GitHub; dev іде звідси без них"; fi
+@@ -603,20 +628,21 @@ step_setup() {
+   remote 'sudo bash /tmp/pulsar-setup.sh'
+ }
+ 
+-build_api()  { (cd "$APP/api" && mvn -B -Dmaven.test.skip=true package); }
+-build_game() { (cd "$APP" && VITE_SITE_URL="$SITE_URL" VITE_API_URL="$API_URL" npm run build:game); }
+-# The API and the game have nothing to do with each other: built side by side. (The site waits: it asks the new API.)
+-build_side_by_side() {
+-  local one two rc=0
+-  build_api & one=$!
+-  build_game & two=$!
+-  wait "$one" || { echo "✗ збірка API"; rc=1; }
+-  wait "$two" || { echo "✗ збірка гри"; rc=1; }
++build_api()     { (cd "$API_DIR" && mvn -B -Dmaven.test.skip=true package); }
++build_game()    { (cd "$GAME_DIR" && VITE_SITE_URL="$SITE_URL" VITE_API_URL="$API_URL" npm run build); }
++build_cabinet() { (cd "$PARENT_DIR" && VITE_SITE_URL="$SITE_URL" VITE_API_URL="$API_URL" npm run build); }
++build_admin()   { (cd "$ADMIN_DIR/web" && VITE_SITE_URL="$SITE_URL" VITE_API_URL="$API_URL" npm run build); }
++# The API, the game, the cabinet and the admin panel have nothing to do with each other: built side by side.
++# (The site waits: it asks the new API.)
++build_parts() { # parts… → each built in the background, all waited for
++  local part pids=() names=() i rc=0
++  for part in "$@"; do "build_$part" & pids+=($!); names+=("$part"); done
++  for i in "${!pids[@]}"; do wait "${pids[$i]}" || { echo "✗ збірка: ${names[$i]}"; rc=1; }; done
+   return "$rc"
+ }
+ 
+ step_api() {
+-  push "$APP/api/target/pulsar-api.jar" "ubuntu@$HOST:$JAR_DIR/pulsar-api.jar"
++  push "$API_DIR/target/pulsar-api.jar" "ubuntu@$HOST:$JAR_DIR/pulsar-api.jar"
+   remote "sudo chown pulsar:pulsar $JAR_DIR/pulsar-api.jar && sudo systemctl restart $SERVICE"
+   health
+   mark api
+@@ -628,43 +654,60 @@ mark() { remote "sudo mkdir -p $SRV/.deployed && echo local | sudo tee $SRV/.dep
+ 
+ # Both front ends find every address from the site's (publicUrls of @pulsar/platform).
+ step_site() {
+-  # Which games have pages is the owner's (/admin/settings/availability, website/build/visibility.ts): asked from
++  # Which games have pages is the owner's (/admin/settings/availability, pulsar-kids-web/build/visibility.ts): asked from
+   # this environment's API, which goes out before the site — no answer, no site.
+-  (cd "$APP" && VITE_SITE_URL="$SITE_URL" SITE_AVAILABILITY=required npm run build:site)
+-  push --exclude .availability.json "$APP/website/dist/" "ubuntu@$HOST:$SRV/site/"
++  (cd "$WEB_DIR" && VITE_SITE_URL="$SITE_URL" SITE_AVAILABILITY=required npm run build)
++  push --exclude .availability.json "$WEB_DIR/dist/" "ubuntu@$HOST:$SRV/site/"
+   mark site
+-  remote "sudo tee $SRV/.deployed/site-availability.json >/dev/null" < "$APP/website/dist/.availability.json"
++  remote "sudo tee $SRV/.deployed/site-availability.json >/dev/null" < "$WEB_DIR/dist/.availability.json"
+   ok "сайт → $SITE_URL"
+ }
+ 
++# A front end built without VITE_API_URL (e.g. a plain `npm run build`) calls /api on the site's domain, where Caddy
++# has no API: it then shows only «Упс!». And a failed or skipped build leaves the previous dist/ in place. Neither
++# is ever shipped.
++check_build() { # name app-folder (has dist/, src/, index.html) → ok, or why not
++  local name="$1" dir="$2" newer
++  grep -qF "$API_URL" "$dir"/dist/assets/index-*.js \
++    || { echo "✗ $name: dist зібрано не для $API_URL — збери заново (build_$name)"; return 1; }
++  # Source only: public/ holds files the build itself rewrites (the web manifests). The shared core is in pulsar-kids-ui.
++  newer="$(find "$dir/src" "$dir/index.html" "$UI_DIR/app" "$UI_DIR/src" "$UI_DIR/packages" \
++    -type f -newer "$dir/dist/index.html" -not -path '*/node_modules/*' -print 2>/dev/null | head -3)"
++  [ -z "$newer" ] || { printf '✗ %s: dist старіший за код (напр. %s) — збери заново (build_%s)\n' "$name" "${newer//$'\n'/, }" "$name"; return 1; }
++}
+ step_game() {
+-  # A game built without VITE_API_URL (e.g. a plain `npm run build`) calls /api on the site's domain, where Caddy
+-  # has no API: the cabinet then shows only «Упс!». Never ship such a build.
+-  grep -qF "$API_URL" "$APP"/game/dist/assets/index-*.js \
+-    || { echo "✗ game/dist зібрано не для $API_URL — збери гру заново (build_game)"; return 1; }
+-  # A failed or skipped build leaves the previous game/dist in place: never ship a build older than the code.
+-  local newer
+-  # Source only: game/public holds files the build itself rewrites (the web manifests).
+-  newer="$(find "$APP/game/src" "$APP/game/index.html" "$APP"/packages/*/src "$APP/pulsar-kids-ui/src" \
+-    -type f -newer "$APP/game/dist/index.html" -print 2>/dev/null | head -3)"
+-  [ -z "$newer" ] || { printf '✗ game/dist старіший за код (напр. %s) — гру не зібрано, збери заново (build_game)\n' "${newer//$'\n'/, }"; return 1; }
+-  push "$APP/game/dist/" "ubuntu@$HOST:$SRV/game/"
++  check_build game "$GAME_DIR" || return 1
++  push "$GAME_DIR/dist/" "ubuntu@$HOST:$SRV/game/"
+   mark game
+-  ok "гра → $SITE_URL/play, /parents"
++  ok "гра → $SITE_URL/play"
++}
++step_cabinet() {
++  check_build cabinet "$PARENT_DIR" || return 1
++  push "$PARENT_DIR/dist/" "ubuntu@$HOST:$SRV/cabinet/"
++  mark cabinet
++  ok "кабінет → $SITE_URL/parents"
++}
++step_admin() {
++  check_build admin "$ADMIN_DIR/web" || return 1
++  push "$ADMIN_DIR/web/dist/" "ubuntu@$HOST:$SRV/admin/"
++  mark admin
++  ok "адмінка → ${SITE_URL/:\/\//://admin.}"
+ }
+ 
+ # ---- git: what went out is committed and pushed ------------------------------------------
+ # Commit identity (private account) applied per command — never persisted, so the global git config stays
+ # untouched; the no-reply address keeps the gmail out of the public history. The push goes through the
+-# repo-local credential helper of pulsar-kids/.git/config (the account yuriiluchyshyn).
++# repo-local credential helper of each pulsar-kids-*/.git/config (the account yuriiluchyshyn).
+ GIT_NAME="Yurii Luchyshyn"
+ GIT_EMAIL="8182389+yuriiluchyshyn@users.noreply.github.com"
+ 
+ AI_PROMPT='You write git commit messages for the Pulsar Kids repository: a learning game for
+-children. website/ is the public site, game/ the game (React + Vite), api/ the API
+-(Java, Spring Boot), packages/ what the site and the game share, docs/ the documentation,
+-scripts/ the deploy and helper scripts.
+-Standard input holds the --stat and the diff of ONE commit, deployed to %s.
++children. Six repositories: pulsar-kids-web (the public site), pulsar-kids-game (the game,
++React + Vite), pulsar-kids-api (the API, Java Spring Boot), pulsar-kids-parent (the parent
++cabinet), pulsar-kids-admin (web/: the admin panel; mail-templates/: the letters),
++pulsar-kids-ui (the shared look and code), pulsar-kids-platform (server, scripts, infra, docs).
++Standard input holds the --stat and the diff of ONE deploy, the part of each repository headed
++by «### <repository>»; the same message goes into each. Deployed to %s.
+ 
+ Write its message:
+ - first line: a conventional prefix (feat, fix, refactor, style, perf, docs, test,
+@@ -707,24 +750,29 @@ for p in sys.stdin.buffer.read().decode().split("\0"):
+ }
+ 
+ # A subshell: it changes the folder and may stop early without touching the rest of the script.
++# One message for the whole deploy, written from every changed repository's diff; then each repository with changes
++# gets its own commit with it and is pushed (when it has an origin), and the version tags go to their repositories.
+ commit_and_push() (
+-  cd "$ROOT"
+-  branch="$(git rev-parse --abbrev-ref HEAD)"
++  branch="$BRANCH"
+   tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+-  fix_case_renames
+-  if [ -n "$(git status --porcelain)" ]; then
+-    # The message is written from a throwaway copy of the index, so a «no» leaves the real one as it was.
+-    cp "$(git rev-parse --git-path index)" "$tmp/index"
+-    staged() { GIT_INDEX_FILE="$tmp/index" git "$@"; }
+-    staged add -A
++  changed=()
++  for d in "${REPOS[@]}"; do
++    (cd "$d" && fix_case_renames)
++    [ -z "$(git -C "$d" status --porcelain)" ] || changed+=("$d")
++  done
++  if [ "${#changed[@]}" -gt 0 ]; then
++    # The message is written from throwaway copies of the indexes, so nothing staged stays behind on a failure.
++    staged() { GIT_INDEX_FILE="$tmp/index.$(basename "$PWD")" git "$@"; }
++    for d in "${changed[@]}"; do (cd "$d" && cp "$(git rev-parse --git-path index)" "$tmp/index.$(basename "$d")" && staged add -A); done
++    each() { local d; for d in "${changed[@]}"; do echo "### $(basename "$d")"; (cd "$d" && staged "$@"); done; }
+     info "Коміт у $branch:"
+-    staged diff --cached --stat=100 | sed 's/^/    /'
++    each diff --cached --stat=100 | sed 's/^/    /'
+     if [ -n "$MSG" ]; then
+       printf '%s\n' "$MSG" > "$tmp/message"
+     else
+       if [ "$NO_AI" != 1 ] && command -v claude >/dev/null 2>&1; then
+         note "Claude пише опис змін…"
+-        { staged diff --cached --stat=120; echo; staged diff --cached --no-color -- . ':(exclude)**/package-lock.json' ':(exclude)package-lock.json'; } \
++        { each diff --cached --stat=120; echo; each diff --cached --no-color -- . ':(exclude)**/package-lock.json' ':(exclude)package-lock.json'; } \
+           | head -c 150000 > "$tmp/diff" || true
+         # shellcheck disable=SC2059
+         if claude -p --tools "" --no-session-persistence --strict-mcp-config --output-format text \
+@@ -736,7 +784,7 @@ commit_and_push() (
+         head -1 "$tmp/message" 2>/dev/null | grep -qE '^(feat|fix|refactor|style|perf|docs|test|chore)(\([^)]*\))?!?: ' \
+           || : > "$tmp/message"
+       fi
+-      [ -s "$tmp/message" ] || staged diff --cached --name-status | fallback_message > "$tmp/message"
++      [ -s "$tmp/message" ] || { for d in "${changed[@]}"; do (cd "$d" && staged diff --cached --name-status | sed "s|\t|\t$(basename "$d")/|"); done; } | fallback_message > "$tmp/message"
+     fi
+     if [ -n "$VERSION_PLAN" ]; then
+       versions="$(printf '%s\n' "$VERSION_PLAN" | awk -F'\t' '$3 != "=" { printf "%s%s %s", (n++ ? ", " : ""), $1, $3 }')"
+@@ -747,33 +795,41 @@ commit_and_push() (
+     [ -z "$SKIP_LINE" ] || printf '%s\n' "$SKIP_LINE" >> "$tmp/message"
+     echo ""
+     sed 's/^/    /' "$tmp/message"
+-    git add -A
+-    git -c user.name="$GIT_NAME" -c user.email="$GIT_EMAIL" commit -q -F "$tmp/message"
+-    ok "коміт $(git log -1 --format='%h %s')"
++    for d in "${changed[@]}"; do
++      git -C "$d" add -A
++      git -C "$d" -c user.name="$GIT_NAME" -c user.email="$GIT_EMAIL" commit -q -F "$tmp/message"
++      ok "$(basename "$d"): коміт $(git -C "$d" log -1 --format='%h %s')"
++    done
+   else
+     ok "git: нових змін немає"
+   fi
+-  # Pushes whatever is not on GitHub yet; when GitHub has commits this machine lacks, they come first.
+-  before="$(git ls-remote origin "refs/heads/$branch" | cut -f1)"
+-  if ! git push -q origin "HEAD:$branch" 2>/dev/null; then
+-    info "На GitHub є нові коміти — підтягую (rebase) і пушу ще раз…"
+-    if ! git pull -q --rebase --autostash origin "$branch"; then
+-      git rebase --abort 2>/dev/null || true
+-      fail "Конфлікт із GitHub: коміт лишився тут, не запушено. Розв’яжи вручну: cd pulsar-kids && git pull --rebase && git push"
+-      exit 1
+-    fi
+-    git push -q origin "HEAD:$branch" || { fail "git push не вдався (cd pulsar-kids && git push — щоб побачити чому)"; exit 1; }
+-  fi
+-  if [ "$before" = "$(git rev-parse HEAD)" ]; then ok "GitHub уже має все"; else git rev-parse HEAD > "$STATE/pushed"; ok "запушено в origin/$branch"; fi
+-  # Each raised part's release is tagged <part>-v<version> on this commit: the next release counts changes from it.
++  # Each raised part's release is tagged <part>-v<version> on its repository's commit: the next release counts from it.
++  tags=""
+   if [ -n "$VERSION_PLAN" ]; then
+-    tags="$(node scripts/version.mjs tag --parts "$VERSION_PARTS")" || { fail "Теги версій не створено (scripts/version.mjs tag)"; exit 1; }
+-    if [ -n "$tags" ]; then
+-      # shellcheck disable=SC2086
+-      git push -q origin $tags || { fail "Теги версій не запушено: $(echo $tags)"; exit 1; }
+-      ok "теги версій: $(echo $tags)"
+-    fi
++    tags="$(cd "$ROOT" && node scripts/version.mjs tag --parts "$VERSION_PARTS")" || { fail "Теги версій не створено (scripts/version.mjs tag)"; exit 1; }
++    [ -z "$tags" ] || ok "теги версій: $(printf '%s\n' "$tags" | cut -f2 | xargs)"
+   fi
++  # Pushes whatever is not on GitHub yet; when GitHub has commits this machine lacks, they come first.
++  for d in "${REPOS[@]}"; do
++    name="$(basename "$d")"
++    git -C "$d" remote get-url origin >/dev/null 2>&1 || { note "$name: ще не на GitHub (немає origin) — лише локальний коміт"; continue; }
++    before="$(git -C "$d" ls-remote origin "refs/heads/$branch" | cut -f1)"
++    [ "$before" != "$(git -C "$d" rev-parse HEAD)" ] || continue
++    if ! git -C "$d" push -q origin "HEAD:$branch" 2>/dev/null; then
++      info "$name: на GitHub є нові коміти — підтягую (rebase) і пушу ще раз…"
++      if ! git -C "$d" pull -q --rebase --autostash origin "$branch"; then
++        git -C "$d" rebase --abort 2>/dev/null || true
++        fail "$name: конфлікт із GitHub, коміт лишився тут. Розв’яжи вручну: cd $name && git pull --rebase && git push"
++        exit 1
++      fi
++      git -C "$d" push -q origin "HEAD:$branch" || { fail "$name: git push не вдався"; exit 1; }
++    fi
++    [ "$d" != "$ROOT" ] || git -C "$d" rev-parse HEAD > "$STATE/pushed"
++    ok "$name: запушено в origin/$branch"
++    mine="$(printf '%s\n' "$tags" | awk -F'\t' -v r="$name" '$1 == r { print $2 }')"
++    # shellcheck disable=SC2086
++    [ -z "$mine" ] || git -C "$d" push -q origin $mine || { fail "$name: теги версій не запушено: $(echo $mine)"; exit 1; }
++  done
+ )
+ 
+ # ---- the live checks, from here ------------------------------------------------------------
+@@ -986,31 +1042,31 @@ step_stripe() {
+   section "Stripe → продакшн" "пісочниця → живий Stripe (scripts/stripe-promote.mjs)"
+   local out rc=0
+   out="$(mktemp)"
+-  (cd "$ROOT" && node scripts/stripe-promote.mjs) >"$out" 2>&1 || rc=$?
++  (cd "$PARENT_DIR" && node scripts/stripe-promote.mjs) >"$out" 2>&1 || rc=$?
+   sed 's/^/    /' "$out"
+   # 3 — the script refused: another step must come first; the deploy goes on.
+   [ "$rc" -ne 3 ] || { rm -f "$out"; warn "Stripe поки не переношу: спершу інший крок (рядок «Next» вище). Stripe не змінено"; return 0; }
+   [ "$rc" -eq 0 ] || { rm -f "$out"; fail "Сухий прогін Stripe не вдався (вивід вище) — Stripe не змінено"; exit 1; }
+   if grep -q 'nothing to carry over' "$out"; then rm -f "$out"; ok "Stripe у продакшні вже такий, як у пісочниці"; return 0; fi
+   rm -f "$out"
+-  (cd "$ROOT" && node scripts/stripe-promote.mjs --apply) || { fail "Stripe: перенесення не вдалося (вивід вище)"; exit 1; }
++  (cd "$PARENT_DIR" && node scripts/stripe-promote.mjs --apply) || { fail "Stripe: перенесення не вдалося (вивід вище)"; exit 1; }
+   ok "Stripe: план перенесено в продакшн"
+ }
+ 
+-# ---- the letters' templates: pulsar-kids-mail-templates/email-templates/ carried over to Brevo ------------------------
++# ---- the letters' templates: pulsar-kids-admin/mail-templates/email-templates/ carried over to Brevo ------------------------
+ # Only scripts/brevo-templates.mjs changes them: its dry run shows what differs and it is carried over at once —
+ # choosing «Шаблони листів» in the deploy is the owner's yes (it also overwrites what was edited in Brevo by hand).
+ # After the code: a template's variables are the ones the code in production fills.
+ step_templates() {
+-  section "Шаблони листів → Brevo" "pulsar-kids-mail-templates/email-templates → Brevo (scripts/brevo-templates.mjs, brevo-workflow.mjs)"
++  section "Шаблони листів → Brevo" "pulsar-kids-admin/mail-templates/email-templates → Brevo (scripts/brevo-templates.mjs, brevo-workflow.mjs)"
+   local out rc=0
+   out="$(mktemp)"
+-  (cd "$ROOT" && node scripts/brevo-templates.mjs) >"$out" 2>&1 || rc=$?
++  (cd "$ADMIN_DIR" && node scripts/brevo-templates.mjs) >"$out" 2>&1 || rc=$?
+   sed 's/^/    /' "$out"
+   [ "$rc" -eq 0 ] || { local why; why="$(sed -n 's/^error: //p' "$out" | tail -1)"; rm -f "$out"; fail "Шаблони не перевірено: ${why:-вивід вище} — Brevo не змінено"; exit 1; }
+-  if grep -q '^changes: 0$' "$out"; then ok "Шаблони в Brevo такі самі, як у pulsar-kids-mail-templates/email-templates"
++  if grep -q '^changes: 0$' "$out"; then ok "Шаблони в Brevo такі самі, як у pulsar-kids-admin/mail-templates/email-templates"
+   else
+-    (cd "$ROOT" && node scripts/brevo-templates.mjs --apply) || { rm -f "$out"; fail "Brevo: перенесення не вдалося (вивід вище)"; exit 1; }
++    (cd "$ADMIN_DIR" && node scripts/brevo-templates.mjs --apply) || { rm -f "$out"; fail "Brevo: перенесення не вдалося (вивід вище)"; exit 1; }
+     ok "Шаблони перенесено в Brevo"
+   fi
+   rm -f "$out"
+@@ -1019,7 +1075,7 @@ step_templates() {
+   # their place); new ones come as drafts. What only Brevo's editor can do comes back as MANUAL lines: shown in orange.
+   rc=0
+   out="$(mktemp)"
+-  (cd "$ROOT" && node scripts/brevo-workflow.mjs --stale --apply) >"$out" 2>&1 || rc=$?
++  (cd "$ADMIN_DIR" && node scripts/brevo-workflow.mjs --stale --apply) >"$out" 2>&1 || rc=$?
+   grep -v '^MANUAL: ' "$out" | sed 's/^/    /'
+   case "$rc" in
+     0) ok "Сценарії Brevo такі, як у коді, і шлють шаблони такими, як вони є" ;;
+@@ -1033,7 +1089,7 @@ step_templates() {
+   local live_api=""
+   in_code api || live_api="$(cd "$ROOT" && node scripts/version.mjs live --part api --url "https://api.pulsarkids.com/api/health" 2>&1)" && live_api="ok"
+   if in_code api || [ "$live_api" = ok ]; then
+-    (cd "$ROOT" && node scripts/brevo-templates.mjs --prune --apply) || { fail "Старі шаблони Brevo не видалено (вивід вище)"; exit 1; }
++    (cd "$ADMIN_DIR" && node scripts/brevo-templates.mjs --prune --apply) || { fail "Старі шаблони Brevo не видалено (вивід вище)"; exit 1; }
+     ok "Шаблони, яких жоден лист більше не називає, видалено з Brevo"
+   else
+     info "Старі шаблони Brevo не чіпаю: у продакшні не цей API ($live_api) — їх може ще називати код там"
+@@ -1078,12 +1134,9 @@ fi
+ build_for() { # « steps » → the build: «key|label|function», or nothing
+   # Each word checked on its own: in « game api » the space between them is shared, so a pattern like
+   # *" game "*" api "* never matches and the game silently went unbuilt.
+-  local api=0 game=0
+-  case "$1" in *" api "*) api=1 ;; esac
+-  case "$1" in *" game "*) game=1 ;; esac
+-  if [ "$api$game" = 11 ]; then echo "збірка API і гри (разом)|build_side_by_side"
+-  elif [ "$api" = 1 ]; then echo "збірка API|build_api"
+-  elif [ "$game" = 1 ]; then echo "збірка гри|build_game"; fi
++  local part parts=""
++  for part in api game cabinet admin; do case "$1" in *" $part "*) parts="$parts $part" ;; esac; done
++  [ -z "$parts" ] || echo "збірка:$parts (разом)|build_parts$parts"
+ }
+ # With a PR the branch changes before the deploy: the build waits for it.
+ for e in $ENVS_HERE; do
+@@ -1091,7 +1144,7 @@ for e in $ENVS_HERE; do
+   here=" $(steps_for "$e") "
+   [ -n "${here// /}" ] || continue
+   b="$(build_for "$here")"
+-  if [ -n "$b" ]; then use_env "$e"; bg_start build "${b#*|}"; fi
++  if [ -n "$b" ]; then use_env "$e"; bg_start build ${b#*|}; fi
+   break
+ done
+ 
+@@ -1144,8 +1197,9 @@ for e in $ENVS_HERE; do
+   use_env "$e"
+   section "Деплой у $e" "$SITE_URL —$here"
+   b="$(build_for "$here")"
+-  [ -z "$b" ] || run_step build "${b%%|*}" "Збірка не вдалася — у $e нічого не задеплоєно" "${b#*|}"
+-  for step in setup env caddy api site game logs ssh; do
++  # shellcheck disable=SC2086
++  [ -z "$b" ] || run_step build "${b%%|*}" "Збірка не вдалася — у $e нічого не задеплоєно" ${b#*|}
++  for step in setup env caddy api site game cabinet admin logs ssh; do
+     case "$here" in *" $step "*) ;; *) continue ;; esac
+     case "$step" in
+       setup) step_setup ;;
+@@ -1154,12 +1208,14 @@ for e in $ENVS_HERE; do
+       api)   run_step ship.api "API → $e" "API у $e не піднявся (вивід вище)" step_api ;;
+       site)  run_step site "сайт → $e" "Сайт у $e не задеплоєно (вивід вище)" step_site ;;
+       game)  run_step ship.game "гра → $e" "Гру в $e не задеплоєно (вивід вище)" step_game ;;
++      cabinet) run_step ship.cabinet "кабінет → $e" "Кабінет у $e не задеплоєно (вивід вище)" step_cabinet ;;
++      admin) run_step ship.admin "адмінка → $e" "Адмінку в $e не задеплоєно (вивід вище)" step_admin ;;
+       logs)  remote "sudo journalctl -u $SERVICE -n 80 --no-pager" ;;
+       ssh)   ssh "${SSH_OPTS[@]}" "ubuntu@$HOST" ;;
+     esac
+   done
+ done
+-if [ "$COMMIT" != 0 ]; then section "Коміт і пуш" "pulsar-kids → GitHub ($BRANCH)"; begin_key commit; commit_t0=$SECONDS; commit_and_push; remember commit $((SECONDS - commit_t0)); fi
++if [ "$COMMIT" != 0 ]; then section "Коміт і пуш" "pulsar-kids-* → GitHub ($BRANCH)"; begin_key commit; commit_t0=$SECONDS; commit_and_push; remember commit $((SECONDS - commit_t0)); fi
+ if [ "$SMOKE_HERE" = 1 ]; then
+   section "Живі перевірки" "tests/smoke/: API і WEB паралельно"
+   step_smoke || warn "Живі перевірки червоні — деплой уже пішов, нічого не відкочено. Подивись вивід вище"
+diff --git a/scripts/aws/server-setup.sh b/scripts/aws/server-setup.sh
+index ddd97ee..5a6bf65 100755
+--- a/scripts/aws/server-setup.sh
++++ b/scripts/aws/server-setup.sh
+@@ -41,7 +41,7 @@ install -d /srv/pulsar/site /srv/pulsar/game /etc/pulsar
+ # ---- the API: production (8080) and the developer's copy (8081) ------------------
+ # Each reads its own variables (/etc/pulsar/api.env, api.dev.env); the port and the
+ # country database are the unit's. The copy is started only once its variables are there.
+-unit() { # name port folder envfile heap
++unit() { # name port folder envfile heap memory-max
+   cat > "/etc/systemd/system/$1.service" <<UNIT
+ [Unit]
+ Description=Pulsar Kids API ($1)
+@@ -53,6 +53,8 @@ User=pulsar
+ WorkingDirectory=$3
+ EnvironmentFile=$4
+ Environment=PORT=$2 GEOIP_DB=/var/lib/pulsar/geoip/country.mmdb
++# The most memory the service may take (with its JVM's own overhead); past it systemd stops it, not the box.
++MemoryMax=$6
+ ExecStart=/usr/bin/java -Xms64m -Xmx$5 -XX:+UseSerialGC -Dfile.encoding=UTF-8 -jar $3/pulsar-api.jar
+ Restart=always
+ RestartSec=5
+@@ -68,10 +70,13 @@ WantedBy=multi-user.target
+ UNIT
+ }
+ install -d -o pulsar -g pulsar /opt/pulsar/api-dev
+-install -d /srv/pulsar-dev/site /srv/pulsar-dev/game
++install -d /srv/pulsar/site /srv/pulsar/game /srv/pulsar/cabinet /srv/pulsar/admin
++install -d /srv/pulsar-dev/site /srv/pulsar-dev/game /srv/pulsar-dev/cabinet /srv/pulsar-dev/admin
+ for f in /etc/pulsar/api.env /etc/pulsar/api.dev.env; do if [ -f "$f" ]; then chown root:pulsar "$f" && chmod 640 "$f"; fi; done
+-unit pulsar-api 8080 /opt/pulsar/api /etc/pulsar/api.env 384m
+-unit pulsar-api-dev 8081 /opt/pulsar/api-dev /etc/pulsar/api.dev.env 256m
++unit pulsar-api 8080 /opt/pulsar/api /etc/pulsar/api.env 384m 640M
++# The developer's copy is small and off unless asked for (the owner tests on production): start it to check something,
++# `sudo systemctl start pulsar-api-dev`, and stop it after.
++unit pulsar-api-dev 8081 /opt/pulsar/api-dev /etc/pulsar/api.dev.env 128m 256M
+ 
+ # ---- the database: PostgreSQL 18, on this box only ----------------------------------
+ # Two databases, `pulsar` (prod) and `pulsar_dev`, each with its own role; the roles,
+@@ -158,7 +163,8 @@ if sudo -u postgres psql -Atqc "select 1 from pg_database where datname = 'pulsa
+   systemctl enable --now pulsar-db-backup.timer >/dev/null
+ fi
+ systemctl enable pulsar-api >/dev/null
+-if [ -f /etc/pulsar/api.dev.env ]; then systemctl enable pulsar-api-dev >/dev/null; fi
++# Not started at boot: see the unit above.
++systemctl disable pulsar-api-dev >/dev/null 2>&1 || true
+ 
+ # ---- CloudWatch agent: memory, swap and disk on the PulsarKids dashboard -----------
+ # The instance role pulsarkids-ec2 lets it write; EC2 itself only reports CPU and network.
+diff --git a/scripts/dev.sh b/scripts/dev.sh
+index d306a58..cde5283 100755
+--- a/scripts/dev.sh
++++ b/scripts/dev.sh
+@@ -1,83 +1,89 @@
+ #!/usr/bin/env bash
+ #
+-# Launch Pulsar Kids on this machine. The public SITE, the GAME and the API are
+-# three projects in pulsar-kids/ (website/, game/, api/), each with a server of its own:
++# Launch Pulsar Kids on this machine. Since RFC-002 the parts are sibling repositories of WonderKids/, each with
++# a server of its own:
+ #
+-#   game  http://localhost:4321   the child's portal, the parents' cabinet and the
+-#                                 admin panel (Vite); its /api is passed on to ↓
+-#   api   http://localhost:4323   the backend — api, Java (Spring Boot)
+-#   site  http://localhost:4322   the public page (/, /en/, /pl/); its links and
+-#                                 its letter form find the game on port 4321
++#   game     http://localhost:4321   the child's portal (pulsar-kids-game, Vite); its /api is passed on to ↓
++#   api      http://localhost:4323   the backend (pulsar-kids-api, Java, Spring Boot)
++#   site     http://localhost:4322   the public page (pulsar-kids-web; /, /en/, /pl/)
++#   parents  http://localhost:4324   the parents' cabinet (pulsar-kids-parent)
++#   admin    http://localhost:4325   the admin panel (pulsar-kids-admin/web)
++# The ports are DEV_PORT of @pulsar/ui/platform: every app finds the others there.
+ #
+-# The game and the site bind to all network interfaces, so they open from a
+-# phone or tablet on the same Wi-Fi — the primary target devices for this project.
++# The front ends bind to all network interfaces, so they open from a phone or tablet on the same Wi-Fi — the
++# primary target devices for this project.
+ #
+ # Usage:
+-#   ./scripts/dev.sh              # all three: the game, the API behind it and the site
+-#   ./scripts/dev.sh game         # the game + the API behind it
+-#   ./scripts/dev.sh game 4500    # the same, the game on another port (./scripts/dev.sh 4500 — all three)
+-#   ./scripts/dev.sh site         # the site
+-#   ./scripts/dev.sh api          # the API alone (rebuilt first)
+-#   ./scripts/dev.sh all          # all three (the default); Ctrl+C stops them
++#   ./scripts/dev.sh                 # game, parents, site and the API behind them
++#   ./scripts/dev.sh game            # the game + the API behind it (game 4500 — another port)
++#   ./scripts/dev.sh parents         # the cabinet + the API
++#   ./scripts/dev.sh admin           # the admin panel + the API
++#   ./scripts/dev.sh site            # the site
++#   ./scripts/dev.sh api             # the API alone (rebuilt first)
++#   ./scripts/dev.sh all             # everything, admin too; Ctrl+C stops them
+ #
+-# The game and the site start only once the API answers /api/health, so their
+-# first requests do not fail with ECONNREFUSED while Java is still starting.
++# The front ends start only once the API answers /api/health, so their first requests do not fail with
++# ECONNREFUSED while Java is still starting.
+ #
+-# The API reads DATABASE_URL / JWT_SECRET / … from api/.env.local or,
+-# as before, game/.env.local (currently the production Neon database).
+-# Without DATABASE_URL it falls back to the local Docker Postgres
+-# (`docker compose up -d db`) — see game/.env.example.
++# The API reads DATABASE_URL / JWT_SECRET / … from pulsar-kids-api/.env.local or pulsar-kids-game/.env.local.
++# Without DATABASE_URL it falls back to the local Docker Postgres (`docker compose up -d db`, this repository).
+ #
+-# No Java on this machine? Run the game against the deployed API instead:
++# No Java on this machine? Run the front ends against the deployed API instead:
+ #   VITE_API_TARGET=https://api.pulsarkids.com ./scripts/dev.sh
+ #
+ set -euo pipefail
+ 
+-WHAT="all"
++WHAT="default"
+ PORT=""
+ for arg in "$@"; do
+   case "$arg" in
+-    game|site|api|all) WHAT="$arg" ;;
+-    *[!0-9]*|"")       echo "✋  Не розумію «${arg}». Приклад: ./scripts/dev.sh [game|site|api|all] [порт]"; exit 1 ;;
+-    *)                 PORT="$arg" ;;
++    game|site|parents|admin|api|all) WHAT="$arg" ;;
++    *[!0-9]*|"") echo "✋  Не розумію «${arg}». Приклад: ./scripts/dev.sh [game|parents|admin|site|api|all] [порт]"; exit 1 ;;
++    *)           PORT="$arg" ;;
+   esac
+ done
+ 
+ # Resolve directories relative to this script, so it works from anywhere.
+ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+-APP_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"   # pulsar-kids/: the npm workspaces root
+-BACKEND_DIR="$APP_DIR/api"
++WS="$(cd "$SCRIPT_DIR/../.." && pwd)"   # WonderKids/
++BACKEND_DIR="$WS/pulsar-kids-api"
+ API_PORT=4323
+-cd "$APP_DIR"
+ 
+-if [ "$WHAT" != "api" ] && [ ! -d node_modules ]; then
+-  echo "📦  app: node_modules not found — installing dependencies..."
+-  npm install
+-fi
+-
+-# The port is strict: if Vite moved to the next free one, the game would land on the site's 4322 (and Auth0
+-# rejects that address). A game or site left over from an earlier run is stopped first, like the old API below.
+-GAME_PORT=4321
+-SITE_PORT=4322
+-run() {
+-  local port="${2:-$GAME_PORT}"
+-  [ "$1" = "site" ] && port="${2:-$SITE_PORT}"
+-  free_dev_port "$port"
+-  npm run dev -w "@pulsar/$1" -- --port "$port" --strictPort
++# Each front end: its folder and its port (strict: Vite moving to the next free port would land on another app's,
++# and Auth0 rejects addresses it does not know).
++dir_of() {
++  case "$1" in
++    game) echo "$WS/pulsar-kids-game" ;; site) echo "$WS/pulsar-kids-web" ;;
++    parents) echo "$WS/pulsar-kids-parent" ;; admin) echo "$WS/pulsar-kids-admin/web" ;;
++  esac
+ }
++port_of() { case "$1" in game) echo 4321 ;; site) echo 4322 ;; parents) echo 4324 ;; admin) echo 4325 ;; esac; }
++title_of() { case "$1" in game) echo "🪐  Гра" ;; site) echo "🌌  Сайт" ;; parents) echo "👪  Кабінет" ;; admin) echo "🛠   Адмінка" ;; esac; }
+ 
+-# Stop our own Vite (game or site from this repo) still holding a port; anything else is named and left alone.
+-free_dev_port() {
+-  local port="$1" pid command
++# A server left behind by an earlier run still holds its port: the new one would not start (the API) or would move to
++# another port (Vite), and the browser would go on showing old code. Only our own servers are stopped — the API's jar,
++# Vite of our repositories; anything else on the port is named and left alone.
++free_port() {
++  local port="$1" mine="$2" name="$3" pid command
+   for pid in $(lsof -tnP -iTCP:"$port" -sTCP:LISTEN 2>/dev/null); do
+     command="$(ps -o command= -p "$pid")"
+     case "$command" in
+-      *"$APP_DIR"/node_modules/.bin/vite*) echo "♻️   Зупиняю старий Vite (процес $pid), що тримав порт $port"; kill "$pid" 2>/dev/null || true ;;
++      *"$mine"*) echo "♻️   Зупиняю старий сервер ($name, процес $pid), що тримав порт $port"; kill "$pid" 2>/dev/null || true ;;
+       *) echo "✋  Порт $port зайнято іншою програмою: $command"; exit 1 ;;
+     esac
+   done
+   for _ in 1 2 3 4 5 6 7 8 9 10; do lsof -tnP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 || return 0; sleep 1; done
+-  echo "✋  Порт $port досі зайнято"; exit 1
++  echo "✋  Старий сервер ($name) не зупинився — порт $port досі зайнято"; exit 1
++}
++free_api() { free_port "$API_PORT" "pulsar-api.jar" "API"; }
++
++run() { # app [port] → its Vite in the foreground
++  local dir port
++  dir="$(dir_of "$1")"; port="${2:-$(port_of "$1")}"
++  free_port "$port" "$dir/node_modules/.bin/vite" "$1"
++  [ -d "$dir/node_modules" ] || { echo "📦  $1: ставлю залежності…"; (cd "$dir" && npm install --no-audit --no-fund); }
++  echo "$(title_of "$1"): http://localhost:$port"
++  (cd "$dir" && exec npx vite --port "$port" --strictPort --host)
+ }
+ 
+ # Build the backend's jar (only when its sources are newer than the jar).
+@@ -85,34 +91,15 @@ build_api() {
+   command -v mvn >/dev/null 2>&1 || { echo "✋  Для API потрібні Java 21+ і Maven (brew install openjdk@21 maven) — або VITE_API_TARGET=https://api.pulsarkids.com."; exit 1; }
+   local jar="$BACKEND_DIR/target/pulsar-api.jar"
+   if [ ! -f "$jar" ] || [ -n "$(find "$BACKEND_DIR/src" "$BACKEND_DIR/pom.xml" -newer "$jar" -print -quit)" ]; then
+-    echo "☕  Збираю API (api)…"
++    echo "☕  Збираю API (pulsar-kids-api)…"
+     (cd "$BACKEND_DIR" && mvn -q -DskipTests package)
+   fi
+ }
+ 
+-# A server left behind by an earlier run still holds its port: the new one would not start (the API) or would move to
+-# another port (Vite), and the browser would go on showing old code. Only our own servers are stopped — the API's jar,
+-# this repository's Vite; anything else on the port is named and left alone.
+-free_port() {
+-  local port="$1" mine="$2" name="$3" pid command
+-  for pid in $(lsof -tnP -iTCP:"$port" -sTCP:LISTEN 2>/dev/null); do
+-    command="$(ps -o command= -p "$pid")"
+-    case "$command" in
+-      *"$mine"*) echo "♻️   Зупиняю старий сервер ($name, процес $pid), що тримав порт $port"; kill "$pid" 2>/dev/null || true ;;
+-      *) echo "✋  Порт $port зайнято іншою програмою: $command"; exit 1 ;;
+-    esac
+-  done
+-  for _ in 1 2 3 4 5 6 7 8 9 10; do lsof -tnP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 || return 0; sleep 1; done
+-  echo "✋  Старий сервер ($name) не зупинився — порт $port досі зайнято"; exit 1
+-}
+-free_api() { free_port "$API_PORT" "pulsar-api.jar" "API"; }
+-# Vite of this repository (the game or the site — both run the workspace's own node_modules/.bin/vite).
+-free_vite() { free_port "$1" "$APP_DIR/node_modules/.bin/vite" "$2"; }
+-
+-# The API in the foreground; its working folder is api, where it finds `.env.local` (its own or ../game's).
++# The API in the foreground; its working folder is its repository, where it finds `.env.local`.
+ serve_api() { (cd "$BACKEND_DIR" && PORT="$API_PORT" exec java -jar target/pulsar-api.jar); }
+ 
+-# The API behind the game — unless the game was told to ask another one.
++# The API behind the front ends — unless they were told to ask another one.
+ api_in_background() {
+   if [ -n "${VITE_API_TARGET:-}" ]; then
+     echo "🔌  API: $VITE_API_TARGET (VITE_API_TARGET) — локальний бекенд не запускаю."
+@@ -125,32 +112,20 @@ api_in_background() {
+   wait_for_api
+ }
+ 
+-# Hold the game and the site back until the API answers, so the first requests do not hit a closed port.
++# Hold the front ends back until the API answers, so the first requests do not hit a closed port.
+ wait_for_api() {
+   for _ in $(seq 1 90); do
+     curl -fsS -o /dev/null "http://localhost:$API_PORT/api/health" 2>/dev/null && { echo "✅  API готовий"; return 0; }
+     sleep 1
+   done
+-  echo "⚠️   API не відповів за 90 с — запускаю гру все одно, дивись лог API вище."
++  echo "⚠️   API не відповів за 90 с — запускаю все одно, дивись лог API вище."
+ }
+ 
+ trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
+ 
+ echo ""
+ case "$WHAT" in
+-  game)
+-    free_vite "${PORT:-4321}" "гра"
+-    api_in_background
+-    echo "🪐  Гра стартує: http://localhost:${PORT:-4321}"
+-    echo "    На телефоні/планшеті: відкрий 'Network' URL нижче (та сама Wi-Fi)"
+-    echo ""
+-    run game "$PORT"
+-    ;;
+   site)
+-    free_vite "${PORT:-4322}" "сайт"
+-    echo "🌌  Сайт стартує: http://localhost:${PORT:-4322}  (/en/, /pl/ — інші мови)"
+-    echo "    Кнопки «Грати» і форма листа ведуть на гру на порту 4321 — запусти її окремо, якщо потрібна."
+-    echo ""
+     run site "$PORT"
+     ;;
+   api)
+@@ -160,13 +135,16 @@ case "$WHAT" in
+     echo ""
+     serve_api
+     ;;
+-  all)
+-    free_vite "${PORT:-4321}" "гра"
+-    free_vite 4322 "сайт"
++  game|parents|admin)
++    api_in_background
++    echo "    На телефоні/планшеті: відкрий 'Network' URL нижче (та сама Wi-Fi)"
++    run "$WHAT" "$PORT"
++    ;;
++  default|all)
+     api_in_background
+-    echo "🪐  Гра:  http://localhost:${PORT:-4321}     🌌  Сайт: http://localhost:4322"
+-    echo ""
+     run site "" &
++    run parents "" &
++    [ "$WHAT" != all ] || { run admin "" & }
+     run game "$PORT"
+     ;;
+ esac
+diff --git a/scripts/test.sh b/scripts/test.sh
+index 140fa3f..2fa835e 100755
+--- a/scripts/test.sh
++++ b/scripts/test.sh
+@@ -39,7 +39,9 @@
+ #
+ set -euo pipefail
+ {
+-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # pulsar-kids/
++ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # pulsar-kids-platform/
++WS="$(cd "$ROOT/.." && pwd)"   # WonderKids/: the six repositories side by side (RFC-002)
++GAME_DIR="$WS/pulsar-kids-game" WEB_DIR="$WS/pulsar-kids-web" PARENT_DIR="$WS/pulsar-kids-parent" API_DIR="$WS/pulsar-kids-api" ADMIN_DIR="$WS/pulsar-kids-admin" UI_DIR="$WS/pulsar-kids-ui"
+ source "$ROOT/scripts/lib/tty.sh"
+ REPO=yuriiluchyshyn/wonderkids
+ TIMES="$ROOT/.test-times"
+@@ -64,6 +66,9 @@ while [ $# -gt 0 ]; do
+   shift
+ done
+ SUITES="${SUITES# }"
++if [ "$WHERE" = github ] && ! git -C "$GAME_DIR" remote get-url origin >/dev/null 2>&1; then
++  fail "На GitHub — коли репозиторії pulsar-kids-* будуть там (RFC-002). Поки — here"; exit 2
++fi
+ BRANCH="$(git -C "$ROOT" rev-parse --abbrev-ref HEAD)"
+ 
+ # ---- how long things take: .test-times (not in git), half old half new -----------------------------------------
+@@ -88,17 +93,25 @@ remember() {
+ }
+ 
+ # ---- what changed: the ticks the menu starts with ---------------------------------------------------------------
++# The changed files of all seven repositories, each under one prefix: game/ (pulsar-kids-game), website/
++# (pulsar-kids-web), ui/ (pulsar-kids-ui), admin/ (pulsar-kids-admin: admin/web/, admin/mail-templates/), cabinet/
++# (pulsar-kids-parent), api/ (pulsar-kids-api), platform/ (pulsar-kids-platform).
+ changed_files() {
+-  { git -C "$ROOT" diff --name-only "origin/$BRANCH" 2>/dev/null || true; git -C "$ROOT" status --porcelain | cut -c4-; } | sort -u
++  local d prefix
++  for d in game:"$GAME_DIR" website:"$WEB_DIR" ui:"$UI_DIR" admin:"$ADMIN_DIR" platform:"$ROOT" cabinet:"$PARENT_DIR" api:"$API_DIR"; do
++    prefix="${d%%:*}"; d="${d#*:}"
++    { git -C "$d" diff --name-only "origin/$BRANCH" 2>/dev/null || true; git -C "$d" status --porcelain | cut -c4-; } \
++      | sed "s|^|${prefix:+$prefix/}|"
++  done | sort -u
+ }
+ default_suites() {
+   local files out=""
+   files="$(changed_files)"
+-  grep -qE '^(website|game|packages|pulsar-kids-ui|pulsar-kids-mail-templates)/' <<<"$files" && out="$out types unit"
+-  grep -qE '^game/src/(games|core/game)/' <<<"$files" && out="$out content"
+-  grep -qE '^(api/|docs/specs/)' <<<"$files" && out="$out api"
+-  grep -qE '^(game/src/(components|pages|styles)/|website/|pulsar-kids-ui/).*\.(css|tsx|html)$' <<<"$files" && out="$out layout"
+-  grep -qE '^(docs/specs/|game/e2e/)' <<<"$files" && out="$out e2e"
++  grep -qE '^(website|game|ui|admin|cabinet)/' <<<"$files" && out="$out types unit"
++  grep -qE '^(game/src/games/|ui/app/core/game/)' <<<"$files" && out="$out content"
++  grep -qE '^(api/|(cabinet|game|admin)/docs/specs/)' <<<"$files" && out="$out api"
++  grep -qE '^(game/src/|website/|ui/|cabinet/src/|admin/web/src/).*\.(css|tsx|html)$' <<<"$files" && out="$out layout"
++  grep -qE '^((cabinet|game|admin)/docs/specs/|game/e2e/)' <<<"$files" && out="$out e2e"
+   [ -n "$out" ] || out=" types unit"
+   echo "${out# }"
+ }
+@@ -199,22 +212,40 @@ fi
+ K=() LABEL=() FN=() AFTER=() NEEDS=() PID=() T0=()
+ lane() { K+=("$1"); LABEL+=("$2"); FN+=("$3"); AFTER+=("${4:-}"); NEEDS+=("${5:-}"); PID+=(""); T0+=(0); }
+ 
+-run_types()   { cd "$ROOT/game" && npx tsc -b; cd "$ROOT/website" && npx tsc -b; echo "✓ типи гри й сайту"; }
++# The front ends, each in its own repository: name → folder. pulsar-kids-ui is what all of them build on.
++APP_DIRS=(website:"$WEB_DIR" game:"$GAME_DIR" cabinet:"$PARENT_DIR" admin:"$ADMIN_DIR/web")
++run_types() {
++  local a
++  for a in "${APP_DIRS[@]}"; do (cd "${a#*:}" && { [ -d node_modules ] || npm install --no-audit --no-fund; } && npx tsc -b) || return 1; done
++  (cd "$UI_DIR" && npx tsc -p tsconfig.json --noEmit) || return 1
++  echo "✓ типи: сайт, гра, кабінет, адмінка, ui"
++}
++unit_of() { # name → its tests
++  case "$1" in
++    ui)       (cd "$UI_DIR" && { [ -d node_modules ] || npm install --no-audit --no-fund; } && npm test) ;;
++    website)  (cd "$WEB_DIR" && npm test) ;;
++    game)     (cd "$GAME_DIR" && npm test) ;;
++    admin)    (cd "$ADMIN_DIR/web" && npm test) && (cd "$ADMIN_DIR" && node --test scripts/*.test.mjs) ;;
++    platform) (cd "$ROOT" && node --test scripts/aws/*.test.mjs scripts/*.test.mjs) && (cd "$PARENT_DIR" && node --test scripts/auth0/actions/*.test.mjs) ;;
++    cabinet)  echo "• кабінет: модульних тестів немає (типи — у «Типи»)" ;;
++  esac
++}
+ run_unit() {
+-  cd "$ROOT"; [ -d node_modules ] || npm install
+-  [ "$SCOPE" = changed ] || { npm test; return; }
+-  local files names="" ws=() w
+-  files="$(changed_files)"
+-  # A workspace changed → its tests; what the site and the game both build on → theirs too.
+-  for w in website game pulsar-kids-ui $(cd "$ROOT" && ls -d packages/*); do
+-    grep -q "^$w/" <<<"$files" && names="$names $w"
+-  done
+-  grep -qE '^(packages|pulsar-kids-ui)/' <<<"$files" && names="$names website game"
+-  for w in $(printf '%s\n' $names | sort -u); do ws+=("-w" "$w"); done
+-  if [ ${#ws[@]} -gt 0 ]; then echo "▶ лише змінене:$(printf ' %s' $(printf '%s\n' $names | sort -u))"; npm test --if-present "${ws[@]}"
+-  else echo "• воркспейси без змін"; fi
+-  if grep -qE '^scripts/.*\.m?js$' <<<"$files"; then echo "▶ скрипти"; node --test scripts/auth0/actions/*.test.mjs scripts/aws/*.test.mjs scripts/*.test.mjs; fi
+-  echo "✓ модульні тести змінених частин"
++  local files names="" n
++  if [ "$SCOPE" = changed ]; then
++    files="$(changed_files)"
++    for n in ui website game admin platform cabinet; do grep -q "^$n/" <<<"$files" && names="$names $n"; done
++    # What every front end builds on changed: all of them.
++    grep -q '^ui/' <<<"$files" && names="$names website game admin"
++    grep -q '^scripts/' <<<"$files" && names="$names platform"
++    names="$(printf '%s\n' $names | sort -u | xargs)"
++    [ -n "$names" ] || { echo "• без змін"; return 0; }
++    echo "▶ лише змінене: $names"
++  else
++    names="ui website game admin platform"
++  fi
++  for n in $names; do echo "▶ $n"; unit_of "$n" || return 1; done
++  echo "✓ модульні тести: $names"
+ }
+ # The API's tests the changes touch: the test classes changed, <Class>Test of every class changed, ArchUnit and the
+ # messages always; ApiTest and the @api scenarios when the service's code or the specifications changed; Stripe's
+@@ -228,37 +259,40 @@ api_scope_args() {
+     n="$(basename "$f" .java)"
+     case "$f" in
+       api/src/test/java/*Test.java) tests="$tests,$n" ;;
+-      api/src/main/java/*.java) t="$(cd "$ROOT/api" && find src/test/java -name "${n}Test.java" | head -1)"; [ -z "$t" ] || tests="$tests,${n}Test" ;;
++      api/src/main/java/*.java) t="$(cd "$API_DIR" && find src/test/java -name "${n}Test.java" | head -1)"; [ -z "$t" ] || tests="$tests,${n}Test" ;;
+     esac
+   done <<<"$(grep -E '^api/src/(main|test)/java/' <<<"$files" || true)"
+   grep -qE '^(api/src/main/|api/src/test/java/com/pulsarkids/api/(ApiTest|support/)|api/pom\.xml)' <<<"$files" && tests="$tests,ApiTest"
+-  grep -qE '^(docs/specs/|api/src/main/|api/src/test/java/com/pulsarkids/api/bdd/)' <<<"$files" && tests="$tests,BddTest"
++  grep -qE '^((cabinet|game|admin)/docs/specs/|api/src/main/|api/src/test/java/com/pulsarkids/api/bdd/)' <<<"$files" && tests="$tests,BddTest"
+   local paying_specs=""
+-  for f in $(grep -E '^docs/specs/.*\.feature$' <<<"$files" || true); do [ ! -f "$ROOT/$f" ] || ! grep -q '@stripe' "$ROOT/$f" || paying_specs=1; done
++  for f in $(grep -E '^(cabinet|game|admin)/docs/specs/.*\.feature$' <<<"$files" || true); do
++    f="$WS/pulsar-kids-${f/cabinet\//parent/}"
++    [ ! -f "$f" ] || ! grep -q '@stripe' "$f" || paying_specs=1
++  done
+   if [ -n "$paying_specs" ] || grep -qiE '^api/src/(main|test)/.*(billing|stripe|plans|founder|promo|catalog)' <<<"$files"; then tests="$tests,BddPaying?Test,BddPayingGroupsTest"
+   else
+-    grep -q '^docs/specs/' <<<"$files" && tests="$tests,BddPayingGroupsTest"
++    grep -qE '^(cabinet|game|admin)/docs/specs/' <<<"$files" && tests="$tests,BddPayingGroupsTest"
+     printf '%s\n' "-Dtests.stripe=off"
+   fi
+   tests="$(tr ',' '\n' <<<"$tests" | awk '!seen[$0]++' | paste -sd, -)"
+   printf '%s\n' "-Dtest=$tests" "-Dsurefire.failIfNoSpecifiedTests=false"
+   grep -qE '^api/src/main/java/com/pulsarkids/api/web/|^api/src/test/resources/contract/' <<<"$files" || printf '%s\n' "-Dcontract.skip=true"
+ }
+-run_content() { cd "$ROOT" && npm run check:content; }
++run_content() { cd "$GAME_DIR" && npm run check:content; }
+ run_api() {
+   local args=()
+   [ "$SCOPE" != changed ] || { while read -r a; do args+=("$a"); done <<<"$(api_scope_args)"; echo "▶ лише змінене: ${args[*]}"; }
+-  cd "$ROOT/api" && mvn -B test ${args[@]+"${args[@]}"}
++  cd "$API_DIR" && mvn -B test ${args[@]+"${args[@]}"}
+ }
+-run_compile() { cd "$ROOT/api" && mvn -B -q -Pe2e test-compile && echo "✓ API зібрано для браузерних тестів"; }
+-run_pitest()  { cd "$ROOT/api" && mvn -B -q -Ppitest test-compile org.pitest:pitest-maven:mutationCoverage && echo "звіт: api/target/pit-reports/index.html"; }
++run_compile() { cd "$API_DIR" && mvn -B -q -Pe2e test-compile && echo "✓ API зібрано для браузерних тестів"; }
++run_pitest()  { cd "$API_DIR" && mvn -B -q -Ppitest test-compile org.pitest:pitest-maven:mutationCoverage && echo "звіт: ../pulsar-kids-api/target/pit-reports/index.html"; }
+ # The throwaway API servers (api/…/support/E2eServer), from the classes already compiled: no second compile racing
+ # the first. Each has its own PostgreSQL; Playwright finds them up and reuses them (reuseExistingServer).
+ run_servers() {
+   local p waited
+   for p in $SERVER_PORTS; do
+     if curl -fs -m 2 "http://localhost:$p/api/health" >/dev/null 2>&1; then echo "API :$p уже працює — беру його"; continue; fi
+-    ( cd "$ROOT/api" && PORT=$p exec mvn -q -Pe2e exec:java ) >"$LOGS/server.$p.log" 2>&1 </dev/null &
++    ( cd "$API_DIR" && PORT=$p exec mvn -q -Pe2e exec:java ) >"$LOGS/server.$p.log" 2>&1 </dev/null &
+     echo $! >>"$LOGS/servers.pids"
+   done
+   for p in $SERVER_PORTS; do
+@@ -270,11 +304,11 @@ run_servers() {
+     echo "✓ тестовий API :$p"
+   done
+ }
+-run_e2e()    { cd "$ROOT/game" && npx bddgen && npx playwright test; }
++run_e2e()    { cd "$GAME_DIR" && npx bddgen && npx playwright test; }
+ run_layout() {
+   local args=() rc=0 d
+   for d in $DEVICES; do args+=("--project=$d"); done
+-  cd "$ROOT/game"
++  cd "$GAME_DIR"
+   LAYOUT_API_PORT=$LAYOUT_API_PORT npx playwright test -c playwright.layout.config.ts --workers=4 "${args[@]}" || rc=$?
+   echo; echo "── Зведення розкладки (node e2e/layout/summary.mjs) ──"
+   node e2e/layout/summary.mjs || true
+@@ -446,8 +480,8 @@ for ((i = 0; i < N; i++)); do
+   if [ "${K[i]}" = layout ]; then sed -n '/── Зведення розкладки/,$p' "$LOGS/layout.log" | head -60
+   else tail -40 "$LOGS/${K[i]}.log"; fi
+ done
+-has e2e && lines+=("${C_DIM}звіт браузера: cd game && npx playwright show-report${C_OFF}")
+-has layout && lines+=("${C_DIM}звіт розкладки зі знімками: cd game && npx playwright show-report playwright-report/layout${C_OFF}")
++has e2e && lines+=("${C_DIM}звіт браузера: cd ../pulsar-kids-game && npx playwright show-report${C_OFF}")
++has layout && lines+=("${C_DIM}звіт розкладки зі знімками: cd ../pulsar-kids-game && npx playwright show-report playwright-report/layout${C_OFF}")
+ if [ "$red" = 0 ]; then banner "$C_GRN" "ЗЕЛЕНЕ за $(took $((SECONDS - START)))" "${lines[@]}"; exit 0; fi
+ banner "$C_RED" "ЧЕРВОНЕ за $(took $((SECONDS - START)))" "${lines[@]}"
+ exit 1
+diff --git a/scripts/version.mjs b/scripts/version.mjs
+index d816df0..e2f62e2 100644
+--- a/scripts/version.mjs
++++ b/scripts/version.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // The versions of what Pulsar Kids deploys (docs/architecture/versions.md): each part has its own semantic version,
++// kept and tagged in the repository the part lives in (RFC-002: the sibling folders pulsar-kids-* of WonderKids/),
+ // raised by scripts/aws/deploy.sh when that part goes to production. How much it is raised is read from the change
+ // itself, since the part's last release (its git tag `<part>-v<version>`, else the base given):
+ //   major — breaks what was there: «BREAKING» in the commit message, `--major <part>`; for the API also an endpoint
+@@ -23,29 +24,34 @@ import fs from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+-const SHARED = ['packages/', 'pulsar-kids-ui/'];
++// WonderKids/: the six repositories stand side by side in it; this file is in pulsar-kids-platform/scripts/.
++const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
++const OTHER = [/^(docs|\.claude|\.github|scripts)\//];
+ 
+-/** Each part: where its code lives, where its version is kept, what in it is not released. */
++/** Each part: its repository, where its code lives in it, where its version is kept, what in it is not released. */
+ export const PARTS = {
+-  api: { title: 'API', paths: ['api/'], file: 'api/pom.xml', ignore: [/^api\/src\/test\//, /^api\/target\//] },
+-  game: { title: 'гра', paths: ['game/', ...SHARED], file: 'game/package.json', lock: 'game', ignore: [/^game\/(tests|e2e|test-results|dist)\//] },
+-  site: { title: 'сайт', paths: ['website/', ...SHARED], file: 'website/package.json', lock: 'website', ignore: [/^website\/(tests|dist)\//] },
+-  mail: { title: 'шаблони листів', paths: ['pulsar-kids-mail-templates/'], file: 'pulsar-kids-mail-templates/package.json', lock: 'pulsar-kids-mail-templates', ignore: [/\/email-templates\/brevo\//] },
+-  infra: { title: 'інфраструктура', paths: ['infra/'], file: 'infra/VERSION', ignore: [/^infra\/state\//] },
++  api: { title: 'API', repo: 'pulsar-kids-api', paths: ['.'], file: 'pom.xml', ignore: [...OTHER, /^src\/test\//, /^target\//] },
++  cabinet: { title: 'кабінет батьків', repo: 'pulsar-kids-parent', paths: ['.'], file: 'package.json', lock: 'package-lock.json', ignore: [...OTHER, /^(tests|e2e|dist)\//] },
++  game: { title: 'гра', repo: 'pulsar-kids-game', paths: ['.'], file: 'package.json', lock: 'package-lock.json', ignore: [...OTHER, /^(tests|e2e|test-results|dist)\//] },
++  site: { title: 'сайт', repo: 'pulsar-kids-web', paths: ['.'], file: 'package.json', lock: 'package-lock.json', ignore: [...OTHER, /^(tests|dist)\//] },
++  admin: { title: 'адмінка', repo: 'pulsar-kids-admin', paths: ['web/'], file: 'web/package.json', lock: 'web/package-lock.json', ignore: [/^web\/(tests|dist)\//] },
++  mail: { title: 'шаблони листів', repo: 'pulsar-kids-admin', paths: ['mail-templates/'], file: 'mail-templates/package.json', ignore: [/\/email-templates\/brevo\//] },
++  infra: { title: 'інфраструктура', repo: 'pulsar-kids-platform', paths: ['infra/'], file: 'infra/VERSION', ignore: [/^infra\/state\//] },
+ };
++/** The repository folder of a part. */
++export const repoOf = (part) => path.join(WS, PARTS[part].repo);
+ // Never a release on their own: tests, docs, build output, notes of the tools.
+-const NEVER = [/(^|\/)(tests?|e2e|__tests__|node_modules|dist|build-output)\//, /\.(test|spec)\.[cm]?[jt]sx?$/, /\.md$/, /\.tsbuildinfo$/, /(^|\/)package-lock\.json$/, /(^|\/)packages\/catalog\/.*\.generated\./];
++const NEVER = [/(^|\/)(tests?|e2e|__tests__|node_modules|dist|build-output)\//, /\.(test|spec)\.[cm]?[jt]sx?$/, /\.md$/, /\.tsbuildinfo$/, /(^|\/)package-lock\.json$/, /(^|\/)catalog\/.*\.generated\./];
+ 
+ const LEVELS = ['patch', 'minor', 'major'];
+ 
+-function git(...args) {
+-  return execFileSync('git', ['-C', ROOT, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
++function git(part, ...args) {
++  return execFileSync('git', ['-C', repoOf(part), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
+ }
+ 
+-function gitOrNull(...args) {
++function gitOrNull(part, ...args) {
+   try {
+-    return git(...args);
++    return git(part, ...args);
+   } catch {
+     return null;
+   }
+@@ -53,26 +59,25 @@ function gitOrNull(...args) {
+ 
+ /** The version kept in a part's file. */
+ export function read(part) {
+-  const text = fs.readFileSync(path.join(ROOT, PARTS[part].file), 'utf8');
++  const text = fs.readFileSync(path.join(repoOf(part), PARTS[part].file), 'utf8');
+   if (part === 'api') return text.match(/<artifactId>pulsar-api<\/artifactId>\s*<version>([^<]+)<\/version>/)[1];
+   if (part === 'infra') return text.trim();
+   return JSON.parse(text).version;
+ }
+ 
+ function write(part, version) {
+-  const file = path.join(ROOT, PARTS[part].file);
++  const file = path.join(repoOf(part), PARTS[part].file);
+   const text = fs.readFileSync(file, 'utf8');
+   if (part === 'api') fs.writeFileSync(file, text.replace(/(<artifactId>pulsar-api<\/artifactId>\s*<version>)[^<]+(<\/version>)/, `$1${version}$2`));
+   else if (part === 'infra') fs.writeFileSync(file, `${version}\n`);
+   else fs.writeFileSync(file, text.replace(/("version":\s*")[^"]+(")/, `$1${version}$2`));
+-  // npm keeps the workspaces' versions in the lock too: `npm ci` wants the two alike.
+-  if (PARTS[part].lock) {
+-    const lockFile = path.join(ROOT, 'package-lock.json');
++  // npm keeps the package's version in its lock too: `npm ci` wants the two alike.
++  const lockFile = PARTS[part].lock && path.join(repoOf(part), PARTS[part].lock);
++  if (lockFile && fs.existsSync(lockFile)) {
+     const lock = JSON.parse(fs.readFileSync(lockFile, 'utf8'));
+-    if (lock.packages?.[PARTS[part].lock]) {
+-      lock.packages[PARTS[part].lock].version = version;
+-      fs.writeFileSync(lockFile, `${JSON.stringify(lock, null, 2)}\n`);
+-    }
++    if (lock.packages?.['']) lock.packages[''].version = version;
++    lock.version = version;
++    fs.writeFileSync(lockFile, `${JSON.stringify(lock, null, 2)}\n`);
+   }
+ }
+ 
+@@ -89,15 +94,15 @@ export const tagOf = (part, version) => `${part}-v${version}`;
+ function changes(part, base) {
+   const { paths, ignore } = PARTS[part];
+   const out = new Map();
+-  for (const line of (git('diff', '--name-status', '--no-renames', base, '--', ...paths) || '').split('\n')) {
++  for (const line of (git(part, 'diff', '--name-status', '--no-renames', base, '--', ...paths) || '').split('\n')) {
+     const [status, file] = line.split('\t');
+     if (file) out.set(file, status[0]);
+   }
+-  for (const file of (git('ls-files', '--others', '--exclude-standard', '--', ...paths) || '').split('\n')) if (file) out.set(file, 'A');
++  for (const file of (git(part, 'ls-files', '--others', '--exclude-standard', '--', ...paths) || '').split('\n')) if (file) out.set(file, 'A');
+   return [...out]
+     .map(([file, status]) => ({ file, status }))
+     .filter(({ file }) => !NEVER.some((re) => re.test(file)) && !ignore.some((re) => re.test(file)))
+-    .filter(({ file }) => file !== PARTS[part].file || !onlyVersion(lines(base, file)));
++    .filter(({ file }) => file !== PARTS[part].file || !onlyVersion(lines(part, base, file)));
+ }
+ 
+ const VERSION_LINE = /^\s*(<version>[^<]*<\/version>|"version":\s*"[^"]*",?|\d+\.\d+\.\d+)\s*$/;
+@@ -108,8 +113,8 @@ function onlyVersion({ added, removed }) {
+ }
+ 
+ /** The lines a file gained and lost since `base`. */
+-function lines(base, file) {
+-  const diff = gitOrNull('diff', '--no-color', '-U0', base, '--', file) ?? '';
++function lines(part, base, file) {
++  const diff = gitOrNull(part, 'diff', '--no-color', '-U0', base, '--', file) ?? '';
+   const added = [];
+   const removed = [];
+   for (const line of diff.split('\n')) {
+@@ -117,8 +122,8 @@ function lines(base, file) {
+     if (line.startsWith('+')) added.push(line.slice(1));
+     else if (line.startsWith('-')) removed.push(line.slice(1));
+   }
+-  if (!added.length && !removed.length && fs.existsSync(path.join(ROOT, file)) && gitOrNull('cat-file', '-e', `${base}:${file}`) === null) {
+-    added.push(...fs.readFileSync(path.join(ROOT, file), 'utf8').split('\n'));
++  if (!added.length && !removed.length && fs.existsSync(path.join(repoOf(part), file)) && gitOrNull(part, 'cat-file', '-e', `${base}:${file}`) === null) {
++    added.push(...fs.readFileSync(path.join(repoOf(part), file), 'utf8').split('\n'));
+   }
+   return { added, removed };
+ }
+@@ -168,8 +173,8 @@ export function plan(parts, { base: fallback, message, major }) {
+   return parts.map((part) => {
+     const from = read(part);
+     const tag = tagOf(part, from);
+-    const base = gitOrNull('rev-parse', '-q', '--verify', `refs/tags/${tag}`) ? tag : fallback;
+-    const { level, reasons } = judge(part, changes(part, base), (file) => lines(base, file), { message, major });
++    const base = gitOrNull(part, 'rev-parse', '-q', '--verify', `refs/tags/${tag}`) ? tag : fallback;
++    const { level, reasons } = judge(part, changes(part, base), (file) => lines(part, base, file), { message, major });
+     return { part, from, to: level ? bump(from, level) : from, level, reasons, base };
+   });
+ }
+@@ -186,7 +191,13 @@ function partsArg() {
+ }
+ 
+ /** Where production tells each part's version. */
+-const LIVE_AT = { api: (urls) => `${urls.api}/api/health`, game: (urls) => `${urls.site}/app/version.json`, site: (urls) => `${urls.site}/version.json` };
++const LIVE_AT = {
++  api: (urls) => `${urls.api}/api/health`,
++  game: (urls) => `${urls.site}/app/version.json`,
++  cabinet: (urls) => `${urls.site}/cabinet/version.json`,
++  admin: (urls) => `${urls.site.replace('://', '://admin.')}/version.json`,
++  site: (urls) => `${urls.site}/version.json`,
++};
+ 
+ async function running(url) {
+   try {
+@@ -203,7 +214,7 @@ async function live(part, url) {
+   const here = read(part);
+   if (there !== here) return { ok: false, why: `у продакшні ${there ?? 'версія невідома'}, тут ${here}` };
+   const tag = tagOf(part, here);
+-  if (!gitOrNull('rev-parse', '-q', '--verify', `refs/tags/${tag}`)) return { ok: false, why: `немає тегу ${tag}` };
++  if (!gitOrNull(part, 'rev-parse', '-q', '--verify', `refs/tags/${tag}`)) return { ok: false, why: `немає тегу ${tag}` };
+   const changed = changes(part, tag);
+   if (changed.length) return { ok: false, why: `після ${tag} змінено файлів: ${changed.length}` };
+   return { ok: true, why: `у продакшні ${here}, як тут` };
+@@ -212,7 +223,7 @@ async function live(part, url) {
+ async function main() {
+   const command = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'show';
+   if (command === 'show') {
+-    for (const part of Object.keys(PARTS)) console.log(`${part}\t${read(part)}`);
++    for (const part of Object.keys(PARTS)) console.log(`${part}\t${read(part)}\t${PARTS[part].repo}`);
+     return;
+   }
+   if (command === 'live') {
+@@ -237,9 +248,10 @@ async function main() {
+   if (command === 'tag') {
+     for (const part of parts) {
+       const tag = tagOf(part, read(part));
+-      if (gitOrNull('rev-parse', '-q', '--verify', `refs/tags/${tag}`)) continue;
+-      git('tag', tag);
+-      console.log(tag);
++      if (gitOrNull(part, 'rev-parse', '-q', '--verify', `refs/tags/${tag}`)) continue;
++      git(part, 'tag', tag);
++      // repository<TAB>tag: the deploy pushes each tag to its own repository.
++      console.log(`${PARTS[part].repo}\t${tag}`);
+     }
+     return;
+   }

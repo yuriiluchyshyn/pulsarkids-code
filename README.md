@@ -1,102 +1,40 @@
-# Pulsar Kids (POC)
+# pulsar-kids — архів (більше не використовується)
 
-Сенсорний, доброзичливий веб-простір для навчання дітей 4–10 років.
-Це **proof-of-concept** фронтенду: мобільний Хаб із каталогом, повноцінний
-модуль **Математика**, двигун тем, артефакти, скарбничка та кабінет батьків.
-Zero-backend — усе працює в браузері (LocalStorage).
+> **Код тут більше не змінюється.** 14 грудня 2026 року цей репозиторій (GitHub `yuriiluchyshyn/wonderkids`) розділено
+> на окремі незалежні репозиторії організації [pulsar-kids](https://github.com/pulsar-kids). Історія змін перенесена
+> в нові репозиторії (`git filter-repo`), тож `git log` кожного файлу видно і там. Цей репозиторій лишається лише як
+> архів; після першого деплою з нових репозиторіїв його можна архівувати на GitHub.
 
-## Запуск
+Чому й як — RFC-002: `pulsar-kids-platform/docs/rfc/RFC-002-split-into-repositories.md` (копія — `docs/rfc/` тут).
 
-Найзручніше — через скрипт із кореня репозиторію (порт 4321, не 5173, і з
-доступом по локальній мережі для телефона/планшета):
+## Куди що переїхало
+
+| Було тут | Тепер |
+|---|---|
+| `website/` (і старе `site/`) | [pulsar-kids-web](https://github.com/pulsar-kids/pulsar-kids-web) — корінь репозиторію |
+| `game/` — гра дитини, її документи, специфікації, `scripts/card-art/`, `update-catalog.sh` | [pulsar-kids-game](https://github.com/pulsar-kids/pulsar-kids-game) |
+| `game/src/pages/parent/`, `components/parent/`, документи й специфікації кабінету, `scripts/stripe-*.mjs`, `scripts/auth0/` | [pulsar-kids-parent](https://github.com/pulsar-kids/pulsar-kids-parent) |
+| `game/src/pages/admin/`, документи й специфікації адмінки | [pulsar-kids-admin](https://github.com/pulsar-kids/pulsar-kids-admin) — корінь репозиторію |
+| `pulsar-kids-mail-templates/` (шаблони листів), `scripts/brevo-*.mjs`, `mail-*.mjs`, програми листів | [pulsar-kids-mail-templates](https://github.com/pulsar-kids/pulsar-kids-mail-templates) |
+| `api/` (Java), `docker-compose.yml` (локальна база), `scripts/dev-billing.sh`, `dev-prod.sh` | [pulsar-kids-api](https://github.com/pulsar-kids/pulsar-kids-api) |
+| `packages/*` (i18n, platform, plans, analytics, orbit, catalog), спільне ядро гри (`src/core`, компоненти з логікою, `locales`) | [pulsar-kids-core](https://github.com/pulsar-kids/pulsar-kids-core) — `packages/`, `app/` |
+| тема, кольори, шрифти, іконки, лоадер, компоненти без логіки, `scripts/brand-icons.mjs` | [pulsar-kids-ui](https://github.com/pulsar-kids/pulsar-kids-ui) |
+| `scripts/dev.sh`, `test.sh`, `deploy.sh`, `aws/deploy-*.sh`, `version.mjs`, `aws/run-progress.mjs`, `lib/tty.sh` | [pulsar-kids-scripts](https://github.com/pulsar-kids/pulsar-kids-scripts) — на машині це `WonderKids/scripts/` |
+| решта `scripts/` (aws, terraform, docs-sync, img-preview…), `infra/`, `tests/smoke/`, спільні `docs/` (продукт, архітектура, RFC, тестування, юридичне, inbox, archive), скіли QA й архітектури | [pulsar-kids-platform](https://github.com/pulsar-kids/pulsar-kids-platform) |
+| `.github/workflows/` | у кожного репозиторію свій `ci.yml` (лише його тести); у платформі — бекапи бази й документи |
+| `.claude/skills/<скіл>` | у репозиторії тієї частини, якої скіл стосується (`pulsar-ui-rules` → ui, `mail-templates` → mail-templates, `stripe-changes` → parent, `game-*` → game, `qa-*` → platform) |
+| `CLAUDE.md` | свій `CLAUDE.md` і `README.md` у кожному репозиторії |
+
+## Як тепер працювати
 
 ```bash
-./scripts/dev.sh          # гра: http://localhost:4321 (+ Network URL для мобільного)
-./scripts/dev.sh 4500     # власний порт
-./scripts/dev.sh site     # сайт: http://localhost:4322
-./scripts/dev.sh all      # обидва
+cd WonderKids
+scripts/dev.sh all          # усе локально: гра :4321, сайт :4322, API :4323, кабінет :4324, адмінка :4325
+scripts/test.sh             # перевірки всіх репозиторіїв (або npm run verify / mvn test в одному)
+scripts/deploy.sh           # деплой — лише коли просить власник
 ```
 
-Або напряму:
+Репозиторії залежать один від одного лише пакетами з тегом (`github:pulsar-kids/pulsar-kids-ui#v2.0.0`), або тримають
+копії потрібних файлів у собі (`scripts/sync.sh`); що копії й назви збігаються — `scripts/contracts/`.
 
-```bash
-cd app
-npm install
-npm run dev:game   # гра: http://localhost:4321 (host увімкнено)
-npm run dev:site   # сайт: http://localhost:4322
-npm run build      # продакшн-збірка обох (game/dist, website/dist)
-npm test           # тести всіх частин
-```
-
-## Структура репозиторію
-
-Сайт і гра — два окремі проєкти (npm workspaces), кожен деплоїться сам
-(`./scripts/deploy.sh` питає, що пушити):
-
-```
-website/        публічний сайт (pulsarkids.com): свої стилі, скрипти, тексти й переклади
-game/        гра: панель дитини, кабінет батьків, адмін-панель та API (play.* / parents.*)
-packages/    лише те, чим користуються обоє
-  i18n/      рушій перекладів (без текстів і без переліку мов)
-  platform/  про що сайт і гра домовились: хости, cookie мови, джерело відвідувача
-  brand/     іконки й кольори нічного неба
-```
-
-Подробиці — у `CLAUDE.md` та `../docs/architecture/game-code-implementation/game-architecture.md`. Решта цього файла описує
-ранній POC гри; шляхи `src/…` нижче — усередині `game/`.
-
-### Перевірка на мобільному
-Запусти `./scripts/dev.sh`, відкрий на телефоні/планшеті (та сама Wi-Fi) адресу
-`Network`, яку надрукує Vite (напр. `http://192.168.1.228:4321`). Проєкт
-mobile-first: великі зони дотику (≥56px), без зуму по подвійному тапу,
-безпечні зони під «чубчик», адаптивні завдання та підказки.
-
-## Що вже працює (Фаза 1 MVP з PRD)
-
-- **Хаб-вітрина**: фільтри за віком / предметом / складністю, анімовані картки.
-- **Математика** (`Математичний Маг`): Усний рахунок, Магія множення, Смачні дроби.
-- **Zero-Aggression**: немає програшу/таймерів. Після 2 помилок з'являється
-  сенсорна підказка (вежі-десятки з пентатонічними дзвіночками, збільшена тарілка).
-- **Двигун тем «100500»**: 6 тем (Єдинороги, Тачки, Космос, Динозаври, Підводний
-  світ, Ліс) — міняють кольори, маскота, артефакт, святкування й «Корабель мрії».
-- **Супутник-перегони**: маскот їде до своєї цілі в міру виконання завдань.
-- **Святкування**: конфеті + тематичні емодзі + синтезований звук (5 стилів).
-- **Звук і голос**: Web Audio синтезатор (дзвіночки, «ПОП!», «хрум», фанфари) та
-  озвучення умов українською (Web Speech API).
-- **Скарбничка**: лічильник артефактів, «Сімейна мета» (Parent Goal Contract),
-  соло-будівництво «Корабля/Замку/Ракети».
-- **Кабінет батьків**: вхід через приклад множення; налаштування сесії, швидкості
-  супутника, стилю святкування, звуку, цілі та скидання прогресу.
-
-## Архітектура (Micro-Kernel Plugin)
-
-```
-src/
-  core/            # ядро, нічого не знає про конкретні предмети
-    kernel/        # контракт LearningModule + реєстр плагінів
-    theme/         # двигун тем (CSS-змінні)
-    audio/         # Web Audio синтезатор + Web Speech TTS (+ hooks)
-    store/         # Zustand, збереження у LocalStorage
-    utils/
-  modules/
-    math/          # плагін «Математика» — реєструє себе в ядрі
-  components/      # UI: ui/ hub/ game/ reward/ parent/ layout/
-  pages/           # Hub / Game / Vault / Parent
-```
-
-### Як додати новий предмет (напр. Географію)
-
-1. Створити `src/games/geography/` із генераторами завдань і React-компонентом
-   гри, що реалізує контракт `LearningModule`.
-2. Додати один рядок `import './geography';` у `src/games/index.ts`.
-
-Ядро та Хаб **не змінюються** — каталог підхопить новий модуль автоматично
-(`CoreApp.registerModule` з PRD §9).
-
-> Примітка: контракт `renderGameView(container: HTMLElement, …)` з PRD адаптовано
-> під React — модуль надає компонент `GameView` замість імперативного рендера.
-
-## Стек
-
-React 18 · TypeScript · Vite · Zustand · Framer Motion · canvas-confetti ·
-Web Audio API · Web Speech API.
+`scripts/split-repos/` тут — інструменти, якими зроблено розділення (копія — у pulsar-kids-platform).

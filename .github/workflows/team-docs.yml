@@ -1,7 +1,7 @@
 # docs/ and .claude/skills/ → the team repository yuriiluchyshyn/pulsar-team (projects/project_docs, projects/project_skills)
 # on every push to main that touches them (scripts/team-docs-sync.sh, docs/architecture/docs-sync.md).
 #
-# Secret TEAM_REPO_DEPLOY_KEY: the private half of a deploy key of pulsar-team with write access — it can write
+# Secret TEAM_REPO_DEPLOY_KEY: the private half of a deploy key of pulsar-kids-team with write access — it can write
 # to that one repository and nothing else. Without it the run says so and does nothing.
 name: Docs to the team repository
 

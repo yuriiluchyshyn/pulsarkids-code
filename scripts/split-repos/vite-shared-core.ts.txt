@@ -1,0 +1,51 @@
+
+/**
+ * The shared front-end core (`app/` of this package: account, languages, plans, UI pieces) used by the game,
+ * the parents' cabinet and the admin. Its files are imported as `@pulsar/ui/app/<path>` — with or without an
+ * extension, like the app's own files — so the path is resolved here rather than by `exports`. It also keeps one
+ * copy of React and the stores when the package is linked from a folder beside the app (`file:../pulsar-kids-ui`).
+ */
+export function sharedCore(): Plugin {
+  const app = fileURLToPath(new URL('../app/', import.meta.url));
+  return {
+    name: 'pulsar-shared-core',
+    // fs.allow replaces Vite's default (the app's own workspace): both are listed.
+    config: (config) => ({
+      resolve: {
+        alias: [{ find: /^@pulsar\/ui\/app\//, replacement: app }],
+        dedupe: ['react', 'react-dom', 'react-router-dom', 'zustand', 'framer-motion', '@auth0/auth0-react', '@stripe/stripe-js'],
+      },
+      optimizeDeps: { exclude: ['@pulsar/ui'] },
+      server: { fs: { allow: [searchForWorkspaceRoot(config.root ?? process.cwd()), fileURLToPath(new URL('..', import.meta.url))] } },
+    }),
+  };
+}
+
+/**
+ * `@/…` in an app that also bundles another app's source (the cabinet and the admin bundle the game's games, so the
+ * child's progress is read by the same rules — `@pulsar/game/games`): each file's `@/` is its own app's `src/`.
+ * `roots` maps an app's folder to its `src/`; the longest folder that holds the importing file wins.
+ */
+export function scopedAtAlias(roots: Record<string, string>): Plugin {
+  const real = (p: string): string => {
+    try {
+      return realpathSync(p);
+    } catch {
+      return p;
+    }
+  };
+  const table = Object.entries(roots)
+    .map(([dir, src]) => [real(dir), real(src)] as const)
+    .sort((a, b) => b[0].length - a[0].length);
+  return {
+    name: 'pulsar-scoped-at-alias',
+    enforce: 'pre',
+    async resolveId(source, importer, options) {
+      if (!source.startsWith('@/') || !importer) return null;
+      const from = real(importer);
+      const hit = table.find(([dir]) => from.startsWith(dir + '/'));
+      if (!hit) return null;
+      return this.resolve(join(hit[1], source.slice(2)), importer, { ...options, skipSelf: true });
+    },
+  };
+}

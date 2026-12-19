@@ -1753,5 +1753,18 @@
       "BUTTON_URL",
       "MANAGE_URL"
     ]
+  },
+  {
+    "name": "NEWS-new-design",
+    "about": "NEWS: one letter of news to the families, sent once by hand as a Brevo campaign to the list «Новини» (scripts/brevo-campaign.mjs): Tells the families about the new look of the game and the parents' cabinet (released 2026-12-13) and asks them to reply with what they think.",
+    "description": "Новини: новий дизайн гри й кабінету (реліз 13.12.2026) — планети й пригоди, картинки на картках, «Мій світ», шлях на весь екран, майстер профілю дитини; прохання відповісти на лист. Разова розсилка кампанією Brevo списку «Новини».",
+    "subject": {
+      "uk": "Чи бачили ви новий Pulsar Kids?",
+      "en": "Have you seen the new Pulsar Kids?",
+      "pl": "Czy widzieli Państwo nowy Pulsar Kids?"
+    },
+    "variables": [
+      "MANAGE_URL"
+    ]
   }
 ]

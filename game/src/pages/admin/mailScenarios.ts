@@ -161,6 +161,15 @@ export const MAIL_SCENARIOS: MailScenario[] = [
     about: 'Слова власника у вигляді наших листів, від hello@pulsarkids.com.',
   },
   {
+    key: 'NEWS',
+    title: 'Новини',
+    by: 'brevo',
+    when: 'Разово, коли власник запускає кампанію: node scripts/brevo-campaign.mjs NEWS-<тема> (сухий прогін → --test → --apply з часом)',
+    who: 'Усі в списку Brevo «Новини»; хто відписався від усього, Brevo пропускає сам',
+    switch: 'Підписка «Новини»; кожна кампанія — лише з «так» власника',
+    about: 'Новини продукту — новий дизайн, нові можливості. Слова — pulsar-kids-mail-templates/programmes/news.json, кожен лист трьома мовами за мовою контакту.',
+  },
+  {
     key: 'SITE_LETTER',
     title: 'Лист із сайту',
     by: 'server',

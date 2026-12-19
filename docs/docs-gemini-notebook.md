@@ -8,7 +8,7 @@
 - Пакети завдань ігор представлено паспортом: самі завдання лежать у файлах пакетів.
 - Новий документ, створений у Gemini, зберігайте в папку Google Диска `Pulsar Kids/inbox_NotebookLM`: він прийде в `docs/inbox/`, і Claude Code його опрацює (скіл `inbox-processor`).
 - Як працювати з блокнотами — джерело «Gemini Skill Pulsar Kids».
-- Версія вмісту: `a97466fec981` · Оновлено: 2026-12-13 11:29 UTC.
+- Версія вмісту: `9652b1e70278` · Оновлено: 2026-12-19 13:29 UTC.
 - Документ розбито на 3 файли, бо в один Google Doc він не вміщається: підключіть до блокнота Gemini всі частини. Мапа навігації — однакова в кожній частині.
 
 Файли лише з даними завдань (у блокнот не входять): `docs/games/implemented/більше,менше,дорівнює/10_15.md`, `docs/games/implemented/більше,менше,дорівнює/16_20.md`, `docs/games/implemented/більше,менше,дорівнює/2_4.md`, `docs/games/implemented/більше,менше,дорівнює/21_30.md`, `docs/games/implemented/більше,менше,дорівнює/31_40.md`, `docs/games/implemented/більше,менше,дорівнює/41_51.md`, `docs/games/implemented/більше,менше,дорівнює/52_65.md`, `docs/games/implemented/більше,менше,дорівнює/66_80.md`, `docs/games/implemented/більше,менше,дорівнює/82_100.md`.
@@ -33,11 +33,12 @@
 
 - `docs/games/implemented/ПРАВИЛА_ІГОР.md` — **Базові правила ігор Pulsar Kids**: Ці правила стосуються кожної гри — наявної, розширеної чи нової. Паспорт гри (<gameId>.md, скіл
 
-### 4. Архітектура: технічні рішення — 30 · ч. 1
+### 4. Архітектура: технічні рішення — 31 · ч. 1
 
 - `docs/architecture/README.md` — **docs/architecture — високорівнева архітектура**: Огляд для людей: з чого складається Pulsar Kids і де він працює. Деталі тут не повторюються — кожен розділ посилається на документ, де вони описані.
 - `docs/architecture/account-erasure.md` — **Видалення акаунта**: Видалити акаунт означає прибрати родину звідусіль, де вона є: у Stripe, в Auth0, у наших розсилках і в базі. Акаунт видаляють двома шляхами:
 - `docs/architecture/backups.md` — **Бекапи бази даних**: Навіщо: уся база Pulsar Kids (акаунти батьків, діти, прогрес, оплати) лежить на одному сервері в PostgreSQL. Якщо зникне диск чи сервер, без копії…
+- `docs/architecture/browser-cache.md` — **Кеш браузера і нові версії файлів**: Як браузер тримає файли сайту й гри і чому після деплою люди бачать нове. Заголовки кешу задає лише Caddy (scripts/aws/Caddyfile, блок encode zstd…
 - `docs/architecture/checkpoint-review-levels.md` — **Контрольні рівні закріплення (кожен 5-й рівень шляху)**: Кожен 5-й рівень гри-шляху (5, 10, 15, …) — контрольний: нічого нового, 10 завдань на повторення (у рівні з
 - `docs/architecture/child-avatar.md` — **Аватар дитини**: Хто дитина в грі: один із шести намальованих мультяшних дітей ≈8 років її статі (стать задають батьки в кабінеті).
 - `docs/architecture/child-country-game-filtering.md` — **Ігри за країною дитини**: Як гра бере вміст і назву від країни дитини (2026-11-25). Звідки береться сама країна — child-country.md:
@@ -243,9 +244,10 @@
 - `docs/test-cases/site/language-pricing-links.md` — **Сайт: мова за країною, логотип, посилання з цін**: Область: site
 - `docs/test-cases/site/worksheets-gate.md` — **Сайт — пошта перед друком аркушів**: Область: site
 
-### 12. RFC — 1 · ч. 3
+### 12. RFC — 2 · ч. 3
 
 - `docs/rfc/RFC-001-ai-driven-document-driven-development.md` — **RFC-001: Перехід монорепозиторію на AI-Driven Document-Driven Development**: Статус: Ready for Execution (AI-Agent Prompt & Spec)
+- `docs/rfc/RFC-002-split-into-repositories.md` — **RFC-002: Поділ pulsar-kids на окремі репозиторії**: Статус: погоджено 2026-12-14, виконується
 
 ### 13. Інші документи — 65 · ч. 3
 
@@ -1727,6 +1729,7 @@ public class SubscriptionSyncService {
 | [`../testing/`](../testing/README.md) | Усе про тестування — окрема папка `docs/testing/` (рівні, команди, розкладка на пристроях, скіли QA) |
 | [`backups.md`](backups.md) | Бекапи бази: щоночі GitHub Actions, `pg_dump` по SSH, шифрування паролем власника, приватна папка «Pulsar Kids Backups» на Google Диску, 14 днів; як відновити |
 | [`versions.md`](versions.md) | Версії частин (API, гра, сайт, шаблони листів, інфраструктура): де живуть, як `scripts/version.mjs` визначає major/minor/patch, що робить деплой, де видно в продакшні |
+| [`browser-cache.md`](browser-cache.md) | Кеш браузера: правила Caddy (сторінки завжди свіжі, скрипти Vite — рік, картинки — тиждень) і версія гри в адресі кожного файлу `public/` (`gameFile` → `?v=1.6.1`), щоб після деплою браузери брали нові картинки |
 | [`infrastructure.md`](infrastructure.md) | Terraform для того, що вже є в AWS: `import`, локальний стан поза git, `scripts/terraform.sh` |
 | [`docs-sync.md`](docs-sync.md) | Документи ↔ Google Диск ↔ Gemini: `docs-gemini-notebook.md` і `skills-gemini-notebook.md` (зібрані джерела, частини `_2`…), дзеркало `docs/` на Диску, затверджене в Gemini → `docs/inbox/`; `scripts/docs-notebook.mjs`, `scripts/docs-sync.mjs` |
 | [`account-erasure.md`](account-erasure.md) | Видалення акаунта: сім кроків (Stripe, Auth0, розсилки, база), стан читається наново, майстер в адмінці з повтором і ручними кроками, `eraseAll` для батьків |
@@ -1913,6 +1916,61 @@ createdb pulsar_restore && pg_restore --no-owner -d pulsar_restore pulsar.dump
 #### Таймер на сервері
 
 `scripts/aws/server-setup.sh` ставить ще й нічний `pg_dump` на сам сервер (`/var/backups/pulsar`, 14 днів, таймер `pulsar-db-backup.timer`). 2026-11-23 з'ясувалося, що таймер **не ввімкнений**: setup вмикає його, лише коли база вже є, а запускали його до перенесення бази. Бекапи на Диск від нього не залежать. Увімкнути — повторний `scripts/aws/deploy.sh prod setup` (безпечний) — рішення власника; копії на тому самому диску від загибелі диска все одно не рятують.
+
+
+## 📄 docs/architecture/browser-cache.md
+
+### Кеш браузера і нові версії файлів
+
+Як браузер тримає файли сайту й гри і чому після деплою люди бачать нове. Заголовки кешу задає лише Caddy (`scripts/aws/Caddyfile`, блок `encode zstd gzip`). Код їх не ставить.
+
+#### Правила кешу
+
+| Що | Адреси | `Cache-Control` | Чому |
+|---|---|---|---|
+| Сторінки | `/`, `*.html`, `*/`, `/play/…`, `/parents/…` | `max-age=0, must-revalidate` | Браузер щоразу перепитує сервер, тож після деплою одразу відкриває нову сторінку з адресами нових скриптів |
+| Скрипти й стилі Vite | `/assets/*`, `/app/assets/*` | `max-age=31536000, immutable` (рік) | Vite дає файлу нове ім'я (`index-D__WEGtY.js`) при кожній зміні, тож старе ім'я ніколи не отримає нового вмісту |
+| Картинки й відео | `*.png *.jpg *.webp *.svg *.mp4` | `max-age=604800` (тиждень) | Їх сотні (картки, «Мій світ», іконки, місяці, мешканці). Без кешу гра на мобільному інтернеті стартувала б повільно |
+| Версія | `/version.json`, `/app/version.json` | `no-cache` | `scripts/version.mjs check` має бачити, яка версія працює |
+
+Правило для `/app/assets/*` стоїть у Caddyfile нижче за правило картинок, тому перемагає. Картинки з `game/public/assets/` (аватари) теж отримують «рік, immutable».
+
+#### Проблема: перемальована картинка зберігає ім'я
+
+Картинки з `public/` Vite не хешує: `cards/language-alphabet-pl.webp` після перефарбування лишається з тим самим ім'ям. Поки `max-age` не минув, браузер навіть не питає сервер про цю картинку, тож нової не побачить. Так сталося 2026-12-14: гру 1.6.1 задеплоїли, а перефарбовані мовні картки браузери показували старі.
+
+Сервер не може віддалено «скинути» кеш: браузер, якому дозволили тримати файл, до сервера не звертається. Тому розглянуті варіанти такі:
+
+- **Нова адреса файлу після кожної версії.** Обрано.
+- `Clear-Site-Data: "cache"` на сторінці. Стирає весь кеш сайту разом, у Safari (iPhone) працює ненадійно, а якщо заголовок забути, кеш чиститься при кожному відкритті. Годиться лише як разовий аварійний захід.
+- `no-cache` для картинок. Кожна з сотень картинок перепитується при кожному відкритті, тож старт на телефоні повільніший.
+- Service worker. У грі його немає.
+
+#### Механізм: версія гри в адресі кожного файлу `public/`
+
+Усі файли гри з `game/public/` отримують адресу через одну функцію `gameFile(path)` (`game/src/core/app/portal.ts`). Вона додає версію гри:
+
+```
+gameFile('cards/language-alphabet-pl.webp')  →  /app/cards/language-alphabet-pl.webp?v=1.6.1
+```
+
+- Версія — це `__PULSAR_VERSION__`. Його в збірку підставляє плагін `versionStamp` (`pulsar-kids-ui/src/vite.ts`) із `game/package.json`.
+- Деплой (`scripts/deploy.sh` → `scripts/version.mjs`) піднімає версію гри, коли змінився будь-який файл у `game/` (крім тестів і `dist/`), зокрема картинка в `public/`. Тож нова картинка завжди їде з новою версією.
+- Сторінка гри не кешується. Після деплою вона завантажує новий бандл, бандл просить картинки з новим `?v=`, і для браузера це нові адреси, тож він їх завантажує.
+- Між деплоями кеш на тиждень працює як раніше. Після кожного деплою гри браузер один раз заново завантажує картинки, які показує.
+- Caddy віддає файл без огляду на `?v=`, тож на сервері нічого не змінюється.
+- Без версії (тести на Node, де `__PULSAR_VERSION__` немає) адреса лишається без `?v=`.
+
+Через `gameFile` проходять картки хабу (`cardArt.ts`), картинки шляху (`pathArt.ts`), «Мій світ» (`thingPictures.ts`, `residentLooks.ts`, місяці, карти планет), іконки `ArtIcon`, картинки вікон і заставок, картинки шаблонів (`parts.tsx`), аватари (`avatarUrl` у `core/child/avatars.ts`).
+
+**Правило:** нова картинка, звук чи інший файл із `game/public/` підключається лише через `gameFile(...)`, ніколи рядком `'/app/…'` чи через `import.meta.env.BASE_URL`. Інакше після перерисовки браузери до тижня (а в `/app/assets/` до року) показуватимуть стару.
+
+#### Чого механізм не покриває
+
+- **Сайт (`website/`).** Його картинки (`/clips/…`, `/shots/…`, `/og/…`) підключені звичайними адресами без версії. Перемальована картинка сайту з тим самим ім'ям оновиться в браузерах лише за тиждень. Поки що потрібне нове ім'я файлу або той самий підхід із версією сайту.
+- **Картинки, вбудовані в CSS** через `url(/…)` з `public/`. Зараз таких у грі немає.
+
+Пов'язане: [`versions.md`](versions.md) (як піднімається версія), [`portals.md`](portals.md) (адреси `/app/`), `scripts/aws/Caddyfile`.
 
 
 ## 📄 docs/architecture/checkpoint-review-levels.md
@@ -2208,7 +2266,7 @@ sequenceDiagram
 - **Мапа навігації.** На початку кожної частини блокнота — «🧭 Мапа навігації»: розділ → документ (шлях, назва, перший рядок) → у якій частині він лежить; та сама мапа в усіх частинах. У заголовку — «Версія вмісту» і «Оновлено» (час, коли вміст востаннє змінився; при перезбиранні без змін не рухається).
 - **Нічого не губиться.** Документ із папки, якої немає в списку розділів (нова підпапка `architecture/`, нова папка в `docs/`), потрапляє в розділ «Інші документи»; поза блокнотом лише `archive/`, `inbox/`, `future/`, `env-aws-prod/`. (До 2026-11-28 `architecture/code-guide/` у блокнот не потрапляв.)
 - **Розбиття на частини.** Якщо блокнот не вміщається в один Google Doc (понад 900 тис. символів; Google Doc тримає близько 1 млн), скрипт продовжує його у файлах `_2`, `_3`…: `docs-gemini-notebook_2.md` → Google Doc «Docs Gemini Notebook_2». Ріже між розділами або між документами, а не посеред документа. У кожній частині є свій заголовок («частина 2 з 2»), зайві частини видаляються. До блокнота Gemini треба підключити всі частини.
-- **Документи живуть на GitHub, на Диск іде лише зібране для Gemini.** Самі документи (`docs/`) і скіли (`.claude/skills/`) на Диск більше не копіюються (до 2026-12-11 там були дзеркала `docs/` і `.claude/`). Команда читає їх у репозиторії `pulsar-team` (розділ «Копія для команди» нижче).
+- **Документи живуть на GitHub, на Диск іде лише зібране для Gemini.** Самі документи (`docs/`) і скіли (`.claude/skills/`) на Диск більше не копіюються (до 2026-12-11 там були дзеркала `docs/` і `.claude/`). Команда читає їх у репозиторії `pulsar-kids-team` (розділ «Копія для команди» нижче).
 - **Gemini → `docs/inbox/`.** Документ, який власник затвердив у Gemini, зберігається в папку Диска `inbox`. Скрипт забирає його в `docs/inbox/`, а далі все йде звичним процесом `inbox-processor` (розкладання → approve → імплементація → `docs/archive/<дата>/`).
 
 #### Папка на Диску
@@ -2253,7 +2311,7 @@ sequenceDiagram
 | Напрям | Коли |
 |---|---|
 | Репозиторій → Диск (лише блокноти Gemini й інструкція для Gemini) | `deploy.sh` у prod з пунктом «Документи» (до деплою); GitHub `docs-drive.yml` — push у `main`, якщо коміт не з `deploy.sh`; вручну `node scripts/docs-sync.mjs push`. Деплой у dev — ніколи |
-| `docs/`, `.claude/skills/` → репозиторій `pulsar-team` (`projects/`) | GitHub `team-docs.yml` — кожен push у `main`, що їх зачіпає; вручну в Actions |
+| `docs/`, `.claude/skills/` → репозиторій `pulsar-kids-team` (`projects/`) | GitHub `team-docs.yml` — кожен push у `main`, що їх зачіпає; вручну в Actions |
 | `inbox_NotebookLM` → `inbox` (копія від основного акаунта) | GitHub `drive-intake.yml`: кожен push у `main`, запит із Mac (старт сесії, `pull --fresh`), вручну в Actions |
 | Диск `inbox` → `docs/inbox/` | старт сесії Claude Code; `node scripts/docs-sync.mjs pull --fresh` (так починає скіл `inbox-processor`) |
 | База даних → «Pulsar Kids Backups» | щоночі GitHub `db-backup.yml` (`backups.md`) |
@@ -2323,7 +2381,7 @@ NotebookLM і Gemini працюють під **другим** акаунтом. 
 5. `node scripts/docs-sync.mjs push` — перше заливання.
 6. У блокноті Gemini додати джерела → Google Диск → «Pulsar Kids» → `Gemini Skill Pulsar Kids`, `Docs Gemini Notebook` і `Skills Gemini Notebook` (з усіма частинами `_2`…). Нові документи з Gemini зберігати в `inbox_NotebookLM/`.
 
-#### Копія для команди (`pulsar-team`)
+#### Копія для команди (`pulsar-kids-team`)
 
 Команда (QA, дизайнер) працює в репозиторії `yuriiluchyshyn/pulsar-team` без коду. Туди копіюються:
 
@@ -2332,9 +2390,9 @@ NotebookLM і Gemini працюють під **другим** акаунтом. 
 | `docs/` | `projects/project_docs/` | `env-aws-prod/` (IP, номери акаунтів), `inbox/` (ще не опрацьоване), файлів блокнотів Gemini |
 | `.claude/skills/` | `projects/project_skills/` | файлів блокнотів Gemini |
 
-- Копіює `scripts/team-docs-sync.sh <шлях до pulsar-team>` в один бік (видалене тут зникає й там). Його запускає GitHub `.github/workflows/team-docs.yml` на кожен push у `main`, що зачіпає `docs/` чи `.claude/skills/`.
-- Доступ — deploy key репозиторію `pulsar-team` з правом запису (лише в цей один репозиторій); приватна половина — секрет `TEAM_REPO_DEPLOY_KEY` цього репозиторію. Без секрету workflow лише попереджає.
-- У `pulsar-team` ці папки не правлять: зміна — pull request сюди.
+- Копіює `scripts/team-docs-sync.sh <шлях до pulsar-kids-team>` в один бік (видалене тут зникає й там). Його запускає GitHub `.github/workflows/team-docs.yml` на кожен push у `main`, що зачіпає `docs/` чи `.claude/skills/`.
+- Доступ — deploy key репозиторію `pulsar-kids-team` з правом запису (лише в цей один репозиторій); приватна половина — секрет `TEAM_REPO_DEPLOY_KEY` цього репозиторію. Без секрету workflow лише попереджає.
+- У `pulsar-kids-team` ці папки не правлять: зміна — pull request сюди.
 
 #### Обмеження
 
@@ -2609,6 +2667,13 @@ DigestService / будь-який модуль ──queue──► wk_mail_outb
 - **Час:** увечері 17:00–21:00, не в п’ятницю, щонайменше 2 дні після іншого листа порад, пропозицій, вітання, закритих ігор чи демо і не більше 2 листів порад за 7 днів (разом із DISCOVER; ті самі `Discover.GAP`/`PER_WEEK`, журнал `wk_mail_log`). DISCOVER так само рахує листи PLAN_RHYTHM.
 - **Стан лише в Brevo:** `PLAY_DAY_LIST` — дні гри за 35 днів (додається день останньої гри й дні фактів `wk_child_facts`), `PLAN_RHYTHM_SENT` — `гра=дата`, `PLAN_RHYTHM_STAGES` — `етап=час останнього листа`. Brevo недоступний — помилка в лозі, листи чекають; Stripe недоступний (`tiers()` порожній) — прохід нічого не шле.
 - **Адмінка:** вимикач «Налаштування» → «Розсилка» → «Програма PLAN_RHYTHM» (рядок `plan_rhythm` у `wk_settings`, типово вимкнено; `GET/PUT /api/admin/plan-rhythm`), картка в «Пошта» → «Сценарії», на таймлайні акаунта — наступний лист з позначкою «якщо діти не гратимуть» (`mail/timeline/RhythmProgrammeLetters`).
+
+#### Новини NEWS — разова розсилка кампанією Brevo
+
+- **Що:** лист новин продукту (перший — `NEWS-new-design`, новий дизайн гри й кабінету, реліз 2026-12-13). Слова — `pulsar-kids-mail-templates/programmes/news.json`, HTML пише `scripts/programme-templates.mjs` (той самий вигляд, кнопка — фіксоване посилання `link` з `utm_medium=news&utm_campaign=<тема>`). Наступна новина — ще один об'єкт у `news.json`, без коду.
+- **Кому:** список Brevo «Новини» (`MailSwitch.NEWS`); заблокованих адрес Brevo не шле сам. Підвал — «Ви отримуєте… увімкнено «Новини»», `MANAGE_URL` з контакту і посилання відписки Brevo `{{ unsubscribe }}` (його вимагають кампанії).
+- **Як іде:** не сервер і не сценарій, а кампанія Brevo — `node scripts/brevo-campaign.mjs NEWS-<тема>`: сухий прогін (скільки адрес якою мовою) → `--test <адреса>` (чернетки кампаній і тестовий лист кожною мовою) → `--apply --at <час з поясом>` (або `--apply` — одразу). Одна кампанія на мову (`<лист> · uk|en|pl`): контакти «Новин» розкладаються за `MAIL_LANG` (інша чи порожня — українська) у списки «Новини · <лист> · <мова>», тема й прихований preheader — своєю мовою. Уже надіслана кампанія вдруге не йде. `--test` і `--apply` — лише з «так» власника.
+- Шаблон `NEWS-<тема>` теж іде в Brevo з «Шаблонами листів» (мова й змінні з контакту, як у сценаріях) — щоб власник бачив його поруч з іншими; кампанія бере HTML із джерела. Сценарій `MailScenario.NEWS`, таймлайн — `EventLetters` (листи видно в історії Brevo).
 
 #### Службові листи: неактивні акаунти й зміни умов
 
@@ -4052,6 +4117,10 @@ Stripe приймає одну знижку на сесію, тому промо
 - продакшн працює саме на цьому коді API (`version.mjs live --part api`): там та сама версія, що й тут, і після її тегу в `api/` нічого не змінилося.
 
 В інших випадках скрипт пише, чому шаблони не видалено.
+
+#### Версія в адресах картинок гри
+
+Версія гри потрапляє ще й в адресу кожного файлу з `game/public/` (`gameFile` → `…webp?v=1.6.1`). Тому новий деплой гри змушує браузери заново завантажити перемальовані картинки, хоча вони кешуються на тиждень. Докладно: [`browser-cache.md`](browser-cache.md).
 
 
 ## 📄 docs/architecture/voice-ui.md
@@ -7470,6 +7539,10 @@ The header has ONE door into «Мій світ» — the artifact purse. (A seco
 A comment says what the code does and why, in a sentence or two. It never records who asked for it, when, or quotes the owner («(the owner, 2026-11-26: «…»)»): that history lives in git, the test cases and `docs/` — in code it doubles what every reader (and Claude) must read. Removed from the code on 2026-11-27.
 - Games' icons are drawn (`@pulsar/ui/game-icons`, `GameIcon`): the emoji of the catalogue names the drawing, one not drawn shows the emoji — draw it when a game is added.
 
+#### Files of `game/public/`
+
+Every picture, sound or other file of `game/public/` is addressed through `gameFile(path)` (`core/app/portal.ts`), never as a `'/app/…'` string or via `import.meta.env.BASE_URL`: `gameFile` adds the game's version (`?v=1.6.1`), so after a deploy browsers fetch a redrawn picture that kept its name instead of showing the cached one for a week. Details: `docs/architecture/browser-cache.md`.
+
 
 ## 📄 docs/architecture/code-guide/engine-and-presentation.md
 
@@ -7611,7 +7684,7 @@ Three places, three jobs: **`src/locales`** holds the phrases (JSON, nothing els
 
 **What is said aloud is in the voice's language, which may differ from the screen's**: `useSayT(channel)` says a key in the voice's language (`useT(useVoiceLang())` and `useActiveTheme(voiceLang)` build longer phrases — the win screen, the rest screen). A phrase that carries a piece of a task (a hint's «how») is said in the language that task is read in (`session.langs.said`); one that carries a game's name — in the language the name is shown in. Polish has gendered past forms: write a child's text so that it needs none («W skarbonce: 5 klocków», not «zebrałeś»), or key it by `profile.gender` (`game.win.title.boy / .girl`).
 
-**Games a parent has put away** — `settings.hiddenGames` (`${moduleId}:${subId}`): the hub does not show them and their address answers «not found». The cabinet's «Ігри та сходинки» lists every game with a tick (and the step, for a path game); games that come in sets (`SubCategory.group` — a language of the Language galaxy) get one tick for the whole set. In the hub such a galaxy's filter is one chip that opens a sheet of checkboxes (`GroupFilter`; several sets at once, kept per galaxy in `useHubState.groups`).
+**Games a parent has put away** — `settings.hiddenGames` (`${moduleId}:${subId}`): the hub does not show them and their address answers «not found». The cabinet's «Ігри та сходинки» lists every game with a tick (and the step, for a path game); games that come in sets (`SubCategory.group` — a language of the Language galaxy) get one tick for the whole set. In the hub such a galaxy shows every set at once: there is no filter over them.
 
 
 ## 📄 docs/architecture/code-guide/legal.md
@@ -7642,7 +7715,7 @@ A subject is a `LearningModule` (`core/game/kernel/types.ts`): sub-categories (o
 
 `src/core/game/galaxies.ts` is the Hub's subject list ("galaxies"); a galaxy is live when its `moduleId` points at a registered module, otherwise it renders as "coming soon". The owner can also put a galaxy or a game away, or mark it «soon», for everyone or for some countries — see «What is offered where».
 
-Each `SubCategory` carries the declarative game config from PRD v4.0 §1.2 (`gameId`, `difficulty` 1–3 stars, `publishDate`, `tasksPerLevel`, `mechanics`, `hintDelaySec`, `hasText`, `progression`); `core/game/kernel/gameConfig.ts` converts it to the PRD's wire shape (`toGameConfig`) so the catalog can move to a CMS/DB later. The hub shows no difficulty: no star filter and no stars on the cards (the `stars` field left in `core/app/ui/useHubState` is unused). The hub's top — the profile pill (avatar, keys, artifacts, residents), the greeting and the planets on their orbit (`docs/architecture/hub-scene.md`: the pluggable `@pulsar/orbit` configured by `HUB_ORBIT`, the theme's scene from `sceneFor`) — fills the screen; the language filter and the game cards lie in a folding panel over its bottom (`components/hub/AdventuresSheet.tsx`: folded shows the first row and a pull tab, unfolded covers the planets and scrolls; the wheel and a finger pull it). A game card (`components/hub/TaskCard.tsx`) is its name on top and its picture below (`cardArt.ts`, `public/cards/`, made by `scripts/card-art/cut-sheet.mjs`); a tap on the name only reads it, a tap elsewhere reads it and opens the game. Card status is derived from `publishDate` only (`core/game/engine/publish.ts`): before it → locked «Скоро»; for 60 days after → "NEW" badge.
+Each `SubCategory` carries the declarative game config from PRD v4.0 §1.2 (`gameId`, `difficulty` 1–3 stars, `publishDate`, `tasksPerLevel`, `mechanics`, `hintDelaySec`, `hasText`, `progression`); `core/game/kernel/gameConfig.ts` converts it to the PRD's wire shape (`toGameConfig`) so the catalog can move to a CMS/DB later. The hub shows no difficulty: no star filter and no stars on the cards (the `stars` field left in `core/app/ui/useHubState` is unused). The hub's top — the profile pill (avatar, keys, artifacts, residents), the greeting and the planets on their orbit (`docs/architecture/hub-scene.md`: the pluggable `@pulsar/orbit` configured by `HUB_ORBIT`, the theme's scene from `sceneFor`) — fills the screen; the game cards lie in a folding panel over its bottom (`components/hub/AdventuresSheet.tsx`: folded shows the first row and a pull tab, unfolded covers the planets and scrolls; the wheel and a finger pull it). A game card (`components/hub/TaskCard.tsx`) is its name on top and its picture below (`cardArt.ts`, `public/cards/`, made by `scripts/card-art/cut-sheet.mjs`; a language or home-country card in its flag's colours — `flag-stripes.mjs` for the two-stripe flags, `flag-recolor.mjs` for the rest); a tap on the name only reads it, a tap elsewhere reads it and opens the game. Card status is derived from `publishDate` only (`core/game/engine/publish.ts`): before it → locked «Скоро»; for 60 days after → "NEW" badge.
 
 Two words that are easy to confuse:
 
@@ -7666,7 +7739,7 @@ Two kinds of games (`SubCategory.progression`):
 - **`path`** (default) — every next step is harder; the card opens the path modal.
 - **`free`** — content with no difficulty to grow (sorting rubbish, feeding dinosaurs, the 100 random tasks of «Часова Машина» in `games/history/content/timeMachine.ts`). Its card shows how many tasks exist (`LearningModule.taskCount`). No ladder, no step gifts/chests: the card starts play directly, all content is in the pool, unlimited replays. `subSteps()` returns 1 for these.
 
-**The Language galaxy** (`games/language`, Tech Spec v6 §2.1) is one set of five game mechanics (`tasks.ts`) instantiated per `LangPack` — `content/uk.ts` and `content/en.ts` (`content/assoc.ts` holds the word pairs both share) — so the Ukrainian and English versions cannot drift apart; adding a language is adding a pack to `content/` and listing it in `PACKS` in `config.ts`. The step on which each stage of a game begins is `STAGE` in `tasks.ts`; `config.ts` reads it to introduce the stage. Every game has 50 steps, each opening up to 25 new questions (`PER_STEP` / `opened` — fewer where a word list is shorter); a level still asks 5 new + 5 recalled (`recallLevel`), so a replayed level rarely repeats itself. «Абетка» (`Mechanics.LetterGrid`) has no word list at all: its tables are made up by a seeded generator (`alphabetTables`) so that a step always opens the same ones — ten letters with a pale copy in each empty cell → no pale letters → eighteen letters → two swapped letters to find → the whole alphabet, emptier every step. Each pack carries a `flag` and `name`, which become the game's `SubCategory.group`: a galaxy whose games have two or more groups gets a filter in the hub (`GroupFilter`: a chip that opens a sheet of checkboxes, kept per galaxy in `useHubState`) that hides the groups not ticked. Sentences are not written out: `content/uk.ts` builds them with the phrase engine (who × what they do × present / past / future, the verb agreeing in gender). English cards carry `Card.lang: 'en'`: the speaker reads them with an English voice (`speechEngine.speak(text, onEnd, lang)`, `POST /api/tts { lang: 'en' }`), while prompts, hints and facts stay Ukrainian and deliberately contain no English words — the Ukrainian voice would mispronounce them.
+**The Language galaxy** (`games/language`, Tech Spec v6 §2.1) is one set of five game mechanics (`tasks.ts`) instantiated per `LangPack` — `content/uk.ts` and `content/en.ts` (`content/assoc.ts` holds the word pairs both share) — so the Ukrainian and English versions cannot drift apart; adding a language is adding a pack to `content/` and listing it in `PACKS` in `config.ts`. The step on which each stage of a game begins is `STAGE` in `tasks.ts`; `config.ts` reads it to introduce the stage. Every game has 50 steps, each opening up to 25 new questions (`PER_STEP` / `opened` — fewer where a word list is shorter); a level still asks 5 new + 5 recalled (`recallLevel`), so a replayed level rarely repeats itself. «Абетка» (`Mechanics.LetterGrid`) has no word list at all: its tables are made up by a seeded generator (`alphabetTables`) so that a step always opens the same ones — ten letters with a pale copy in each empty cell → no pale letters → eighteen letters → two swapped letters to find → the whole alphabet, emptier every step. Each pack carries a `flag` and `name`, which become the game's `SubCategory.group`: the hub shows every group's games together, with no filter. Sentences are not written out: `content/uk.ts` builds them with the phrase engine (who × what they do × present / past / future, the verb agreeing in gender). English cards carry `Card.lang: 'en'`: the speaker reads them with an English voice (`speechEngine.speak(text, onEnd, lang)`, `POST /api/tts { lang: 'en' }`), while prompts, hints and facts stay Ukrainian and deliberately contain no English words — the Ukrainian voice would mispronounce them.
 
 
 ## 📄 docs/architecture/code-guide/my-world.md

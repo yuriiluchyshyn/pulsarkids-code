@@ -78,6 +78,27 @@
 
 **Поки розкладка червона (31 проблема, `ui-layout.md`), «Тести+» не пропустять деплой.** Спершу виправити знайдене.
 
+### Тести тут: «Лише зміни» чи «Повний регрес» (з 2026-12-14)
+
+Коли тести йдуть на цьому Mac (деплой «Звідси», `--local-checks`, «Тести+» для dev), `deploy.sh` питає один раз, разом з рештою, **скільки** тестувати (`--changed` / `--full` без меню):
+
+| Обсяг | Що йде (`scripts/test.sh --scope changed\|full`) |
+|---|---|
+| **Лише зміни** (за замовчуванням) | `unit` — лише змінені воркспейси (змінено `packages/` чи `pulsar-kids-ui/` → ще сайт і гра), тести `scripts/` лише коли вони змінились; `api` — тест-класи змінених класів (`<Клас>Test`), ArchUnit і `MessagesTest` завжди, `ApiTest` і сценарії `@api` (BddTest), коли змінився код сервісу чи `docs/specs/`; пісочниця Stripe (`-Dtests.stripe=off` інакше) — лише коли змінювалось щось про оплату (`billing`, `stripe`, `plans`, `promo`, `catalog`, `founder` у шляху); знімок API — лише коли змінився `web/`; `layout` — 2 пристрої |
+| **Повний регрес** (за замовчуванням для prod із «Тести+») | усе, `layout` на 8 пристроях |
+
+Звичайні тести й «Тести+» тепер ідуть **одним** запуском `scripts/test.sh`, поруч, а не один за одним. На кожен набір свій живий рядок: скільки минуло, скільки лишилось і де він зараз: `тест 532/721 · ApiTest.x` (Maven, `api/…/support/TestProgress.java`), `23/80 · назва` (Playwright), `@pulsar/game · ✓ 140` (node --test). Що вже впало, показано червоним `✗ N`.
+
+Заміри на Mac (2026-12-14), API:
+
+| Прогін | Час |
+|---|---|
+| Повний регрес, до розпаралелення | ~16 хв, з них сценарії `BddTest` 12 хв 21 с (41 сценарій оплати — 715 с) |
+| Повний регрес, `ApiTest` + `BddTest` + `BddPaying1…3Test` у 4 JVM | **6 хв 12 с**; найдовша група `BddPaying2Test` (admin-gift, four-plans) — 5 хв 48 с |
+| «Лише зміни», оплата не змінювалась (`-Dtests.stripe=off`) | 39 с |
+
+Поки йдуть тести, Mac не засинає (`caffeinate -i`). Але закрита кришка на батареї все одно присипляє його. 2026-12-13 один тест через це «тривав» 40 хв. Час, утричі довший за звичний, у `.deploy-times` / `.test-times` не записується.
+
 ## CI (GitHub Actions)
 
 | Workflow | Коли | Що |
@@ -109,7 +130,7 @@
 | Скіл | Де | Про що |
 |---|---|---|
 | `qa-ui-layout` | `pulsar-kids/.claude/skills/qa-ui-layout/` | Як перевіряти розкладку на телефонах, планшеті й десктопах і як читати результат |
-| `qa-handoff` | `pulsar-kids/.claude/skills/qa-handoff/` | Документ для QA після кожної видимої зміни (feature / fix / improvement) у `pulsar-team/qa/workflow-cycle/1-ready-for-qa/` (публікує `../pulsar-team/scripts/dev-push.sh` прямо в `main`; листи — Action `qa-notify` у `pulsar-team`), робота за знахідками з `qa/workflow-cycle/3-ready-for-development/`: бізнес-ціль, що зроблено, де й як тестувати, критерії `AC-n` |
+| `qa-handoff` | `pulsar-kids/.claude/skills/qa-handoff/` | Документ для QA після кожної видимої зміни (feature / fix / improvement) у `pulsar-kids-team/qa/workflow-cycle/1-ready-for-qa/` (публікує `../pulsar-kids-team/scripts/dev-push.sh` прямо в `main`; листи — Action `qa-notify` у `pulsar-kids-team`), робота за знахідками з `qa/workflow-cycle/3-ready-for-development/`: бізнес-ціль, що зроблено, де й як тестувати, критерії `AC-n` |
 | `qa-run-tests` | `pulsar-kids/.claude/skills/qa-run-tests/` | Які перевірки запускати після якої зміни, тут чи на GitHub, як читати результат (`scripts/test.sh`) |
 | `qa-archunit-rules` | `WonderKids/.agents/skills/qa-archunit-rules/` (сторонній, з `loiane/sdd-spring-angular-example`) | Як записувати правила архітектури в ArchUnit |
 

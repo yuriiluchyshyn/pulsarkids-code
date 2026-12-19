@@ -23,3 +23,7 @@
 
 A comment says what the code does and why, in a sentence or two. It never records who asked for it, when, or quotes the owner («(the owner, 2026-11-26: «…»)»): that history lives in git, the test cases and `docs/` — in code it doubles what every reader (and Claude) must read. Removed from the code on 2026-11-27.
 - Games' icons are drawn (`@pulsar/ui/game-icons`, `GameIcon`): the emoji of the catalogue names the drawing, one not drawn shows the emoji — draw it when a game is added.
+
+## Files of `game/public/`
+
+Every picture, sound or other file of `game/public/` is addressed through `gameFile(path)` (`core/app/portal.ts`), never as a `'/app/…'` string or via `import.meta.env.BASE_URL`: `gameFile` adds the game's version (`?v=1.6.1`), so after a deploy browsers fetch a redrawn picture that kept its name instead of showing the cached one for a week. Details: `docs/architecture/browser-cache.md`.

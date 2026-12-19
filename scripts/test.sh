@@ -22,6 +22,13 @@
 #   layout   the layout on phones, a tablet and desktops + axe-core (skill qa-ui-layout)
 # Options:
 #   --layout quick|phones|all|"<device> …"   which devices for layout (quick: iphone-se desktop-chrome; default all)
+#   --scope changed|full                      changed — only what the changed files touch (against origin/<branch>
+#                                             and the working tree): unit — the npm workspaces changed (a shared package
+#                                             or pulsar-kids-ui pulls in the site and the game), api — the test classes
+#                                             of the changed classes + ArchUnit + the scenarios and ApiTest when the
+#                                             service's code changed, Stripe's sandbox only when paying changed, the
+#                                             contract snapshot only when web/ changed; layout — 2 devices.
+#                                             full — the whole regression (default with -y; the menu asks otherwise)
 #   -y, --yes                                 no Enter under the plan
 #
 # Here the order is what Maven allows: api (mvn test) compiles the API once; after it, the throwaway API servers of
@@ -42,11 +49,14 @@ ALL_DEVICES="iphone-se iphone-15 galaxy-s8 pixel-7 ipad-mini desktop-chrome desk
 E2E_API_PORT=4390 LAYOUT_API_PORT=4393
 
 # ---- arguments ------------------------------------------------------------------------------------------------
-WHERE="" SUITES="" LAYOUT="" ASSUME_YES=0
+WHERE="" SUITES="" LAYOUT="" ASSUME_YES=0 SCOPE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     here|github) WHERE="$1" ;;
     --layout) [ $# -ge 2 ] || { fail "Після --layout: quick, phones, all або назви пристроїв"; exit 2; }; LAYOUT="$2"; shift ;;
+    --scope) [ $# -ge 2 ] || { fail "Після --scope: changed або full"; exit 2; }; SCOPE="$2"; shift ;;
+    --changed) SCOPE=changed ;;
+    --full) SCOPE=full ;;
     -y|--yes) ASSUME_YES=1 ;;
     -h|--help) sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed -e '$d' -e 's/^# \{0,1\}//'; exit 0 ;;
     *) case " $ALL_SUITES " in *" $1 "*) SUITES="$SUITES $1" ;; *) fail "Не знаю «$1» (є: $ALL_SUITES)"; exit 2 ;; esac ;;
@@ -57,9 +67,12 @@ SUITES="${SUITES# }"
 BRANCH="$(git -C "$ROOT" rev-parse --abbrev-ref HEAD)"
 
 # ---- how long things take: .test-times (not in git), half old half new -----------------------------------------
+# «Лише зміни» keeps its own times (key.changed): a run of the changes is minutes shorter than the regression.
+tkey() { if [ "${SCOPE:-}" = changed ]; then echo "$1.changed"; else echo "$1"; fi; }
 estimate() {
   local s=""
-  [ ! -f "$TIMES" ] || s="$(awk -F'\t' -v k="$1" '$1 == k { v = $2 } END { print v }' "$TIMES")"
+  [ ! -f "$TIMES" ] || s="$(awk -F'\t' -v k="$(tkey "$1")" '$1 == k { v = $2 } END { print v }' "$TIMES")"
+  [ -n "$s" ] || [ "${SCOPE:-}" != changed ] || case "$1" in api) s=60 ;; unit) s=30 ;; layout) s=60 ;; esac
   [ -n "$s" ] || case "$1" in
     types) s=40 ;; unit) s=60 ;; content) s=60 ;; api) s=360 ;; pitest) s=120 ;; compile) s=60 ;; servers) s=60 ;;
     e2e) s=180 ;; layout) s=200 ;; github) s=420 ;; *) s=60 ;;
@@ -67,9 +80,11 @@ estimate() {
   echo "$s"
 }
 remember() {
-  local old=""
-  [ ! -f "$TIMES" ] || old="$(awk -F'\t' -v k="$1" '$1 == k { v = $2 } END { print v }' "$TIMES")"
-  { [ ! -f "$TIMES" ] || awk -F'\t' -v k="$1" '$1 != k' "$TIMES"; printf '%s\t%s\n' "$1" "$(( ${old:-$2} / 2 + $2 - $2 / 2 ))"; } > "$TIMES.new" && mv "$TIMES.new" "$TIMES"
+  local old="" key; key="$(tkey "$1")"
+  [ ! -f "$TIMES" ] || old="$(awk -F'\t' -v k="$key" '$1 == k { v = $2 } END { print v }' "$TIMES")"
+  # Three times the usual and more: the Mac slept (a closed lid) or a service hung — not how long it takes.
+  [ -z "$old" ] || [ "$1" = github ] || [ "$2" -le $((old * 3 + 30)) ] || return 0
+  { [ ! -f "$TIMES" ] || awk -F'\t' -v k="$key" '$1 != k' "$TIMES"; printf '%s\t%s\n' "$key" "$(( ${old:-$2} / 2 + $2 - $2 / 2 ))"; } > "$TIMES.new" && mv "$TIMES.new" "$TIMES"
 }
 
 # ---- what changed: the ticks the menu starts with ---------------------------------------------------------------
@@ -127,6 +142,15 @@ if has layout && [ -z "$LAYOUT" ]; then
     LAYOUT="$PICKED"
   else LAYOUT=all; fi
 fi
+if [ -z "$SCOPE" ]; then
+  if [ "$WHERE" = here ] && [ "$TTY" = 1 ] && [ "$ASSUME_YES" != 1 ]; then
+    radio_menu "Обсяг?" \
+      "changed|Лише зміни    — тести того, чого торкнулись змінені файли; Stripe — лише якщо змінювалась оплата" \
+      "full|Повний регрес — усе, як на продакшн-деплої"
+    SCOPE="$PICKED"
+  else SCOPE=full; fi
+fi
+case "$SCOPE" in changed|full) ;; *) fail "--scope: changed або full, а не «$SCOPE»"; exit 2 ;; esac
 DEVICES="$(devices_of "$LAYOUT")"
 
 # ---- GitHub: one dispatch of tests.yml, followed live -----------------------------------------------------------
@@ -176,9 +200,56 @@ K=() LABEL=() FN=() AFTER=() NEEDS=() PID=() T0=()
 lane() { K+=("$1"); LABEL+=("$2"); FN+=("$3"); AFTER+=("${4:-}"); NEEDS+=("${5:-}"); PID+=(""); T0+=(0); }
 
 run_types()   { cd "$ROOT/game" && npx tsc -b; cd "$ROOT/website" && npx tsc -b; echo "✓ типи гри й сайту"; }
-run_unit()    { cd "$ROOT"; [ -d node_modules ] || npm install; npm test; }
+run_unit() {
+  cd "$ROOT"; [ -d node_modules ] || npm install
+  [ "$SCOPE" = changed ] || { npm test; return; }
+  local files names="" ws=() w
+  files="$(changed_files)"
+  # A workspace changed → its tests; what the site and the game both build on → theirs too.
+  for w in website game pulsar-kids-ui $(cd "$ROOT" && ls -d packages/*); do
+    grep -q "^$w/" <<<"$files" && names="$names $w"
+  done
+  grep -qE '^(packages|pulsar-kids-ui)/' <<<"$files" && names="$names website game"
+  for w in $(printf '%s\n' $names | sort -u); do ws+=("-w" "$w"); done
+  if [ ${#ws[@]} -gt 0 ]; then echo "▶ лише змінене:$(printf ' %s' $(printf '%s\n' $names | sort -u))"; npm test --if-present "${ws[@]}"
+  else echo "• воркспейси без змін"; fi
+  if grep -qE '^scripts/.*\.m?js$' <<<"$files"; then echo "▶ скрипти"; node --test scripts/auth0/actions/*.test.mjs scripts/aws/*.test.mjs scripts/*.test.mjs; fi
+  echo "✓ модульні тести змінених частин"
+}
+# The API's tests the changes touch: the test classes changed, <Class>Test of every class changed, ArchUnit and the
+# messages always; ApiTest and the @api scenarios when the service's code or the specifications changed; Stripe's
+# sandbox (the network: tens of seconds a test) only when paying changed — then the scenarios of paying too
+# (BddPaying1Test…3, side by side); the contract snapshot only when web/ did.
+api_scope_args() {
+  local files tests="ArchitectureTest,MessagesTest" f n t
+  files="$(changed_files)"
+  while read -r f; do
+    [ -n "$f" ] || continue
+    n="$(basename "$f" .java)"
+    case "$f" in
+      api/src/test/java/*Test.java) tests="$tests,$n" ;;
+      api/src/main/java/*.java) t="$(cd "$ROOT/api" && find src/test/java -name "${n}Test.java" | head -1)"; [ -z "$t" ] || tests="$tests,${n}Test" ;;
+    esac
+  done <<<"$(grep -E '^api/src/(main|test)/java/' <<<"$files" || true)"
+  grep -qE '^(api/src/main/|api/src/test/java/com/pulsarkids/api/(ApiTest|support/)|api/pom\.xml)' <<<"$files" && tests="$tests,ApiTest"
+  grep -qE '^(docs/specs/|api/src/main/|api/src/test/java/com/pulsarkids/api/bdd/)' <<<"$files" && tests="$tests,BddTest"
+  local paying_specs=""
+  for f in $(grep -E '^docs/specs/.*\.feature$' <<<"$files" || true); do [ ! -f "$ROOT/$f" ] || ! grep -q '@stripe' "$ROOT/$f" || paying_specs=1; done
+  if [ -n "$paying_specs" ] || grep -qiE '^api/src/(main|test)/.*(billing|stripe|plans|founder|promo|catalog)' <<<"$files"; then tests="$tests,BddPaying?Test,BddPayingGroupsTest"
+  else
+    grep -q '^docs/specs/' <<<"$files" && tests="$tests,BddPayingGroupsTest"
+    printf '%s\n' "-Dtests.stripe=off"
+  fi
+  tests="$(tr ',' '\n' <<<"$tests" | awk '!seen[$0]++' | paste -sd, -)"
+  printf '%s\n' "-Dtest=$tests" "-Dsurefire.failIfNoSpecifiedTests=false"
+  grep -qE '^api/src/main/java/com/pulsarkids/api/web/|^api/src/test/resources/contract/' <<<"$files" || printf '%s\n' "-Dcontract.skip=true"
+}
 run_content() { cd "$ROOT" && npm run check:content; }
-run_api()     { cd "$ROOT/api" && mvn -B test; }
+run_api() {
+  local args=()
+  [ "$SCOPE" != changed ] || { while read -r a; do args+=("$a"); done <<<"$(api_scope_args)"; echo "▶ лише змінене: ${args[*]}"; }
+  cd "$ROOT/api" && mvn -B test ${args[@]+"${args[@]}"}
+}
 run_compile() { cd "$ROOT/api" && mvn -B -q -Pe2e test-compile && echo "✓ API зібрано для браузерних тестів"; }
 run_pitest()  { cd "$ROOT/api" && mvn -B -q -Ppitest test-compile org.pitest:pitest-maven:mutationCoverage && echo "звіт: api/target/pit-reports/index.html"; }
 # The throwaway API servers (api/…/support/E2eServer), from the classes already compiled: no second compile racing
@@ -248,7 +319,9 @@ for ((i = 0; i < N; i++)); do
   plan+=("${LABEL[i]} ~$(took "$(estimate "${K[i]}")")$w")
 done
 ! has layout || plan+=("${C_DIM}розкладка: $DEVICES${C_OFF}")
-banner "$C_CYN" "План: тут · паралельно · разом ~$(took "$ESTIMATE_ALL")" "${plan[@]}"
+if [ "$SCOPE" = changed ]; then plan+=("${C_DIM}обсяг: лише зміни (проти origin/$BRANCH і робочої теки)${C_OFF}")
+else plan+=("${C_DIM}обсяг: повний регрес${C_OFF}"); fi
+banner "$C_CYN" "План: тут · паралельно · $([ "$SCOPE" = changed ] && echo "лише зміни" || echo "повний регрес") · разом ~$(took "$ESTIMATE_ALL")" "${plan[@]}"
 if [ "$ASSUME_YES" != 1 ] && [ "$TTY" = 1 ]; then
   printf '\n  %sEnter — почати, q — вийти%s\n' "$C_B" "$C_OFF" >/dev/tty
   while true; do menu_keys; case "$MENU_KEY" in enter) break ;; quit) menu_quit ;; esac; done
@@ -274,7 +347,35 @@ start_lane() {
 now_of() { # the last line a lane said, without colours
   tail -c 3000 "$LOGS/$1.log" 2>/dev/null | LC_ALL=C tr '\r' '\n' | LC_ALL=C sed $'s/\x1b\\[[0-9;?]*[A-Za-z]//g' | LC_ALL=C grep -v '^[[:space:]]*$' | tail -1 | LC_ALL=C sed -e 's/^[[:space:]]*//' -e 's/^\[INFO\] //' || true
 }
-COLS="$(stty size </dev/tty 2>/dev/null | cut -d' ' -f2 || true)"; [ "${COLS:-0}" -ge 40 ] || COLS=110
+# How far a lane has got, from its log: «тест 12/180 · ApiTest.x» (mvn: api/…/support/TestProgress), «23/80 ·
+# ✗ 1» (Playwright), «@pulsar/game · ✓ 140» (node --test), else its last line. Failures so far in red.
+progress_of() {
+  local log="$LOGS/$1.log" total done bad ws now
+  [ -f "$log" ] || return 0
+  case "$1" in
+    api|pitest)
+      # Four JVMs side by side (surefire forkCount): the last line of each — «ApiTest 12/29 · BddPaying2Test 7/41 …».
+      now="$(LC_ALL=C grep -a '^▶ [0-9]* ' "$log" | awk '{ last[$2] = $3 " " $4 } END { for (j in last) printf "%s%s", (n++ ? " · " : ""), last[j] }' | sed 's/Test / /g')"
+      bad="$(LC_ALL=C grep -ac '^✗ ' "$log" || true)"
+      [ -n "$now" ] || now="$(LC_ALL=C grep -aE '^\[INFO\] (--- |Running |Building )' "$log" | tail -1 | sed -e 's/^\[INFO\] //' -e 's/^--- //' -e 's/Running com\.pulsarkids\.api\./клас /')"
+      ;;
+    e2e|layout)
+      total="$(LC_ALL=C grep -aoE 'Running [0-9]+ tests?' "$log" | tail -1 | grep -oE '[0-9]+' || true)"
+      done="$(LC_ALL=C grep -acE '^ +(✓|✘|-|ok|x) +[0-9]+ ' "$log" || true)"
+      bad="$(LC_ALL=C grep -acE '^ +(✘|x) +[0-9]+ ' "$log" || true)"
+      [ -z "$total" ] || now="$done/$total · $(LC_ALL=C grep -aE '^ +(✓|✘|-) +[0-9]+ ' "$log" | tail -1 | sed -E 's/^ +(✓|✘|-) +[0-9]+ +//' | cut -c1-70)"
+      ;;
+    unit)
+      ws="$(LC_ALL=C grep -aoE '^> @pulsar/[a-z0-9-]+' "$log" | tail -1 | sed 's/^> //')"
+      done="$(LC_ALL=C grep -acE '^ *(ok [0-9]+|✔)' "$log" || true)"
+      bad="$(LC_ALL=C grep -acE '^ *(not ok [0-9]+|✖)' "$log" || true)"
+      [ "${done:-0}" = 0 ] || now="${ws:+$ws · }✓ $done"
+      ;;
+  esac
+  [ -n "${now:-}" ] || now="$(now_of "$1")"
+  if [ "${bad:-0}" -gt 0 ] 2>/dev/null; then printf '%s · %s✗ %s%s' "$now" "$C_RED" "$bad" "$C_CYN"; else printf '%s' "$now"; fi
+}
+COLS="$({ stty size </dev/tty; } 2>/dev/null | cut -d' ' -f2 || true)"; [ "${COLS:-0}" -ge 40 ] || COLS=110
 LIVE=0; [ -t 1 ] && LIVE=1
 DRAWN=0 SAID=""
 draw() {
@@ -287,7 +388,7 @@ draw() {
     elif [ "$r" = skip ]; then rows+=("${C_DIM}  – ${LABEL[i]} — пропущено: не вийшло те, на що чекав${C_OFF}"); state="$state –${K[i]}"
     elif [ -n "$r" ]; then rows+=("${C_RED}  ✗ ${LABEL[i]} · $(took "$(cat "$LOGS/${K[i]}.took")")${C_OFF}"); state="$state ✗${K[i]}"
     elif [ -n "${PID[i]}" ]; then
-      text="  ● ${LABEL[i]} · $(took $((SECONDS - T0[i]))) · $(now_of "${K[i]}")"
+      text="  ● ${LABEL[i]} · $(took $((SECONDS - T0[i]))) · ще ~$(took "$(left_of "$i")") · $(progress_of "${K[i]}")"
       rows+=("${C_CYN}${text:0:$((COLS - 2))}${C_OFF}"); state="$state ●${K[i]}"
     else rows+=("${C_DIM}  · ${LABEL[i]} — чекає${C_OFF}"); state="$state ·${K[i]}"; fi
   done
@@ -302,6 +403,9 @@ draw() {
 }
 
 START=$SECONDS
+# The Mac must not fall asleep mid-run (a test that once «took» 40 minutes was a nap): no idle sleep while this runs.
+# A closed lid on battery still sleeps — keep it open, or on power.
+command -v caffeinate >/dev/null 2>&1 && { caffeinate -i -w $$ & } 2>/dev/null
 [ "$LIVE" = 0 ] || tput civis 2>/dev/null || true
 while true; do
   pending=0

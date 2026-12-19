@@ -62,7 +62,8 @@
 
 (static) {
 	encode zstd gzip
-	# Pictures change rarely and keep their names; a week, not for ever.
+	# Pictures change rarely and keep their names; a week, not for ever. The game asks for them with its
+	# version (?v=1.6.1, gameFile), so a deploy gives a redrawn picture a new address (docs/architecture/browser-cache.md).
 	@pictures path *.png *.jpg *.webp *.svg *.mp4
 	header @pictures Cache-Control "public, max-age=604800"
 	# Vite's hashed files never change (the site's and the game's); the pages always are asked again.

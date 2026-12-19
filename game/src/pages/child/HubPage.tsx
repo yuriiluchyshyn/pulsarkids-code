@@ -1,9 +1,7 @@
 import { useLang, useT, useVoiceLang } from '@/core/translator';
 import { usePageMeta } from '@/core/app/seo/usePageMeta';
 import { useEffect, useMemo, useState } from 'react';
-import { GroupFilter } from '@/components/hub/GroupFilter';
 import { pathKey } from '@/core/child/progress/path';
-import type { GameGroup } from '@/core/game/kernel/types';
 import { useHubState } from '@/core/app/ui/useHubState';
 import { gameStatus } from '@/core/game/kernel/gameConfig';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -109,8 +107,6 @@ export function HubPage() {
   useEffect(() => {
     if (!useDemo.getState().active) trackOnce(AnalyticsEvent.ChildOpen);
   }, []);
-  const chosenGroups = useHubState((s) => s.groups[galaxyId]);
-  const setGroups = useHubState((s) => s.setGroups);
   const hiddenGames = useGameStore((s) => s.settings.hiddenGames);
   // The child's country: a game of one country's people is named for it, and not shown to a child of another.
   const country = useGameStore(childCountryOf) ?? null;
@@ -140,26 +136,14 @@ export function HubPage() {
     const hidden = new Set(hiddenGames);
     return filterCatalog(catalog, { subjectId: galaxy.moduleId }).filter(({ module, sub }) => !hidden.has(pathKey(module.id, sub.id)) && gameState(availability, module.id, sub.id) !== 'hidden');
   }, [catalog, galaxy.moduleId, hiddenGames, availability]);
-  // A galaxy whose games come in sets (languages) can be narrowed to some of
-  // them. A remembered set that no longer exists is simply not counted.
-  const groups = useMemo(() => {
-    const seen = new Map<string, GameGroup>();
-    for (const { sub } of galaxyPlanets) if (sub.group && !seen.has(sub.group.id)) seen.set(sub.group.id, sub.group);
-    return seen.size >= 2 ? [...seen.values()] : [];
-  }, [galaxyPlanets]);
-  const groupIds = useMemo(() => (Array.isArray(chosenGroups) ? chosenGroups.filter((id) => groups.some((g) => g.id === id)) : []), [chosenGroups, groups]);
-  const allPlanets = useMemo(
-    () => (groupIds.length > 0 ? galaxyPlanets.filter((entry) => entry.sub.group && groupIds.includes(entry.sub.group.id)) : galaxyPlanets),
-    [galaxyPlanets, groupIds],
-  );
   const limits = useLimits((s) => s.limits);
   const planets = useMemo(() => {
     // The games to play, then those closed in the plan, and at the very end those «soon».
     const soon = (e: CatalogEntry) => gameState(availability, e.module.id, e.sub.id) === 'soon' || gameStatus(e.sub) === 'soon';
     const rank = (e: CatalogEntry) => (soon(e) ? 2 : isClosed(limits, gameId(e)) ? 1 : 0);
     const last = (list: CatalogEntry[]) => [0, 1, 2].flatMap((n) => list.filter((e) => rank(e) === n));
-    return last(allPlanets);
-  }, [allPlanets, limits, availability]); // eslint-disable-line react-hooks/exhaustive-deps
+    return last(galaxyPlanets);
+  }, [galaxyPlanets, limits, availability]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
@@ -177,14 +161,10 @@ export function HubPage() {
       </div>
 
       <AdventuresSheet count={galaxy.comingSoon ? 0 : planets.length} open={sheetOpen} onOpenChange={setSheetOpen}>
-      {/* Over the cards, only while the panel is unfolded: the filter or the opening day. Folded, the cards start
-          right under the tab, and the panel is as tall on every planet. */}
-      {sheetOpen && <div className={styles.filters}>
-        {galaxy.comingSoon ? (
-          <p className={styles.soonNote}>{galaxy.opens ? t('hub.galaxyOpens', { date: openingDay(galaxy.opens, lang) }) : t('hub.galaxySoon')}</p>
-        ) : (
-          groups.length > 0 && <GroupFilter groups={groups} value={groupIds} onChange={(ids) => setGroups(galaxyId, ids)} />
-        )}
+      {/* Over the cards, only while the panel is unfolded: the opening day of a planet still to come. Folded, the
+          cards start right under the tab, and the panel is as tall on every planet. */}
+      {sheetOpen && galaxy.comingSoon && <div className={styles.filters}>
+        <p className={styles.soonNote}>{galaxy.opens ? t('hub.galaxyOpens', { date: openingDay(galaxy.opens, lang) }) : t('hub.galaxySoon')}</p>
       </div>}
       <TaskGrid
         entries={galaxy.comingSoon ? [] : planets}
