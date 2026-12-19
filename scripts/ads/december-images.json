@@ -1,0 +1,23 @@
+{
+  "campaignName": "Pulsar Kids — Грудень 19.12–7.01 — Польща · Україна — КАРТИНКИ (зима) — Leads (CompleteRegistration: демо + акаунт) → сайт — FB + IG — €140",
+  "note": "A separate campaign beside the December video campaign 120253981641510257, so its ad sets keep their learning. Audience, schedule, texts, pixel and attribution are copied from that campaign's ad sets.",
+  "copyFrom": "december-leads.json",
+  "start": "2026-12-19T06:00:00",
+  "end": "2027-01-07T23:59:00",
+  "imageRoot": "/Volumes/Private/projects/WonderKids/wonderkids-marketing-handoff/projects/pulsar-kids/marketing-handoff/static-ads/winter-2026-12/out",
+  "variants": {
+    "v1": "Зимові канікули з користю",
+    "v2": "Вчимося рахувати",
+    "v4": "Ви бачите, чого дитина навчилась",
+    "v5": "Годинник — скільки до Нового року",
+    "v6": "Зірки й космос",
+    "v7": "Прапори й столиці",
+    "v8": "Перші англійські слова",
+    "v9": "Змішуємо фарби"
+  },
+  "noEnglish": ["v8"],
+  "markets": {
+    "pl": { "from": "120253981669540257", "budget": 8000 },
+    "ua": { "from": "120253981698140257", "budget": 6000 }
+  }
+}
